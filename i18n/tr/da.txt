@@ -1,0 +1,741 @@
+§0
+Kommatalsdata i intervallet 0…65535 → divideret med 65535
+ROWORDER=BOTTOM-UP → vendt lodret
+Højde
+Bit pr. sample understøttes ikke
+Integrerer kanal
+Integreret billede
+Scene
+Færdig
+Identitet
+Hele billedet
+Mætning
+Prøver
+Model
+Invertér
+Udglat
+Åbn
+Luk
+Median
+Stjerner fundet
+Maske færdig
+Inpainting
+90° med uret
+90° mod uret
+Spejl vandret
+Spejl lodret
+§1
+0 = bevar billedformat
+Ingen
+Billede
+Stjerner
+Støj
+Antal integrerede billeder
+Batch-forbehandling
+Støj σ
+Fundne stjerner
+Excentricitet
+Billedskala
+Størrelse
+Værdi
+Astro-arbejdsbænk
+Sprog
+Forhåndsvisning
+Maske fjernet (billedstørrelsen er ændret)
+Historikken genskabes
+Vent venligst – en proces kører stadig
+Intet aktivt billede – åbn først et billede
+Beregner …
+Annullér
+OK
+Fil
+Åbn …
+§2
+Opret testbillede
+Demo-optagesession (stacking)
+Gem som …
+Eksportér procesikoner
+Importér procesikoner …
+Luk billede
+Luk alle
+Redigér
+Fortryd
+Gentag
+Duplikér
+Omdøb …
+Forhåndsvisning som nyt billede
+Fjern forhåndsvisningsrektangel
+Indstillinger …
+Auto-STF (forbundet)
+Auto-STF (kanaler separat)
+Slå STF fra
+Anvend STF permanent
+Tilpas til vindue
+Zoom 1:1
+Konvertér til gråtoner
+Konvertér til RGB
+Rotér 180°
+Statistik
+§3
+Maske
+Vælg maske …
+Fjern maske
+Invertér maske
+Vis maske
+Opret stjernemaske
+Opret intervalmaske
+Luminansmaske fra aktivt billede
+Processer
+Procesoversigt
+AI
+NoiseX – fjern støj
+BlurX – skærpning (dekonvolution)
+StarX – fjern stjerner
+AI-laboratorium – træn med egne billeder
+Træningsdata for fabriksmodellerne
+Vindue
+Arrangér side om side
+Arrangér overlappende
+Minimér alle til ikoner
+Gendan alle vinduer
+Maksimér aktivt vindue
+Åbne billeder …
+Værktøjer
+Blink
+§4
+Scripteditor
+Process Container fra historik
+Arbejdsgangsvejledning
+Hjælp
+Kom i gang
+Tastaturgenveje
+Om Sidera
+Menu
+Senest brugt
+Ingen proces fundet.
+Gendan vindue
+Gendan vinduesstørrelse
+Ny identifikator
+Brug som maske
+"{0}" er blevet redigeret. Ikke-gemte ændringer går tabt.
+Kopi af
+Tilpas (0)
+Zoom 1:1 (1)
+Zoom ud (−)
+Zoom ind (+)
+Auto-STF forbundet (Ctrl+A)
+Auto-STF kanaler separat (Ctrl+⇧+A)
+STF fra (Ctrl+F12)
+Panorér og zoom
+Tegn forhåndsvisningsrektangel
+§5
+Tryk for pixelværdier
+Vis maske (Ctrl+K)
+Fortryd (Ctrl+Z)
+Gentag (Ctrl+Y)
+Vinduer side om side
+Vinduer overlappende
+Tegn et rektangel i billedet for at definere en forhåndsvisning
+Intet billede åbent.
+Gem som procesikon
+Genberegnes efter behov
+Ukendt proces i ikonet
+Containeren er tom
+Tryk for at omdøbe
+Navn
+Anvend på aktivt billede
+Anvend
+Slet
+Intet aktivt billede
+Historikken indeholder ingen gentagelige trin
+Flyt op
+Flyt ned
+Åbn trin
+Fjern
+Tom.
+Kanaler
+§6
+Histogram
+Histogram (logaritmisk)
+Beregn statistik
+Redigér FITS-header
+NØGLE
+Nøgle
+Kommentar
+Tilføj
+Maksimér
+Minimér til ikon
+Vinduesmenu
+Ændr størrelse
+tryk for at åbne
+Ikon
+Åbne billeder
+Ingen billeder åbne.
+Beskrivelse
+Vis/skjul beskrivelse
+Skift dialogstørrelse
+Gem aktuelle indstillinger som procesikon (genbrugeligt, anvendes med træk og slip)
+=
+Standardværdier
+Nulstil
+Realtidsforhåndsvisning (formindsket) i billedvinduet
+Realtid
+§7
+Anvend på forhåndsvisningsrektanglet (eller det synlige udsnit) uden at ændre billedet
+Udfør
+Forhåndsvisning aktiv
+Kassér
+Overtag luminansmedianen fra det aktive billede
+Alle
+Som aktivt
+Alle billeder med det aktive billedes størrelse
+Anvendes på det aktive billede
+Kopiér
+Kopieret til udklipsholderen
+Kopiering ikke mulig
+Histogram med skydere
+Mellemtoner
+Overtag fra STF
+Auto
+Automatisk strækning (STF-algoritme)
+Nulstil kanal
+Der er ingen aktiv STF for dette billede
+STF-parametre overtaget – "Anvend" gør strækningen permanent
+Auto (forbundet)
+Auto (separat)
+Kraftigere Auto-STF (målbaggrund 0,35)
+Fra
+"Anvend" overfører STF permanent til pixelerne (ikke-lineær strækning).
+§8
+Intet aktivt billede.
+STF er slået fra – indtast værdier eller vælg Auto.
+Kurveeditor
+Slet punkt
+Nulstil kurve
+S-kurve
+Klassisk kontrastkurve
+Tryk tilføjer et punkt, træk flytter det, dobbelttryk sletter det.
+Overføringsfunktion
+x-akse 0 … 0,2 (skygger)
+Opret prøver
+Slet alle
+Ingen prøver (oprettes automatisk ved anvendelse)
+3 % margen
+Fra forhåndsvisning
+Træk i billedet: flyt rammen, ændr størrelse ved hjørner/kanter, tegn nyt udenfor.
+Mål stjerner enkeltvis ved at trykke på dem
+Fjern markeringer
+Ingen stjerne fundet her
+PSF-tilpasning mislykkedes
+Erstat "STERNE" med navnet på dit stjernebillede
+Kræver et billede med navnet "Ha" i samme størrelse
+Skabelon
+Billeder og koordinater
+Statistik (billede)
+§9
+Funktioner og operatorer
+Billeder (tryk for at indsætte):
+Opret demodata
+Syntetisk OSC-session: 10 lights, 6 darks, 6 flats, 8 bias
+Tildel åbne billeder
+Tildeler åbne billeder ud fra IMAGETYP
+Tøm alt
++ Filer
+Indlæser filer
+Ingen åbne billeder med IMAGETYP fundet
+Demosession oprettes
+8-bit-billede: til astrobehandling er FITS, XISF eller TIFF med 16/32 bit bedre
+Åbn filer
+Gemning annulleret
+Vent et øjeblik, og prøv igen
+Dette format kan ikke gemmes her
+JPEG-kvalitet
+Gem som
+Format
+Filnavn
+Medtag STF-strækning (STF er slået fra)
+Gem
+Masken skal have samme størrelse som billedet
+Et billede kan ikke være sin egen maske
+Intet passende maskebillede (samme størrelse) åbent – opret f.eks. med StarMask eller RangeSelection
+§10
+Maske for
+Maskebillede
+Vis maske (rød = beskyttet)
+Angiv maske
+Script
+Eksempelscripts
+Eksempler …
+API-reference (objekt S, alle kald med await)
+▶ Udfør
+■ Stop
+Gem som .txt
+Blink kræver mindst to åbne billeder af samme størrelse
+Afspil
+Interval
+Forrige
+Næste
+Luk Blink
+Lad os komme i gang
+–  i titellinjen
+Normaliseret 0…1
+16 bit 0…65535
+8 bit 0…255
+Indstillinger
+Vis automatisk nye billeder med Auto-STF
+Visning af pixelværdier
+§11
+Historikhukommelse i MB (0 = automatisk)
+Testbillede oprettes
+Syntetisk testbillede (lineært, med gradient og farvestik)
+Luk alle billeder
+Alle åbne billeder lukkes. Ikke-gemte ændringer går tabt.
+Ny identifikator (til PixelMath)
+Udsnit af
+STF er slået fra – vælg først Auto-STF
+Ingen maske angivet
+Luminansmaske af
+Luminansmaske oprettet – anvend via Maske → Vælg maske
+Træningsdata for AI-fabriksmodellerne
+Handling ikke tilgængelig:
+Ingen fabriksmodel for
+Egen model
+trin i AI-laboratoriet
+Valideringsfejl
+Fabriksmodel – fortrænet på ægte astrofotos
+trin
+Felt
+Fejl – for lidt hukommelse?
+Blander frekvenser
+Kontrollerer stjerneområder
+Måler PSF
+Kanal
+§12
+Stjernemaske
+Ét støjfyldt billede (Neighbor2Neighbor)
+To billeder med uafhængig støj (Noise2Noise)
+Støjsvagt billede + simuleret støj
+Billede + stjernefri version (par)
+Stjernefrit billede + simulerede stjerner
+Egen lineær optagelse (selvovervåget)
+Træningsdata
+Fabriksmodel
+Trin
+Tab
+Fejl – muligvis for lidt hukommelse
+AI-laboratorium –
+Arkitekturen passer ikke til
+Data
+Kilde / tak
+Tilgængelig via
+Netværk
+Forløb af træningstabet
+Endnu ingen træning i denne session.
+den importerede model er nu aktiv
+Eksportér model
+Gem den aktive model som JSON-fil
+Importér …
+Indlæs og aktivér en Sidera-modelfil (.json)
+§13
+Slet egen model og vend tilbage til den fortrænede fabriksmodel
+Fabriksmodellen er allerede aktiv
+Gendan fabriksmodel
+Fabriksmodel aktiv
+Hvilke ægte optagelser fabriksmodellerne blev trænet med
+Træning i gang …
+glidende gennemsnit
+aktiv
+ingen model tilgængelig
+Tabskurven vises under træning
+Vejledning
+Intet billede åbent
+Åbn FITS, XISF, TIFF, PNG eller JPEG – eller opret et syntetisk testbillede eller en komplet demo-optagesession til stacking.
+Åbn billede
+Stack demosessionen
+Historik
+Ikoner
+Info
+Konsol
+Som container
+Container fra historik
+Eksportér
+Importér
+Tøm
+Åbn menu
+§14
+Hovedmenu
+Åbn (Ctrl+O)
+Gem som (Ctrl+S)
+Søg proces …
+Søg proces
+Billedflade
+Vis
+Arbejdsflade med billedvinduer
+Sidepanel
+Gem alle trin frem til den aktuelle tilstand som genbrugelig Process Container
+Paneler
+Ikon
+Udgangstilstand
+Oprettet af
+Forbehandling
+Baggrund
+Farve og kanaler
+Intensitet og strækning
+Støjreduktion
+Skærpning og foldning
+Stjerner og masker
+Geometri
+Analyse
+AI (egne netværk)
+Bikubisk
+§15
+Bilineær
+Nærmeste nabo
+Luminans
+RGB-kanaler separat
+Kun krominans
+Kanaler forbundet
+Skyggeklipning (MADN)
+Målbaggrund
+Interpolation
+Blød (formbevarende)
+Lineær
+Strækningsfaktor
+Sortpunkt
+Beskyt højlys (ingen klipning)
+Luminansvægte (Rec. 709)
+Strækningsfaktor ln(D+1)
+Lokal intensitet b
+Symmetripunkt SP
+Skyggebeskyttelse LP
+Højlysbeskyttelse HP
+Farvetilstand
+RGB/K uafhængigt
+Luminans (farvebevarende)
+Iterationer
+Klipningsandel skygger
+§16
+Tilstand
+Kanaler separat
+Kerneradius
+Kontrastgrænse
+Styrke
+Histogramopløsning
+Wavelet-lag
+Lysstyrkemaske
+Alle kanaler samlet
+Pr. kanal
+Tærskel
+Baggrundsreference
+Automatisk (mørke områder)
+Forhåndsvisningsrektangel
+Øvre grænse
+Arbejdstilstand
+Omskalér efter behov
+Afskær
+Hvidreference
+Stjerner (automatisk)
+Automatisk
+Stjernefølsomhed (σ)
+Farve, der skal fjernes
+Grøn
+Rød
+§17
+Blå
+Beskyttelsesmetode
+Bevar lysstyrke
+Referencebillede
+Nedre grænse
+Farverum
+Kanal 1
+Kanal 2
+Kanal 3
+Kanal 1 (R / L / H)
+Kanal 2 (G / a / c / S)
+Kanal 3 (B / b / h / V / I)
+Navn på det nye billede
+Luminansbillede
+Lysstyrke (mellemtoner)
+Mætning (mellemtoner, < 0.5 = mere)
+Krominansstøjreduktion
+Støjreduktionsskala (lag)
+Palet
+Egne vægte
+Tilpas O/S til Hα via LinearFit
+Beskyt mørk baggrund
+Beskyttelse op til lysstyrke
+Prøver pr. række
+Prøveradius (px)
+§18
+Polynomiumsgrad
+Tolerance (σ)
+Korrektion
+Subtraktion (lysforurening)
+Division (vignettering)
+Ingen (kun model)
+Baggrundsmodel som nyt billede
+Prøver pr. række (automatisk)
+Udglatning
+Anvend på
+Bevar residual
+Lag aktivt
+Bias (skærpning > 0)
+Tærskel (σ)
+Glathed (α₀/α₁)
+Beskyttelse af lyse strukturer
+Algoritme
+Mål fra stjerner
+Gauss manuelt
+PSF-FWHM (px)
+Støjregularisering
+Deringing
+Deringing-styrke
+Radius σ (px)
+Deringing mørk
+§19
+Deringing lys
+Filter
+Gauss
+Boks
+Egen kerne
+σ (px)
+Størrelse (px)
+Kerne (rækker med linjeskift eller ;)
+Normalisér kerne
+Cirkel
+Kvadrat
+Rombe
+Skala (wavelet-lag)
+Vækst små stjerner
+Vækst store stjerner
+Binær
+Ignorér første lag (støj)
+Maskens skygger
+Maskens mellemtoner
+Maskens højlys
+Blødhed
+Udglatning (σ)
+Brug lyshed L*
+Operator
+Erosion (minimum)
+§20
+Dilatation (maksimum)
+Midtpunkt
+Udvalg
+Strukturelement
+Størrelse (px, ulige)
+Udvalgspunkt
+Detektionstærskel (σ)
+Største stjerneradius (px)
+Radiusfaktor
+Ekstra margen (px)
+Blød kant (σ)
+Supplér støj i udfyldte områder
+Stjernebillede via "Unscreen" (til Screen-rekombination)
+Opret stjernefrit billede
+Opret billede med kun stjerner
+Venstre (px)
+Top (px)
+Bredde (px)
+Højde (px)
+Rotationsvinkel (°)
+Vinkel (°)
+Udvid arbejdsfladen
+Fyldværdi
+Operation
+Procent
+§21
+Målstørrelse
+Skalering (%)
+Metode
+Arealmidling
+Faktor
+Retning
+Formindsk (binning)
+Forstør
+Middelværdi
+Maksimum
+Lightframes
+Master-bias
+Master-dark
+Master-flat
+Dark indeholder bias
+Dark-skalering
+Efter eksponeringstid
+Optimér (mindst støj)
+Outputsokkel
+Normalisér CFA-flat pr. farvekanal
+Navnetilføjelse
+Varme pixels automatisk
+Varme: tærskel (σ)
+Kolde pixels automatisk
+Kolde: tærskel (σ)
+§22
+CFA-billede (Bayer)
+Ja
+Nej
+Master-dark til defektkort
+Dark-tærskel (σ)
+Bayer-mønster
+Automatisk (header)
+SuperPixel (halv størrelse)
+Billeder
+PSF-model
+Vægtformel
+Acceptbetingelse
+Billeder, der skal registreres
+Transformation
+Kun forskydning
+Ligedannethed (rotation + skalering)
+Affin
+Tolerance (px)
+Kombination
+Minimum
+Normalisering
+Additiv
+Multiplikativ
+Additiv + skalering
+Vægte
+§23
+Støjvurdering
+Eksponeringstid
+Subframe-vægte
+Afvisning
+Automatisk (efter antal)
+Min/maks
+Percentil
+Sigma-klipning
+Sigma nedre
+Sigma øvre
+Min/maks: kassér laveste
+Min/maks: kassér højeste
+Percentil nedre
+Percentil øvre
+Intervalafvisning nedre (tomme kanter)
+Opret afvisningskort
+Desuden to halvstakke (til AI-laboratoriet: Noise2Noise)
+Resultatets navn
+Farvekamera (CFA)
+Nej (monokrom)
+Debayer-metode
+Cosmetic Correction
+Optimér
+Registrering
+Forskydning
+§24
+Ligedannethed
+Sigma
+Vægtning
+Kvalitet (SNR × FWHM)
+Maks. FWHM (0 = fra)
+Maks. excentricitet (0 = fra)
+Output master-frames som billeder
+Output afvisningskort
+RGB/K-udtryk
+Separate udtryk for R, G, B
+Symboler (f.eks. k = 0.5, t)
+Mål
+Erstat målbilledet
+Opret nyt billede
+Som målbilledet
+Gråtoner
+Bredde (uden målbillede)
+Højde (uden målbillede)
+Omskalér resultatet til [0,1]
+Begræns til [0,1]
+Område
+Estimér støj
+Visning
+Normaliseret [0,1]
+16 bit [0,65535]
+§25
+8 bit [0,255]
+Maks. stjerner
+Følsomhed (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+32-bit kommatal [0,1]
+— Vælg skabelon —
+Bland stjerner tilbage via Screen
+Auto-strækning (MTF)
+Udlign baggrundssoklen
+Luminansmaske (nyt billede)
+SHO-palet fra Ha, OIII, SII
+HOO-palet fra Ha, OIII
+Bland Hα ind i rødkanalen
+Syntetisér grøn ud fra rød og blå
+Darks
+Flats
+Bias
+FITS · 32-bit kommatal (tabsfrit, anbefalet)
+FITS · 16-bit heltal
+XISF · 32-bit kommatal
+TIFF · 16-bit
+TIFF · 32-bit kommatal
+PNG · 16-bit
+§27
+PNG · 8-bit
+JPEG · 8-bit (web)
+Egen, hvis trænet – ellers fabriksmodel
+Fabriksmodel (fortrænet)
+Styrke – fine strukturer
+Styrke – grove strukturer
+Grænse fin/grov (px)
+Beskyt objekternes detaljer
+Beskyt lyse strukturer (stjerner, kerner)
+Beregn stjernebillede via
+Automatisk (strakt → Unscreen)
+Subtraktion (lineær)
+Unscreen (til Screen-rekombination)
+Fjern store stjerner grundigere (2. gennemløb)
+Udfyld mørke rester af lyse stjerner
+Supplér støj i fjernede områder
+Skærp stjerner
+Skærp ikke-stellare strukturer
+Mål PSF automatisk
+PSF-halvværdibredde (px)
+Kun luminans (hurtigere, farveneutral)
+Netværk
+NoiseX – støj
+StarX – stjerner
+BlurX – skarphed
+§28
+Billede (input / billede A)
+Mål (stjernefrit / billede B)
+Træningstrin
+Udsnit pr. trin
+Udsnitsstørrelse
+Læringsrate
+Startvægte
+Aktiv model (finjustering)
+Historikhukommelse
+FITS-nøgleord
+Åbning (morfologisk)
+Lukning (morfologisk)

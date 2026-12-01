@@ -1,0 +1,741 @@
+§0
+Podaci s pomičnim zarezom u rasponu 0…65535 → podijeljeno s 65535
+ROWORDER=BOTTOM-UP → okomito zrcaljeno
+Visina
+Broj bitova po uzorku nije podržan
+Integriranje kanala
+Integrirana slika
+Scena
+Gotovo
+Identitet
+Cijela slika
+Zasićenost
+Uzorci
+Model
+Invertiraj
+Izgladi
+Otvori
+Zatvori
+Medijan
+Pronađene zvijezde
+Maska je gotova
+Inpainting
+90° u smjeru kazaljke na satu
+90° suprotno od kazaljke na satu
+Zrcali vodoravno
+Zrcali okomito
+§1
+0 = zadrži omjer stranica
+Nijedno
+Slika
+Zvijezde
+Šum
+Broj integriranih slika
+Skupna predobrada
+Šum σ
+Pronađene zvijezde
+Ekscentricitet
+Mjerilo slike
+Veličina
+Vrijednost
+Astro radionica
+Jezik
+Pregled
+Maska uklonjena (veličina slike se promijenila)
+Obnavljanje povijesti
+Pričekajte – proces se još izvodi
+Nema aktivne slike – najprije otvorite sliku
+Izračunavanje …
+Odustani
+U redu
+Datoteka
+Otvori …
+§2
+Izradi probnu sliku
+Demo sesija snimanja (slaganje)
+Spremi kao …
+Izvezi ikone procesa
+Uvezi ikone procesa …
+Zatvori sliku
+Zatvori sve
+Uređivanje
+Poništi
+Ponovi
+Dupliciraj
+Preimenuj …
+Pregled kao nova slika
+Ukloni pravokutnik pregleda
+Postavke …
+Auto-STF (povezano)
+Auto-STF (kanali zasebno)
+Isključi STF
+Trajno primijeni STF
+Prilagodi prozoru
+Povećanje 1:1
+Pretvori u sive tonove
+Pretvori u RGB
+Zakreni za 180°
+Statistika
+§3
+Maska
+Odaberi masku …
+Ukloni masku
+Invertiraj masku
+Prikaži masku
+Izradi masku zvijezda
+Izradi masku raspona
+Maska svjetline iz aktivne slike
+Procesi
+Preglednik procesa
+UI
+NoiseX – ukloni šum
+BlurX – izoštravanje (dekonvolucija)
+StarX – ukloni zvijezde
+UI laboratorij – treniraj na vlastitim slikama
+Podaci za treniranje tvorničkih modela
+Prozor
+Rasporedi jedan pokraj drugog
+Rasporedi kaskadno
+Smanji sve u ikone
+Vrati sve prozore
+Maksimiziraj aktivni prozor
+Otvorene slike …
+Alati
+Blink
+§4
+Uređivač skripti
+Process Container iz povijesti
+Vodič kroz tijek rada
+Pomoć
+Prvi koraci
+Tipkovni prečaci
+O programu Sidera
+Izbornik
+Nedavno korišteno
+Nije pronađen nijedan proces.
+Vrati prozor
+Vrati veličinu prozora
+Novi identifikator
+Koristi kao masku
+„{0}” je izmijenjena. Nespremljene promjene bit će izgubljene.
+Duplikat slike
+Prilagodi (0)
+Povećanje 1:1 (1)
+Smanji (−)
+Povećaj (+)
+Auto-STF povezano (Ctrl+A)
+Auto-STF kanali zasebno (Ctrl+⇧+A)
+STF isklj. (Ctrl+F12)
+Pomicanje i zumiranje
+Nacrtaj pravokutnik pregleda
+§5
+Dodirnite za vrijednosti piksela
+Prikaži masku (Ctrl+K)
+Poništi (Ctrl+Z)
+Ponovi (Ctrl+Y)
+Prozori jedan pokraj drugog
+Prozori kaskadno
+Nacrtajte pravokutnik na slici kako biste definirali pregled
+Nijedna slika nije otvorena.
+Spremi kao ikonu procesa
+Ponovno se izračunava po potrebi
+Nepoznat proces u ikoni
+Spremnik je prazan
+Dodirnite za preimenovanje
+Naziv
+Primijeni na aktivnu sliku
+Primijeni
+Izbriši
+Nema aktivne slike
+Povijest ne sadrži ponovljive korake
+Gore
+Dolje
+Otvori korak
+Ukloni
+Prazno.
+Kanali
+§6
+Histogram
+Histogram (logaritamski)
+Izračunaj statistiku
+Uredi FITS zaglavlje
+KLJUČ
+Ključ
+Komentar
+Dodaj
+Maksimiziraj
+Smanji u ikonu
+Izbornik prozora
+Promijeni veličinu
+dodirnite za otvaranje
+Ikona
+Otvorene slike
+Nema otvorenih slika.
+Opis
+Prikaži/sakrij opis
+Promijeni veličinu dijaloga
+Spremi trenutne postavke kao ikonu procesa (višekratna upotreba, primjenjuje se povlačenjem)
+=
+Zadane vrijednosti
+Vrati na zadano
+Pregled u stvarnom vremenu (smanjen) u prozoru slike
+Stvarno vrijeme
+§7
+Primijeni na pravokutnik pregleda (ili vidljivi dio) bez mijenjanja slike
+Izvedi
+Pregled aktivan
+Odbaci
+Preuzmi medijan svjetline aktivne slike
+Sve
+Kao aktivna
+Sve slike veličine aktivne slike
+Primijenit će se na aktivnu sliku
+Kopiraj
+Kopirano u međuspremnik
+Kopiranje nije moguće
+Histogram s klizačima
+Srednji tonovi
+Preuzmi iz STF-a
+Automatski
+Automatsko rastezanje (STF algoritam)
+Vrati kanal
+Za ovu sliku nije aktivan STF
+STF parametri preuzeti – „Primijeni” čini rastezanje trajnim
+Automatski (povezano)
+Automatski (zasebno)
+Jači Auto-STF (ciljna pozadina 0,35)
+Isključeno
+„Primijeni” trajno prenosi STF na piksele (nelinearno rastezanje).
+§8
+Nema aktivne slike.
+STF je isključen – unesite vrijednosti ili odaberite Automatski.
+Uređivač krivulja
+Izbriši točku
+Vrati krivulju
+S-krivulja
+Klasična krivulja kontrasta
+Dodir dodaje točku, povlačenje je pomiče, dvostruki dodir je briše.
+Prijenosna funkcija
+x-os 0 … 0,2 (sjene)
+Izradi uzorke
+Izbriši sve
+Nema uzoraka (izrađuju se automatski pri primjeni)
+Rub 3 %
+Iz pregleda
+Povlačenje na slici: pomicanje okvira, promjena veličine na kutovima/rubovima, novo crtanje izvan njega.
+Mjeri zvijezde pojedinačno dodirom
+Ukloni oznake
+Na ovom mjestu nije pronađena zvijezda
+Prilagodba PSF-a nije uspjela
+Zamijenite „STERNE” nazivom svoje slike zvijezda
+Potrebna je slika naziva „Ha” iste veličine
+Predložak
+Slike i koordinate
+Statistika (slika)
+§9
+Funkcije i operatori
+Slike (dodirnite za umetanje):
+Izradi demo podatke
+Sintetička OSC sesija: 10 lightova, 6 darkova, 6 flatova, 8 biasa
+Dodijeli otvorene slike
+Dodjeljuje otvorene slike na temelju IMAGETYP
+Isprazni sve
++ Datoteke
+Učitavanje datoteka
+Nisu pronađene otvorene slike s IMAGETYP
+Izrada demo sesije
+8-bitna slika: za astro obradu bolje je koristiti FITS, XISF ili TIFF sa 16/32 bita
+Otvori datoteke
+Spremanje otkazano
+Pričekajte malo i pokušajte ponovno
+Ovaj format ovdje nije moguće spremiti
+Kvaliteta JPEG-a
+Spremi kao
+Format
+Naziv datoteke
+Uračunaj STF rastezanje (STF je isključen)
+Spremi
+Maska mora biti iste veličine kao slika
+Slika ne može biti vlastita maska
+Nije otvorena odgovarajuća slika maske (iste veličine) – izradite je npr. pomoću StarMask ili RangeSelection
+§10
+Maska za
+Slika maske
+Prikaži masku (crveno = zaštićeno)
+Postavi masku
+Skripta
+Primjeri skripti
+Primjeri …
+API referenca (objekt S, svi pozivi s await)
+▶ Izvedi
+■ Zaustavi
+Spremi kao .txt
+Blink zahtijeva barem dvije otvorene slike iste veličine
+Reproduciraj
+Interval
+Prethodna
+Sljedeća
+Zatvori Blink
+Krenimo
+–  na naslovnoj traci
+Normalizirano 0…1
+16 bita 0…65535
+8 bita 0…255
+Postavke
+Automatski prikaži nove slike s Auto-STF
+Prikaz vrijednosti piksela
+§11
+Memorija povijesti u MB (0 = automatski)
+Izrada probne slike
+Sintetička probna slika (linearna, s gradijentom i obojenjem)
+Zatvori sve slike
+Sve otvorene slike bit će zatvorene. Nespremljene promjene bit će izgubljene.
+Novi identifikator (za PixelMath)
+Isječak iz
+STF je isključen – najprije odaberite Auto-STF
+Maska nije postavljena
+Maska svjetline iz
+Maska svjetline izrađena – primijenite je preko Maska → Odaberi masku
+Podaci za treniranje tvorničkih UI modela
+Radnja nije dostupna:
+Nema tvorničkog modela za
+Vlastiti model
+koraka u UI laboratoriju
+Pogreška validacije
+Tvornički model – unaprijed treniran na stvarnim astrofotografijama
+koraka
+Pločica
+Pogreška – premalo memorije?
+Miješanje frekvencija
+Provjera zvjezdanih područja
+Mjerenje PSF-a
+Kanal
+§12
+Maska zvijezda
+Jedna slika sa šumom (Neighbor2Neighbor)
+Dvije slike s neovisnim šumom (Noise2Noise)
+Slika s malo šuma + simulirani šum
+Slika + verzija bez zvijezda (par)
+Slika bez zvijezda + simulirane zvijezde
+Vlastita linearna snimka (samonadzirano)
+Podaci za treniranje
+Tvornički model
+Korak
+Gubitak
+Pogreška – možda premalo memorije
+UI laboratorij –
+Arhitektura ne odgovara za
+Podaci
+Izvor / zahvala
+Dostupno putem
+Mreže
+Tijek gubitka pri treniranju
+U ovoj sesiji još nije bilo treniranja.
+uvezeni model sada je aktivan
+Izvezi model
+Spremi aktivni model kao JSON datoteku
+Uvezi …
+Učitaj i aktiviraj datoteku modela Sidera (.json)
+§13
+Izbriši vlastiti model i vrati se na unaprijed trenirani tvornički model
+Tvornički model već je aktivan
+Vrati tvornički model
+Tvornički model aktivan
+Na kojim su stvarnim snimkama trenirani tvornički modeli
+Treniranje u tijeku …
+klizni prosjek
+aktivan
+nema dostupnog modela
+Krivulja gubitka pojavljuje se tijekom treniranja
+Vodič
+Nijedna slika nije otvorena
+Otvorite FITS, XISF, TIFF, PNG ili JPEG – ili izradite sintetičku probnu sliku ili cjelovitu demo sesiju snimanja za slaganje.
+Otvori sliku
+Složi demo sesiju
+Povijest
+Ikone
+Info
+Konzola
+Kao spremnik
+Spremnik iz povijesti
+Izvezi
+Uvezi
+Isprazni
+Otvori izbornik
+§14
+Glavni izbornik
+Otvori (Ctrl+O)
+Spremi kao (Ctrl+S)
+Pretraži procese …
+Pretraži procese
+Površina slike
+Prikaz
+Radna površina s prozorima slika
+Bočna traka
+Spremi sve korake do trenutnog stanja kao Process Container za višekratnu upotrebu
+Ploče
+Ikona
+Početno stanje
+Izradio
+Predobrada
+Pozadina
+Boja i kanali
+Intenzitet i rastezanje
+Smanjenje šuma
+Izoštravanje i konvolucija
+Zvijezde i maske
+Geometrija
+Analiza
+UI (vlastite mreže)
+Bikubična
+§15
+Bilinearna
+Najbliži susjed
+Svjetlina
+RGB kanali zasebno
+Samo krominancija
+Kanali povezani
+Odsijecanje sjena (MADN)
+Ciljna pozadina
+Interpolacija
+Glatka (čuva oblik)
+Linearna
+Faktor rastezanja
+Crna točka
+Zaštiti svijetle dijelove (bez odsijecanja)
+Težine svjetline (Rec. 709)
+Faktor rastezanja ln(D+1)
+Lokalni intenzitet b
+Točka simetrije SP
+Zaštita sjena LP
+Zaštita svijetlih dijelova HP
+Način boja
+RGB/K neovisno
+Svjetlina (čuva boje)
+Iteracije
+Udio odsijecanja sjena
+§16
+Način
+Kanali zasebno
+Polumjer jezgre
+Granica kontrasta
+Jačina
+Razlučivost histograma
+Valićni slojevi
+Maska svjetline
+Svi kanali zajedno
+Po kanalu
+Prag
+Referenca pozadine
+Automatski (tamna područja)
+Pravokutnik pregleda
+Gornja granica
+Radni način
+Ponovno skaliraj po potrebi
+Odreži
+Referenca bijele
+Zvijezde (automatski)
+Automatski
+Osjetljivost na zvijezde (σ)
+Boja za uklanjanje
+Zelena
+Crvena
+§17
+Plava
+Metoda zaštite
+Očuvaj svjetlinu
+Referentna slika
+Donja granica
+Prostor boja
+Kanal 1
+Kanal 2
+Kanal 3
+Kanal 1 (R / L / H)
+Kanal 2 (G / a / c / S)
+Kanal 3 (B / b / h / V / I)
+Naziv nove slike
+Slika svjetline
+Svjetlina (srednji tonovi)
+Zasićenost (srednji tonovi, < 0.5 = više)
+Smanjenje šuma krominancije
+Mjerilo smanjenja šuma (slojevi)
+Paleta
+Vlastite težine
+Prilagodi O/S prema Hα pomoću LinearFit
+Zaštiti tamnu pozadinu
+Zaštita do svjetline
+Uzoraka po retku
+Polumjer uzorka (px)
+§18
+Stupanj polinoma
+Tolerancija (σ)
+Korekcija
+Oduzimanje (svjetlosno onečišćenje)
+Dijeljenje (vinjetiranje)
+Nijedna (samo model)
+Model pozadine kao nova slika
+Uzoraka po retku (automatski)
+Zaglađivanje
+Primijeni na
+Zadrži ostatak
+Sloj aktivan
+Pomak (izoštravanje > 0)
+Prag (σ)
+Glatkoća (α₀/α₁)
+Zaštita svijetlih struktura
+Algoritam
+Izmjeri na zvijezdama
+Gauss ručno
+PSF FWHM (px)
+Regularizacija šuma
+Suzbijanje aureola
+Jačina suzbijanja aureola
+Polumjer σ (px)
+Suzbijanje tamnih aureola
+§19
+Suzbijanje svijetlih aureola
+Filtar
+Gauss
+Pravokutni
+Vlastita jezgra
+σ (px)
+Veličina (px)
+Jezgra (retci odvojeni novim retkom ili ;)
+Normaliziraj jezgru
+Krug
+Kvadrat
+Romb
+Mjerilo (valićni sloj)
+Rast malih zvijezda
+Rast velikih zvijezda
+Binarna
+Zanemari prvi sloj (šum)
+Sjene maske
+Srednji tonovi maske
+Svijetli dijelovi maske
+Mekoća
+Zaglađivanje (σ)
+Koristi svjetlinu L*
+Operator
+Erozija (minimum)
+§20
+Dilatacija (maksimum)
+Središnja točka
+Odabir
+Strukturni element
+Veličina (px, neparno)
+Točka odabira
+Prag detekcije (σ)
+Najveći polumjer zvijezde (px)
+Faktor polumjera
+Dodatni rub (px)
+Meki rub (σ)
+Dopuni šum u ispunjenim područjima
+Slika zvijezda pomoću „Unscreen” (za Screen rekombinaciju)
+Izradi sliku bez zvijezda
+Izradi sliku samo sa zvijezdama
+Lijevo (px)
+Gore (px)
+Širina (px)
+Visina (px)
+Kut zakretanja (°)
+Kut (°)
+Proširi platno
+Vrijednost ispune
+Operacija
+Postotak
+§21
+Ciljna veličina
+Skaliranje (%)
+Metoda
+Uprosječivanje po površini
+Faktor
+Smjer
+Smanji (binning)
+Povećaj
+Srednja vrijednost
+Maksimum
+Light snimke
+Master bias
+Master dark
+Master flat
+Dark sadrži bias
+Skaliranje darka
+Prema vremenu ekspozicije
+Optimiziraj (minimum šuma)
+Izlazni pedestal
+Normaliziraj CFA flat po kanalu boje
+Dodatak nazivu
+Vrući pikseli automatski
+Vrući: prag (σ)
+Hladni pikseli automatski
+Hladni: prag (σ)
+§22
+CFA slika (Bayer)
+Da
+Ne
+Master dark za kartu nedostataka
+Prag darka (σ)
+Bayerov uzorak
+Automatski (zaglavlje)
+SuperPixel (pola veličine)
+Slike
+PSF model
+Formula težina
+Uvjet prihvaćanja
+Slike za registraciju
+Transformacija
+Samo pomak
+Sličnost (zakretanje + mjerilo)
+Afina
+Tolerancija (px)
+Kombiniranje
+Minimum
+Normalizacija
+Aditivna
+Multiplikativna
+Aditivna + skaliranje
+Težine
+§23
+Procjena šuma
+Vrijeme ekspozicije
+Težine podsnimki
+Odbacivanje
+Automatski (prema broju)
+Min/maks
+Percentil
+Sigma odsijecanje
+Sigma donja
+Sigma gornja
+Min/maks: odbaci najniže
+Min/maks: odbaci najviše
+Percentil donji
+Percentil gornji
+Odbacivanje donjeg raspona (prazni rubovi)
+Izradi karte odbacivanja
+Dodatno dva polustoga (za UI laboratorij: Noise2Noise)
+Naziv rezultata
+Kamera u boji (CFA)
+Ne (monokromatska)
+Metoda debayeriranja
+Cosmetic Correction
+Optimiziraj
+Registracija
+Pomak
+§24
+Sličnost
+Sigma
+Ponderiranje
+Kvaliteta (SNR × FWHM)
+Maks. FWHM (0 = isklj.)
+Maks. ekscentricitet (0 = isklj.)
+Ispiši master snimke kao slike
+Ispiši karte odbacivanja
+RGB/K izraz
+Zasebni izrazi za R, G, B
+Simboli (npr. k = 0.5, t)
+Cilj
+Zamijeni ciljnu sliku
+Izradi novu sliku
+Kao ciljna slika
+Sivi tonovi
+Širina (bez ciljne slike)
+Visina (bez ciljne slike)
+Ponovno skaliraj rezultat na [0,1]
+Ograniči na [0,1]
+Područje
+Procijeni šum
+Prikaz
+Normalizirano [0,1]
+16 bita [0,65535]
+§25
+8 bita [0,255]
+Maks. zvijezda
+Osjetljivost (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+32-bitni pomični zarez [0,1]
+— Odaberi predložak —
+Vrati zvijezde pomoću Screen
+Automatsko rastezanje (MTF)
+Izjednači pedestal pozadine
+Maska svjetline (nova slika)
+SHO paleta iz Ha, OIII, SII
+HOO paleta iz Ha, OIII
+Umiješaj Hα u crveni kanal
+Sintetiziraj zelenu iz crvene i plave
+Darkovi
+Flatovi
+Biasi
+FITS · 32-bitni pomični zarez (bez gubitaka, preporučeno)
+FITS · 16-bitni cijeli broj
+XISF · 32-bitni pomični zarez
+TIFF · 16 bita
+TIFF · 32-bitni pomični zarez
+PNG · 16 bita
+§27
+PNG · 8 bita
+JPEG · 8 bita (web)
+Vlastiti ako je treniran – inače tvornički
+Tvornički model (unaprijed treniran)
+Jačina – fine strukture
+Jačina – grube strukture
+Granica fino/grubo (px)
+Zaštiti detalje objekata
+Zaštiti svijetle strukture (zvijezde, jezgre)
+Izračunaj sliku zvijezda pomoću
+Automatski (rastegnuta → Unscreen)
+Oduzimanje (linearno)
+Unscreen (za Screen rekombinaciju)
+Temeljitije ukloni velike zvijezde (2. prolaz)
+Popuni tamne ostatke sjajnih zvijezda
+Dopuni šum u uklonjenim područjima
+Izoštri zvijezde
+Izoštri nezvjezdane strukture
+Automatski izmjeri PSF
+Poluširina PSF-a (px)
+Samo svjetlina (brže, neutralno po boji)
+Mreža
+NoiseX – šum
+StarX – zvijezde
+BlurX – oštrina
+§28
+Slika (ulaz / slika A)
+Cilj (bez zvijezda / slika B)
+Koraci treniranja
+Isječaka po koraku
+Veličina isječka
+Stopa učenja
+Početne težine
+Aktivni model (fino podešavanje)
+Memorija povijesti
+FITS ključne riječi
+Otvaranje (morfološko)
+Zatvaranje (morfološko)

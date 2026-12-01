@@ -1,0 +1,741 @@
+§0
+Lebegőpontos adatok a 0…65535 tartományban → elosztva 65535-tel
+ROWORDER=BOTTOM-UP → függőlegesen tükrözve
+Magasság
+A mintánkénti bitszám nem támogatott
+Csatorna integrálása
+Integrált kép
+Jelenet
+Kész
+Identitás
+Teljes kép
+Telítettség
+Minták
+Modell
+Invertálás
+Simítás
+Megnyitás
+Bezárás
+Medián
+Csillag észlelve
+Maszk kész
+Inpainting
+90° az óramutató járásával megegyezően
+90° az óramutató járásával ellentétesen
+Vízszintes tükrözés
+Függőleges tükrözés
+§1
+0 = méretarány megtartása
+Nincs
+Kép
+Csillagok
+Zaj
+Integrált képek száma
+Kötegelt előfeldolgozás
+Zaj σ
+Észlelt csillagok
+Excentricitás
+Képlépték
+Méret
+Érték
+Asztro-munkapad
+Nyelv
+Előnézet
+Maszk eltávolítva (a képméret megváltozott)
+Előzmények helyreállítása
+Kérem, várjon – egy folyamat még fut
+Nincs aktív kép – előbb nyisson meg egy képet
+Számítás …
+Mégse
+OK
+Fájl
+Megnyitás …
+§2
+Tesztkép létrehozása
+Bemutató felvételi munkamenet (stackelés)
+Mentés másként …
+Folyamatikonok exportálása
+Folyamatikonok importálása …
+Kép bezárása
+Összes bezárása
+Szerkesztés
+Visszavonás
+Újra
+Kettőzés
+Átnevezés …
+Előnézet új képként
+Előnézeti téglalap eltávolítása
+Beállítások …
+Auto-STF (összekapcsolt)
+Auto-STF (csatornánként)
+STF kikapcsolása
+STF végleges alkalmazása
+Ablakhoz igazítás
+Nagyítás 1:1
+Átalakítás szürkeárnyalatossá
+Átalakítás RGB-re
+Forgatás 180°-kal
+Statisztika
+§3
+Maszk
+Maszk kiválasztása …
+Maszk eltávolítása
+Maszk invertálása
+Maszk megjelenítése
+Csillagmaszk létrehozása
+Tartománymaszk létrehozása
+Fénysűrűségmaszk az aktív képből
+Folyamatok
+Folyamatkezelő
+MI
+NoiseX – zaj eltávolítása
+BlurX – élesítés (dekonvolúció)
+StarX – csillagok eltávolítása
+MI-labor – tanítás saját képekkel
+A gyári modellek tanítóadatai
+Ablak
+Elrendezés egymás mellett
+Lépcsőzetes elrendezés
+Összes ablak ikonná kicsinyítése
+Összes ablak visszaállítása
+Aktív ablak teljes méretre
+Megnyitott képek …
+Eszközök
+Blink
+§4
+Szkriptszerkesztő
+Process Container az előzményekből
+Munkafolyamat-útmutató
+Súgó
+Első lépések
+Billentyűparancsok
+A Sidera névjegye
+Menü
+Legutóbb használt
+Nem található folyamat.
+Ablak visszaállítása
+Ablakméret visszaállítása
+Új azonosító
+Használat maszkként
+„{0}” módosult. A nem mentett változtatások elvesznek.
+Másolat:
+Igazítás (0)
+Nagyítás 1:1 (1)
+Kicsinyítés (−)
+Nagyítás (+)
+Auto-STF összekapcsolt (Ctrl+A)
+Auto-STF csatornánként (Ctrl+⇧+A)
+STF ki (Ctrl+F12)
+Mozgatás és nagyítás
+Előnézeti téglalap rajzolása
+§5
+Koppintson a pixelértékekért
+Maszk megjelenítése (Ctrl+K)
+Visszavonás (Ctrl+Z)
+Újra (Ctrl+Y)
+Ablakok egymás mellett
+Ablakok lépcsőzetesen
+Rajzoljon egy téglalapot a képre az előnézet meghatározásához
+Nincs megnyitott kép.
+Mentés folyamatikonként
+Szükség esetén újraszámolódik
+Ismeretlen folyamat az ikonban
+A tároló üres
+Koppintson az átnevezéshez
+Név
+Alkalmazás az aktív képre
+Alkalmazás
+Törlés
+Nincs aktív kép
+Az előzmények nem tartalmaznak megismételhető lépéseket
+Fel
+Le
+Lépés megnyitása
+Eltávolítás
+Üres.
+Csatornák
+§6
+Hisztogram
+Hisztogram (logaritmikus)
+Statisztika számítása
+FITS-fejléc szerkesztése
+KULCS
+Kulcs
+Megjegyzés
+Hozzáadás
+Teljes méret
+Ikonná kicsinyítés
+Ablakmenü
+Átméretezés
+koppintson a megnyitáshoz
+Ikon
+Megnyitott képek
+Nincsenek megnyitott képek.
+Leírás
+Leírás be/ki
+Párbeszédablak méretének váltása
+Jelenlegi beállítások mentése folyamatikonként (újrafelhasználható, húzással alkalmazható)
+=
+Alapértékek
+Visszaállítás
+Valós idejű előnézet (kicsinyítve) a képablakban
+Valós idő
+§7
+Alkalmazás az előnézeti téglalapra (vagy a látható részre) a kép módosítása nélkül
+Végrehajtás
+Előnézet aktív
+Elvetés
+Az aktív kép fénysűrűség-mediánjának átvétele
+Összes
+Mint az aktív
+Az aktív kép méretével egyező összes kép
+Az aktív képre lesz alkalmazva
+Másolás
+Vágólapra másolva
+A másolás nem lehetséges
+Hisztogram csúszkákkal
+Középtónusok
+Átvétel az STF-ből
+Auto
+Automatikus nyújtás (STF-algoritmus)
+Csatorna visszaállítása
+Ennél a képnél nincs aktív STF
+STF-paraméterek átvéve – az „Alkalmazás” véglegessé teszi a nyújtást
+Auto (összekapcsolt)
+Auto (külön)
+Erősebb Auto-STF (célháttér 0,35)
+Ki
+Az „Alkalmazás” véglegesen átviszi az STF-et a pixelekre (nemlineáris nyújtás).
+§8
+Nincs aktív kép.
+Az STF ki van kapcsolva – adjon meg értékeket, vagy válassza az Auto lehetőséget.
+Görbeszerkesztő
+Pont törlése
+Görbe visszaállítása
+S-görbe
+Klasszikus kontrasztgörbe
+Koppintás pontot ad hozzá, húzás mozgatja, dupla koppintás törli.
+Átviteli függvény
+x tengely 0 … 0,2 (árnyékok)
+Minták létrehozása
+Összes törlése
+Nincsenek minták (alkalmazáskor automatikusan jönnek létre)
+3 %-os szegély
+Előnézetből
+Húzás a képen: keret mozgatása, átméretezés a sarkoknál/éleknél, kívül új rajzolás.
+Csillagok egyenkénti mérése koppintással
+Jelölések eltávolítása
+Ezen a helyen nem található csillag
+A PSF-illesztés sikertelen
+Cserélje a „STERNE” nevet a csillagképe nevére
+Azonos méretű, „Ha” nevű képet igényel
+Sablon
+Képek és koordináták
+Statisztika (kép)
+§9
+Függvények és operátorok
+Képek (koppintás beszúrja):
+Bemutató adatok létrehozása
+Szintetikus OSC-munkamenet: 10 light, 6 dark, 6 flat, 8 bias
+Megnyitott képek hozzárendelése
+Hozzárendeli a megnyitott képeket az IMAGETYP alapján
+Összes ürítése
++ Fájlok
+Fájlok betöltése
+Nem található megnyitott kép IMAGETYP-pal
+Bemutató munkamenet létrehozása
+8 bites kép: asztrofotós feldolgozáshoz jobb a 16/32 bites FITS, XISF vagy TIFF
+Fájlok megnyitása
+Mentés megszakítva
+Várjon egy kicsit, és próbálja újra
+Ez a formátum itt nem menthető
+JPEG-minőség
+Mentés másként
+Formátum
+Fájlnév
+STF-nyújtás beszámítása (az STF ki van kapcsolva)
+Mentés
+A maszknak a képpel azonos méretűnek kell lennie
+Egy kép nem lehet a saját maszkja
+Nincs megnyitva megfelelő (azonos méretű) maszkkép – hozzon létre egyet pl. StarMask vagy RangeSelection segítségével
+§10
+Maszk ehhez:
+Maszkkép
+Maszk megjelenítése (piros = védett)
+Maszk beállítása
+Szkript
+Példaszkriptek
+Példák …
+API-referencia (S objektum, minden hívás await-tel)
+▶ Végrehajtás
+■ Leállítás
+Mentés .txt-ként
+A Blinkhez legalább két azonos méretű megnyitott kép szükséges
+Lejátszás
+Időköz
+Előző
+Következő
+Blink bezárása
+Kezdjük
+–  a címsorban
+Normált 0…1
+16 bit 0…65535
+8 bit 0…255
+Beállítások
+Új képek automatikus megjelenítése Auto-STF-fel
+Pixelérték-kijelzés
+§11
+Előzménymemória MB-ban (0 = automatikus)
+Tesztkép létrehozása
+Szintetikus tesztkép (lineáris, gradienssel és színeltolódással)
+Összes kép bezárása
+Minden megnyitott kép bezárul. A nem mentett változtatások elvesznek.
+Új azonosító (PixelMath-hoz)
+Kivágás innen:
+Az STF ki van kapcsolva – előbb válassza az Auto-STF-et
+Nincs beállított maszk
+Fénysűrűségmaszk ebből:
+Fénysűrűségmaszk létrehozva – alkalmazza a Maszk → Maszk kiválasztása menüponttal
+Az MI gyári modellek tanítóadatai
+A művelet nem érhető el:
+Nincs gyári modell ehhez:
+Saját modell
+lépés az MI-laborban
+Validációs hiba
+Gyári modell – valódi asztrofotókon előtanítva
+lépés
+Csempe
+Hiba – kevés a memória?
+Frekvenciák keverése
+Csillagterületek ellenőrzése
+PSF mérése
+Csatorna
+§12
+Csillagmaszk
+Egy zajos kép (Neighbor2Neighbor)
+Két kép független zajjal (Noise2Noise)
+Kis zajú kép + szimulált zaj
+Kép + csillag nélküli változat (pár)
+Csillag nélküli kép + szimulált csillagok
+Saját lineáris felvétel (önfelügyelt)
+Tanítóadatok
+Gyári modell
+Lépés
+Veszteség
+Hiba – talán kevés a memória
+MI-labor –
+Az architektúra nem illik ehhez:
+Adatok
+Forrás / köszönetnyilvánítás
+Elérhető innen:
+Hálózatok
+A tanítási veszteség alakulása
+Ebben a munkamenetben még nem volt tanítás.
+az importált modell most aktív
+Modell exportálása
+Az aktív modell mentése JSON-fájlként
+Importálás …
+Sidera-modellfájl (.json) betöltése és aktiválása
+§13
+Saját modell törlése és visszatérés az előtanított gyári modellhez
+A gyári modell már aktív
+Gyári modell visszaállítása
+Gyári modell aktív
+Milyen valódi felvételekkel tanították a gyári modelleket
+Tanítás folyamatban …
+mozgóátlag
+aktív
+nincs elérhető modell
+A veszteséggörbe tanítás közben jelenik meg
+Útmutató
+Nincs megnyitott kép
+Nyisson meg egy FITS, XISF, TIFF, PNG vagy JPEG fájlt – vagy hozzon létre egy szintetikus tesztképet vagy egy teljes bemutató felvételi munkamenetet stackeléshez.
+Kép megnyitása
+Bemutató munkamenet stackelése
+Előzmények
+Ikonok
+Infó
+Konzol
+Tárolóként
+Tároló az előzményekből
+Exportálás
+Importálás
+Ürítés
+Menü megnyitása
+§14
+Főmenü
+Megnyitás (Ctrl+O)
+Mentés másként (Ctrl+S)
+Folyamat keresése …
+Folyamat keresése
+Képterület
+Nézet
+Munkaterület képablakokkal
+Oldalsáv
+Az összes lépés mentése a jelenlegi állapotig újrafelhasználható Process Containerként
+Panelek
+Ikon
+Kiinduló állapot
+Létrehozta:
+Előfeldolgozás
+Háttér
+Szín és csatornák
+Intenzitás és nyújtás
+Zajcsökkentés
+Élesítés és konvolúció
+Csillagok és maszkok
+Geometria
+Elemzés
+MI (saját hálózatok)
+Bikubikus
+§15
+Bilineáris
+Legközelebbi szomszéd
+Fénysűrűség
+RGB-csatornák külön
+Csak krominancia
+Csatornák összekapcsolva
+Árnyékvágás (MADN)
+Célháttér
+Interpoláció
+Sima (alaktartó)
+Lineáris
+Nyújtási tényező
+Fekete pont
+Csúcsfények védelme (vágás nélkül)
+Fénysűrűség-súlyok (Rec. 709)
+Nyújtási tényező ln(D+1)
+Helyi intenzitás b
+Szimmetriapont SP
+Árnyékvédelem LP
+Csúcsfényvédelem HP
+Színmód
+RGB/K függetlenül
+Fénysűrűség (színtartó)
+Iterációk
+Árnyékvágási arány
+§16
+Mód
+Csatornák külön
+Kernelsugár
+Kontrasztkorlát
+Erősség
+Hisztogramfelbontás
+Wavelet-rétegek
+Fényességmaszk
+Minden csatorna együtt
+Csatornánként
+Küszöb
+Háttérreferencia
+Automatikus (sötét területek)
+Előnézeti téglalap
+Felső határ
+Munkamód
+Átskálázás szükség esetén
+Levágás
+Fehérreferencia
+Csillagok (automatikus)
+Automatikus
+Csillagérzékenység (σ)
+Eltávolítandó szín
+Zöld
+Vörös
+§17
+Kék
+Védelmi módszer
+Fényesség megőrzése
+Referenciakép
+Alsó határ
+Színtér
+1. csatorna
+2. csatorna
+3. csatorna
+1. csatorna (R / L / H)
+2. csatorna (G / a / c / S)
+3. csatorna (B / b / h / V / I)
+Az új kép neve
+Fénysűrűségkép
+Fényesség (középtónusok)
+Telítettség (középtónusok, < 0.5 = több)
+Krominancia-zajcsökkentés
+Zajcsökkentési lépték (rétegek)
+Paletta
+Saját súlyok
+O/S illesztése Hα-hoz LinearFit-tel
+Sötét háttér védelme
+Védelem fényességig
+Minták soronként
+Mintasugár (px)
+§18
+Polinom foka
+Tűrés (σ)
+Korrekció
+Kivonás (fényszennyezés)
+Osztás (vignettálás)
+Nincs (csak modell)
+Háttérmodell új képként
+Minták soronként (automatikus)
+Simítás
+Alkalmazás erre:
+Maradék megtartása
+Réteg aktív
+Bias (élesítés > 0)
+Küszöb (σ)
+Simaság (α₀/α₁)
+Világos struktúrák védelme
+Algoritmus
+Mérés csillagokon
+Gauss kézi
+PSF FWHM (px)
+Zajregularizáció
+Deringing
+Deringing erőssége
+Sugár σ (px)
+Deringing sötét
+§19
+Deringing világos
+Szűrő
+Gauss
+Doboz
+Saját kernel
+σ (px)
+Méret (px)
+Kernel (sorok sortöréssel vagy ;-vel elválasztva)
+Kernel normálása
+Kör
+Négyzet
+Rombusz
+Lépték (wavelet-réteg)
+Kis csillagok növekedése
+Nagy csillagok növekedése
+Bináris
+Első réteg figyelmen kívül hagyása (zaj)
+Maszk árnyékai
+Maszk középtónusai
+Maszk csúcsfényei
+Lágyság
+Simítás (σ)
+L* világosság használata
+Operátor
+Erózió (minimum)
+§20
+Dilatáció (maximum)
+Középpont
+Kiválasztás
+Strukturáló elem
+Méret (px, páratlan)
+Kiválasztási pont
+Észlelési küszöb (σ)
+Legnagyobb csillagsugár (px)
+Sugártényező
+További szegély (px)
+Lágy él (σ)
+Zaj pótlása a kitöltött területeken
+Csillagkép „Unscreen” módszerrel (Screen-rekombinációhoz)
+Csillag nélküli kép létrehozása
+Csak csillagokat tartalmazó kép létrehozása
+Bal (px)
+Felső (px)
+Szélesség (px)
+Magasság (px)
+Forgatási szög (°)
+Szög (°)
+Vászon bővítése
+Kitöltési érték
+Művelet
+Százalék
+§21
+Célméret
+Méretezés (%)
+Módszer
+Területi átlagolás
+Tényező
+Irány
+Kicsinyítés (binning)
+Nagyítás
+Átlag
+Maximum
+Light képkockák
+Master bias
+Master dark
+Master flat
+A dark tartalmazza a biast
+Dark skálázása
+Expozíciós idő szerint
+Optimalizálás (zajminimum)
+Kimeneti talapzat
+CFA-flat normálása színcsatornánként
+Névkiegészítés
+Forró pixelek automatikusan
+Forró: küszöb (σ)
+Hideg pixelek automatikusan
+Hideg: küszöb (σ)
+§22
+CFA-kép (Bayer)
+Igen
+Nem
+Master dark a hibatérképhez
+Dark-küszöb (σ)
+Bayer-minta
+Automatikus (fejléc)
+SuperPixel (fél méret)
+Képek
+PSF-modell
+Súlyképlet
+Elfogadási feltétel
+Regisztrálandó képek
+Transzformáció
+Csak eltolás
+Hasonlóság (forgatás + méretezés)
+Affin
+Tűrés (px)
+Kombinálás
+Minimum
+Normalizálás
+Additív
+Multiplikatív
+Additív + skálázás
+Súlyok
+§23
+Zajértékelés
+Expozíciós idő
+Képkockasúlyok
+Kiszűrés
+Automatikus (darabszám szerint)
+Min/Max
+Percentilis
+Sigma clipping
+Alsó sigma
+Felső sigma
+Min/Max: legalacsonyabbak elvetése
+Min/Max: legmagasabbak elvetése
+Alsó percentilis
+Felső percentilis
+Alsó tartomány kiszűrése (üres szélek)
+Kiszűrési térképek létrehozása
+Ezenfelül két félstack (az MI-laborhoz: Noise2Noise)
+Az eredmény neve
+Színes kamera (CFA)
+Nem (monokróm)
+Debayer-módszer
+Cosmetic Correction
+Optimalizálás
+Regisztráció
+Eltolás
+§24
+Hasonlóság
+Sigma
+Súlyozás
+Minőség (SNR × FWHM)
+Max. FWHM (0 = ki)
+Max. excentricitás (0 = ki)
+Master képkockák kiadása képként
+Kiszűrési térképek kiadása
+RGB/K-kifejezés
+Külön kifejezések R, G, B számára
+Szimbólumok (pl. k = 0.5, t)
+Cél
+Célkép cseréje
+Új kép létrehozása
+Mint a célkép
+Szürkeárnyalatos
+Szélesség (célkép nélkül)
+Magasság (célkép nélkül)
+Az eredmény átskálázása [0,1]-re
+Korlátozás [0,1]-re
+Terület
+Zaj becslése
+Megjelenítés
+Normált [0,1]
+16 bit [0,65535]
+§25
+8 bit [0,255]
+Max. csillag
+Érzékenység (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+32 bites lebegőpontos [0,1]
+— Sablon kiválasztása —
+Csillagok visszakeverése Screen módszerrel
+Automatikus nyújtás (MTF)
+Háttértalapzat kiegyenlítése
+Fénysűrűségmaszk (új kép)
+SHO-paletta Ha, OIII, SII-ből
+HOO-paletta Ha, OIII-ból
+Hα bekeverése a vörös csatornába
+Zöld szintetizálása vörösből és kékből
+Darkok
+Flatek
+Biasok
+FITS · 32 bites lebegőpontos (veszteségmentes, ajánlott)
+FITS · 16 bites egész
+XISF · 32 bites lebegőpontos
+TIFF · 16 bit
+TIFF · 32 bites lebegőpontos
+PNG · 16 bit
+§27
+PNG · 8 bit
+JPEG · 8 bit (web)
+Saját, ha tanítva van – különben gyári
+Gyári modell (előtanított)
+Erősség – finom struktúrák
+Erősség – durva struktúrák
+Finom/durva határ (px)
+Az objektumok részleteinek védelme
+Világos struktúrák (csillagok, magok) védelme
+Csillagkép számítása ezzel:
+Automatikus (nyújtott → Unscreen)
+Kivonás (lineáris)
+Unscreen (Screen-rekombinációhoz)
+Nagy csillagok alaposabb eltávolítása (2. menet)
+Fényes csillagok sötét maradványainak kitöltése
+Zaj pótlása az eltávolított területeken
+Csillagok élesítése
+Nem csillagszerű struktúrák élesítése
+PSF automatikus mérése
+PSF félértékszélesség (px)
+Csak fénysűrűség (gyorsabb, színsemleges)
+Hálózat
+NoiseX – zaj
+StarX – csillagok
+BlurX – élesség
+§28
+Kép (bemenet / A kép)
+Cél (csillag nélkül / B kép)
+Tanítási lépések
+Kivágások lépésenként
+Kivágás mérete
+Tanulási ráta
+Kezdősúlyok
+Aktív modell (finomhangolás)
+Előzménymemória
+FITS-kulcsszavak
+Nyitás (morfológiai)
+Zárás (morfológiai)

@@ -1,0 +1,741 @@
+§0
+Data s plovoucí čárkou v rozsahu 0…65535 → vydělena 65535
+ROWORDER=BOTTOM-UP → svisle převráceno
+Výška
+Počet bitů na vzorek není podporován
+Integrace kanálu
+Integrovaný snímek
+Scéna
+Hotovo
+Identita
+Celý snímek
+Sytost
+Vzorky
+Model
+Invertovat
+Vyhladit
+Otevřít
+Zavřít
+Medián
+Nalezeno hvězd
+Maska hotova
+Inpainting
+90° po směru hodinových ručiček
+90° proti směru hodinových ručiček
+Zrcadlit vodorovně
+Zrcadlit svisle
+§1
+0 = zachovat poměr stran
+Žádné
+Snímek
+Hvězdy
+Šum
+Počet integrovaných snímků
+Dávkové předzpracování
+Šum σ
+Nalezené hvězdy
+Excentricita
+Měřítko snímku
+Velikost
+Hodnota
+Astro pracoviště
+Jazyk
+Náhled
+Maska odebrána (velikost snímku se změnila)
+Obnovuje se historie
+Počkejte prosím – proces stále běží
+Žádný aktivní snímek – nejprve otevřete snímek
+Probíhá výpočet …
+Zrušit
+OK
+Soubor
+Otevřít …
+§2
+Vytvořit testovací snímek
+Ukázková snímací session (stackování)
+Uložit jako …
+Exportovat ikony procesů
+Importovat ikony procesů …
+Zavřít snímek
+Zavřít vše
+Úpravy
+Zpět
+Znovu
+Duplikovat
+Přejmenovat …
+Náhled jako nový snímek
+Odebrat obdélník náhledu
+Nastavení …
+Auto-STF (propojené)
+Auto-STF (kanály zvlášť)
+Vypnout STF
+Použít STF trvale
+Přizpůsobit oknu
+Zvětšení 1:1
+Převést na stupně šedi
+Převést na RGB
+Otočit o 180°
+Statistika
+§3
+Maska
+Vybrat masku …
+Odebrat masku
+Invertovat masku
+Zobrazit masku
+Vytvořit masku hvězd
+Vytvořit masku rozsahu
+Jasová maska z aktivního snímku
+Procesy
+Průzkumník procesů
+AI
+NoiseX – odstranit šum
+BlurX – doostření (dekonvoluce)
+StarX – odstranit hvězdy
+AI laboratoř – trénovat na vlastních snímcích
+Trénovací data továrních modelů
+Okno
+Uspořádat vedle sebe
+Uspořádat kaskádovitě
+Minimalizovat vše na ikony
+Obnovit všechna okna
+Maximalizovat aktivní okno
+Otevřené snímky …
+Nástroje
+Blink
+§4
+Editor skriptů
+Process Container z historie
+Průvodce postupem zpracování
+Nápověda
+První kroky
+Klávesové zkratky
+O aplikaci Sidera
+Nabídka
+Naposledy použité
+Nebyl nalezen žádný proces.
+Obnovit okno
+Obnovit velikost okna
+Nový identifikátor
+Použít jako masku
+„{0}“ byl upraven. Neuložené změny budou ztraceny.
+Duplikát
+Přizpůsobit (0)
+Zvětšení 1:1 (1)
+Oddálit (−)
+Přiblížit (+)
+Auto-STF propojené (Ctrl+A)
+Auto-STF kanály zvlášť (Ctrl+⇧+A)
+STF vyp. (Ctrl+F12)
+Posun a zoom
+Nakreslit obdélník náhledu
+§5
+Klepnutím zobrazit hodnoty pixelů
+Zobrazit masku (Ctrl+K)
+Zpět (Ctrl+Z)
+Znovu (Ctrl+Y)
+Okna vedle sebe
+Okna kaskádovitě
+Nakreslete do snímku obdélník pro definování náhledu
+Není otevřen žádný snímek.
+Uložit jako ikonu procesu
+V případě potřeby se přepočítá
+Neznámý proces v ikoně
+Kontejner je prázdný
+Klepnutím přejmenovat
+Název
+Použít na aktivní snímek
+Použít
+Smazat
+Žádný aktivní snímek
+Historie neobsahuje žádné opakovatelné kroky
+Nahoru
+Dolů
+Otevřít krok
+Odebrat
+Prázdné.
+Kanály
+§6
+Histogram
+Histogram (logaritmický)
+Vypočítat statistiku
+Upravit hlavičku FITS
+KLÍČ
+Klíč
+Komentář
+Přidat
+Maximalizovat
+Minimalizovat na ikonu
+Nabídka okna
+Změnit velikost
+klepnutím otevřít
+Ikona
+Otevřené snímky
+Nejsou otevřeny žádné snímky.
+Popis
+Zobrazit/skrýt popis
+Přepnout velikost dialogu
+Uložit aktuální nastavení jako ikonu procesu (opakovaně použitelné, použitelné přetažením)
+=
+Výchozí hodnoty
+Obnovit výchozí
+Náhled v reálném čase (zmenšený) v okně snímku
+Reálný čas
+§7
+Použít na obdélník náhledu (nebo viditelnou oblast) beze změny snímku
+Spustit
+Náhled aktivní
+Zahodit
+Převzít medián jasu aktivního snímku
+Všechny
+Jako aktivní
+Všechny snímky velikosti aktivního snímku
+Bude použito na aktivní snímek
+Kopírovat
+Zkopírováno do schránky
+Kopírování není možné
+Histogram s posuvníky
+Středy
+Převzít z STF
+Auto
+Automatické roztažení (algoritmus STF)
+Obnovit kanál
+Pro tento snímek není aktivní žádné STF
+Parametry STF převzaty – „Použít“ učiní roztažení trvalým
+Auto (propojené)
+Auto (zvlášť)
+Silnější Auto-STF (cílové pozadí 0,35)
+Vyp.
+„Použít“ trvale přenese STF na pixely (nelineární roztažení).
+§8
+Žádný aktivní snímek.
+STF je vypnuto – zadejte hodnoty nebo zvolte Auto.
+Editor křivek
+Smazat bod
+Obnovit křivku
+S-křivka
+Klasická kontrastní křivka
+Klepnutí přidá bod, tažení jej posune, dvojité klepnutí jej smaže.
+Přenosová funkce
+Osa x 0 … 0,2 (stíny)
+Vytvořit vzorky
+Smazat vše
+Žádné vzorky (vytvoří se automaticky při použití)
+Okraj 3 %
+Z náhledu
+Tažení ve snímku: posun rámečku, změna velikosti za rohy/hrany, mimo něj nové vykreslení.
+Měřit hvězdy jednotlivě klepnutím
+Odebrat značky
+Na tomto místě nebyla nalezena hvězda
+Proložení PSF selhalo
+Nahraďte „STERNE“ názvem svého snímku hvězd
+Vyžaduje snímek s názvem „Ha“ stejné velikosti
+Šablona
+Snímky a souřadnice
+Statistika (snímek)
+§9
+Funkce a operátory
+Snímky (klepnutím vložit):
+Vytvořit ukázková data
+Syntetická session OSC: 10 lightů, 6 darků, 6 flatů, 8 biasů
+Přiřadit otevřené snímky
+Přiřadí otevřené snímky podle IMAGETYP
+Vyprázdnit vše
++ Soubory
+Načítání souborů
+Nebyly nalezeny otevřené snímky s IMAGETYP
+Vytváří se ukázková session
+8bitový snímek: pro astro zpracování raději použijte FITS, XISF nebo TIFF s 16/32 bity
+Otevřít soubory
+Ukládání zrušeno
+Chvíli počkejte a zkuste to znovu
+Tento formát zde nelze uložit
+Kvalita JPEG
+Uložit jako
+Formát
+Název souboru
+Započítat roztažení STF (STF je vypnuto)
+Uložit
+Maska musí mít stejnou velikost jako snímek
+Snímek nemůže být svou vlastní maskou
+Není otevřen vhodný snímek masky (stejné velikosti) – vytvořte jej např. pomocí StarMask nebo RangeSelection
+§10
+Maska pro
+Snímek masky
+Zobrazit masku (červená = chráněno)
+Nastavit masku
+Skript
+Ukázkové skripty
+Ukázky …
+Reference API (objekt S, všechna volání s await)
+▶ Spustit
+■ Zastavit
+Uložit jako .txt
+Blink vyžaduje alespoň dva otevřené snímky stejné velikosti
+Přehrát
+Interval
+Předchozí
+Další
+Zavřít Blink
+Jdeme na to
+–  v záhlaví okna
+Normováno 0…1
+16 bitů 0…65535
+8 bitů 0…255
+Nastavení
+Nové snímky automaticky zobrazovat s Auto-STF
+Zobrazení hodnot pixelů
+§11
+Paměť historie v MB (0 = automaticky)
+Vytváří se testovací snímek
+Syntetický testovací snímek (lineární, s gradientem a barevným nádechem)
+Zavřít všechny snímky
+Všechny otevřené snímky budou zavřeny. Neuložené změny budou ztraceny.
+Nový identifikátor (pro PixelMath)
+Výřez z
+STF je vypnuto – nejprve zvolte Auto-STF
+Není nastavena maska
+Jasová maska z
+Jasová maska vytvořena – použijte ji přes Maska → Vybrat masku
+Trénovací data továrních modelů AI
+Akce není dostupná:
+Žádný tovární model pro
+Vlastní model
+kroků v AI laboratoři
+Chyba validace
+Tovární model – předtrénovaný na skutečných astrofotografiích
+kroků
+Dlaždice
+Chyba – málo paměti?
+Míchání frekvencí
+Kontrola oblastí hvězd
+Měření PSF
+Kanál
+§12
+Maska hvězd
+Jeden zašuměný snímek (Neighbor2Neighbor)
+Dva snímky s nezávislým šumem (Noise2Noise)
+Snímek s nízkým šumem + simulovaný šum
+Snímek + verze bez hvězd (pár)
+Snímek bez hvězd + simulované hvězdy
+Vlastní lineární snímek (samoučení)
+Trénovací data
+Tovární model
+Krok
+Ztráta
+Chyba – možná málo paměti
+AI laboratoř –
+Architektura neodpovídá
+Data
+Zdroj / poděkování
+Dostupné přes
+Sítě
+Průběh trénovací ztráty
+V této relaci zatím neproběhlo žádné trénování.
+importovaný model je nyní aktivní
+Exportovat model
+Uložit aktivní model jako soubor JSON
+Importovat …
+Načíst a aktivovat soubor modelu Sidera (.json)
+§13
+Smazat vlastní model a vrátit se k předtrénovanému továrnímu modelu
+Tovární model je již aktivní
+Obnovit tovární model
+Tovární model aktivní
+Na jakých skutečných snímcích byly tovární modely natrénovány
+Probíhá trénování …
+klouzavý průměr
+aktivní
+žádný model není dostupný
+Křivka ztráty se zobrazí během trénování
+Průvodce
+Není otevřen žádný snímek
+Otevřete FITS, XISF, TIFF, PNG nebo JPEG – nebo vytvořte syntetický testovací snímek či kompletní ukázkovou snímací session ke stackování.
+Otevřít snímek
+Stackovat ukázkovou session
+Historie
+Ikony
+Info
+Konzole
+Jako kontejner
+Kontejner z historie
+Exportovat
+Importovat
+Vyprázdnit
+Otevřít nabídku
+§14
+Hlavní nabídka
+Otevřít (Ctrl+O)
+Uložit jako (Ctrl+S)
+Hledat proces …
+Hledat proces
+Plocha snímku
+Zobrazení
+Pracovní plocha s okny snímků
+Postranní panel
+Uložit všechny kroky do aktuálního stavu jako opakovaně použitelný Process Container
+Panely
+Ikona
+Výchozí stav
+Vytvořeno z
+Předzpracování
+Pozadí
+Barva a kanály
+Intenzita a roztažení
+Redukce šumu
+Doostření a konvoluce
+Hvězdy a masky
+Geometrie
+Analýza
+AI (vlastní sítě)
+Bikubická
+§15
+Bilineární
+Nejbližší soused
+Jas
+Kanály RGB zvlášť
+Pouze chrominance
+Kanály propojené
+Ořez stínů (MADN)
+Cílové pozadí
+Interpolace
+Hladká (zachovává tvar)
+Lineární
+Faktor roztažení
+Černý bod
+Chránit světla (bez ořezu)
+Váhy jasu (Rec. 709)
+Faktor roztažení ln(D+1)
+Lokální intenzita b
+Bod symetrie SP
+Ochrana stínů LP
+Ochrana světel HP
+Barevný režim
+RGB/K nezávisle
+Jas (zachovává barvy)
+Iterace
+Podíl ořezu stínů
+§16
+Režim
+Kanály zvlášť
+Poloměr jádra
+Limit kontrastu
+Síla
+Rozlišení histogramu
+Vlnkové vrstvy
+Maska jasu
+Všechny kanály společně
+Na kanál
+Práh
+Reference pozadí
+Automaticky (tmavé oblasti)
+Obdélník náhledu
+Horní mez
+Pracovní režim
+V případě potřeby přeškálovat
+Oříznout
+Reference bílé
+Hvězdy (automaticky)
+Automaticky
+Citlivost na hvězdy (σ)
+Barva k odstranění
+Zelená
+Červená
+§17
+Modrá
+Metoda ochrany
+Zachovat jas
+Referenční snímek
+Dolní mez
+Barevný prostor
+Kanál 1
+Kanál 2
+Kanál 3
+Kanál 1 (R / L / H)
+Kanál 2 (G / a / c / S)
+Kanál 3 (B / b / h / V / I)
+Název nového snímku
+Jasový snímek
+Jas (středy)
+Sytost (středy, < 0.5 = více)
+Redukce barevného šumu
+Měřítko redukce šumu (vrstvy)
+Paleta
+Vlastní váhy
+Přizpůsobit O/S k Hα pomocí LinearFit
+Chránit tmavé pozadí
+Ochrana do jasu
+Vzorků na řádek
+Poloměr vzorku (px)
+§18
+Stupeň polynomu
+Tolerance (σ)
+Korekce
+Odečtení (světelné znečištění)
+Dělení (vinětace)
+Žádná (pouze model)
+Model pozadí jako nový snímek
+Vzorků na řádek (automaticky)
+Vyhlazení
+Použít na
+Zachovat zbytek
+Vrstva aktivní
+Bias (doostření > 0)
+Práh (σ)
+Hladkost (α₀/α₁)
+Ochrana jasných struktur
+Algoritmus
+Změřit z hvězd
+Gauss ručně
+PSF FWHM (px)
+Regularizace šumu
+Deringing
+Síla deringingu
+Poloměr σ (px)
+Deringing tmavý
+§19
+Deringing světlý
+Filtr
+Gauss
+Box
+Vlastní jádro
+σ (px)
+Velikost (px)
+Jádro (řádky oddělené zalomením nebo ;)
+Normovat jádro
+Kruh
+Čtverec
+Kosočtverec
+Měřítko (vlnková vrstva)
+Růst malých hvězd
+Růst velkých hvězd
+Binární
+Ignorovat první vrstvu (šum)
+Stíny masky
+Středy masky
+Světla masky
+Měkkost
+Vyhlazení (σ)
+Použít světlost L*
+Operátor
+Eroze (minimum)
+§20
+Dilatace (maximum)
+Střední bod
+Výběr
+Strukturní prvek
+Velikost (px, liché)
+Bod výběru
+Práh detekce (σ)
+Maximální poloměr hvězdy (px)
+Faktor poloměru
+Další okraj (px)
+Měkká hrana (σ)
+Doplnit šum ve vyplněných oblastech
+Snímek hvězd pomocí „Unscreen“ (pro rekombinaci Screen)
+Vytvořit snímek bez hvězd
+Vytvořit snímek pouze s hvězdami
+Vlevo (px)
+Nahoře (px)
+Šířka (px)
+Výška (px)
+Úhel otočení (°)
+Úhel (°)
+Rozšířit plátno
+Hodnota výplně
+Operace
+Procento
+§21
+Cílová velikost
+Měřítko (%)
+Metoda
+Plošné průměrování
+Faktor
+Směr
+Zmenšit (binning)
+Zvětšit
+Průměr
+Maximum
+Lighty
+Master bias
+Master dark
+Master flat
+Dark obsahuje bias
+Škálování darku
+Podle expoziční doby
+Optimalizovat (minimum šumu)
+Výstupní podstavec
+Normovat CFA flat po barevných kanálech
+Přípona názvu
+Horké pixely automaticky
+Horké: práh (σ)
+Studené pixely automaticky
+Studené: práh (σ)
+§22
+Snímek CFA (Bayer)
+Ano
+Ne
+Master dark pro mapu vad
+Práh darku (σ)
+Bayerova maska
+Automaticky (hlavička)
+SuperPixel (poloviční velikost)
+Snímky
+Model PSF
+Vzorec vah
+Podmínka přijetí
+Snímky k registraci
+Transformace
+Pouze posun
+Podobnost (otočení + měřítko)
+Afinní
+Tolerance (px)
+Kombinace
+Minimum
+Normalizace
+Aditivní
+Multiplikativní
+Aditivní + škálování
+Váhy
+§23
+Hodnocení šumu
+Expoziční doba
+Váhy snímků
+Odmítání
+Automaticky (podle počtu)
+Min/Max
+Percentil
+Sigma clipping
+Sigma dolní
+Sigma horní
+Min/Max: vyřadit nejnižší
+Min/Max: vyřadit nejvyšší
+Percentil dolní
+Percentil horní
+Vyřazení dolního rozsahu (prázdné okraje)
+Vytvořit mapy odmítnutí
+Navíc dva poloviční stacky (pro AI laboratoř: Noise2Noise)
+Název výsledku
+Barevná kamera (CFA)
+Ne (monochromatická)
+Metoda debayeringu
+Cosmetic Correction
+Optimalizovat
+Registrace
+Posun
+§24
+Podobnost
+Sigma
+Vážení
+Kvalita (SNR × FWHM)
+Max. FWHM (0 = vyp.)
+Max. excentricita (0 = vyp.)
+Vypsat master snímky jako snímky
+Vypsat mapy odmítnutí
+Výraz RGB/K
+Samostatné výrazy pro R, G, B
+Symboly (např. k = 0.5, t)
+Cíl
+Nahradit cílový snímek
+Vytvořit nový snímek
+Jako cílový snímek
+Stupně šedi
+Šířka (bez cílového snímku)
+Výška (bez cílového snímku)
+Přeškálovat výsledek na [0,1]
+Omezit na [0,1]
+Oblast
+Odhadnout šum
+Zobrazení
+Normováno [0,1]
+16 bitů [0,65535]
+§25
+8 bitů [0,255]
+Max. hvězd
+Citlivost (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+32bitová plovoucí čárka [0,1]
+— Vybrat šablonu —
+Vrátit hvězdy pomocí Screen
+Automatické roztažení (MTF)
+Vyrovnat podstavec pozadí
+Jasová maska (nový snímek)
+Paleta SHO z Ha, OIII, SII
+Paleta HOO z Ha, OIII
+Přimíchat Hα do červeného kanálu
+Syntetizovat zelenou z červené a modré
+Darky
+Flaty
+Biasy
+FITS · 32bitová plovoucí čárka (bezztrátové, doporučeno)
+FITS · 16bitové celé číslo
+XISF · 32bitová plovoucí čárka
+TIFF · 16 bitů
+TIFF · 32bitová plovoucí čárka
+PNG · 16 bitů
+§27
+PNG · 8 bitů
+JPEG · 8 bitů (web)
+Vlastní, pokud je natrénován – jinak tovární
+Tovární model (předtrénovaný)
+Síla – jemné struktury
+Síla – hrubé struktury
+Hranice jemné/hrubé (px)
+Chránit detaily objektů
+Chránit jasné struktury (hvězdy, jádra)
+Výpočet snímku hvězd pomocí
+Automaticky (roztažený → Unscreen)
+Odečtení (lineární)
+Unscreen (pro rekombinaci Screen)
+Důkladněji odstranit velké hvězdy (2. průchod)
+Vyplnit tmavé zbytky jasných hvězd
+Doplnit šum v odstraněných oblastech
+Doostřit hvězdy
+Doostřit nehvězdné struktury
+Měřit PSF automaticky
+Pološířka PSF (px)
+Pouze jas (rychlejší, barevně neutrální)
+Síť
+NoiseX – šum
+StarX – hvězdy
+BlurX – ostrost
+§28
+Snímek (vstup / snímek A)
+Cíl (bez hvězd / snímek B)
+Kroky trénování
+Výřezy na krok
+Velikost výřezu
+Rychlost učení
+Počáteční váhy
+Aktivní model (dolaďování)
+Paměť historie
+Klíčová slova FITS
+Otevření (morfologické)
+Uzavření (morfologické)

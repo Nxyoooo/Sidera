@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Sidera Astro-Werkbank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <button class="icon-btn only-mobile" id="btnDrawer" aria-label="Menü öffnen" title="Menü"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.5" ry="4.6" transform="rotate(-24 12 12)" fill="none" stroke="#5cc8d6" stroke-width="1.4"/><path d="M12 4.2l1.5 6.3 6.3 1.5-6.3 1.5-1.5 6.3-1.5-6.3L4.2 12l6.3-1.5z" fill="#f0a641"/></svg>
+      <span class="brand-name">Sidera</span><span class="brand-sub">Astro-Werkbank</span>
+    </div>
+    <nav class="menubar only-desktop" id="menubar" aria-label="Hauptmenü"></nav>
+    <div class="spacer"></div>
+    <button class="btn ghost sm" id="qGuide" title="Workflow-Leitfaden">Leitfaden</button>
+    <button class="icon-btn" id="qLang" aria-label="Sprache" title="Sprache"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 3.3 4.8 3.3 7.5s-1.1 5.2-3.3 7.5c-2.2-2.3-3.3-4.8-3.3-7.5s1.1-5.2 3.3-7.5z"/></svg></button>
+    <button class="icon-btn" id="qOpen" aria-label="Öffnen" title="Öffnen (Strg+O)"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.5 6.5V16h15V8.5H9.5L8 6.5z"/><path d="M2.5 6.5V4h5l1.5 2"/></svg></button>
+    <button class="icon-btn" id="qSave" aria-label="Speichern unter" title="Speichern unter (Strg+S)"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h10l3 3v11H4z"/><path d="M7 3v5h6V3M7 17v-5h7v5"/></svg></button>
+  </header>
+  <div class="main">
+    <aside class="explorer" id="explorer" aria-label="Prozess-Explorer">
+      <div class="panel-head"><h2>Prozesse</h2></div>
+      <div class="search"><input id="procSearch" class="inp" type="search" placeholder="Prozess suchen …" aria-label="Prozess suchen" autocomplete="off"></div>
+      <div class="explorer-list" id="explorerList"></div>
+    </aside>
+    <section class="stage" aria-label="Bildfläche">
+      <div class="viewbar" id="viewbar" role="toolbar" aria-label="Ansicht"></div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="ws" id="ws" aria-label="Arbeitsfläche mit Bildfenstern"></div>
+        <div class="empty" id="empty" hidden>
+          <h2>Kein Bild geöffnet</h2>
+          <p>FITS, XISF, TIFF, PNG oder JPEG öffnen – oder Dateien per Drag &amp; Drop hierher ziehen.</p>
+          <div class="row gap wrap" style="justify-content:center">
+            <button class="btn primary" id="emptyOpen">Bild öffnen</button>
+          </div>
+        </div>
+        <div class="blink-bar" id="blinkBar" hidden></div>
+        <div class="busy" id="busy" hidden>
+          <div class="busy-card" role="status">
+            <div class="busy-title" id="busyTitle"></div>
+            <div class="busy-msg" id="busyMsg"></div>
+            <div class="bar"><div id="busyBar"></div></div>
+            <div class="busy-foot"><span class="busy-eta" id="busyEta"></span><button class="btn ghost sm" id="busyCancel">Abbrechen</button></div>
+            <button class="btn sm busy-chess" id="busyChess" hidden><span class="chess-ico" aria-hidden="true">♞</span> Schachrätsel lösen, während du wartest</button>
+          </div>
+        </div>
+      </div>
+      <div class="statusbar"><div class="readout" id="readout"></div><div class="zoominfo" id="zoomInfo"></div></div>
+    </section>
+    <aside class="side" id="side" aria-label="Seitenleiste">
+      <div class="side-tabs" role="tablist">
+        <button class="side-tab" data-tab="history" role="tab">Verlauf</button>
+        <button class="side-tab" data-tab="icons" role="tab">Icons</button>
+        <button class="side-tab" data-tab="info" role="tab">Info</button>
+        <button class="side-tab" data-tab="console" role="tab">Konsole</button>
+      </div>
+      <div class="side-pane" data-pane="history">
+        <div class="pane-tools">
+          <button class="btn ghost xs" id="histUndo">Rückgängig</button>
+          <button class="btn ghost xs" id="histRedo">Wiederholen</button>
+          <button class="btn ghost xs" id="histContainer" title="Alle Schritte bis zum aktuellen Zustand als wiederverwendbaren Process Container speichern">Als Container</button>
+        </div>
+        <div class="pane-scroll" id="historyList"></div>
+        <div class="pane-foot" id="histMem"></div>
+      </div>
+      <div class="side-pane" data-pane="icons" hidden>
+        <div class="pane-tools">
+          <button class="btn ghost xs" id="iconsFromHist">Container aus Verlauf</button>
+          <button class="btn ghost xs" id="iconsExport">Exportieren</button>
+          <button class="btn ghost xs" id="iconsImport">Importieren</button>
+        </div>
+        <div class="pane-scroll" id="iconList"></div>
+      </div>
+      <div class="side-pane" data-pane="info" hidden><div class="pane-scroll" id="infoBody"></div></div>
+      <div class="side-pane" data-pane="console" hidden>
+        <div class="pane-tools">
+          <button class="btn ghost xs" id="consoleClear">Leeren</button>
+          <button class="btn ghost xs" id="consoleCopy">Kopieren</button>
+        </div>
+        <div class="pane-scroll" id="consoleList"></div>
+      </div>
+    </aside>
+  </div>
+  <nav class="bottomnav" aria-label="Bereiche">
+    <button class="bn-btn" data-open="explorer"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg><span>Prozesse</span></button>
+    <button class="bn-btn" data-open="history"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg><span>Verlauf</span></button>
+    <button class="bn-btn" data-open="icons"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 3l7 12H3z"/></svg><span>Icons</span></button>
+    <button class="bn-btn" data-open="info"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6v.5"/></svg><span>Info</span></button>
+    <button class="bn-btn" data-open="console"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M5.5 8l3 2.5-3 2.5M10 13h4"/></svg><span>Konsole</span></button>
+  </nav>
+  <div class="drawer-back" id="drawerBack" hidden></div>
+  <div id="dialogLayer"></div>
+  <div id="modalLayer"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <input type="file" id="fileInput" multiple hidden>
+  <input type="file" id="iconInput" hidden accept=".json,application/json">
+</div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

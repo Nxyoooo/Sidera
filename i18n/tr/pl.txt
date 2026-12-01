@@ -1,0 +1,741 @@
+§0
+Dane zmiennoprzecinkowe w zakresie 0…65535 → podzielone przez 65535
+ROWORDER=BOTTOM-UP → odbite w pionie
+Wysokość
+Nieobsługiwana liczba bitów na próbkę
+Integracja kanału
+Obraz zintegrowany
+Scena
+Gotowe
+Tożsamość
+Cały obraz
+Nasycenie
+Próbki
+Model
+Odwróć
+Wygładź
+Otwórz
+Zamknij
+Mediana
+Wykryte gwiazdy
+Maska gotowa
+Inpainting
+90° zgodnie z ruchem wskazówek zegara
+90° przeciwnie do ruchu wskazówek zegara
+Odbij w poziomie
+Odbij w pionie
+§1
+0 = zachowaj proporcje
+Brak
+Obraz
+Gwiazdy
+Szum
+Liczba zintegrowanych obrazów
+Wsadowa obróbka wstępna
+Szum σ
+Wykryte gwiazdy
+Mimośród
+Skala obrazu
+Rozmiar
+Wartość
+Warsztat astro
+Język
+Podgląd
+Maska usunięta (zmienił się rozmiar obrazu)
+Odtwarzanie historii
+Proszę czekać – proces wciąż trwa
+Brak aktywnego obrazu – najpierw otwórz obraz
+Obliczanie …
+Anuluj
+OK
+Plik
+Otwórz …
+§2
+Utwórz obraz testowy
+Demonstracyjna sesja zdjęciowa (stackowanie)
+Zapisz jako …
+Eksportuj ikony procesów
+Importuj ikony procesów …
+Zamknij obraz
+Zamknij wszystko
+Edycja
+Cofnij
+Ponów
+Duplikuj
+Zmień nazwę …
+Podgląd jako nowy obraz
+Usuń prostokąt podglądu
+Ustawienia …
+Auto-STF (połączone)
+Auto-STF (kanały osobno)
+Wyłącz STF
+Zastosuj STF na stałe
+Dopasuj do okna
+Powiększenie 1:1
+Konwertuj do skali szarości
+Konwertuj do RGB
+Obróć o 180°
+Statystyki
+§3
+Maska
+Wybierz maskę …
+Usuń maskę
+Odwróć maskę
+Pokaż maskę
+Utwórz maskę gwiazd
+Utwórz maskę zakresu
+Maska luminancji z aktywnego obrazu
+Procesy
+Eksplorator procesów
+AI
+NoiseX – usuń szum
+BlurX – wyostrzanie (dekonwolucja)
+StarX – usuń gwiazdy
+Laboratorium AI – trenuj na własnych obrazach
+Dane treningowe modeli fabrycznych
+Okno
+Ułóż obok siebie
+Ułóż kaskadowo
+Zminimalizuj wszystko do ikon
+Przywróć wszystkie okna
+Maksymalizuj aktywne okno
+Otwarte obrazy …
+Narzędzia
+Blink
+§4
+Edytor skryptów
+Process Container z historii
+Przewodnik po procesie obróbki
+Pomoc
+Pierwsze kroki
+Skróty klawiszowe
+O programie Sidera
+Menu
+Ostatnio używane
+Nie znaleziono procesu.
+Przywróć okno
+Przywróć rozmiar okna
+Nowy identyfikator
+Użyj jako maski
+„{0}” został zmieniony. Niezapisane zmiany zostaną utracone.
+Duplikat
+Dopasuj (0)
+Powiększenie 1:1 (1)
+Pomniejsz (−)
+Powiększ (+)
+Auto-STF połączone (Ctrl+A)
+Auto-STF kanały osobno (Ctrl+⇧+A)
+STF wył. (Ctrl+F12)
+Przesuwanie i powiększanie
+Narysuj prostokąt podglądu
+§5
+Dotknij, aby zobaczyć wartości pikseli
+Pokaż maskę (Ctrl+K)
+Cofnij (Ctrl+Z)
+Ponów (Ctrl+Y)
+Okna obok siebie
+Okna kaskadowo
+Narysuj prostokąt na obrazie, aby zdefiniować podgląd
+Brak otwartego obrazu.
+Zapisz jako ikonę procesu
+Przeliczane w razie potrzeby
+Nieznany proces w ikonie
+Kontener jest pusty
+Dotknij, aby zmienić nazwę
+Nazwa
+Zastosuj do aktywnego obrazu
+Zastosuj
+Usuń
+Brak aktywnego obrazu
+Historia nie zawiera powtarzalnych kroków
+W górę
+W dół
+Otwórz krok
+Usuń
+Pusto.
+Kanały
+§6
+Histogram
+Histogram (logarytmiczny)
+Oblicz statystyki
+Edytuj nagłówek FITS
+KLUCZ
+Klucz
+Komentarz
+Dodaj
+Maksymalizuj
+Zminimalizuj do ikony
+Menu okna
+Zmień rozmiar
+dotknij, aby otworzyć
+Ikona
+Otwarte obrazy
+Brak otwartych obrazów.
+Opis
+Pokaż/ukryj opis
+Przełącz rozmiar okna dialogowego
+Zapisz bieżące ustawienia jako ikonę procesu (do ponownego użycia, przez przeciągnij i upuść)
+=
+Wartości domyślne
+Resetuj
+Podgląd na żywo (pomniejszony) w oknie obrazu
+Na żywo
+§7
+Zastosuj do prostokąta podglądu (lub widocznego obszaru) bez zmiany obrazu
+Wykonaj
+Podgląd aktywny
+Odrzuć
+Przejmij medianę luminancji aktywnego obrazu
+Wszystkie
+Jak aktywny
+Wszystkie obrazy o rozmiarze aktywnego obrazu
+Zostanie zastosowane do aktywnego obrazu
+Kopiuj
+Skopiowano do schowka
+Nie można skopiować
+Histogram z suwakami
+Tony średnie
+Przejmij z STF
+Auto
+Automatyczne rozciąganie (algorytm STF)
+Resetuj kanał
+Dla tego obrazu nie jest aktywne STF
+Przejęto parametry STF – „Zastosuj” utrwala rozciągnięcie
+Auto (połączone)
+Auto (osobno)
+Silniejsze Auto-STF (docelowe tło 0,35)
+Wył.
+„Zastosuj” przenosi STF na stałe na piksele (rozciągnięcie nieliniowe).
+§8
+Brak aktywnego obrazu.
+STF jest wyłączone – wpisz wartości lub wybierz Auto.
+Edytor krzywych
+Usuń punkt
+Resetuj krzywą
+Krzywa S
+Klasyczna krzywa kontrastu
+Dotknięcie dodaje punkt, przeciąganie go przesuwa, podwójne dotknięcie usuwa.
+Funkcja przenoszenia
+Oś x 0 … 0,2 (cienie)
+Generuj próbki
+Usuń wszystkie
+Brak próbek (zostaną wygenerowane automatycznie przy zastosowaniu)
+Margines 3 %
+Z podglądu
+Przeciąganie w obrazie: przesuwanie ramki, zmiana rozmiaru przy narożnikach/krawędziach, nowe rysowanie poza nią.
+Mierz gwiazdy pojedynczo, dotykając ich
+Usuń znaczniki
+W tym miejscu nie znaleziono gwiazdy
+Dopasowanie PSF nie powiodło się
+Zastąp „STERNE” nazwą swojego obrazu gwiazd
+Wymaga obrazu o nazwie „Ha” o tym samym rozmiarze
+Szablon
+Obrazy i współrzędne
+Statystyki (obraz)
+§9
+Funkcje i operatory
+Obrazy (dotknij, aby wstawić):
+Generuj dane demonstracyjne
+Syntetyczna sesja OSC: 10 lightów, 6 darków, 6 flatów, 8 biasów
+Przypisz otwarte obrazy
+Przypisuje otwarte obrazy na podstawie IMAGETYP
+Wyczyść wszystko
++ Pliki
+Wczytywanie plików
+Nie znaleziono otwartych obrazów z IMAGETYP
+Generowanie sesji demonstracyjnej
+Obraz 8-bitowy: do obróbki astro lepiej używać FITS, XISF lub TIFF 16/32-bitowych
+Otwórz pliki
+Zapisywanie anulowane
+Odczekaj chwilę i spróbuj ponownie
+Tego formatu nie można tu zapisać
+Jakość JPEG
+Zapisz jako
+Format
+Nazwa pliku
+Uwzględnij rozciągnięcie STF (STF jest wyłączone)
+Zapisz
+Maska musi mieć ten sam rozmiar co obraz
+Obraz nie może być własną maską
+Brak otwartego pasującego obrazu maski (ten sam rozmiar) – utwórz go np. za pomocą StarMask lub RangeSelection
+§10
+Maska dla
+Obraz maski
+Pokaż maskę (czerwony = chroniony)
+Ustaw maskę
+Skrypt
+Przykładowe skrypty
+Przykłady …
+Dokumentacja API (obiekt S, wszystkie wywołania z await)
+▶ Wykonaj
+■ Zatrzymaj
+Zapisz jako .txt
+Blink wymaga co najmniej dwóch otwartych obrazów o tym samym rozmiarze
+Odtwórz
+Interwał
+Poprzedni
+Następny
+Zamknij Blink
+Zaczynamy
+–  na pasku tytułu
+Znormalizowane 0…1
+16 bitów 0…65535
+8 bitów 0…255
+Ustawienia
+Automatycznie wyświetlaj nowe obrazy z Auto-STF
+Wyświetlanie wartości pikseli
+§11
+Pamięć historii w MB (0 = automatycznie)
+Tworzenie obrazu testowego
+Syntetyczny obraz testowy (liniowy, z gradientem i dominantą barwną)
+Zamknij wszystkie obrazy
+Wszystkie otwarte obrazy zostaną zamknięte. Niezapisane zmiany zostaną utracone.
+Nowy identyfikator (dla PixelMath)
+Wycinek z
+STF jest wyłączone – najpierw wybierz Auto-STF
+Nie ustawiono maski
+Maska luminancji z
+Utworzono maskę luminancji – zastosuj ją przez Maska → Wybierz maskę
+Dane treningowe fabrycznych modeli AI
+Akcja niedostępna:
+Brak modelu fabrycznego dla
+Własny model
+kroków w Laboratorium AI
+Błąd walidacji
+Model fabryczny – wstępnie wytrenowany na prawdziwych astrofotografiach
+kroków
+Kafelek
+Błąd – za mało pamięci?
+Mieszanie częstotliwości
+Sprawdzanie obszarów gwiazd
+Pomiar PSF
+Kanał
+§12
+Maska gwiazd
+Jeden zaszumiony obraz (Neighbor2Neighbor)
+Dwa obrazy z niezależnym szumem (Noise2Noise)
+Obraz o niskim szumie + symulowany szum
+Obraz + wersja bez gwiazd (para)
+Obraz bez gwiazd + symulowane gwiazdy
+Własne ujęcie liniowe (samonadzorowane)
+Dane treningowe
+Model fabryczny
+Krok
+Strata
+Błąd – być może za mało pamięci
+Laboratorium AI –
+Architektura nie pasuje do
+Dane
+Źródło / podziękowania
+Dostępne przez
+Sieci
+Przebieg straty treningowej
+W tej sesji nie było jeszcze treningu.
+zaimportowany model jest teraz aktywny
+Eksportuj model
+Zapisz aktywny model jako plik JSON
+Importuj …
+Wczytaj i aktywuj plik modelu Sidera (.json)
+§13
+Usuń własny model i wróć do wstępnie wytrenowanego modelu fabrycznego
+Model fabryczny jest już aktywny
+Przywróć model fabryczny
+Model fabryczny aktywny
+Na jakich prawdziwych zdjęciach wytrenowano modele fabryczne
+Trwa trening …
+średnia krocząca
+aktywny
+brak dostępnego modelu
+Krzywa straty pojawi się podczas treningu
+Przewodnik
+Brak otwartego obrazu
+Otwórz FITS, XISF, TIFF, PNG lub JPEG – albo wygeneruj syntetyczny obraz testowy lub kompletną demonstracyjną sesję zdjęciową do stackowania.
+Otwórz obraz
+Stackuj sesję demonstracyjną
+Historia
+Ikony
+Info
+Konsola
+Jako kontener
+Kontener z historii
+Eksportuj
+Importuj
+Wyczyść
+Otwórz menu
+§14
+Menu główne
+Otwórz (Ctrl+O)
+Zapisz jako (Ctrl+S)
+Szukaj procesu …
+Szukaj procesu
+Obszar obrazu
+Widok
+Obszar roboczy z oknami obrazów
+Pasek boczny
+Zapisz wszystkie kroki do bieżącego stanu jako Process Container do ponownego użycia
+Panele
+Ikona
+Stan początkowy
+Utworzone przez
+Obróbka wstępna
+Tło
+Kolor i kanały
+Intensywność i rozciąganie
+Redukcja szumu
+Wyostrzanie i splot
+Gwiazdy i maski
+Geometria
+Analiza
+AI (własne sieci)
+Dwusześcienna
+§15
+Dwuliniowa
+Najbliższy sąsiad
+Luminancja
+Kanały RGB osobno
+Tylko chrominancja
+Kanały połączone
+Obcinanie cieni (MADN)
+Docelowe tło
+Interpolacja
+Gładka (zachowująca kształt)
+Liniowa
+Współczynnik rozciągnięcia
+Punkt czerni
+Chroń światła (bez obcinania)
+Wagi luminancji (Rec. 709)
+Współczynnik rozciągnięcia ln(D+1)
+Intensywność lokalna b
+Punkt symetrii SP
+Ochrona cieni LP
+Ochrona świateł HP
+Tryb koloru
+RGB/K niezależnie
+Luminancja (zachowuje kolory)
+Iteracje
+Udział obcinania cieni
+§16
+Tryb
+Kanały osobno
+Promień jądra
+Limit kontrastu
+Siła
+Rozdzielczość histogramu
+Warstwy falkowe
+Maska jasności
+Wszystkie kanały razem
+Na kanał
+Próg
+Odniesienie tła
+Automatycznie (ciemne obszary)
+Prostokąt podglądu
+Górna granica
+Tryb pracy
+Przeskaluj w razie potrzeby
+Obetnij
+Odniesienie bieli
+Gwiazdy (automatycznie)
+Automatycznie
+Czułość wykrywania gwiazd (σ)
+Kolor do usunięcia
+Zielony
+Czerwony
+§17
+Niebieski
+Metoda ochrony
+Zachowaj jasność
+Obraz odniesienia
+Dolna granica
+Przestrzeń barw
+Kanał 1
+Kanał 2
+Kanał 3
+Kanał 1 (R / L / H)
+Kanał 2 (G / a / c / S)
+Kanał 3 (B / b / h / V / I)
+Nazwa nowego obrazu
+Obraz luminancji
+Jasność (tony średnie)
+Nasycenie (tony średnie, < 0.5 = więcej)
+Redukcja szumu chrominancji
+Skala redukcji szumu (warstwy)
+Paleta
+Własne wagi
+Dopasuj O/S do Hα przez LinearFit
+Chroń ciemne tło
+Ochrona do jasności
+Próbki na wiersz
+Promień próbki (px)
+§18
+Stopień wielomianu
+Tolerancja (σ)
+Korekcja
+Odejmowanie (zanieczyszczenie światłem)
+Dzielenie (winietowanie)
+Brak (tylko model)
+Model tła jako nowy obraz
+Próbki na wiersz (automatycznie)
+Wygładzanie
+Zastosuj do
+Zachowaj resztę
+Warstwa aktywna
+Bias (wyostrzanie > 0)
+Próg (σ)
+Gładkość (α₀/α₁)
+Ochrona jasnych struktur
+Algorytm
+Zmierz na gwiazdach
+Gauss ręcznie
+FWHM PSF (px)
+Regularyzacja szumu
+Deringing
+Siła deringingu
+Promień σ (px)
+Deringing ciemny
+§19
+Deringing jasny
+Filtr
+Gauss
+Prostokątny (box)
+Własne jądro
+σ (px)
+Rozmiar (px)
+Jądro (wiersze oddzielone nową linią lub ;)
+Normalizuj jądro
+Koło
+Kwadrat
+Romb
+Skala (warstwa falkowa)
+Rozrost małych gwiazd
+Rozrost dużych gwiazd
+Binarna
+Pomiń pierwszą warstwę (szum)
+Cienie maski
+Tony średnie maski
+Światła maski
+Miękkość
+Wygładzanie (σ)
+Użyj jasności L*
+Operator
+Erozja (minimum)
+§20
+Dylatacja (maksimum)
+Punkt środkowy
+Wybór
+Element strukturalny
+Rozmiar (px, nieparzysty)
+Punkt wyboru
+Próg wykrywania (σ)
+Maksymalny promień gwiazdy (px)
+Współczynnik promienia
+Dodatkowy margines (px)
+Miękka krawędź (σ)
+Uzupełnij szum w wypełnionych obszarach
+Obraz gwiazd przez „Unscreen” (do rekombinacji Screen)
+Utwórz obraz bez gwiazd
+Utwórz obraz samych gwiazd
+Lewo (px)
+Góra (px)
+Szerokość (px)
+Wysokość (px)
+Kąt obrotu (°)
+Kąt (°)
+Powiększ obszar roboczy
+Wartość wypełnienia
+Operacja
+Procent
+§21
+Rozmiar docelowy
+Skalowanie (%)
+Metoda
+Uśrednianie powierzchniowe
+Współczynnik
+Kierunek
+Pomniejsz (binning)
+Powiększ
+Średnia
+Maksimum
+Klatki light
+Master bias
+Master dark
+Master flat
+Dark zawiera bias
+Skalowanie darka
+Według czasu naświetlania
+Optymalizuj (minimum szumu)
+Piedestał wyjściowy
+Normalizuj flat CFA według kanału koloru
+Przyrostek nazwy
+Gorące piksele automatycznie
+Gorące: próg (σ)
+Zimne piksele automatycznie
+Zimne: próg (σ)
+§22
+Obraz CFA (Bayer)
+Tak
+Nie
+Master dark dla mapy defektów
+Próg darka (σ)
+Wzór Bayera
+Automatycznie (nagłówek)
+SuperPixel (połowa rozmiaru)
+Obrazy
+Model PSF
+Wzór wag
+Warunek akceptacji
+Obrazy do rejestracji
+Transformacja
+Tylko przesunięcie
+Podobieństwo (obrót + skala)
+Afiniczna
+Tolerancja (px)
+Łączenie
+Minimum
+Normalizacja
+Addytywna
+Multiplikatywna
+Addytywna + skalowanie
+Wagi
+§23
+Ocena szumu
+Czas naświetlania
+Wagi klatek
+Odrzucanie
+Automatycznie (według liczby)
+Min/Max
+Percentyl
+Sigma clipping
+Sigma dolna
+Sigma górna
+Min/Max: odrzuć najniższe
+Min/Max: odrzuć najwyższe
+Percentyl dolny
+Percentyl górny
+Odrzucanie zakresu dolnego (puste brzegi)
+Utwórz mapy odrzuceń
+Dodatkowo dwa półstosy (dla Laboratorium AI: Noise2Noise)
+Nazwa wyniku
+Kamera kolorowa (CFA)
+Nie (monochromatyczna)
+Metoda debayeryzacji
+Cosmetic Correction
+Optymalizuj
+Rejestracja
+Przesunięcie
+§24
+Podobieństwo
+Sigma
+Ważenie
+Jakość (SNR × FWHM)
+Maks. FWHM (0 = wył.)
+Maks. mimośród (0 = wył.)
+Wyprowadź klatki master jako obrazy
+Wyprowadź mapy odrzuceń
+Wyrażenie RGB/K
+Osobne wyrażenia dla R, G, B
+Symbole (np. k = 0.5, t)
+Cel
+Zastąp obraz docelowy
+Utwórz nowy obraz
+Jak obraz docelowy
+Skala szarości
+Szerokość (bez obrazu docelowego)
+Wysokość (bez obrazu docelowego)
+Przeskaluj wynik do [0,1]
+Ogranicz do [0,1]
+Obszar
+Oszacuj szum
+Prezentacja
+Znormalizowane [0,1]
+16 bitów [0,65535]
+§25
+8 bitów [0,255]
+Maks. gwiazd
+Czułość (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+32-bitowe zmiennoprzecinkowe [0,1]
+— Wybierz szablon —
+Domieszaj gwiazdy przez Screen
+Automatyczne rozciąganie (MTF)
+Wyrównaj piedestał tła
+Maska luminancji (nowy obraz)
+Paleta SHO z Ha, OIII, SII
+Paleta HOO z Ha, OIII
+Domieszaj Hα do kanału czerwonego
+Syntetyzuj zielony z czerwonego i niebieskiego
+Darki
+Flaty
+Biasy
+FITS · 32-bitowe zmiennoprzecinkowe (bezstratne, zalecane)
+FITS · 16-bitowe całkowite
+XISF · 32-bitowe zmiennoprzecinkowe
+TIFF · 16-bitowy
+TIFF · 32-bitowy zmiennoprzecinkowy
+PNG · 16-bitowy
+§27
+PNG · 8-bitowy
+JPEG · 8-bitowy (web)
+Własny, jeśli wytrenowany – w przeciwnym razie fabryczny
+Model fabryczny (wstępnie wytrenowany)
+Siła – drobne struktury
+Siła – grube struktury
+Granica drobne/grube (px)
+Chroń szczegóły obiektów
+Chroń jasne struktury (gwiazdy, jądra)
+Oblicz obraz gwiazd przez
+Automatycznie (rozciągnięty → Unscreen)
+Odejmowanie (liniowe)
+Unscreen (do rekombinacji Screen)
+Dokładniej usuń duże gwiazdy (2. przebieg)
+Wypełnij ciemne resztki jasnych gwiazd
+Uzupełnij szum w usuniętych obszarach
+Wyostrz gwiazdy
+Wyostrz struktury niegwiazdowe
+Mierz PSF automatycznie
+Szerokość połówkowa PSF (px)
+Tylko luminancja (szybciej, neutralnie kolorystycznie)
+Sieć
+NoiseX – szum
+StarX – gwiazdy
+BlurX – ostrość
+§28
+Obraz (wejście / obraz A)
+Cel (bez gwiazd / obraz B)
+Kroki treningu
+Wycinki na krok
+Rozmiar wycinka
+Współczynnik uczenia
+Wagi początkowe
+Aktywny model (dostrajanie)
+Pamięć historii
+Słowa kluczowe FITS
+Otwarcie
+Zamknięcie

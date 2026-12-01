@@ -1,0 +1,25 @@
+# Sidera – Hinweise für Claude Code
+
+Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfalls auf Deutsch.
+
+## Build & Tests
+- Nach jeder Änderung: `python3 build.py` (bei geänderten Texten vorher `python3 i18n/build_i18n.py`).
+- Syntaxprüfung: das `<script>` aus `dist/index.html` mit `node --check` prüfen.
+- Node-Tests: `python3 tools/run_node_test.py <datei>` (`--ai` für KI-Tests). Alle: `tools/run_all_tests.sh`.
+- UI-Tests unter `test/ui/` brauchen `test/out/jupiter_test.ser` → `python3 tools/run_node_test.py make_test_video.js`.
+
+## Architektur
+- Eine HTML-Datei ohne Laufzeit-Abhängigkeiten; Dateien in `src/` werden in der Reihenfolge aus `build.py` verkettet (globaler Scope, keine Module). Neue Dateien in `build.py` eintragen.
+- Dateien mit Präfix < 80 dürfen kein DOM benutzen (werden in Node getestet).
+- `Img(w, h, nc, ch)`: Float32-Kanäle, Werte 0…1. Prozesse über `defProc({ id, cat, kind, params, run, widget, realtime })`, Parameter mit `pNum/pInt/pBool/pSel/pView/pViews/pText/pHid`. Widgets in `WIDGETS.<name>`.
+- Lange Prozesse rufen `await job.step(f, msg)` auf → Fortschritt, Restzeit (`EtaEstimator` in `10_core.js`) und Abbruch.
+
+## Übersetzung (wichtig)
+- Deutsche Texte sind die Schlüssel. Schlüssel **nie neu generieren**, nur anhängen:
+  - kurze Texte: an `i18n/keys12.json` und in `keys_final.json` am Ende von Tier 1+2 (vor dem ersten Tier-3-Eintrag); Zeilen in `tr/en.txt`/`tr/ru.txt` anhängen (Abschnitte `§n` à 25 Zeilen, `=` = wie Deutsch)
+  - lange Texte: Tier 3 am Ende von `keys_final.json`, Einträge in `tr/*_t3.txt` getrennt durch `\n⁂\n`
+- Dynamische Texte mit `t('… {0} …', wert)`; Template-Literals werden nicht übersetzt.
+- Nur `de`, `en`, `ru` werden gebaut (`INCLUDE` in `build_i18n.py`).
+
+## Schachrätsel
+- `tools/gen_puzzles.js <seed> <minuten>` erzeugt Kandidaten, `tools/pack_puzzles.js <dateien…>` prüft sie unabhängig und schreibt `src/78_chess_puzzles.js`. Engine-Änderungen mit `node tools/perft.js` prüfen.

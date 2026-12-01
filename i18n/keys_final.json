@@ -1,0 +1,5182 @@
+[
+{
+"de": "Gleitkommadaten im Bereich 0…65535 → durch 65535 geteilt",
+"tier": 1
+},
+{
+"de": "ROWORDER=BOTTOM-UP → vertikal gespiegelt",
+"tier": 1
+},
+{
+"de": "Höhe",
+"tier": 1
+},
+{
+"de": "Bit pro Sample wird nicht unterstützt",
+"tier": 1
+},
+{
+"de": "Integriere Kanal",
+"tier": 1
+},
+{
+"de": "Integriertes Bild",
+"tier": 1
+},
+{
+"de": "Szene",
+"tier": 1
+},
+{
+"de": "Fertig",
+"tier": 1
+},
+{
+"de": "Identität",
+"tier": 1
+},
+{
+"de": "Ganzes Bild",
+"tier": 1
+},
+{
+"de": "Sättigung",
+"tier": 1
+},
+{
+"de": "Proben",
+"tier": 1
+},
+{
+"de": "Modell",
+"tier": 1
+},
+{
+"de": "Invertieren",
+"tier": 1
+},
+{
+"de": "Glätten",
+"tier": 1
+},
+{
+"de": "Öffnen",
+"tier": 1
+},
+{
+"de": "Schließen",
+"tier": 1
+},
+{
+"de": "Median",
+"tier": 1
+},
+{
+"de": "Sterne erkannt",
+"tier": 1
+},
+{
+"de": "Maske fertig",
+"tier": 1
+},
+{
+"de": "Inpainting",
+"tier": 1
+},
+{
+"de": "90° im Uhrzeigersinn",
+"tier": 1
+},
+{
+"de": "90° gegen den Uhrzeigersinn",
+"tier": 1
+},
+{
+"de": "Horizontal spiegeln",
+"tier": 1
+},
+{
+"de": "Vertikal spiegeln",
+"tier": 1
+},
+{
+"de": "0 = Seitenverhältnis beibehalten",
+"tier": 1
+},
+{
+"de": "Keine",
+"tier": 1
+},
+{
+"de": "Bild",
+"tier": 1
+},
+{
+"de": "Sterne",
+"tier": 1
+},
+{
+"de": "Rauschen",
+"tier": 1
+},
+{
+"de": "Anzahl integrierter Bilder",
+"tier": 1
+},
+{
+"de": "Batch-Vorverarbeitung",
+"tier": 1
+},
+{
+"de": "Rauschen σ",
+"tier": 1
+},
+{
+"de": "Erkannte Sterne",
+"tier": 1
+},
+{
+"de": "Exzentrizität",
+"tier": 1
+},
+{
+"de": "Bildmaßstab",
+"tier": 1
+},
+{
+"de": "Größe",
+"tier": 1
+},
+{
+"de": "Wert",
+"tier": 1
+},
+{
+"de": "Astro-Werkbank",
+"tier": 1
+},
+{
+"de": "Sprache",
+"tier": 1
+},
+{
+"de": "Vorschau",
+"tier": 1
+},
+{
+"de": "Maske entfernt (Bildgröße hat sich geändert)",
+"tier": 1
+},
+{
+"de": "Verlauf wird rekonstruiert",
+"tier": 1
+},
+{
+"de": "Bitte warten – ein Prozess läuft noch",
+"tier": 1
+},
+{
+"de": "Kein Bild aktiv – bitte zuerst ein Bild öffnen",
+"tier": 1
+},
+{
+"de": "Wird berechnet …",
+"tier": 1
+},
+{
+"de": "Abbrechen",
+"tier": 1
+},
+{
+"de": "OK",
+"tier": 1
+},
+{
+"de": "Datei",
+"tier": 1
+},
+{
+"de": "Öffnen …",
+"tier": 1
+},
+{
+"de": "Testbild erzeugen",
+"tier": 1
+},
+{
+"de": "Demo-Aufnahmesession (Stacking)",
+"tier": 1
+},
+{
+"de": "Speichern unter …",
+"tier": 1
+},
+{
+"de": "Process-Icons exportieren",
+"tier": 1
+},
+{
+"de": "Process-Icons importieren …",
+"tier": 1
+},
+{
+"de": "Bild schließen",
+"tier": 1
+},
+{
+"de": "Alle schließen",
+"tier": 1
+},
+{
+"de": "Bearbeiten",
+"tier": 1
+},
+{
+"de": "Rückgängig",
+"tier": 1
+},
+{
+"de": "Wiederholen",
+"tier": 1
+},
+{
+"de": "Duplizieren",
+"tier": 1
+},
+{
+"de": "Umbenennen …",
+"tier": 1
+},
+{
+"de": "Vorschau als neues Bild",
+"tier": 1
+},
+{
+"de": "Vorschau-Rechteck entfernen",
+"tier": 1
+},
+{
+"de": "Einstellungen …",
+"tier": 1
+},
+{
+"de": "Auto-STF (verknüpft)",
+"tier": 1
+},
+{
+"de": "Auto-STF (Kanäle einzeln)",
+"tier": 1
+},
+{
+"de": "STF ausschalten",
+"tier": 1
+},
+{
+"de": "STF dauerhaft anwenden",
+"tier": 1
+},
+{
+"de": "Einpassen",
+"tier": 1
+},
+{
+"de": "Zoom 1:1",
+"tier": 1
+},
+{
+"de": "In Graustufen umwandeln",
+"tier": 1
+},
+{
+"de": "In RGB umwandeln",
+"tier": 1
+},
+{
+"de": "180° drehen",
+"tier": 1
+},
+{
+"de": "Statistik",
+"tier": 1
+},
+{
+"de": "Maske",
+"tier": 1
+},
+{
+"de": "Maske wählen …",
+"tier": 1
+},
+{
+"de": "Maske entfernen",
+"tier": 1
+},
+{
+"de": "Maske invertieren",
+"tier": 1
+},
+{
+"de": "Maske anzeigen",
+"tier": 1
+},
+{
+"de": "Sternmaske erzeugen",
+"tier": 1
+},
+{
+"de": "Bereichsmaske erzeugen",
+"tier": 1
+},
+{
+"de": "Luminanzmaske aus aktivem Bild",
+"tier": 1
+},
+{
+"de": "Prozesse",
+"tier": 1
+},
+{
+"de": "Prozess-Explorer",
+"tier": 1
+},
+{
+"de": "KI",
+"tier": 1
+},
+{
+"de": "NoiseX – Rauschen entfernen",
+"tier": 1
+},
+{
+"de": "BlurX – Schärfen (Dekonvolution)",
+"tier": 1
+},
+{
+"de": "StarX – Sterne entfernen",
+"tier": 1
+},
+{
+"de": "KI-Labor – mit eigenen Bildern trainieren",
+"tier": 1
+},
+{
+"de": "Trainingsdaten der Werksmodelle",
+"tier": 1
+},
+{
+"de": "Fenster",
+"tier": 1
+},
+{
+"de": "Nebeneinander anordnen",
+"tier": 1
+},
+{
+"de": "Überlappend anordnen",
+"tier": 1
+},
+{
+"de": "Alle zu Symbolen verkleinern",
+"tier": 1
+},
+{
+"de": "Alle Fenster wiederherstellen",
+"tier": 1
+},
+{
+"de": "Aktives Fenster maximieren",
+"tier": 1
+},
+{
+"de": "Geöffnete Bilder …",
+"tier": 1
+},
+{
+"de": "Werkzeuge",
+"tier": 1
+},
+{
+"de": "Blink",
+"tier": 1
+},
+{
+"de": "Skript-Editor",
+"tier": 1
+},
+{
+"de": "Process Container aus Verlauf",
+"tier": 1
+},
+{
+"de": "Workflow-Leitfaden",
+"tier": 1
+},
+{
+"de": "Hilfe",
+"tier": 1
+},
+{
+"de": "Erste Schritte",
+"tier": 1
+},
+{
+"de": "Tastenkürzel",
+"tier": 1
+},
+{
+"de": "Über Sidera",
+"tier": 1
+},
+{
+"de": "Menü",
+"tier": 1
+},
+{
+"de": "Zuletzt verwendet",
+"tier": 1
+},
+{
+"de": "Kein Prozess gefunden.",
+"tier": 1
+},
+{
+"de": "Fenster wiederherstellen",
+"tier": 1
+},
+{
+"de": "Fenstergröße wiederherstellen",
+"tier": 1
+},
+{
+"de": "Neuer Bezeichner",
+"tier": 1
+},
+{
+"de": "Als Maske verwenden",
+"tier": 1
+},
+{
+"de": "„{0}“ wurde bearbeitet. Ungespeicherte Änderungen gehen verloren.",
+"tier": 1
+},
+{
+"de": "Duplikat von",
+"tier": 1
+},
+{
+"de": "Einpassen (0)",
+"tier": 1
+},
+{
+"de": "Zoom 1:1 (1)",
+"tier": 1
+},
+{
+"de": "Verkleinern (−)",
+"tier": 1
+},
+{
+"de": "Vergrößern (+)",
+"tier": 1
+},
+{
+"de": "Auto-STF verknüpft (Strg+A)",
+"tier": 1
+},
+{
+"de": "Auto-STF Kanäle einzeln (Strg+⇧+A)",
+"tier": 1
+},
+{
+"de": "STF aus (Strg+F12)",
+"tier": 1
+},
+{
+"de": "Verschieben & Zoomen",
+"tier": 1
+},
+{
+"de": "Vorschau-Rechteck ziehen",
+"tier": 1
+},
+{
+"de": "Pixelwerte antippen",
+"tier": 1
+},
+{
+"de": "Maske anzeigen (Strg+K)",
+"tier": 1
+},
+{
+"de": "Rückgängig (Strg+Z)",
+"tier": 1
+},
+{
+"de": "Wiederholen (Strg+Y)",
+"tier": 1
+},
+{
+"de": "Fenster nebeneinander",
+"tier": 1
+},
+{
+"de": "Fenster überlappend",
+"tier": 1
+},
+{
+"de": "Rechteck im Bild aufziehen, um eine Vorschau zu definieren",
+"tier": 1
+},
+{
+"de": "Kein Bild geöffnet.",
+"tier": 1
+},
+{
+"de": "Als Process-Icon speichern",
+"tier": 1
+},
+{
+"de": "Wird bei Bedarf neu berechnet",
+"tier": 1
+},
+{
+"de": "Unbekannter Prozess im Icon",
+"tier": 1
+},
+{
+"de": "Der Container ist leer",
+"tier": 1
+},
+{
+"de": "Tippen zum Umbenennen",
+"tier": 1
+},
+{
+"de": "Name",
+"tier": 1
+},
+{
+"de": "Auf aktives Bild anwenden",
+"tier": 1
+},
+{
+"de": "Anwenden",
+"tier": 1
+},
+{
+"de": "Löschen",
+"tier": 1
+},
+{
+"de": "Kein Bild aktiv",
+"tier": 1
+},
+{
+"de": "Der Verlauf enthält keine wiederholbaren Schritte",
+"tier": 1
+},
+{
+"de": "Nach oben",
+"tier": 1
+},
+{
+"de": "Nach unten",
+"tier": 1
+},
+{
+"de": "Schritt öffnen",
+"tier": 1
+},
+{
+"de": "Entfernen",
+"tier": 1
+},
+{
+"de": "Leer.",
+"tier": 1
+},
+{
+"de": "Kanäle",
+"tier": 1
+},
+{
+"de": "Histogramm",
+"tier": 1
+},
+{
+"de": "Histogramm (logarithmisch)",
+"tier": 1
+},
+{
+"de": "Statistik berechnen",
+"tier": 1
+},
+{
+"de": "FITS-Header bearbeiten",
+"tier": 1
+},
+{
+"de": "SCHLÜSSEL",
+"tier": 1
+},
+{
+"de": "Schlüssel",
+"tier": 1
+},
+{
+"de": "Kommentar",
+"tier": 1
+},
+{
+"de": "Hinzufügen",
+"tier": 1
+},
+{
+"de": "Maximieren",
+"tier": 1
+},
+{
+"de": "Zu Symbol verkleinern",
+"tier": 1
+},
+{
+"de": "Fenster-Menü",
+"tier": 1
+},
+{
+"de": "Größe ändern",
+"tier": 1
+},
+{
+"de": "antippen zum Öffnen",
+"tier": 1
+},
+{
+"de": "Symbol",
+"tier": 1
+},
+{
+"de": "Geöffnete Bilder",
+"tier": 1
+},
+{
+"de": "Keine Bilder geöffnet.",
+"tier": 1
+},
+{
+"de": "Beschreibung",
+"tier": 1
+},
+{
+"de": "Beschreibung ein/aus",
+"tier": 1
+},
+{
+"de": "Dialoggröße umschalten",
+"tier": 1
+},
+{
+"de": "Aktuelle Einstellungen als Process-Icon speichern (wiederverwendbar, per Drag & Drop anwendbar)",
+"tier": 1
+},
+{
+"de": "◭<span class=\"hide-m\"> Icon</span>",
+"tier": 1
+},
+{
+"de": "Standardwerte",
+"tier": 1
+},
+{
+"de": "Zurücksetzen",
+"tier": 1
+},
+{
+"de": "Echtzeitvorschau (verkleinert) im Bildfenster",
+"tier": 1
+},
+{
+"de": "Echtzeit",
+"tier": 1
+},
+{
+"de": "Auf das Vorschau-Rechteck (oder den sichtbaren Ausschnitt) anwenden, ohne das Bild zu verändern",
+"tier": 1
+},
+{
+"de": "Ausführen",
+"tier": 1
+},
+{
+"de": "Vorschau aktiv",
+"tier": 1
+},
+{
+"de": "Verwerfen",
+"tier": 1
+},
+{
+"de": "Median der Luminanz des aktiven Bildes übernehmen",
+"tier": 1
+},
+{
+"de": "Alle",
+"tier": 1
+},
+{
+"de": "Wie aktives",
+"tier": 1
+},
+{
+"de": "Alle Bilder mit der Größe des aktiven Bildes",
+"tier": 1
+},
+{
+"de": "Wird auf das aktive Bild angewendet",
+"tier": 1
+},
+{
+"de": "Kopieren",
+"tier": 1
+},
+{
+"de": "In die Zwischenablage kopiert",
+"tier": 1
+},
+{
+"de": "Kopieren nicht möglich",
+"tier": 1
+},
+{
+"de": "Histogramm mit Reglern",
+"tier": 1
+},
+{
+"de": "Mitteltöne",
+"tier": 1
+},
+{
+"de": "Von STF übernehmen",
+"tier": 1
+},
+{
+"de": "Auto",
+"tier": 1
+},
+{
+"de": "Automatische Streckung (STF-Algorithmus)",
+"tier": 1
+},
+{
+"de": "Kanal zurücksetzen",
+"tier": 1
+},
+{
+"de": "Für dieses Bild ist keine STF aktiv",
+"tier": 1
+},
+{
+"de": "STF-Parameter übernommen – „Anwenden“ macht die Streckung dauerhaft",
+"tier": 1
+},
+{
+"de": "Auto (verknüpft)",
+"tier": 1
+},
+{
+"de": "Auto (einzeln)",
+"tier": 1
+},
+{
+"de": "Stärkere Auto-STF (Ziel-Hintergrund 0,35)",
+"tier": 1
+},
+{
+"de": "Aus",
+"tier": 1
+},
+{
+"de": "„Anwenden“ überträgt die STF dauerhaft auf die Pixel (nichtlineare Streckung).",
+"tier": 1
+},
+{
+"de": "Kein Bild aktiv.",
+"tier": 1
+},
+{
+"de": "STF ist aus – Werte eingeben oder Auto wählen.",
+"tier": 1
+},
+{
+"de": "Kurveneditor",
+"tier": 1
+},
+{
+"de": "Punkt löschen",
+"tier": 1
+},
+{
+"de": "Kurve zurücksetzen",
+"tier": 1
+},
+{
+"de": "S-Kurve",
+"tier": 1
+},
+{
+"de": "Klassische Kontrastkurve",
+"tier": 1
+},
+{
+"de": "Tippen fügt einen Punkt hinzu, Ziehen verschiebt ihn, Doppeltipp löscht ihn.",
+"tier": 1
+},
+{
+"de": "Transferfunktion",
+"tier": 1
+},
+{
+"de": "x-Achse 0 … 0,2 (Schatten)",
+"tier": 1
+},
+{
+"de": "Proben erzeugen",
+"tier": 1
+},
+{
+"de": "Alle löschen",
+"tier": 1
+},
+{
+"de": "Keine Proben (werden beim Anwenden automatisch erzeugt)",
+"tier": 1
+},
+{
+"de": "3 % Rand",
+"tier": 1
+},
+{
+"de": "Aus Vorschau",
+"tier": 1
+},
+{
+"de": "Im Bild ziehen: Rahmen verschieben, an den Ecken/Kanten Größe ändern, außerhalb neu aufziehen.",
+"tier": 1
+},
+{
+"de": "Sterne durch Antippen einzeln messen",
+"tier": 1
+},
+{
+"de": "Markierungen entfernen",
+"tier": 1
+},
+{
+"de": "Kein Stern an dieser Stelle gefunden",
+"tier": 1
+},
+{
+"de": "PSF-Fit fehlgeschlagen",
+"tier": 1
+},
+{
+"de": "„STERNE“ durch den Namen deines Sternbildes ersetzen",
+"tier": 1
+},
+{
+"de": "Benötigt ein Bild mit dem Namen „Ha“ in gleicher Größe",
+"tier": 1
+},
+{
+"de": "Vorlage",
+"tier": 1
+},
+{
+"de": "Bilder & Koordinaten",
+"tier": 1
+},
+{
+"de": "Statistik (Bild)",
+"tier": 1
+},
+{
+"de": "Funktionen & Operatoren",
+"tier": 1
+},
+{
+"de": "Bilder (antippen fügt ein):",
+"tier": 1
+},
+{
+"de": "Demo-Daten erzeugen",
+"tier": 1
+},
+{
+"de": "Synthetische OSC-Session: 10 Lights, 6 Darks, 6 Flats, 8 Bias",
+"tier": 1
+},
+{
+"de": "Offene Bilder zuordnen",
+"tier": 1
+},
+{
+"de": "Ordnet offene Bilder anhand von IMAGETYP zu",
+"tier": 1
+},
+{
+"de": "Alles leeren",
+"tier": 1
+},
+{
+"de": "+ Dateien",
+"tier": 1
+},
+{
+"de": "Dateien laden",
+"tier": 1
+},
+{
+"de": "Keine offenen Bilder mit IMAGETYP gefunden",
+"tier": 1
+},
+{
+"de": "Demo-Session wird erzeugt",
+"tier": 1
+},
+{
+"de": "8-Bit-Bild: für die Astro-Bearbeitung besser FITS, XISF oder TIFF mit 16/32 Bit verwenden",
+"tier": 1
+},
+{
+"de": "Dateien öffnen",
+"tier": 1
+},
+{
+"de": "Speichern abgebrochen",
+"tier": 1
+},
+{
+"de": "Bitte kurz warten und erneut versuchen",
+"tier": 1
+},
+{
+"de": "Dieses Format kann hier nicht gespeichert werden",
+"tier": 1
+},
+{
+"de": "JPEG-Qualität",
+"tier": 1
+},
+{
+"de": "Speichern unter",
+"tier": 1
+},
+{
+"de": "Format",
+"tier": 1
+},
+{
+"de": "Dateiname",
+"tier": 1
+},
+{
+"de": "STF-Streckung einrechnen (STF ist aus)",
+"tier": 1
+},
+{
+"de": "Speichern",
+"tier": 1
+},
+{
+"de": "Die Maske muss dieselbe Größe wie das Bild haben",
+"tier": 1
+},
+{
+"de": "Ein Bild kann nicht seine eigene Maske sein",
+"tier": 1
+},
+{
+"de": "Kein passendes Maskenbild (gleiche Größe) offen – z. B. mit StarMask oder RangeSelection erzeugen",
+"tier": 1
+},
+{
+"de": "Maske für",
+"tier": 1
+},
+{
+"de": "Maskenbild",
+"tier": 1
+},
+{
+"de": "Maske anzeigen (rot = geschützt)",
+"tier": 1
+},
+{
+"de": "Maske setzen",
+"tier": 1
+},
+{
+"de": "Skript",
+"tier": 1
+},
+{
+"de": "Beispielskripte",
+"tier": 1
+},
+{
+"de": "Beispiele …",
+"tier": 1
+},
+{
+"de": "API-Referenz (Objekt S, alle Aufrufe mit await)",
+"tier": 1
+},
+{
+"de": "▶ Ausführen",
+"tier": 1
+},
+{
+"de": "■ Stopp",
+"tier": 1
+},
+{
+"de": "Als .txt speichern",
+"tier": 1
+},
+{
+"de": "Blink benötigt mindestens zwei offene Bilder gleicher Größe",
+"tier": 1
+},
+{
+"de": "Abspielen",
+"tier": 1
+},
+{
+"de": "Intervall",
+"tier": 1
+},
+{
+"de": "Vorheriges",
+"tier": 1
+},
+{
+"de": "Nächstes",
+"tier": 1
+},
+{
+"de": "Blink schließen",
+"tier": 1
+},
+{
+"de": "Los geht’s",
+"tier": 1
+},
+{
+"de": "–  in der Titelleiste",
+"tier": 1
+},
+{
+"de": "Normiert 0…1",
+"tier": 1
+},
+{
+"de": "16 Bit 0…65535",
+"tier": 1
+},
+{
+"de": "8 Bit 0…255",
+"tier": 1
+},
+{
+"de": "Einstellungen",
+"tier": 1
+},
+{
+"de": "Neue Bilder automatisch mit Auto-STF anzeigen",
+"tier": 1
+},
+{
+"de": "Pixelwert-Anzeige",
+"tier": 1
+},
+{
+"de": "Verlaufsspeicher in MB (0 = automatisch)",
+"tier": 1
+},
+{
+"de": "Testbild wird erzeugt",
+"tier": 1
+},
+{
+"de": "Synthetisches Testbild (linear, mit Gradient und Farbstich)",
+"tier": 1
+},
+{
+"de": "Alle Bilder schließen",
+"tier": 1
+},
+{
+"de": "Alle offenen Bilder werden geschlossen. Ungespeicherte Änderungen gehen verloren.",
+"tier": 1
+},
+{
+"de": "Neuer Bezeichner (für PixelMath)",
+"tier": 1
+},
+{
+"de": "Ausschnitt aus",
+"tier": 1
+},
+{
+"de": "STF ist aus – zuerst Auto-STF wählen",
+"tier": 1
+},
+{
+"de": "Keine Maske gesetzt",
+"tier": 1
+},
+{
+"de": "Luminanzmaske von",
+"tier": 1
+},
+{
+"de": "Luminanzmaske erstellt – mit Maske → Maske wählen anwenden",
+"tier": 1
+},
+{
+"de": "Trainingsdaten der KI-Werksmodelle",
+"tier": 1
+},
+{
+"de": "Aktion nicht verfügbar:",
+"tier": 1
+},
+{
+"de": "Kein Werksmodell für",
+"tier": 1
+},
+{
+"de": "Eigenes Modell",
+"tier": 1
+},
+{
+"de": "Schritte im KI-Labor",
+"tier": 1
+},
+{
+"de": "Validierungsfehler",
+"tier": 1
+},
+{
+"de": "Werksmodell – vortrainiert auf echten Astrofotos",
+"tier": 1
+},
+{
+"de": "Schritte",
+"tier": 1
+},
+{
+"de": "Kachel",
+"tier": 1
+},
+{
+"de": "Fehler – zu wenig Speicher?",
+"tier": 1
+},
+{
+"de": "Frequenzen mischen",
+"tier": 1
+},
+{
+"de": "Sternbereiche prüfen",
+"tier": 1
+},
+{
+"de": "PSF messen",
+"tier": 1
+},
+{
+"de": "Kanal",
+"tier": 1
+},
+{
+"de": "Sternmaske",
+"tier": 1
+},
+{
+"de": "Ein verrauschtes Bild (Neighbor2Neighbor)",
+"tier": 1
+},
+{
+"de": "Zwei Bilder mit unabhängigem Rauschen (Noise2Noise)",
+"tier": 1
+},
+{
+"de": "Rauscharmes Bild + simuliertes Rauschen",
+"tier": 1
+},
+{
+"de": "Bild + sternlose Version (Paar)",
+"tier": 1
+},
+{
+"de": "Sternloses Bild + simulierte Sterne",
+"tier": 1
+},
+{
+"de": "Eigene lineare Aufnahme (selbstüberwacht)",
+"tier": 1
+},
+{
+"de": "Trainingsdaten",
+"tier": 1
+},
+{
+"de": "Werksmodell",
+"tier": 1
+},
+{
+"de": "Schritt",
+"tier": 1
+},
+{
+"de": "Verlust",
+"tier": 1
+},
+{
+"de": "Fehler – evtl. zu wenig Speicher",
+"tier": 1
+},
+{
+"de": "KI-Labor –",
+"tier": 1
+},
+{
+"de": "Architektur passt nicht zu",
+"tier": 1
+},
+{
+"de": "Daten",
+"tier": 1
+},
+{
+"de": "Quelle / Danksagung",
+"tier": 1
+},
+{
+"de": "Bezug über",
+"tier": 1
+},
+{
+"de": "Netze",
+"tier": 1
+},
+{
+"de": "Verlauf des Trainingsverlusts",
+"tier": 1
+},
+{
+"de": "Noch kein Training in dieser Sitzung.",
+"tier": 1
+},
+{
+"de": "importiertes Modell ist jetzt aktiv",
+"tier": 1
+},
+{
+"de": "Modell exportieren",
+"tier": 1
+},
+{
+"de": "Aktives Modell als JSON-Datei speichern",
+"tier": 1
+},
+{
+"de": "Importieren …",
+"tier": 1
+},
+{
+"de": "Sidera-Modelldatei (.json) laden und aktivieren",
+"tier": 1
+},
+{
+"de": "Eigenes Modell löschen und zum vortrainierten Werksmodell zurückkehren",
+"tier": 1
+},
+{
+"de": "Werksmodell ist bereits aktiv",
+"tier": 1
+},
+{
+"de": "Werksmodell wiederherstellen",
+"tier": 1
+},
+{
+"de": "Werksmodell aktiv",
+"tier": 1
+},
+{
+"de": "Mit welchen echten Aufnahmen die Werksmodelle trainiert wurden",
+"tier": 1
+},
+{
+"de": "Training läuft …",
+"tier": 1
+},
+{
+"de": "gleitender Mittelwert",
+"tier": 1
+},
+{
+"de": "aktiv",
+"tier": 1
+},
+{
+"de": "kein Modell verfügbar",
+"tier": 1
+},
+{
+"de": "Verlust-Kurve erscheint beim Training",
+"tier": 1
+},
+{
+"de": "Leitfaden",
+"tier": 1
+},
+{
+"de": "Kein Bild geöffnet",
+"tier": 1
+},
+{
+"de": "FITS, XISF, TIFF, PNG oder JPEG öffnen – oder ein synthetisches Testbild bzw. eine komplette Demo-Aufnahmesession zum Stacken erzeugen.",
+"tier": 1
+},
+{
+"de": "Bild öffnen",
+"tier": 1
+},
+{
+"de": "Demo-Session stacken",
+"tier": 1
+},
+{
+"de": "Verlauf",
+"tier": 1
+},
+{
+"de": "Icons",
+"tier": 1
+},
+{
+"de": "Info",
+"tier": 1
+},
+{
+"de": "Konsole",
+"tier": 1
+},
+{
+"de": "Als Container",
+"tier": 1
+},
+{
+"de": "Container aus Verlauf",
+"tier": 1
+},
+{
+"de": "Exportieren",
+"tier": 1
+},
+{
+"de": "Importieren",
+"tier": 1
+},
+{
+"de": "Leeren",
+"tier": 1
+},
+{
+"de": "Menü öffnen",
+"tier": 1
+},
+{
+"de": "Hauptmenü",
+"tier": 1
+},
+{
+"de": "Öffnen (Strg+O)",
+"tier": 1
+},
+{
+"de": "Speichern unter (Strg+S)",
+"tier": 1
+},
+{
+"de": "Prozess suchen …",
+"tier": 1
+},
+{
+"de": "Prozess suchen",
+"tier": 1
+},
+{
+"de": "Bildfläche",
+"tier": 1
+},
+{
+"de": "Ansicht",
+"tier": 1
+},
+{
+"de": "Arbeitsfläche mit Bildfenstern",
+"tier": 1
+},
+{
+"de": "Seitenleiste",
+"tier": 1
+},
+{
+"de": "Alle Schritte bis zum aktuellen Zustand als wiederverwendbaren Process Container speichern",
+"tier": 1
+},
+{
+"de": "Bereiche",
+"tier": 1
+},
+{
+"de": "Icon",
+"tier": 1
+},
+{
+"de": "Ausgangszustand",
+"tier": 1
+},
+{
+"de": "Erzeugt von",
+"tier": 1
+},
+{
+"de": "Vorverarbeitung",
+"tier": 2
+},
+{
+"de": "Hintergrund",
+"tier": 2
+},
+{
+"de": "Farbe & Kanäle",
+"tier": 2
+},
+{
+"de": "Intensität & Stretch",
+"tier": 2
+},
+{
+"de": "Rauschreduzierung",
+"tier": 2
+},
+{
+"de": "Schärfen & Faltung",
+"tier": 2
+},
+{
+"de": "Sterne & Masken",
+"tier": 2
+},
+{
+"de": "Geometrie",
+"tier": 2
+},
+{
+"de": "Analyse",
+"tier": 2
+},
+{
+"de": "KI (eigene Netze)",
+"tier": 2
+},
+{
+"de": "Bikubisch",
+"tier": 2
+},
+{
+"de": "Bilinear",
+"tier": 2
+},
+{
+"de": "Nächster Nachbar",
+"tier": 2
+},
+{
+"de": "Luminanz",
+"tier": 2
+},
+{
+"de": "RGB-Kanäle einzeln",
+"tier": 2
+},
+{
+"de": "Nur Chrominanz",
+"tier": 2
+},
+{
+"de": "Kanäle verknüpft",
+"tier": 2
+},
+{
+"de": "Schatten-Clipping (MADN)",
+"tier": 2
+},
+{
+"de": "Ziel-Hintergrund",
+"tier": 2
+},
+{
+"de": "Interpolation",
+"tier": 2
+},
+{
+"de": "Glatt (formerhaltend)",
+"tier": 2
+},
+{
+"de": "Linear",
+"tier": 2
+},
+{
+"de": "Stretch-Faktor",
+"tier": 2
+},
+{
+"de": "Schwarzpunkt",
+"tier": 2
+},
+{
+"de": "Lichter schützen (kein Clipping)",
+"tier": 2
+},
+{
+"de": "Luminanz-Gewichte (Rec. 709)",
+"tier": 2
+},
+{
+"de": "Stretch-Faktor ln(D+1)",
+"tier": 2
+},
+{
+"de": "Lokale Intensität b",
+"tier": 2
+},
+{
+"de": "Symmetriepunkt SP",
+"tier": 2
+},
+{
+"de": "Schattenschutz LP",
+"tier": 2
+},
+{
+"de": "Lichterschutz HP",
+"tier": 2
+},
+{
+"de": "Farbmodus",
+"tier": 2
+},
+{
+"de": "RGB/K unabhängig",
+"tier": 2
+},
+{
+"de": "Luminanz (farberhaltend)",
+"tier": 2
+},
+{
+"de": "Iterationen",
+"tier": 2
+},
+{
+"de": "Clipping-Anteil Schatten",
+"tier": 2
+},
+{
+"de": "Modus",
+"tier": 2
+},
+{
+"de": "Kanäle einzeln",
+"tier": 2
+},
+{
+"de": "Kernel-Radius",
+"tier": 2
+},
+{
+"de": "Kontrastgrenze",
+"tier": 2
+},
+{
+"de": "Stärke",
+"tier": 2
+},
+{
+"de": "Histogramm-Auflösung",
+"tier": 2
+},
+{
+"de": "Wavelet-Layer",
+"tier": 2
+},
+{
+"de": "Helligkeitsmaske",
+"tier": 2
+},
+{
+"de": "Alle Kanäle gemeinsam",
+"tier": 2
+},
+{
+"de": "Pro Kanal",
+"tier": 2
+},
+{
+"de": "Schwelle",
+"tier": 2
+},
+{
+"de": "Hintergrund-Referenz",
+"tier": 2
+},
+{
+"de": "Automatisch (dunkle Bereiche)",
+"tier": 2
+},
+{
+"de": "Vorschau-Rechteck",
+"tier": 2
+},
+{
+"de": "Obere Grenze",
+"tier": 2
+},
+{
+"de": "Arbeitsmodus",
+"tier": 2
+},
+{
+"de": "Bei Bedarf reskalieren",
+"tier": 2
+},
+{
+"de": "Abschneiden",
+"tier": 2
+},
+{
+"de": "Weißreferenz",
+"tier": 2
+},
+{
+"de": "Sterne (automatisch)",
+"tier": 2
+},
+{
+"de": "Automatisch",
+"tier": 2
+},
+{
+"de": "Stern-Empfindlichkeit (σ)",
+"tier": 2
+},
+{
+"de": "Zu entfernende Farbe",
+"tier": 2
+},
+{
+"de": "Grün",
+"tier": 2
+},
+{
+"de": "Rot",
+"tier": 2
+},
+{
+"de": "Blau",
+"tier": 2
+},
+{
+"de": "Schutzmethode",
+"tier": 2
+},
+{
+"de": "Helligkeit erhalten",
+"tier": 2
+},
+{
+"de": "Referenzbild",
+"tier": 2
+},
+{
+"de": "Untere Grenze",
+"tier": 2
+},
+{
+"de": "Farbraum",
+"tier": 2
+},
+{
+"de": "Kanal 1",
+"tier": 2
+},
+{
+"de": "Kanal 2",
+"tier": 2
+},
+{
+"de": "Kanal 3",
+"tier": 2
+},
+{
+"de": "Kanal 1 (R / L / H)",
+"tier": 2
+},
+{
+"de": "Kanal 2 (G / a / c / S)",
+"tier": 2
+},
+{
+"de": "Kanal 3 (B / b / h / V / I)",
+"tier": 2
+},
+{
+"de": "Name des neuen Bildes",
+"tier": 2
+},
+{
+"de": "Luminanzbild",
+"tier": 2
+},
+{
+"de": "Helligkeit (Mitteltöne)",
+"tier": 2
+},
+{
+"de": "Sättigung (Mitteltöne, < 0.5 = mehr)",
+"tier": 2
+},
+{
+"de": "Chrominanz-Rauschreduzierung",
+"tier": 2
+},
+{
+"de": "NR-Skala (Layer)",
+"tier": 2
+},
+{
+"de": "Palette",
+"tier": 2
+},
+{
+"de": "Eigene Gewichte",
+"tier": 2
+},
+{
+"de": "O/S per LinearFit an Hα anpassen",
+"tier": 2
+},
+{
+"de": "Dunklen Hintergrund schützen",
+"tier": 2
+},
+{
+"de": "Schutz bis Helligkeit",
+"tier": 2
+},
+{
+"de": "Proben pro Zeile",
+"tier": 2
+},
+{
+"de": "Probenradius (px)",
+"tier": 2
+},
+{
+"de": "Polynomgrad",
+"tier": 2
+},
+{
+"de": "Toleranz (σ)",
+"tier": 2
+},
+{
+"de": "Korrektur",
+"tier": 2
+},
+{
+"de": "Subtraktion (Lichtverschmutzung)",
+"tier": 2
+},
+{
+"de": "Division (Vignettierung)",
+"tier": 2
+},
+{
+"de": "Keine (nur Modell)",
+"tier": 2
+},
+{
+"de": "Hintergrundmodell als neues Bild",
+"tier": 2
+},
+{
+"de": "Proben pro Zeile (automatisch)",
+"tier": 2
+},
+{
+"de": "Glättung",
+"tier": 2
+},
+{
+"de": "Anwenden auf",
+"tier": 2
+},
+{
+"de": "Residuum behalten",
+"tier": 2
+},
+{
+"de": "Layer aktiv",
+"tier": 2
+},
+{
+"de": "Bias (Schärfen > 0)",
+"tier": 2
+},
+{
+"de": "Schwelle (σ)",
+"tier": 2
+},
+{
+"de": "Glätte (α₀/α₁)",
+"tier": 2
+},
+{
+"de": "Schutz heller Strukturen",
+"tier": 2
+},
+{
+"de": "Algorithmus",
+"tier": 2
+},
+{
+"de": "Aus Sternen messen",
+"tier": 2
+},
+{
+"de": "Gauß manuell",
+"tier": 2
+},
+{
+"de": "PSF-FWHM (px)",
+"tier": 2
+},
+{
+"de": "Rausch-Regularisierung",
+"tier": 2
+},
+{
+"de": "Deringing",
+"tier": 2
+},
+{
+"de": "Deringing-Stärke",
+"tier": 2
+},
+{
+"de": "Radius σ (px)",
+"tier": 2
+},
+{
+"de": "Deringing dunkel",
+"tier": 2
+},
+{
+"de": "Deringing hell",
+"tier": 2
+},
+{
+"de": "Filter",
+"tier": 2
+},
+{
+"de": "Gauß",
+"tier": 2
+},
+{
+"de": "Box",
+"tier": 2
+},
+{
+"de": "Eigener Kernel",
+"tier": 2
+},
+{
+"de": "σ (px)",
+"tier": 2
+},
+{
+"de": "Größe (px)",
+"tier": 2
+},
+{
+"de": "Kernel (Zeilen mit Zeilenumbruch oder ;)",
+"tier": 2
+},
+{
+"de": "Kernel normieren",
+"tier": 2
+},
+{
+"de": "Kreis",
+"tier": 2
+},
+{
+"de": "Quadrat",
+"tier": 2
+},
+{
+"de": "Raute",
+"tier": 2
+},
+{
+"de": "Skala (Wavelet-Layer)",
+"tier": 2
+},
+{
+"de": "Wachstum kleine Sterne",
+"tier": 2
+},
+{
+"de": "Wachstum große Sterne",
+"tier": 2
+},
+{
+"de": "Binär",
+"tier": 2
+},
+{
+"de": "Ersten Layer ignorieren (Rauschen)",
+"tier": 2
+},
+{
+"de": "Masken-Schatten",
+"tier": 2
+},
+{
+"de": "Masken-Mitteltöne",
+"tier": 2
+},
+{
+"de": "Masken-Lichter",
+"tier": 2
+},
+{
+"de": "Weichheit",
+"tier": 2
+},
+{
+"de": "Glättung (σ)",
+"tier": 2
+},
+{
+"de": "Helligkeit L* verwenden",
+"tier": 2
+},
+{
+"de": "Operator",
+"tier": 2
+},
+{
+"de": "Erosion (Minimum)",
+"tier": 2
+},
+{
+"de": "Dilatation (Maximum)",
+"tier": 2
+},
+{
+"de": "Mittelpunkt",
+"tier": 2
+},
+{
+"de": "Auswahl",
+"tier": 2
+},
+{
+"de": "Strukturelement",
+"tier": 2
+},
+{
+"de": "Größe (px, ungerade)",
+"tier": 2
+},
+{
+"de": "Auswahlpunkt",
+"tier": 2
+},
+{
+"de": "Erkennungsschwelle (σ)",
+"tier": 2
+},
+{
+"de": "Maximaler Sternradius (px)",
+"tier": 2
+},
+{
+"de": "Radius-Faktor",
+"tier": 2
+},
+{
+"de": "Zusätzlicher Rand (px)",
+"tier": 2
+},
+{
+"de": "Weiche Kante (σ)",
+"tier": 2
+},
+{
+"de": "Rauschen in gefüllten Bereichen ergänzen",
+"tier": 2
+},
+{
+"de": "Sternbild per „Unscreen“ (für Screen-Rekombination)",
+"tier": 2
+},
+{
+"de": "Sternloses Bild erzeugen",
+"tier": 2
+},
+{
+"de": "Nur-Sterne-Bild erzeugen",
+"tier": 2
+},
+{
+"de": "Links (px)",
+"tier": 2
+},
+{
+"de": "Oben (px)",
+"tier": 2
+},
+{
+"de": "Breite (px)",
+"tier": 2
+},
+{
+"de": "Höhe (px)",
+"tier": 2
+},
+{
+"de": "Drehwinkel (°)",
+"tier": 2
+},
+{
+"de": "Winkel (°)",
+"tier": 2
+},
+{
+"de": "Arbeitsfläche erweitern",
+"tier": 2
+},
+{
+"de": "Füllwert",
+"tier": 2
+},
+{
+"de": "Operation",
+"tier": 2
+},
+{
+"de": "Prozent",
+"tier": 2
+},
+{
+"de": "Zielgröße",
+"tier": 2
+},
+{
+"de": "Skalierung (%)",
+"tier": 2
+},
+{
+"de": "Methode",
+"tier": 2
+},
+{
+"de": "Flächenmittelung",
+"tier": 2
+},
+{
+"de": "Faktor",
+"tier": 2
+},
+{
+"de": "Richtung",
+"tier": 2
+},
+{
+"de": "Verkleinern (Binning)",
+"tier": 2
+},
+{
+"de": "Vergrößern",
+"tier": 2
+},
+{
+"de": "Mittelwert",
+"tier": 2
+},
+{
+"de": "Maximum",
+"tier": 2
+},
+{
+"de": "Lightframes",
+"tier": 2
+},
+{
+"de": "Master-Bias",
+"tier": 2
+},
+{
+"de": "Master-Dark",
+"tier": 2
+},
+{
+"de": "Master-Flat",
+"tier": 2
+},
+{
+"de": "Dark enthält Bias",
+"tier": 2
+},
+{
+"de": "Dark-Skalierung",
+"tier": 2
+},
+{
+"de": "Nach Belichtungszeit",
+"tier": 2
+},
+{
+"de": "Optimieren (Rauschminimum)",
+"tier": 2
+},
+{
+"de": "Ausgabe-Sockel",
+"tier": 2
+},
+{
+"de": "CFA-Flat pro Farbkanal normieren",
+"tier": 2
+},
+{
+"de": "Namenszusatz",
+"tier": 2
+},
+{
+"de": "Heiße Pixel automatisch",
+"tier": 2
+},
+{
+"de": "Heiß: Schwelle (σ)",
+"tier": 2
+},
+{
+"de": "Kalte Pixel automatisch",
+"tier": 2
+},
+{
+"de": "Kalt: Schwelle (σ)",
+"tier": 2
+},
+{
+"de": "CFA-Bild (Bayer)",
+"tier": 2
+},
+{
+"de": "Ja",
+"tier": 2
+},
+{
+"de": "Nein",
+"tier": 2
+},
+{
+"de": "Master-Dark für Fehlerkarte",
+"tier": 2
+},
+{
+"de": "Dark-Schwelle (σ)",
+"tier": 2
+},
+{
+"de": "Bayer-Muster",
+"tier": 2
+},
+{
+"de": "Automatisch (Header)",
+"tier": 2
+},
+{
+"de": "SuperPixel (halbe Größe)",
+"tier": 2
+},
+{
+"de": "Bilder",
+"tier": 2
+},
+{
+"de": "PSF-Modell",
+"tier": 2
+},
+{
+"de": "Gewichtsformel",
+"tier": 2
+},
+{
+"de": "Annahme-Bedingung",
+"tier": 2
+},
+{
+"de": "Zu registrierende Bilder",
+"tier": 2
+},
+{
+"de": "Transformation",
+"tier": 2
+},
+{
+"de": "Nur Verschiebung",
+"tier": 2
+},
+{
+"de": "Ähnlichkeit (Drehung + Skalierung)",
+"tier": 2
+},
+{
+"de": "Affin",
+"tier": 2
+},
+{
+"de": "Toleranz (px)",
+"tier": 2
+},
+{
+"de": "Kombination",
+"tier": 2
+},
+{
+"de": "Minimum",
+"tier": 2
+},
+{
+"de": "Normalisierung",
+"tier": 2
+},
+{
+"de": "Additiv",
+"tier": 2
+},
+{
+"de": "Multiplikativ",
+"tier": 2
+},
+{
+"de": "Additiv + Skalierung",
+"tier": 2
+},
+{
+"de": "Gewichte",
+"tier": 2
+},
+{
+"de": "Rauschbewertung",
+"tier": 2
+},
+{
+"de": "Belichtungszeit",
+"tier": 2
+},
+{
+"de": "Subframe-Gewichte",
+"tier": 2
+},
+{
+"de": "Rejection",
+"tier": 2
+},
+{
+"de": "Automatisch (nach Anzahl)",
+"tier": 2
+},
+{
+"de": "Min/Max",
+"tier": 2
+},
+{
+"de": "Perzentil",
+"tier": 2
+},
+{
+"de": "Sigma-Clipping",
+"tier": 2
+},
+{
+"de": "Sigma unten",
+"tier": 2
+},
+{
+"de": "Sigma oben",
+"tier": 2
+},
+{
+"de": "Min/Max: niedrigste verwerfen",
+"tier": 2
+},
+{
+"de": "Min/Max: höchste verwerfen",
+"tier": 2
+},
+{
+"de": "Perzentil unten",
+"tier": 2
+},
+{
+"de": "Perzentil oben",
+"tier": 2
+},
+{
+"de": "Bereichsverwerfung unten (leere Ränder)",
+"tier": 2
+},
+{
+"de": "Rejection-Karten erzeugen",
+"tier": 2
+},
+{
+"de": "Zusätzlich zwei Halbstapel (für KI-Labor: Noise2Noise)",
+"tier": 2
+},
+{
+"de": "Name des Ergebnisses",
+"tier": 2
+},
+{
+"de": "Farbkamera (CFA)",
+"tier": 2
+},
+{
+"de": "Nein (Monochrom)",
+"tier": 2
+},
+{
+"de": "Debayer-Methode",
+"tier": 2
+},
+{
+"de": "Cosmetic Correction",
+"tier": 2
+},
+{
+"de": "Optimieren",
+"tier": 2
+},
+{
+"de": "Registrierung",
+"tier": 2
+},
+{
+"de": "Verschiebung",
+"tier": 2
+},
+{
+"de": "Ähnlichkeit",
+"tier": 2
+},
+{
+"de": "Sigma",
+"tier": 2
+},
+{
+"de": "Gewichtung",
+"tier": 2
+},
+{
+"de": "Qualität (SNR × FWHM)",
+"tier": 2
+},
+{
+"de": "Max. FWHM (0 = aus)",
+"tier": 2
+},
+{
+"de": "Max. Exzentrizität (0 = aus)",
+"tier": 2
+},
+{
+"de": "Master-Frames als Bilder ausgeben",
+"tier": 2
+},
+{
+"de": "Rejection-Karten ausgeben",
+"tier": 2
+},
+{
+"de": "RGB/K-Ausdruck",
+"tier": 2
+},
+{
+"de": "Getrennte Ausdrücke für R, G, B",
+"tier": 2
+},
+{
+"de": "Symbole (z. B. k = 0.5, t)",
+"tier": 2
+},
+{
+"de": "Ziel",
+"tier": 2
+},
+{
+"de": "Zielbild ersetzen",
+"tier": 2
+},
+{
+"de": "Neues Bild erzeugen",
+"tier": 2
+},
+{
+"de": "Wie Zielbild",
+"tier": 2
+},
+{
+"de": "Graustufen",
+"tier": 2
+},
+{
+"de": "Breite (ohne Zielbild)",
+"tier": 2
+},
+{
+"de": "Höhe (ohne Zielbild)",
+"tier": 2
+},
+{
+"de": "Ergebnis auf [0,1] reskalieren",
+"tier": 2
+},
+{
+"de": "Auf [0,1] begrenzen",
+"tier": 2
+},
+{
+"de": "Bereich",
+"tier": 2
+},
+{
+"de": "Rauschen schätzen",
+"tier": 2
+},
+{
+"de": "Darstellung",
+"tier": 2
+},
+{
+"de": "Normiert [0,1]",
+"tier": 2
+},
+{
+"de": "16 Bit [0,65535]",
+"tier": 2
+},
+{
+"de": "8 Bit [0,255]",
+"tier": 2
+},
+{
+"de": "Max. Sterne",
+"tier": 2
+},
+{
+"de": "Empfindlichkeit (σ)",
+"tier": 2
+},
+{
+"de": "Deutsch",
+"tier": 2
+},
+{
+"de": "English",
+"tier": 2
+},
+{
+"de": "Polski",
+"tier": 2
+},
+{
+"de": "Čeština",
+"tier": 2
+},
+{
+"de": "Slovenčina",
+"tier": 2
+},
+{
+"de": "Slovenščina",
+"tier": 2
+},
+{
+"de": "Hrvatski",
+"tier": 2
+},
+{
+"de": "Română",
+"tier": 2
+},
+{
+"de": "Magyar",
+"tier": 2
+},
+{
+"de": "Italiano",
+"tier": 2
+},
+{
+"de": "Español",
+"tier": 2
+},
+{
+"de": "Català",
+"tier": 2
+},
+{
+"de": "Português",
+"tier": 2
+},
+{
+"de": "Français",
+"tier": 2
+},
+{
+"de": "Nederlands",
+"tier": 2
+},
+{
+"de": "Lëtzebuergesch",
+"tier": 2
+},
+{
+"de": "Dansk",
+"tier": 2
+},
+{
+"de": "Svenska",
+"tier": 2
+},
+{
+"de": "Norsk",
+"tier": 2
+},
+{
+"de": "Íslenska",
+"tier": 2
+},
+{
+"de": "Suomi",
+"tier": 2
+},
+{
+"de": "Eesti",
+"tier": 2
+},
+{
+"de": "Latviešu",
+"tier": 2
+},
+{
+"de": "Lietuvių",
+"tier": 2
+},
+{
+"de": "Gaeilge",
+"tier": 2
+},
+{
+"de": "Malti",
+"tier": 2
+},
+{
+"de": "Shqip",
+"tier": 2
+},
+{
+"de": "Türkçe",
+"tier": 2
+},
+{
+"de": "32-Bit Gleitkomma [0,1]",
+"tier": 2
+},
+{
+"de": "— Vorlage wählen —",
+"tier": 2
+},
+{
+"de": "Sterne per Screen zurückmischen",
+"tier": 2
+},
+{
+"de": "Auto-Streckung (MTF)",
+"tier": 2
+},
+{
+"de": "Hintergrund-Sockel angleichen",
+"tier": 2
+},
+{
+"de": "Luminanzmaske (neues Bild)",
+"tier": 2
+},
+{
+"de": "SHO-Palette aus Ha, OIII, SII",
+"tier": 2
+},
+{
+"de": "HOO-Palette aus Ha, OIII",
+"tier": 2
+},
+{
+"de": "Hα in den Rotkanal mischen",
+"tier": 2
+},
+{
+"de": "Grün aus Rot und Blau synthetisieren",
+"tier": 2
+},
+{
+"de": "Darks",
+"tier": 2
+},
+{
+"de": "Flats",
+"tier": 2
+},
+{
+"de": "Bias",
+"tier": 2
+},
+{
+"de": "FITS · 32-Bit Gleitkomma (verlustfrei, empfohlen)",
+"tier": 2
+},
+{
+"de": "FITS · 16-Bit Ganzzahl",
+"tier": 2
+},
+{
+"de": "XISF · 32-Bit Gleitkomma",
+"tier": 2
+},
+{
+"de": "TIFF · 16-Bit",
+"tier": 2
+},
+{
+"de": "TIFF · 32-Bit Gleitkomma",
+"tier": 2
+},
+{
+"de": "PNG · 16-Bit",
+"tier": 2
+},
+{
+"de": "PNG · 8-Bit",
+"tier": 2
+},
+{
+"de": "JPEG · 8-Bit (Web)",
+"tier": 2
+},
+{
+"de": "Eigenes, falls trainiert – sonst Werksmodell",
+"tier": 2
+},
+{
+"de": "Werksmodell (vortrainiert)",
+"tier": 2
+},
+{
+"de": "Stärke – feine Strukturen",
+"tier": 2
+},
+{
+"de": "Stärke – grobe Strukturen",
+"tier": 2
+},
+{
+"de": "Grenze fein/grob (px)",
+"tier": 2
+},
+{
+"de": "Details der Objekte schützen",
+"tier": 2
+},
+{
+"de": "Helle Strukturen (Sterne, Kerne) schützen",
+"tier": 2
+},
+{
+"de": "Sternbild berechnen per",
+"tier": 2
+},
+{
+"de": "Automatisch (gestreckt → Unscreen)",
+"tier": 2
+},
+{
+"de": "Subtraktion (linear)",
+"tier": 2
+},
+{
+"de": "Unscreen (für Screen-Rekombination)",
+"tier": 2
+},
+{
+"de": "Große Sterne gründlicher entfernen (2. Durchgang)",
+"tier": 2
+},
+{
+"de": "Dunkle Reste heller Sterne auffüllen",
+"tier": 2
+},
+{
+"de": "Rauschen in entfernten Bereichen ergänzen",
+"tier": 2
+},
+{
+"de": "Sterne schärfen",
+"tier": 2
+},
+{
+"de": "Nichtstellare Strukturen schärfen",
+"tier": 2
+},
+{
+"de": "PSF automatisch messen",
+"tier": 2
+},
+{
+"de": "PSF-Halbwertsbreite (px)",
+"tier": 2
+},
+{
+"de": "Nur Luminanz (schneller, farbneutral)",
+"tier": 2
+},
+{
+"de": "Netz",
+"tier": 2
+},
+{
+"de": "NoiseX – Rauschen",
+"tier": 2
+},
+{
+"de": "StarX – Sterne",
+"tier": 2
+},
+{
+"de": "BlurX – Schärfe",
+"tier": 2
+},
+{
+"de": "Bild (Eingabe / Bild A)",
+"tier": 2
+},
+{
+"de": "Ziel (sternlos / Bild B)",
+"tier": 2
+},
+{
+"de": "Trainingsschritte",
+"tier": 2
+},
+{
+"de": "Ausschnitte je Schritt",
+"tier": 2
+},
+{
+"de": "Ausschnittgröße",
+"tier": 2
+},
+{
+"de": "Lernrate",
+"tier": 2
+},
+{
+"de": "Startgewichte",
+"tier": 2
+},
+{
+"de": "Aktives Modell (Feintuning)",
+"tier": 2
+},
+{
+"de": "Verlaufsspeicher",
+"tier": 2
+},
+{
+"de": "FITS-Schlüsselwörter",
+"tier": 2
+},
+{
+"de": "Öffnen (Opening)",
+"tier": 2
+},
+{
+"de": "Schließen (Closing)",
+"tier": 2
+},
+{
+"de": "Retusche & Beschriftung",
+"tier": 2
+},
+{
+"de": "Bildverwaltung",
+"tier": 2
+},
+{
+"de": "Abschneiden Schatten (%)",
+"tier": 2
+},
+{
+"de": "Abschneiden Lichter (%)",
+"tier": 2
+},
+{
+"de": "Ziel-Median",
+"tier": 2
+},
+{
+"de": "Rauschschwelle",
+"tier": 2
+},
+{
+"de": "Kontrastschutz",
+"tier": 2
+},
+{
+"de": "Kurvenpunkte",
+"tier": 2
+},
+{
+"de": "Nur Helligkeit (farberhaltend)",
+"tier": 2
+},
+{
+"de": "Funktion",
+"tier": 2
+},
+{
+"de": "PIP (Power of Inverted Pixels)",
+"tier": 2
+},
+{
+"de": "SMI (Screen Mask Invert)",
+"tier": 2
+},
+{
+"de": "Ordnung",
+"tier": 2
+},
+{
+"de": "Knickpunkt a (0 = automatisch)",
+"tier": 2
+},
+{
+"de": "Kantenbetonung (σ, 0 = aus)",
+"tier": 2
+},
+{
+"de": "Aggressivität",
+"tier": 2
+},
+{
+"de": "Detailerhaltung",
+"tier": 2
+},
+{
+"de": "Schatten-Clipping (σ)",
+"tier": 2
+},
+{
+"de": "8 Bit Ganzzahl",
+"tier": 2
+},
+{
+"de": "16 Bit Ganzzahl",
+"tier": 2
+},
+{
+"de": "32 Bit Ganzzahl",
+"tier": 2
+},
+{
+"de": "32 Bit Gleitkomma",
+"tier": 2
+},
+{
+"de": "64 Bit Gleitkomma",
+"tier": 2
+},
+{
+"de": "Glättung Helligkeit (σ)",
+"tier": 2
+},
+{
+"de": "Glättung Farbe (σ)",
+"tier": 2
+},
+{
+"de": "Kantenschutz (σ Rauschen)",
+"tier": 2
+},
+{
+"de": "Helligkeitsmaske (helle Bereiche schützen)",
+"tier": 2
+},
+{
+"de": "Maske: Mitteltöne",
+"tier": 2
+},
+{
+"de": "Bias pro Layer (Komma-getrennt)",
+"tier": 2
+},
+{
+"de": "Rauschschwelle pro Layer in σ",
+"tier": 2
+},
+{
+"de": "Stärke der Rauschreduzierung",
+"tier": 2
+},
+{
+"de": "Layer",
+"tier": 2
+},
+{
+"de": "Amplitude (Weglänge px)",
+"tier": 2
+},
+{
+"de": "Kantenschärfe",
+"tier": 2
+},
+{
+"de": "Anisotropie",
+"tier": 2
+},
+{
+"de": "Glättung Gradient (α)",
+"tier": 2
+},
+{
+"de": "Glättung Tensor (σ)",
+"tier": 2
+},
+{
+"de": "Verteilung",
+"tier": 2
+},
+{
+"de": "Gleichverteilt",
+"tier": 2
+},
+{
+"de": "Poisson",
+"tier": 2
+},
+{
+"de": "Impuls (Salz & Pfeffer)",
+"tier": 2
+},
+{
+"de": "Stärke (σ bzw. Anteil)",
+"tier": 2
+},
+{
+"de": "Photonen bei Wert 1 (Poisson)",
+"tier": 2
+},
+{
+"de": "Startwert",
+"tier": 2
+},
+{
+"de": "Amplitude",
+"tier": 2
+},
+{
+"de": "Skala (px)",
+"tier": 2
+},
+{
+"de": "Oktaven",
+"tier": 2
+},
+{
+"de": "Addieren",
+"tier": 2
+},
+{
+"de": "Multiplizieren",
+"tier": 2
+},
+{
+"de": "Ersetzen",
+"tier": 2
+},
+{
+"de": "Nullfrequenz in der Mitte",
+"tier": 2
+},
+{
+"de": "Betragsbild",
+"tier": 2
+},
+{
+"de": "Phasenbild",
+"tier": 2
+},
+{
+"de": "Wiener",
+"tier": 2
+},
+{
+"de": "Constrained Least Squares",
+"tier": 2
+},
+{
+"de": "Moffat β",
+"tier": 2
+},
+{
+"de": "Zentrum x (px)",
+"tier": 2
+},
+{
+"de": "Zentrum y (px)",
+"tier": 2
+},
+{
+"de": "Radiale Verschiebung (px)",
+"tier": 2
+},
+{
+"de": "Ausgabe",
+"tier": 2
+},
+{
+"de": "Ins Bild einrechnen",
+"tier": 2
+},
+{
+"de": "Nur Gradientenbild",
+"tier": 2
+},
+{
+"de": "Zentrum",
+"tier": 2
+},
+{
+"de": "Strukturgröße (px)",
+"tier": 2
+},
+{
+"de": "Schutz von Objekten (σ)",
+"tier": 2
+},
+{
+"de": "Max. Gradient (relativ)",
+"tier": 2
+},
+{
+"de": "Min. Gradient (relativ)",
+"tier": 2
+},
+{
+"de": "Exponent",
+"tier": 2
+},
+{
+"de": "Im Logarithmus rechnen",
+"tier": 2
+},
+{
+"de": "Bilder (registriert)",
+"tier": 2
+},
+{
+"de": "Sättigungsgrenze",
+"tier": 2
+},
+{
+"de": "Kacheln (registriert)",
+"tier": 2
+},
+{
+"de": "Rand verkleinern (px)",
+"tier": 2
+},
+{
+"de": "Schwellwert „kein Signal“",
+"tier": 2
+},
+{
+"de": "Überlappung",
+"tier": 2
+},
+{
+"de": "Erste Kachel oben",
+"tier": 2
+},
+{
+"de": "Bilder (registriert, linear)",
+"tier": 2
+},
+{
+"de": "Ersetzen ab",
+"tier": 2
+},
+{
+"de": "Übergang (Glättung σ)",
+"tier": 2
+},
+{
+"de": "HDR-Maske ausgeben",
+"tier": 2
+},
+{
+"de": "Operandenbild",
+"tier": 2
+},
+{
+"de": "Auf Median des Operanden normieren",
+"tier": 2
+},
+{
+"de": "Sockel",
+"tier": 2
+},
+{
+"de": "Gewicht Rot",
+"tier": 2
+},
+{
+"de": "Gewicht Grün",
+"tier": 2
+},
+{
+"de": "Gewicht Blau",
+"tier": 2
+},
+{
+"de": "Rechts (px)",
+"tier": 2
+},
+{
+"de": "Unten (px)",
+"tier": 2
+},
+{
+"de": "CFA0 (oben links)",
+"tier": 2
+},
+{
+"de": "CFA1 (oben rechts)",
+"tier": 2
+},
+{
+"de": "CFA2 (unten links)",
+"tier": 2
+},
+{
+"de": "CFA3 (unten rechts)",
+"tier": 2
+},
+{
+"de": "Zielbild",
+"tier": 2
+},
+{
+"de": "Punkte im Referenzbild (x, y; …)",
+"tier": 2
+},
+{
+"de": "Punkte im Zielbild (x, y; …)",
+"tier": 2
+},
+{
+"de": "Referenz",
+"tier": 2
+},
+{
+"de": "Defektkarte",
+"tier": 2
+},
+{
+"de": "Defekt, wo die Karte …",
+"tier": 2
+},
+{
+"de": "hell ist (> 0,5)",
+"tier": 2
+},
+{
+"de": "dunkel ist (< 0,5)",
+"tier": 2
+},
+{
+"de": "Horizontal",
+"tier": 2
+},
+{
+"de": "Vertikal",
+"tier": 2
+},
+{
+"de": "Radius (px)",
+"tier": 2
+},
+{
+"de": "Muster",
+"tier": 2
+},
+{
+"de": "Spalten",
+"tier": 2
+},
+{
+"de": "Zeilen",
+"tier": 2
+},
+{
+"de": "Spalten und Zeilen",
+"tier": 2
+},
+{
+"de": "Glättung des Profils (px)",
+"tier": 2
+},
+{
+"de": "Bilder (nicht registriert)",
+"tier": 2
+},
+{
+"de": "Skalierung",
+"tier": 2
+},
+{
+"de": "Tropfengröße",
+"tier": 2
+},
+{
+"de": "Verwerfen ab (σ, 0 = aus)",
+"tier": 2
+},
+{
+"de": "Sigma-Clipping (σ, 0 = aus)",
+"tier": 2
+},
+{
+"de": "Bilder (registriert, zeitlich geordnet)",
+"tier": 2
+},
+{
+"de": "Komet x im ersten Bild",
+"tier": 2
+},
+{
+"de": "Komet y im ersten Bild",
+"tier": 2
+},
+{
+"de": "Komet x im letzten Bild",
+"tier": 2
+},
+{
+"de": "Komet y im letzten Bild",
+"tier": 2
+},
+{
+"de": "Zusätzlich Median-Stack erzeugen",
+"tier": 2
+},
+{
+"de": "Komet (erstes Bild)",
+"tier": 2
+},
+{
+"de": "Komet (letztes Bild)",
+"tier": 2
+},
+{
+"de": "Text",
+"tier": 2
+},
+{
+"de": "Text x (px)",
+"tier": 2
+},
+{
+"de": "Text y (px)",
+"tier": 2
+},
+{
+"de": "Schriftgröße (px)",
+"tier": 2
+},
+{
+"de": "Farbe",
+"tier": 2
+},
+{
+"de": "Weiß",
+"tier": 2
+},
+{
+"de": "Gelb",
+"tier": 2
+},
+{
+"de": "Cyan",
+"tier": 2
+},
+{
+"de": "Schwarz",
+"tier": 2
+},
+{
+"de": "Deckkraft",
+"tier": 2
+},
+{
+"de": "Fett",
+"tier": 2
+},
+{
+"de": "Hinweislinie mit Pfeil",
+"tier": 2
+},
+{
+"de": "Pfeilspitze x (px)",
+"tier": 2
+},
+{
+"de": "Pfeilspitze y (px)",
+"tier": 2
+},
+{
+"de": "Pfeilspitze",
+"tier": 2
+},
+{
+"de": "Ziel x (px)",
+"tier": 2
+},
+{
+"de": "Ziel y (px)",
+"tier": 2
+},
+{
+"de": "Quelle x (px)",
+"tier": 2
+},
+{
+"de": "Quelle y (px)",
+"tier": 2
+},
+{
+"de": "Quelle",
+"tier": 2
+},
+{
+"de": "Wert (Grau bzw. Rot)",
+"tier": 2
+},
+{
+"de": "Wert Grün",
+"tier": 2
+},
+{
+"de": "Wert Blau",
+"tier": 2
+},
+{
+"de": "Aktion",
+"tier": 2
+},
+{
+"de": "Setzen (hinzufügen/ersetzen)",
+"tier": 2
+},
+{
+"de": "Immer hinzufügen",
+"tier": 2
+},
+{
+"de": "Antippen im Bild setzt",
+"tier": 2
+},
+{
+"de": "Antippen im Bild setzt die Position.",
+"tier": 2
+},
+{
+"de": "Punkte löschen",
+"tier": 2
+},
+{
+"de": "Ausrichtung",
+"tier": 2
+},
+{
+"de": "Automatisch (Sterne, sonst Korrelation)",
+"tier": 2
+},
+{
+"de": "Phasenkorrelation (ohne Sterne)",
+"tier": 2
+},
+{
+"de": "Planeten (Video)",
+"tier": 2
+},
+{
+"de": "Mosaik",
+"tier": 2
+},
+{
+"de": "Transformation nicht invertierbar:",
+"tier": 2
+},
+{
+"de": "Analyse {0}/{1}",
+"tier": 2
+},
+{
+"de": "Ausrichten {0}/{1}",
+"tier": 2
+},
+{
+"de": "Stapeln {0}/{1}",
+"tier": 2
+},
+{
+"de": "Export {0}/{1}",
+"tier": 2
+},
+{
+"de": "Oder: geöffnete Einzelbilder als Frames",
+"tier": 2
+},
+{
+"de": "Objekt",
+"tier": 2
+},
+{
+"de": "Planet (Scheibe zentrieren)",
+"tier": 2
+},
+{
+"de": "Oberfläche (Mond, Sonne)",
+"tier": 2
+},
+{
+"de": "Automatisch (Kopfdaten)",
+"tier": 2
+},
+{
+"de": "Kein (Mono)",
+"tier": 2
+},
+{
+"de": "Erstes Frame",
+"tier": 2
+},
+{
+"de": "Letztes Frame (0 = bis zum Ende)",
+"tier": 2
+},
+{
+"de": "Rauschrobustheit (Glättung)",
+"tier": 2
+},
+{
+"de": "Qualität",
+"tier": 2
+},
+{
+"de": "Angeschnittene Planeten verwerfen",
+"tier": 2
+},
+{
+"de": "Ausschnitt (px, 0 = automatisch)",
+"tier": 2
+},
+{
+"de": "Beste Frames verwenden (%)",
+"tier": 2
+},
+{
+"de": "oder Anzahl (0 = Prozent verwenden)",
+"tier": 2
+},
+{
+"de": "Ausrichtungspunkte (lokale Verzerrungen ausgleichen)",
+"tier": 2
+},
+{
+"de": "Ausrichtungspunkte",
+"tier": 2
+},
+{
+"de": "AP-Größe (px)",
+"tier": 2
+},
+{
+"de": "AP-Mindesthelligkeit (relativ)",
+"tier": 2
+},
+{
+"de": "Lokale Frame-Auswahl je AP",
+"tier": 2
+},
+{
+"de": "Ausgabe-Skalierung",
+"tier": 2
+},
+{
+"de": "Helligkeit der Frames angleichen",
+"tier": 2
+},
+{
+"de": "Nach Qualität gewichten",
+"tier": 2
+},
+{
+"de": "Referenzbild zusätzlich ausgeben",
+"tier": 2
+},
+{
+"de": "Planeten-Stack",
+"tier": 2
+},
+{
+"de": "Nach Qualität sortieren",
+"tier": 2
+},
+{
+"de": "Farbbilder ausgeben (debayert)",
+"tier": 2
+},
+{
+"de": "SER-Datei speichern",
+"tier": 2
+},
+{
+"de": "Als Einzelbilder öffnen (max. 50)",
+"tier": 2
+},
+{
+"de": "Bildgröße",
+"tier": 2
+},
+{
+"de": "Ebenen",
+"tier": 2
+},
+{
+"de": "Dyadisch (1, 2, 4, 8, 16, 32 px)",
+"tier": 2
+},
+{
+"de": "Linear (1, 2, 3, 4, 5, 6 px)",
+"tier": 2
+},
+{
+"de": "Automatisch (Korrelation)",
+"tier": 2
+},
+{
+"de": "Manuell",
+"tier": 2
+},
+{
+"de": "Rot: Verschiebung x (px)",
+"tier": 2
+},
+{
+"de": "Rot: Verschiebung y (px)",
+"tier": 2
+},
+{
+"de": "Blau: Verschiebung x (px)",
+"tier": 2
+},
+{
+"de": "Blau: Verschiebung y (px)",
+"tier": 2
+},
+{
+"de": "Ebene 1",
+"tier": 2
+},
+{
+"de": "Ebene 2",
+"tier": 2
+},
+{
+"de": "Ebene 3",
+"tier": 2
+},
+{
+"de": "Ebene 4",
+"tier": 2
+},
+{
+"de": "Ebene 5",
+"tier": 2
+},
+{
+"de": "Ebene 6",
+"tier": 2
+},
+{
+"de": "Ebene 1 – Verstärkung",
+"tier": 2
+},
+{
+"de": "Ebene 2 – Verstärkung",
+"tier": 2
+},
+{
+"de": "Ebene 3 – Verstärkung",
+"tier": 2
+},
+{
+"de": "Ebene 4 – Verstärkung",
+"tier": 2
+},
+{
+"de": "Ebene 5 – Verstärkung",
+"tier": 2
+},
+{
+"de": "Ebene 6 – Verstärkung",
+"tier": 2
+},
+{
+"de": "Ebene 1 – Entrauschen",
+"tier": 2
+},
+{
+"de": "Ebene 2 – Entrauschen",
+"tier": 2
+},
+{
+"de": "Ebene 3 – Entrauschen",
+"tier": 2
+},
+{
+"de": "Ebene 4 – Entrauschen",
+"tier": 2
+},
+{
+"de": "Ebene 5 – Entrauschen",
+"tier": 2
+},
+{
+"de": "Ebene 6 – Entrauschen",
+"tier": 2
+},
+{
+"de": "FEN ungültig",
+"tier": 2
+},
+{
+"de": "{0} s",
+"tier": 2
+},
+{
+"de": "{0} min {1} s",
+"tier": 2
+},
+{
+"de": "{0} min",
+"tier": 2
+},
+{
+"de": "{0} h {1} min",
+"tier": 2
+},
+{
+"de": "Restzeit wird geschätzt …",
+"tier": 2
+},
+{
+"de": "gleich fertig",
+"tier": 2
+},
+{
+"de": "noch ca. {0}",
+"tier": 2
+},
+{
+"de": "Planetenvideo öffnen …",
+"tier": 2
+},
+{
+"de": "FITS-Header",
+"tier": 2
+},
+{
+"de": "Schachrätsel",
+"tier": 2
+},
+{
+"de": "Bild umbenennen",
+"tier": 2
+},
+{
+"de": "Icon umbenennen",
+"tier": 2
+},
+{
+"de": "Video öffnen",
+"tier": 2
+},
+{
+"de": "Video",
+"tier": 2
+},
+{
+"de": "Frame-Vorschau",
+"tier": 2
+},
+{
+"de": "Frame",
+"tier": 2
+},
+{
+"de": "Frames",
+"tier": 2
+},
+{
+"de": "Qualitätskurve",
+"tier": 2
+},
+{
+"de": "Noch kein Video – SER, AVI, MP4/WebM/MOV oder mehrere Einzelbilder öffnen.",
+"tier": 2
+},
+{
+"de": "Video öffnen …",
+"tier": 2
+},
+{
+"de": "Bestes",
+"tier": 2
+},
+{
+"de": "Schärfstes Frame zeigen (nach der Analyse)",
+"tier": 2
+},
+{
+"de": "Erst die Frames analysieren",
+"tier": 2
+},
+{
+"de": "Frames analysieren",
+"tier": 2
+},
+{
+"de": "— Video wählen —",
+"tier": 2
+},
+{
+"de": "— kein Video geöffnet —",
+"tier": 2
+},
+{
+"de": "verlustbehaftet komprimiert",
+"tier": 2
+},
+{
+"de": "Kein Planet erkannt",
+"tier": 2
+},
+{
+"de": "Noch nicht analysiert – „Frames analysieren“ zeigt die Qualitätskurve.",
+"tier": 2
+},
+{
+"de": "Frames nach Qualität sortiert",
+"tier": 2
+},
+{
+"de": "{0} von {1} Frames brauchbar · {2} werden gestapelt (markiert){3}",
+"tier": 2
+},
+{
+"de": "{0} verworfen (Wolken/angeschnitten)",
+"tier": 2
+},
+{
+"de": "Bitte zuerst ein Video öffnen",
+"tier": 2
+},
+{
+"de": "Für eine Bildfolge mindestens zwei Bilder wählen",
+"tier": 2
+},
+{
+"de": "Frames analysiert",
+"tier": 2
+},
+{
+"de": "Brauchbar",
+"tier": 2
+},
+{
+"de": "Gestapelt (je AP)",
+"tier": 2
+},
+{
+"de": "Ausschnitt",
+"tier": 2
+},
+{
+"de": "Mittlere lokale Korrektur",
+"tier": 2
+},
+{
+"de": "Bittiefe",
+"tier": 2
+},
+{
+"de": "Bauer",
+"tier": 2
+},
+{
+"de": "Springer",
+"tier": 2
+},
+{
+"de": "Läufer",
+"tier": 2
+},
+{
+"de": "Turm",
+"tier": 2
+},
+{
+"de": "Dame",
+"tier": 2
+},
+{
+"de": "König",
+"tier": 2
+},
+{
+"de": "Keine Rätsel verfügbar",
+"tier": 2
+},
+{
+"de": "Schwierigkeit",
+"tier": 2
+},
+{
+"de": "Gemischt",
+"tier": 2
+},
+{
+"de": "Leicht",
+"tier": 2
+},
+{
+"de": "Mittel",
+"tier": 2
+},
+{
+"de": "Schwer",
+"tier": 2
+},
+{
+"de": "Zum Ergebnis",
+"tier": 2
+},
+{
+"de": "Schachbrett",
+"tier": 2
+},
+{
+"de": "Tipp",
+"tier": 2
+},
+{
+"de": "Lösung",
+"tier": 2
+},
+{
+"de": "Nächstes Rätsel",
+"tier": 2
+},
+{
+"de": "✓ {0} ist fertig",
+"tier": 2
+},
+{
+"de": "Gegner zieht …",
+"tier": 2
+},
+{
+"de": "Weiß am Zug",
+"tier": 2
+},
+{
+"de": "Schwarz am Zug",
+"tier": 2
+},
+{
+"de": "Rätsel #{0}",
+"tier": 2
+},
+{
+"de": "Gelöst: {0}",
+"tier": 2
+},
+{
+"de": "Serie: {0}",
+"tier": 2
+},
+{
+"de": "Rekord: {0}",
+"tier": 2
+},
+{
+"de": "Richtig! Weiter …",
+"tier": 2
+},
+{
+"de": "Nicht ganz – versuch es noch einmal.",
+"tier": 2
+},
+{
+"de": "Gelöst – beim nächsten Mal ohne Hilfe?",
+"tier": 2
+},
+{
+"de": "Gelöst! Stark gespielt.",
+"tier": 2
+},
+{
+"de": "Zug: {0}",
+"tier": 2
+},
+{
+"de": "Ziehe mit: {0}",
+"tier": 2
+},
+{
+"de": "Lösung: {0}",
+"tier": 2
+},
+{
+"de": "Matt in 1",
+"tier": 2
+},
+{
+"de": "Matt in 2",
+"tier": 2
+},
+{
+"de": "Matt in 3",
+"tier": 2
+},
+{
+"de": "Gewinne Material",
+"tier": 2
+},
+{
+"de": "Schachrätsel lösen, während du wartest",
+"tier": 2
+},
+{
+"de": "Dekompression wird von diesem Browser nicht unterstützt",
+"tier": 3
+},
+{
+"de": "Kompression wird von diesem Browser nicht unterstützt",
+"tier": 3
+},
+{
+"de": "FITS-Header unvollständig",
+"tier": 3
+},
+{
+"de": "FITS: ungültige Bildgröße",
+"tier": 3
+},
+{
+"de": "FITS-Daten unvollständig (Datei abgeschnitten?)",
+"tier": 3
+},
+{
+"de": "wird nicht unterstützt",
+"tier": 3
+},
+{
+"de": "Keine FITS-Datei",
+"tier": 3
+},
+{
+"de": "Tile-komprimierte FITS-Dateien (fpack) werden nicht unterstützt – bitte unkomprimiert speichern",
+"tier": 3
+},
+{
+"de": "Keine Bilddaten in der FITS-Datei gefunden",
+"tier": 3
+},
+{
+"de": "Keine XISF-Datei",
+"tier": 3
+},
+{
+"de": "XISF: kein Image-Element",
+"tier": 3
+},
+{
+"de": "XISF: ungültige Geometrie",
+"tier": 3
+},
+{
+"de": "XISF: Datenblock nicht gefunden",
+"tier": 3
+},
+{
+"de": "XISF-Kompression „",
+"tier": 3
+},
+{
+"de": "“ wird nicht unterstützt (nur zlib). Bitte unkomprimiert oder mit zlib speichern.",
+"tier": 3
+},
+{
+"de": "XISF-Datenblock zu kurz",
+"tier": 3
+},
+{
+"de": "BigTIFF wird nicht unterstützt",
+"tier": 3
+},
+{
+"de": "Keine gültige TIFF-Datei",
+"tier": 3
+},
+{
+"de": "TIFF mit Farbpalette wird nicht unterstützt",
+"tier": 3
+},
+{
+"de": "TIFF: Gleitkomma-Prädiktor wird nicht unterstützt",
+"tier": 3
+},
+{
+"de": "TIFF: keine Bilddaten",
+"tier": 3
+},
+{
+"de": "wird nicht unterstützt (unterstützt: keine, LZW, Deflate, PackBits)",
+"tier": 3
+},
+{
+"de": "Zu wenige Sterne für die Registrierung (",
+"tier": 3
+},
+{
+"de": "Keine passenden Sternmuster gefunden",
+"tier": 3
+},
+{
+"de": "Keine Bilder zum Integrieren",
+"tier": 3
+},
+{
+"de": "Alle Bilder müssen dieselbe Größe haben (registrieren?)",
+"tier": 3
+},
+{
+"de": "Kalibrierbild hat eine andere Größe als das Lightframe",
+"tier": 3
+},
+{
+"de": "Keine Lightframes angegeben",
+"tier": 3
+},
+{
+"de": "Lightframes haben unterschiedliche Größen:",
+"tier": 3
+},
+{
+"de": "Hinweis: keine Bias-Frames – Flats werden unkalibriert verwendet",
+"tier": 3
+},
+{
+"de": "Kein Lightframe hat die Qualitätskriterien erfüllt",
+"tier": 3
+},
+{
+"de": "Keine Frames für die Integration übrig",
+"tier": 3
+},
+{
+"de": "PixelMath: leerer Ausdruck",
+"tier": 3
+},
+{
+"de": "PixelMath: $T benötigt ein Zielbild",
+"tier": 3
+},
+{
+"de": "PixelMath: Kanalindex nur für Bilder erlaubt",
+"tier": 3
+},
+{
+"de": "PixelMath: Kanalindex muss eine Konstante sein",
+"tier": 3
+},
+{
+"de": "PixelMath: iif(Bedingung, a, b) erwartet 3 Argumente",
+"tier": 3
+},
+{
+"de": "PixelMath: interner Fehler",
+"tier": 3
+},
+{
+"de": "PixelMath: Bildgröße unbekannt",
+"tier": 3
+},
+{
+"de": "PixelMath: Ausdruck fehlt",
+"tier": 3
+},
+{
+"de": "Unbekannter Prozess:",
+"tier": 3
+},
+{
+"de": "Dauerhafte nichtlineare Streckung mit Schatten-, Mitteltöne- und Lichter-Reglern, pro Kanal oder gemeinsam (RGB/K). „Von STF übernehmen“ macht die Bildschirmstreckung dauerhaft.",
+"tier": 3
+},
+{
+"de": "Bildschirmstreckung: verändert nur die Anzeige, nicht die Daten. „Anwenden“ überträgt die STF dauerhaft (wie STF → HistogramTransformation).",
+"tier": 3
+},
+{
+"de": "Gradationskurven für RGB/K, R, G, B, CIE L*, a*, b*, Chroma c*, Farbton H und Sättigung S. Punkte antippen/ziehen, Doppeltipp entfernt einen Punkt.",
+"tier": 3
+},
+{
+"de": "keine Änderung",
+"tier": 3
+},
+{
+"de": "Farberhaltende Streckung über die Areasinus-hyperbolicus-Funktion – Sternfarben bleiben auch bei starker Streckung erhalten.",
+"tier": 3
+},
+{
+"de": "Generalized Hyperbolic Stretch: präzise Kontrolle, wo die Streckung ansetzt (Symmetriepunkt), wie stark (D) und wie lokal (b), mit Schutz für Schatten und Lichter.",
+"tier": 3
+},
+{
+"de": "Streckt das Bild in vielen kleinen Schritten durch eine Maske aus sich selbst. Helle Bereiche (Sternkerne) werden geschont, der Hintergrund erreicht den Zielwert.",
+"tier": 3
+},
+{
+"de": "Kontrastbegrenzter lokaler Histogrammausgleich (CLAHE) auf der Helligkeit – hebt Strukturen in Nebeln hervor. Für gestreckte Bilder.",
+"tier": 3
+},
+{
+"de": "Komprimiert den Dynamikumfang großer Strukturen (Wavelet-Residuum) und macht Details in hellen Kernen von Galaxien und Nebeln sichtbar. Für gestreckte Bilder.",
+"tier": 3
+},
+{
+"de": "Invertiert das Bild (1 − x).",
+"tier": 3
+},
+{
+"de": "Normiert die Pixelwerte auf [0, 1] (global oder pro Kanal).",
+"tier": 3
+},
+{
+"de": "Setzt Pixel oberhalb der Schwelle auf 1, alle anderen auf 0 (z. B. für Masken).",
+"tier": 3
+},
+{
+"de": "Dieser Prozess benötigt ein RGB-Farbbild",
+"tier": 3
+},
+{
+"de": "Gleicht den Himmelshintergrund der drei Kanäle an (neutrales Grau). Referenz: automatisch erkannte Hintergrundbereiche, die Vorschau oder das ganze Bild.",
+"tier": 3
+},
+{
+"de": "Kein Vorschau-Rechteck definiert (Werkzeug „Vorschau“ in der Bildleiste)",
+"tier": 3
+},
+{
+"de": "Weißabgleich über eine Weißreferenz: per Aperturphotometrie gemessene Sterne (Standard), die Vorschau (z. B. eine Spiralgalaxie) oder das ganze Bild. Neutralisiert dabei auch den Hintergrund.",
+"tier": 3
+},
+{
+"de": "Kein Vorschau-Rechteck definiert",
+"tier": 3
+},
+{
+"de": "Zu wenige ungesättigte Sterne für die Weißreferenz (",
+"tier": 3
+},
+{
+"de": "Subtractive Chromatic Noise Reduction: entfernt Farbstiche bzw. Farbrauschen einer Farbe – typischerweise Grün.",
+"tier": 3
+},
+{
+"de": "Passt die Kanäle des Zielbildes linear an ein Referenzbild an (gleiche Hintergrund- und Signalskala) – z. B. vor dem Kombinieren von Schmalband-Aufnahmen.",
+"tier": 3
+},
+{
+"de": "Referenz hat eine andere Größe",
+"tier": 3
+},
+{
+"de": "Zerlegt ein Farbbild in einzelne Kanäle als neue Graustufenbilder (RGB, CIE L*a*b*, L*c*h*, HSV, HSI).",
+"tier": 3
+},
+{
+"de": "Setzt drei Graustufenbilder zu einem Farbbild zusammen (RGB oder andere Farbräume).",
+"tier": 3
+},
+{
+"de": "Mindestens ein Kanal muss gewählt sein",
+"tier": 3
+},
+{
+"de": "Alle Kanäle müssen dieselbe Größe haben",
+"tier": 3
+},
+{
+"de": "Ersetzt die Helligkeit eines Farbbildes durch eine Luminanzaufnahme. Mit Sättigungs- und Helligkeits-Transferfunktion sowie optionaler Chrominanz-Rauschreduzierung.",
+"tier": 3
+},
+{
+"de": "Luminanzbild hat eine andere Größe",
+"tier": 3
+},
+{
+"de": "Kombiniert Schmalband-Aufnahmen (Hα, [OIII], [SII]) zu Farbbildern: Hubble-Palette SHO, HOO, HSO oder frei gewichtet.",
+"tier": 3
+},
+{
+"de": "Diese Palette benötigt ein [SII]-Bild",
+"tier": 3
+},
+{
+"de": "Erhöht oder verringert die Farbsättigung (CIE L*c*h*), optional mit Hintergrundschutz gegen verstärktes Farbrauschen.",
+"tier": 3
+},
+{
+"de": "Wandelt ein Farbbild in Graustufen um (Luminanz Rec. 709).",
+"tier": 3
+},
+{
+"de": "Wandelt ein Graustufenbild in ein RGB-Bild mit drei identischen Kanälen um.",
+"tier": 3
+},
+{
+"de": "Modelliert Gradienten (Lichtverschmutzung, Vignettierung) automatisch mit einem 2D-Polynom aus einem Raster von Hintergrundproben und zieht sie ab bzw. teilt durch sie.",
+"tier": 3
+},
+{
+"de": "Zu wenige gültige Hintergrundproben",
+"tier": 3
+},
+{
+"de": "Hintergrundmodell aus frei platzierten Proben (Antippen im Bild setzt/entfernt Proben) mit glättenden Thin-Plate-Splines – ideal für komplexe Gradienten.",
+"tier": 3
+},
+{
+"de": "Zu wenige gültige Proben (mindestens 4)",
+"tier": 3
+},
+{
+"de": "Nach der Toleranzprüfung bleiben zu wenige Proben – Toleranz erhöhen",
+"tier": 3
+},
+{
+"de": "Spline-Gleichungssystem nicht lösbar – Proben überprüfen",
+"tier": 3
+},
+{
+"de": "Wavelet-Zerlegung (à trous, B3-Spline) mit Rauschreduzierung (weiches Schwellwertverfahren) und Bias pro Skala – für Entrauschen und Schärfen. Standard: lineare Rauschreduzierung.",
+"tier": 3
+},
+{
+"de": "Rauschreduzierung über Total Generalized Variation (2. Ordnung): glättet Rauschen, erhält Kanten und vermeidet Treppeneffekte. Stärke ist relativ zum gemessenen Rauschen.",
+"tier": 3
+},
+{
+"de": "Richardson-Lucy- bzw. Van-Cittert-Dekonvolution mit Gauß-PSF (manuell oder aus Sternen gemessen) und Deringing. Auf lineare Daten anwenden, am besten durch eine Sternmaske/Luminanzmaske.",
+"tier": 3
+},
+{
+"de": "PSF konnte nicht gemessen werden – bitte FWHM manuell angeben",
+"tier": 3
+},
+{
+"de": "Klassische Unscharfmaskierung: verstärkt Strukturen auf der Skala der Gauß-Unschärfe, mit Deringing gegen dunkle Säume. Für gestreckte Bilder.",
+"tier": 3
+},
+{
+"de": "Kernel: alle Zeilen müssen gleich viele Zahlen enthalten",
+"tier": 3
+},
+{
+"de": "Kernel: Breite und Höhe müssen ungerade sein",
+"tier": 3
+},
+{
+"de": "Faltung mit Gauß-, Box- oder frei definiertem Kernel (z. B. zum Weichzeichnen von Masken).",
+"tier": 3
+},
+{
+"de": "Erzeugt eine Sternmaske aus kleinskaligen Wavelet-Strukturen – mit getrenntem Wachstum für kleine und große Sterne, Glättung und Masken-Transferfunktion.",
+"tier": 3
+},
+{
+"de": "Bereichsmaske: wählt Pixel zwischen unterer und oberer Grenze (mit weichem Übergang und Glättung) – z. B. Luminanzmasken für Nebel.",
+"tier": 3
+},
+{
+"de": "Morphologische Filter (Erosion, Dilatation, Öffnen, Schließen, Median, Mittelpunkt, Auswahl) – mit Sternmaske die klassische Sternreduktion.",
+"tier": 3
+},
+{
+"de": "Median/Auswahl: maximale Größe 11 px",
+"tier": 3
+},
+{
+"de": "Klassische (nicht KI-basierte) Sterntrennung: erkennt sternförmige Quellen, schätzt ihren Radius aus dem Profil, maskiert sie als Scheiben und füllt sie per Push-Pull-Inpainting. Nebel und Galaxien bleiben weitgehend erhalten. Liefert ein sternloses und ein Nur-Sterne-Bild.",
+"tier": 3
+},
+{
+"de": "Beschneiden mit optionaler Drehung (DynamicCrop): Rechteck im Bild ziehen oder Werte eingeben. Entfernt z. B. Stapelränder vor der Hintergrundmodellierung.",
+"tier": 3
+},
+{
+"de": "Dreht das Bild um einen beliebigen Winkel (gegen den Uhrzeigersinn positiv), optional mit vergrößerter Arbeitsfläche.",
+"tier": 3
+},
+{
+"de": "Verlustfreie Drehung um 90°/180° und Spiegelung.",
+"tier": 3
+},
+{
+"de": "Skaliert das Bild auf einen Prozentsatz oder eine Zielgröße (Verkleinerung per Flächenmittelung, Vergrößerung per Interpolation).",
+"tier": 3
+},
+{
+"de": "Ganzzahliges Binning (Verkleinern um Faktor 2–8 per Mittelwert oder Median) bzw. Vergrößern durch Pixelwiederholung.",
+"tier": 3
+},
+{
+"de": "Kalibriert Lightframes mit Master-Bias, Master-Dark (optional skaliert/optimiert) und Master-Flat. Erzeugt neue, kalibrierte Bilder.",
+"tier": 3
+},
+{
+"de": "Keine Lightframes ausgewählt",
+"tier": 3
+},
+{
+"de": "Entfernt heiße und kalte Pixel – automatisch (lokaler Vergleich, sternsicher) und/oder anhand einer Fehlerkarte aus dem Master-Dark. CFA-tauglich.",
+"tier": 3
+},
+{
+"de": "Wandelt ein CFA-Rohbild (Farbkamera, Bayer-Matrix) in ein RGB-Bild um. Das Muster wird aus dem FITS-Header (BAYERPAT) gelesen.",
+"tier": 3
+},
+{
+"de": "Debayer benötigt ein einkanaliges CFA-Rohbild",
+"tier": 3
+},
+{
+"de": "Kein Bayer-Muster im Header gefunden – bitte manuell wählen",
+"tier": 3
+},
+{
+"de": "Vermisst Einzelbilder (FWHM, Exzentrizität, Sternanzahl, Rauschen, SNR), berechnet Gewichte per Formel und markiert Bilder als angenommen/abgelehnt. Die Gewichte nutzt ImageIntegration („Subframe-Gewichte“).",
+"tier": 3
+},
+{
+"de": "Keine Bilder ausgewählt",
+"tier": 3
+},
+{
+"de": "Registriert Bilder auf ein Referenzbild: Sternerkennung, Dreiecks-Asterismen-Matching, robuste Transformation (Verschiebung, Ähnlichkeit oder affin) und Interpolation.",
+"tier": 3
+},
+{
+"de": "Stapelt registrierte Bilder: Normalisierung, Gewichtung, Pixel-Rejection (Min/Max, Perzentil, Sigma, Winsorized Sigma, Linear Fit) und Kombination. Optional mit Rejection-Karten.",
+"tier": 3
+},
+{
+"de": "Mindestens zwei Bilder auswählen",
+"tier": 3
+},
+{
+"de": "ImageIntegration: für Halbstapel sind mindestens 4 Bilder nötig",
+"tier": 3
+},
+{
+"de": "ImageIntegration: Halbstapel _A (gerade) und _B (ungerade) erzeugt – unabhängiges Rauschen, gleiches Signal → KI-Labor, Modus Noise2Noise",
+"tier": 3
+},
+{
+"de": "Komplette Vorverarbeitung in einem Durchgang: Master-Bias/-Dark/-Flat, Kalibrierung, Cosmetic Correction, Debayer, Vermessung & Gewichtung, Registrierung und Integration.",
+"tier": 3
+},
+{
+"de": "Keine Lightframes in der Liste",
+"tier": 3
+},
+{
+"de": "nicht registriert",
+"tier": 3
+},
+{
+"de": "Pixelweise Ausdrücke über alle offenen Bilder (Name = Bezeichner, $T = Zielbild): Arithmetik, Vergleiche, iif(), mtf(), Statistik (med, mean, mad …), Farbfunktionen (CIEL, H, S …), Variablen.",
+"tier": 3
+},
+{
+"de": "Kein Zielbild – „Neues Bild erzeugen“ wählen oder ein Bild aktivieren",
+"tier": 3
+},
+{
+"de": "Statistik pro Kanal: Anzahl, Mittelwert, Median, Standardabweichung, mittlere/mediane absolute Abweichung, Minimum, Maximum, Rauschschätzung (Wavelets) und SNR.",
+"tier": 3
+},
+{
+"de": "(Vorschau)",
+"tier": 3
+},
+{
+"de": "Erkennt Sterne und passt elliptische Gauß- oder Moffat-Profile an (Levenberg-Marquardt): FWHM (px und ″), Exzentrizität, Winkel, β. Antippen eines Sterns misst ihn einzeln.",
+"tier": 3
+},
+{
+"de": "Keine geeigneten Sterne gefunden",
+"tier": 3
+},
+{
+"de": "Der Name „",
+"tier": 3
+},
+{
+"de": "“ ist schon vergeben",
+"tier": 3
+},
+{
+"de": "Zustand kann nicht rekonstruiert werden",
+"tier": 3
+},
+{
+"de": "Verlauf:",
+"tier": 3
+},
+{
+"de": "Bild nicht gefunden:",
+"tier": 3
+},
+{
+"de": "(keins gewählt)",
+"tier": 3
+},
+{
+"de": "· Vorschau",
+"tier": 3
+},
+{
+"de": "Maske passt nicht zur Bildgröße – ohne Maske angewendet",
+"tier": 3
+},
+{
+"de": "STF ausgeschaltet – das Bild ist jetzt nichtlinear gestreckt.",
+"tier": 3
+},
+{
+"de": "Container abgebrochen",
+"tier": 3
+},
+{
+"de": "Noch keine Process-Icons. Im Prozessdialog auf <b>Icon</b> tippen oder im Verlauf einen Schritt speichern. Icons lassen sich per Drag &amp; Drop auf ein Bild anwenden.",
+"tier": 3
+},
+{
+"de": "Keine Icon-Liste gefunden",
+"tier": 3
+},
+{
+"de": "aktiv, verknüpft",
+"tier": 3
+},
+{
+"de": "aktiv, Kanäle einzeln",
+"tier": 3
+},
+{
+"de": "(kein Bild offen)",
+"tier": 3
+},
+{
+"de": "→ kein Bild",
+"tier": 3
+},
+{
+"de": "Bei geöffnetem Dialog: ins Bild tippen setzt eine Probe, Tippen auf eine Probe entfernt sie, Ziehen verschiebt sie. Proben auf reinen Hintergrund setzen – nicht auf Nebel oder helle Sterne.",
+"tier": 3
+},
+{
+"de": "Demo-Session: 10 Lights (OSC, RGGB), 6 Darks, 6 Flats, 8 Bias erzeugt – mit Vignettierung, Staub, heißen Pixeln und einer Satellitenspur.",
+"tier": 3
+},
+{
+"de": "Format nicht erkannt (unterstützt: FITS, XISF, TIFF, PNG, JPEG, WebP)",
+"tier": 3
+},
+{
+"de": "Kamera-RAW wird nicht unterstützt – bitte als FITS/TIFF exportieren (z. B. mit der Aufnahmesoftware)",
+"tier": 3
+},
+{
+"de": "Geöffnet:",
+"tier": 3
+},
+{
+"de": "Speichern nicht möglich:",
+"tier": 3
+},
+{
+"de": "wird heruntergeladen",
+"tier": 3
+},
+{
+"de": "JPEG-Kodierung fehlgeschlagen",
+"tier": 3
+},
+{
+"de": "Im Claude-Viewer wird die Datei als ZIP geliefert (diese Endung ist dort nicht direkt erlaubt) – einfach entpacken.",
+"tier": 3
+},
+{
+"de": "Für das Web: Mit STF wird das Bild so gespeichert, wie es angezeigt wird.",
+"tier": 3
+},
+{
+"de": "Lineare Daten bleiben unverändert erhalten – ideal zum Weiterbearbeiten.",
+"tier": 3
+},
+{
+"de": "Grund-Workflow für ein lineares Farbbild",
+"tier": 3
+},
+{
+"de": "Rauschen aller Bilder vergleichen",
+"tier": 3
+},
+{
+"de": "Pixel lesen und schreiben",
+"tier": 3
+},
+{
+"de": "// Pixel des aktiven Bildes lesen, verändern und zurückschreiben\nconst v = await S.active();\nconst img = await S.getImage(v.id);          // { w, h, nc, ch: [Float32Array, …] }\nfor (const c of img.ch)\n  for (let i = 0; i < c.length; i++) c[i] = Math.sqrt(c[i]);\nawait S.setImage(v.id, img, 'Skript: Quadratwurzel');\nconsole.log('Quadratwurzel-Streckung angewendet');",
+"tier": 3
+},
+{
+"de": "Neues Bild berechnen (Vignette)",
+"tier": 3
+},
+{
+"de": "// Neues Bild aus einer Formel erzeugen\nconst w = 800, h = 600, ch = [new Float32Array(w * h)];\nfor (let y = 0; y < h; y++)\n  for (let x = 0; x < w; x++) {\n    const r = Math.hypot(x - w / 2, y - h / 2) / Math.hypot(w / 2, h / 2);\n    ch[0][y * w + x] = 1 - 0.6 * r * r;\n  }\nconst id = await S.newImage('Vignette', { w, h, nc: 1, ch });\nconsole.log('Bild erstellt:', id);",
+"tier": 3
+},
+{
+"de": "Prozess auf alle Bilder anwenden",
+"tier": 3
+},
+{
+"de": "(kein aktives Bild)",
+"tier": 3
+},
+{
+"de": "Ungültiges Bildobjekt – erwartet { w, h, nc, ch: [Float32Array] }",
+"tier": 3
+},
+{
+"de": "Kanallänge passt nicht zu w×h",
+"tier": 3
+},
+{
+"de": "ist fehlgeschlagen – Details in der Konsole",
+"tier": 3
+},
+{
+"de": "PixelMath ist fehlgeschlagen – Details in der Konsole",
+"tier": 3
+},
+{
+"de": "Skripte können in dieser Umgebung nicht gestartet werden:",
+"tier": 3
+},
+{
+"de": "Kalibrieren, registrieren und stapeln – alles in einem Durchgang oder Schritt für Schritt.",
+"tier": 3
+},
+{
+"de": "Ränder beschneiden",
+"tier": 3
+},
+{
+"de": "Stapelränder mit unvollständigen Daten entfernen, bevor Gradienten modelliert werden.",
+"tier": 3
+},
+{
+"de": "Lichtverschmutzung und Vignettierung modellieren und abziehen bzw. teilen.",
+"tier": 3
+},
+{
+"de": "Hintergrund neutralisieren, Weißabgleich über Sterne, Grünstich entfernen.",
+"tier": 3
+},
+{
+"de": "Linear schärfen",
+"tier": 3
+},
+{
+"de": "Dekonvolution auf lineare Daten: BlurX (KI, misst die PSF selbst) oder klassisch per Deconvolution durch eine Maske, die den Hintergrund schützt.",
+"tier": 3
+},
+{
+"de": "NoiseX (KI) wirkt auf lineare und gestreckte Bilder; klassisch: MLT oder TGV mit invertierter Luminanzmaske, solange das Bild linear ist.",
+"tier": 3
+},
+{
+"de": "Vom linearen zum sichtbaren Bild: STF übernehmen oder gezielt mit GHS/Arcsinh strecken.",
+"tier": 3
+},
+{
+"de": "Kurven, Sättigung, lokaler Kontrast und Dynamikkompression.",
+"tier": 3
+},
+{
+"de": "Sterne trennen (StarX per KI oder StarRemoval klassisch), Nebel separat bearbeiten, Sterne verkleinern und per PixelMath zurückmischen.",
+"tier": 3
+},
+{
+"de": "NoiseX, StarX und BlurX mit eigenen Aufnahmen weiter trainieren – z. B. mit zwei Halbstapeln aus ImageIntegration für NoiseX.",
+"tier": 3
+},
+{
+"de": "Archiv: FITS/XISF in 32 Bit. Web: PNG/JPEG mit eingerechneter Streckung.",
+"tier": 3
+},
+{
+"de": "<div class=\"prose\">\n<p><b>Sidera</b> ist eine Werkbank für Astrofotos im Browser. Alle Berechnungen laufen lokal auf deinem Gerät – es werden keine Bilder hochgeladen.</p>\n<h4>Bilder</h4>\n<p>Über <b>Datei → Öffnen</b> (oder per Drag &amp; Drop) lassen sich FITS, XISF, TIFF, PNG, JPEG und WebP laden. Werte werden intern als 32-Bit-Gleitkommazahlen im Bereich 0…1 gehalten. Lineare Aufnahmen wirken zunächst schwarz – die <b>STF</b> (Bildschirmstreckung, Strg+A) macht sie sichtbar, ohne die Daten zu verändern.</p>\n<h4>Fenster</h4>\n<p>Jedes Bild hat ein eigenes Fenster mit seinem Namen in der Titelleiste. Fenster lassen sich an der Titelleiste frei verschieben, an der unteren rechten Ecke in der Größe ändern und per Doppelklick maximieren. Mit <b>–</b> wird ein Fenster zu einem quadratischen Symbol mit Vorschaubild und Namen verkleinert; Symbole lassen sich ebenfalls frei verschieben und öffnen das Fenster beim Antippen wieder. Das Menü <b>Fenster</b> und die Schaltflächen rechts in der Werkzeugleiste ordnen alle Fenster nebeneinander oder überlappend an bzw. verkleinern alle zu Symbolen. Prozesse wirken immer auf das aktive (orange umrandete) Fenster.</p>\n<h4>Prozesse</h4>\n<p>Der Prozess-Explorer öffnet Dialoge. <b>Anwenden</b> wirkt auf das aktive Bild. <b>Echtzeit</b> zeigt Punktoperationen sofort an, <b>Vorschau</b> rechnet einen Ausschnitt in voller Auflösung (zuerst mit dem Werkzeug <i>Vorschau-Rechteck</i> einen Bereich aufziehen). Jeder Schritt landet im <b>Verlauf</b> und lässt sich rückgängig machen.</p>\n<h4>Masken</h4>\n<p>Unter <b>Maske</b> wählst du ein gleich großes Graustufenbild als Maske. Prozesse wirken nur dort, wo die Maske hell ist; rot markiert die geschützten Bereiche. Masken entstehen mit StarMask, RangeSelection oder als Luminanzmaske.</p>\n<h4>Process-Icons und Container</h4>\n<p>Mit <b>◭ Icon</b> speicherst du Prozesseinstellungen dauerhaft. Icons lassen sich per Drag &amp; Drop auf das Bild ziehen. Aus dem Verlauf wird mit einem Klick ein Process Container – ein wiederholbarer Workflow für weitere Bilder.</p>\n<h4>Skripte</h4>\n<p>Der Skript-Editor führt JavaScript in einem isolierten Worker aus. Über das Objekt <code>S</code> steuerst du Prozesse und liest oder schreibst Pixel direkt.</p>\n<h4>KI-Werkzeuge</h4>\n<p><b>NoiseX</b> (Rauschen), <b>BlurX</b> (Schärfe/Dekonvolution) und <b>StarX</b> (Sternentfernung) nutzen eigene kleine neuronale Netze von Sidera, vortrainiert auf echten Astrofotos – die Quellen stehen unter <b>KI → Trainingsdaten</b>. Sie laufen lokal in Web-Workern. Im <b>KI-Labor</b> trainierst du sie mit deinen eigenen Aufnahmen weiter; das Ergebnis bleibt in diesem Browser gespeichert und lässt sich als JSON exportieren. Die Netze sind klein und auf einer CPU trainiert – sie ersetzen keine großen kommerziellen Werkzeuge.</p>\n<h4>Planeten</h4>\n<p><b>Datei → Planetenvideo öffnen</b> lädt SER, unkomprimiertes AVI, MP4/WebM/MOV oder eine Bildfolge und öffnet <b>PlanetaryStacking</b>: Frames analysieren (Schärfe, Wolken, angeschnittene Planeten), den Anteil der besten Frames wählen und mit Ausrichtungspunkten stacken – wie in AutoStakkert. <b>PlanetaryExport</b> speichert zentrierte, nach Qualität sortierte Frames als neue SER-Datei (wie PIPP). Danach schärft <b>PlanetaryWavelets</b> (wie RegiStax), und <b>RGBAlign</b> gleicht die atmosphärische Dispersion aus.</p>\n<h4>Restzeit und Schachrätsel</h4>\n<p>Während ein Prozess läuft, zeigt das Fortschrittsfenster die geschätzte Restzeit. Dauert es voraussichtlich länger als 10 Sekunden, kannst du nebenbei ein Schachrätsel lösen – der Fortschritt bleibt oben im Rätselfenster sichtbar. Die Rätsel (Matt in 1–3 und Materialgewinn) wurden aus Engine-Partien erzeugt und auf eine eindeutige Lösung geprüft; bereits gesehene Rätsel kommen erst wieder, wenn alle durch sind. Auch über <b>Werkzeuge → Schachrätsel</b>.</p>\n<h4>Grenzen</h4>\n<p>Nicht enthalten sind Funktionen, die Online-Sternkataloge brauchen (Plate-Solving, photometrische Farbkalibrierung mit Katalogen), die Gerätesteuerung und der Kamera-RAW-Import.</p>\n</div>",
+"tier": 3
+},
+{
+"de": "Rückgängig / Wiederholen",
+"tier": 3
+},
+{
+"de": "STF aus",
+"tier": 3
+},
+{
+"de": "Maske ein/aus",
+"tier": 3
+},
+{
+"de": "Einpassen / Zoom 1:1",
+"tier": 3
+},
+{
+"de": "Zoomen",
+"tier": 3
+},
+{
+"de": "Einpassen ↔ 1:1",
+"tier": 3
+},
+{
+"de": "Pixelwerte anzeigen",
+"tier": 3
+},
+{
+"de": "Fenster verschieben",
+"tier": 3
+},
+{
+"de": "Fenster maximieren ↔ wiederherstellen",
+"tier": 3
+},
+{
+"de": "Zu Symbol verkleinern (Symbol antippen öffnet wieder)",
+"tier": 3
+},
+{
+"de": "<div class=\"prose\"><p><b>Sidera {0}</b> – Astro-Bildbearbeitung im Browser mit {1} Prozessen, PixelMath, Skripting, Verlauf, Masken und Process-Icons.</p>\n<p>Eigenständige Software, inspiriert vom Arbeitsablauf professioneller Astro-Bildbearbeitungsprogramme. Keine Verbindung zu PixInsight oder Pleiades Astrophoto.</p>\n<p>BlurX, NoiseX und StarX sind Eigenentwicklungen mit selbst trainierten Netzen und keine Produkte von RC-Astro (BlurXTerminator, NoiseXTerminator und StarXTerminator sind Marken von RC-Astro).</p>\n<p class=\"muted\">Algorithmen: à-trous-Wavelets (B3-Spline), Thin-Plate-Splines, Total Generalized Variation, Richardson-Lucy, Levenberg-Marquardt-PSF-Fits, Dreiecks-Asterismen-Registrierung, Winsorized-Sigma- und Linear-Fit-Rejection, CLAHE, Generalized Hyperbolic Stretch, U-Net-Netze (Inferenz und Adam-Training im Web-Worker).</p></div>",
+"tier": 3
+},
+{
+"de": "Maske entfernt",
+"tier": 3
+},
+{
+"de": "Tipp: Ein synthetisches Testbild ist geladen. Probiere DBE → BackgroundNeutralization → ColorCalibration → SCNR → HistogramTransformation („Von STF übernehmen“).",
+"tier": 3
+},
+{
+"de": "Willkommen! „Leitfaden“ oben rechts zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.",
+"tier": 3
+},
+{
+"de": "Gewichtsanzahl passt nicht zur Architektur (",
+"tier": 3
+},
+{
+"de": "Kanalzahl passt nicht:",
+"tier": 3
+},
+{
+"de": "2MASS J/H/K, Milchstraßenfeld",
+"tier": 3
+},
+{
+"de": "Two Micron All Sky Survey – UMass, IPAC/Caltech, NASA, NSF",
+"tier": 3
+},
+{
+"de": "RCW 79: Spitzer IRAC 3,6/4,5/8,0 µm und MIPS 24 µm",
+"tier": 3
+},
+{
+"de": "M13: fünf Einzelbilder à 5 s (Amateurkamera)",
+"tier": 3
+},
+{
+"de": "astropy-Tutorialdaten – liefern echtes Kamerarauschen",
+"tier": 3
+},
+{
+"de": "100 Galaxien aus COSMOS (HST/ACS)",
+"tier": 3
+},
+{
+"de": "KI-Rauschreduzierung mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Vortrainiert auf echten Astrofotos (2MASS, Spitzer, WISE, DSS-Platten, Hubble, CCD-Aufnahmen) mit echtem Kamerarauschen und simulierten Rauschmodellen; im KI-Labor mit eigenen Aufnahmen weiter trainierbar. Für lineare und gestreckte Bilder. Die Stärke lässt sich für feine und grobe Strukturen getrennt einstellen.",
+"tier": 3
+},
+{
+"de": "KI-Sternentfernung mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Trainiert auf echten Hintergründen (Nebel, Galaxien) mit echten Sternprofilen aus 2MASS, Spitzer, WISE und DSS sowie simulierten Sternen; im KI-Labor mit eigenen Bildpaaren weiter trainierbar. Ersetzt das Bild durch die sternlose Version und kann ein Nur-Sterne-Bild erzeugen.",
+"tier": 3
+},
+{
+"de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Das Netz kennt die PSF-Halbwertsbreite (automatisch gemessen oder vorgegeben) und wurde mit echten, scharfen Aufnahmen (Hubble, Spitzer, 2MASS, DSS, CCD) und zufälligen PSFs trainiert; im KI-Labor auf eigenen Aufnahmen selbstüberwacht weiter trainierbar. Für lineare Daten vor dem Strecken. Sterne und flächige Strukturen getrennt steuerbar.",
+"tier": 3
+},
+{
+"de": "Trainiert NoiseX, StarX oder BlurX mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Das Ergebnis wird in diesem Browser gespeichert und automatisch verwendet; Export/Import als JSON. Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.",
+"tier": 3
+},
+{
+"de": "Bild und Ziel müssen gleich groß sein und gleich viele Kanäle haben",
+"tier": 3
+},
+{
+"de": "Bild und Ziel müssen verschiedene Bilder sein",
+"tier": 3
+},
+{
+"de": "Training benötigt Web-Worker – in dieser Umgebung nicht verfügbar",
+"tier": 3
+},
+{
+"de": "KI-Labor: Stopp angefordert – aktueller Stand wird gespeichert …",
+"tier": 3
+},
+{
+"de": "Training beendet, bevor ein Schritt abgeschlossen war",
+"tier": 3
+},
+{
+"de": "in diesem Browser gespeichert –",
+"tier": 3
+},
+{
+"de": "verwendet jetzt das eigene Modell",
+"tier": 3
+},
+{
+"de": "nur für diese Sitzung aktiv (Browserspeicher nicht verfügbar)",
+"tier": 3
+},
+{
+"de": "Keine Sidera-KI-Modelldatei",
+"tier": 3
+},
+{
+"de": "Unbekanntes Netz in der Datei",
+"tier": 3
+},
+{
+"de": "Die Werksmodelle von NoiseX, StarX und BlurX wurden für Sidera mit diesen echten astronomischen Aufnahmen vortrainiert (aus öffentlichen Beispieldatensätzen; jeweils rechts der Herkunftsort). Ergänzend wurden Rauschen, Sterne und PSFs simuliert, weil sich für Sternentfernung und Schärfung keine perfekten Zielbilder messen lassen. In einer zweiten Trainingsrunde kamen hinzu: helle Sterne mit langen Beugungsspikes, Halos und Reflexringen (StarX), Fokusfehler, Nachführfehler, Astigmatismus und Koma (BlurX) sowie ein Verlust, der Strukturen der Objekte stärker gewichtet (NoiseX). Die Netze sind klein (≈ 340 000 Parameter je Netz) und auf einer CPU trainiert – sie erreichen nicht die Qualität großer kommerzieller Werkzeuge, lassen sich aber im KI-Labor mit eigenen Aufnahmen verbessern.",
+"tier": 3
+},
+{
+"de": "The Digitized Sky Surveys were produced at the Space Telescope Science Institute under U.S. Government grant NAG W-2166. This publication makes use of data products from the Two Micron All Sky Survey, the Wide-field Infrared Survey Explorer and the Spitzer Space Telescope (NASA/JPL-Caltech).",
+"tier": 3
+},
+{
+"de": "Das eigene Modell ({0}) wird aus diesem Browser gelöscht. Vorher exportieren, falls du es behalten willst.",
+"tier": 3
+},
+{
+"de": "{0} {1} bereit – {2} Prozesse. Alle Berechnungen laufen lokal im Browser.",
+"tier": 3
+},
+{
+"de": "Testbild {0} erzeugt: {1}×{2}, lineare Daten mit Lichtverschmutzungsgradient, Farbstich, Nebel, Galaxie und {3} Sternen.",
+"tier": 3
+},
+{
+"de": "Bild zu groß für die FFT (höchstens 4096×4096 nach dem Auffüllen) – bitte vorher verkleinern",
+"tier": 3
+},
+{
+"de": "Automatische Histogrammstreckung: schneidet Schatten und Lichter um einen kleinen Anteil ab und bringt den Median auf einen Zielwert – gemeinsam oder pro Kanal.",
+"tier": 3
+},
+{
+"de": "Adaptive nichtlineare Streckung: Helligkeitsbereiche mit vielen kontrastreichen Nachbarpixeln (oberhalb der Rauschschwelle) werden stärker gespreizt, rauschdominierte Bereiche geschont. Für lineare Bilder.",
+"tier": 3
+},
+{
+"de": "Exponentielle Transformation mit geglätteter Helligkeit s als Steuerung: PIP (Power of Inverted Pixels) y = x^(k·(1−s)+s) hellt dunkle Bereiche auf und schont helle; SMI (Screen Mask Invert) blendet das Bild mit sich selbst, gewichtet mit der invertierten Maske.",
+"tier": 3
+},
+{
+"de": "Digital Development Processing (Okano): hyperbolische Streckung y = x / (u + a) mit Knickpunkt a, wobei u eine unscharfe Version des Bildes ist (Kantenbetonung). Für lineare Bilder.",
+"tier": 3
+},
+{
+"de": "Mehrskalige adaptive Streckung: die großräumige Helligkeit wird auf einen Ziel-Hintergrund gestreckt, feine Strukturen werden mit der lokalen Steigung der Kurve zurückgegeben – so bleibt lokaler Kontrast in hellen Bereichen erhalten. Farberhaltend.",
+"tier": 3
+},
+{
+"de": "Wandelt das Abtastformat: rundet die Pixelwerte auf 8, 16 oder 32 Bit Ganzzahl bzw. 32/64 Bit Gleitkomma (intern bleibt das Bild 32-Bit-Gleitkomma, die Werte entsprechen danach dem Zielformat).",
+"tier": 3
+},
+{
+"de": "Adaptive Contrast-Driven Noise Reduction: glättet Helligkeit und Farbe getrennt mit einem Gauß-Filter, schützt Kanten (Abweichung über der Kantenschwelle) und – über eine Helligkeitsmaske – helle Strukturen.",
+"tier": 3
+},
+{
+"de": "À-trous-Wavelet-Transformation (B3-Spline): pro Layer eine Gewichtung (Bias > 0 verstärkt, < 0 dämpft) und eine Rauschschwelle in σ mit Stärke. Residuum kann ausgeblendet werden (z. B. für Strukturbilder).",
+"tier": 3
+},
+{
+"de": "Mehrskalige Median-Transformation: Zerlegung mit Medianfiltern wachsender Größe (keine Ringe um Sterne). Pro Layer Rauschschwelle (σ) und Bias – zum Entrauschen oder Schärfen.",
+"tier": 3
+},
+{
+"de": "Anisotrope Diffusion nach GREYCstoration: glättet entlang von Kanten und Filamenten (Richtung aus dem Strukturtensor), aber kaum quer dazu – Rauschen verschwindet, Strukturen bleiben scharf.",
+"tier": 3
+},
+{
+"de": "Fügt künstliches Rauschen hinzu: gaußförmig, gleichverteilt, Poisson (Photonenrauschen) oder Impulsrauschen (Salz & Pfeffer) – z. B. zum Testen von Rauschfiltern.",
+"tier": 3
+},
+{
+"de": "Erzeugt Simplex-Rauschen (fraktal, mit mehreren Oktaven) und addiert, multipliziert oder ersetzt das Bild – für Texturen, Tests und künstliche Hintergründe.",
+"tier": 3
+},
+{
+"de": "Diskrete Fourier-Transformation (FFT, auf 2^n gespiegelt aufgefüllt): erzeugt ein Betragsbild (logarithmisch, zentriert) und ein Phasenbild. Nach Bearbeitung (z. B. periodische Störungen wegmaskieren) setzt InverseFourierTransform das Bild wieder zusammen.",
+"tier": 3
+},
+{
+"de": "Inverse Fourier-Transformation: setzt Betrags- und Phasenbild aus FourierTransform wieder zu einem Bild in Originalgröße zusammen.",
+"tier": 3
+},
+{
+"de": "Das Betragsbild stammt nicht aus FourierTransform",
+"tier": 3
+},
+{
+"de": "Betrag und Phase müssen dieselbe Größe haben",
+"tier": 3
+},
+{
+"de": "Bildrestaurierung im Frequenzraum mit bekannter PSF (Gauß oder Moffat): Wiener-Filter oder Constrained Least Squares (Laplace-Regularisierung). Schnell, ohne Iterationen; Deringing begrenzt Überschwinger.",
+"tier": 3
+},
+{
+"de": "Larson-Sekanina-Filter für Kometen: vergleicht das Bild mit radial verschobenen und gedrehten Kopien um den Kometenkopf (Antippen im Bild setzt das Zentrum) und macht Strahlen, Hüllen und Jets sichtbar.",
+"tier": 3
+},
+{
+"de": "Automatische Gradientenkorrektur: modelliert Lichtverschmutzung und Vignettierung als glatte Fläche auf großen Skalen, wobei Sterne und Nebel iterativ ausgeschlossen werden, und subtrahiert bzw. dividiert sie. Ohne Probenpunkte.",
+"tier": 3
+},
+{
+"de": "Dynamikkompression im Gradientenraum: große Helligkeitssprünge werden gestaucht, kleine Gradienten (Details) bleiben erhalten; anschließend wird das Bild über eine Poisson-Gleichung rekonstruiert.",
+"tier": 3
+},
+{
+"de": "HDR-Komposition im Gradientenraum: aus mehreren registrierten Belichtungen wird pro Pixel der stärkste nicht gesättigte Gradient übernommen und das Ergebnis per Poisson-Gleichung rekonstruiert.",
+"tier": 3
+},
+{
+"de": "Bitte mindestens zwei Bilder wählen",
+"tier": 3
+},
+{
+"de": "Alle Bilder müssen dieselbe Größe haben",
+"tier": 3
+},
+{
+"de": "Nahtloses Mosaik: registrierte Kacheln (gleiche Leinwandgröße, außerhalb der Kachel schwarz) werden im Gradientenraum zusammengesetzt – Helligkeitssprünge an den Nähten verschwinden.",
+"tier": 3
+},
+{
+"de": "HDR-Komposition linearer Belichtungen: die Bilder werden per LinearFit auf die längste Belichtung skaliert, gesättigte Bereiche mit weichem Übergang aus kürzeren Belichtungen ersetzt und das Ergebnis auf [0,1] normiert.",
+"tier": 3
+},
+{
+"de": "Dividiert das Bild durch ein Operandenbild (z. B. ein Flat oder ein Hintergrundmodell), wahlweise auf dessen Median normiert, mit optionalem Sockel.",
+"tier": 3
+},
+{
+"de": "Operand hat eine andere Größe",
+"tier": 3
+},
+{
+"de": "Manueller Weißabgleich: Hintergrund pro Kanal abziehen (automatisch erkannte Bereiche oder Vorschau-Rechteck) und die Kanäle mit frei wählbaren Faktoren gewichten – mit Echtzeitvorschau.",
+"tier": 3
+},
+{
+"de": "Beschneidet oder erweitert das Bild um feste Ränder (positive Werte schneiden ab, negative fügen Fläche mit dem Füllwert hinzu).",
+"tier": 3
+},
+{
+"de": "Die Ränder sind größer als das Bild",
+"tier": 3
+},
+{
+"de": "Zerlegt ein CFA-Rohbild (Bayer-Matrix) in vier Teilbilder halber Größe – eines pro Position der 2×2-Matrix (CFA0 = oben links, CFA1 = oben rechts, CFA2 = unten links, CFA3 = unten rechts).",
+"tier": 3
+},
+{
+"de": "SplitCFA benötigt ein einkanaliges CFA-Rohbild",
+"tier": 3
+},
+{
+"de": "Setzt vier Teilbilder (z. B. aus SplitCFA, einzeln bearbeitet) wieder zu einem CFA-Rohbild doppelter Größe zusammen.",
+"tier": 3
+},
+{
+"de": "Manuelle Registrierung über Punktpaare: dieselben Sterne im Referenz- und im Zielbild antippen (gleiche Reihenfolge). Ab 1 Paar Verschiebung, ab 2 Ähnlichkeit, ab 3 affin – für Bilder, bei denen die automatische Sternerkennung versagt.",
+"tier": 3
+},
+{
+"de": "Mindestens ein Punktpaar nötig",
+"tier": 3
+},
+{
+"de": "Repariert defekte Pixel, Spalten oder Zeilen anhand einer Defektkarte: jedes markierte Pixel wird aus den intakten Nachbarn ersetzt (Mittelwert, Median, Gauß, Minimum oder Maximum). Mit CFA-Modus für Rohbilder.",
+"tier": 3
+},
+{
+"de": "Die Defektkarte hat eine andere Größe",
+"tier": 3
+},
+{
+"de": "Erzeugt aus einem Master-Bias ein rauschfreies Superbias: Spalten- und/oder Zeilenmuster werden robust (Median) gemessen und geglättet, das zufällige Rauschen verschwindet. Verbessert die Kalibrierung bei wenigen Bias-Aufnahmen.",
+"tier": 3
+},
+{
+"de": "Lokale Normalisierung: passt Hintergrund und Signalskala jedes Bildes auf einer wählbaren Skala an das Referenzbild an – so verschwinden unterschiedliche Gradienten zwischen den Aufnahmen vor der Integration.",
+"tier": 3
+},
+{
+"de": "Drizzle-Integration: die unregistrierten Einzelbilder werden mit der aus den Sternen bestimmten Transformation als verkleinerte „Tropfen“ auf ein feineres Raster gelegt – höhere Auflösung bei unterabgetasteten Aufnahmen. Mit Normalisierung und Ausreißer-Verwerfung.",
+"tier": 3
+},
+{
+"de": "Ergebnis wäre zu groß – kleinere Skalierung wählen",
+"tier": 3
+},
+{
+"de": "Alle Bilder müssen dieselbe Kanalzahl haben",
+"tier": 3
+},
+{
+"de": "Schnelle Integration vieler Bilder (z. B. Lucky Imaging oder kurze Belichtungen): Ausrichtung nur per Verschiebung – über Sterne oder, bei Planeten und Mond ohne Sterne, per Phasenkorrelation, jeweils subpixelgenau verfeinert –, additive Normalisierung und Mittelwert mit einfachem Sigma-Clipping in zwei Durchgängen.",
+"tier": 3
+},
+{
+"de": "Richtet sterngerechte (registrierte) Bilder auf einen bewegten Kometen aus: Kometenposition im ersten und letzten Bild antippen, die Zwischenpositionen werden aus DATE-OBS (oder der Reihenfolge) interpoliert. Optional mit Median-Stack.",
+"tier": 3
+},
+{
+"de": "Beschriftet das Bild mit Text und optionaler Hinweislinie mit Pfeil (z. B. Objektnamen). Antippen im Bild setzt Textposition bzw. Pfeilspitze.",
+"tier": 3
+},
+{
+"de": "Text kann in dieser Umgebung nicht gezeichnet werden",
+"tier": 3
+},
+{
+"de": "Klonstempel: kopiert einen runden Bereich von der Quelle an das Ziel, mit weichem Rand – z. B. um Satellitenspuren, Staubflecken oder Reflexe zu überdecken. Antippen setzt Ziel bzw. Quelle.",
+"tier": 3
+},
+{
+"de": "Erzeugt ein neues Bild mit wählbarer Größe, Farbraum und konstantem Wert (z. B. als Leinwand, Maske oder für PixelMath).",
+"tier": 3
+},
+{
+"de": "Bild zu groß",
+"tier": 3
+},
+{
+"de": "Tut nichts – Platzhalter, z. B. in Process Containern oder zum Testen.",
+"tier": 3
+},
+{
+"de": "Ändert den Bezeichner (Namen) des aktiven Bildes – praktisch in Process Containern und für PixelMath.",
+"tier": 3
+},
+{
+"de": "Fügt FITS-Schlüsselwörter des aktiven Bildes hinzu, ändert oder löscht sie (z. B. OBJECT, FILTER, EXPTIME). Zahlen und T/F werden automatisch erkannt. Die Tabelle im Info-Bereich zeigt alle Schlüsselwörter.",
+"tier": 3
+},
+{
+"de": "Ungültiger Schlüssel (A–Z, 0–9, _ und -, höchstens 8 Zeichen)",
+"tier": 3
+},
+{
+"de": "Antippen im Referenz- bzw. Zielbild fügt dort einen Punkt hinzu (gleiche Reihenfolge).",
+"tier": 3
+},
+{
+"de": "Antippen im ersten bzw. letzten Bild setzt dort die Position.",
+"tier": 3
+},
+{
+"de": "FITS, XISF, TIFF, PNG oder JPEG öffnen – oder Dateien per Drag & Drop hierher ziehen.",
+"tier": 3
+},
+{
+"de": "SER-Datei zu kurz",
+"tier": 3
+},
+{
+"de": "Keine SER-Datei",
+"tier": 3
+},
+{
+"de": "SER: ungültige Bildgröße oder Bittiefe",
+"tier": 3
+},
+{
+"de": "SER: keine vollständigen Frames gefunden",
+"tier": 3
+},
+{
+"de": "Keine AVI-Datei",
+"tier": 3
+},
+{
+"de": "AVI: kein Videostream gefunden",
+"tier": 3
+},
+{
+"de": "AVI: keine Frames gefunden",
+"tier": 3
+},
+{
+"de": "Videowiedergabe ist hier nicht verfügbar",
+"tier": 3
+},
+{
+"de": "Dieses Videoformat kann der Browser nicht dekodieren – bitte SER, unkomprimiertes AVI, MP4 (H.264) oder WebM verwenden",
+"tier": 3
+},
+{
+"de": "Video ohne Bildspur",
+"tier": 3
+},
+{
+"de": "Keine brauchbaren Frames gefunden (Planet nicht erkannt oder alle Frames verworfen)",
+"tier": 3
+},
+{
+"de": "Ergebnis wäre zu groß – kleinere Skalierung oder kleineren Ausschnitt wählen",
+"tier": 3
+},
+{
+"de": "Bitte zuerst ein Video öffnen (SER, AVI, MP4 …) oder Einzelbilder wählen",
+"tier": 3
+},
+{
+"de": "Hinweis: verlustbehaftet komprimiertes Video – für beste Ergebnisse SER oder unkomprimiertes AVI verwenden.",
+"tier": 3
+},
+{
+"de": "Stackt Planeten-, Mond- und Sonnenvideos wie AutoStakkert: Planet finden und zentrieren (PIPP), jeden Frame nach Schärfe bewerten, eine Referenz aus den besten Frames bilden, mit Ausrichtungspunkten (APs) die lokale Luftunruhe ausgleichen – je AP werden die lokal schärfsten Frames gestapelt – und optional hochskalieren (wie „Drizzle“ 1,5×/2×/3×).",
+"tier": 3
+},
+{
+"de": "Vorverarbeitung wie PIPP: findet den Planeten in jedem Frame, schneidet ihn zentriert aus, verwirft angeschnittene und dunkle Frames, sortiert nach Qualität und speichert die besten als neue, kleine SER-Datei (oder öffnet sie als Einzelbilder).",
+"tier": 3
+},
+{
+"de": "Wavelet-Schärfung wie in RegiStax: sechs Ebenen (fein bis grob), je Ebene eine Verstärkung (1 = unverändert) und eine Entrauschung. Dyadische Ebenen (1, 2, 4 … 32 px) oder lineare (1 … 6 px). Ideal für gestackte Planetenbilder – mit Echtzeitvorschau.",
+"tier": 3
+},
+{
+"de": "Richtet Rot und Blau subpixelgenau auf Grün aus – gleicht die atmosphärische Dispersion bei tief stehenden Planeten aus (farbige Säume oben/unten). Automatisch per Korrelation oder mit festen Verschiebungen.",
+"tier": 3
+}
+]

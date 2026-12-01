@@ -1,0 +1,741 @@
+§0
+Datos de coma flotante en el rango 0…65535 → divididos entre 65535
+ROWORDER=BOTTOM-UP → volteado verticalmente
+Altura
+Bits por muestra no compatibles
+Integrando canal
+Imagen integrada
+Escena
+Listo
+Identidad
+Imagen completa
+Saturación
+Muestras
+Modelo
+Invertir
+Suavizar
+Abrir
+Cerrar
+Mediana
+Estrellas detectadas
+Máscara lista
+Inpainting
+90° en sentido horario
+90° en sentido antihorario
+Reflejar horizontalmente
+Reflejar verticalmente
+§1
+0 = mantener proporciones
+Ninguno
+Imagen
+Estrellas
+Ruido
+Número de imágenes integradas
+Preprocesado por lotes
+Ruido σ
+Estrellas detectadas
+Excentricidad
+Escala de imagen
+Tamaño
+Valor
+Banco de trabajo astro
+Idioma
+Vista previa
+Máscara eliminada (el tamaño de la imagen cambió)
+Reconstruyendo el historial
+Espera – todavía hay un proceso en marcha
+No hay imagen activa – abre primero una imagen
+Calculando …
+Cancelar
+Aceptar
+Archivo
+Abrir …
+§2
+Crear imagen de prueba
+Sesión de captura de demostración (apilado)
+Guardar como …
+Exportar iconos de proceso
+Importar iconos de proceso …
+Cerrar imagen
+Cerrar todo
+Editar
+Deshacer
+Rehacer
+Duplicar
+Renombrar …
+Vista previa como nueva imagen
+Quitar rectángulo de vista previa
+Ajustes …
+Auto-STF (vinculada)
+Auto-STF (canales por separado)
+Desactivar STF
+Aplicar STF de forma permanente
+Ajustar a la ventana
+Zoom 1:1
+Convertir a escala de grises
+Convertir a RGB
+Girar 180°
+Estadísticas
+§3
+Máscara
+Elegir máscara …
+Quitar máscara
+Invertir máscara
+Mostrar máscara
+Crear máscara de estrellas
+Crear máscara de rango
+Máscara de luminancia de la imagen activa
+Procesos
+Explorador de procesos
+IA
+NoiseX – eliminar ruido
+BlurX – enfocar (deconvolución)
+StarX – eliminar estrellas
+Laboratorio IA – entrenar con tus imágenes
+Datos de entrenamiento de los modelos de fábrica
+Ventana
+Organizar en mosaico
+Organizar en cascada
+Minimizar todo a iconos
+Restaurar todas las ventanas
+Maximizar ventana activa
+Imágenes abiertas …
+Herramientas
+Blink
+§4
+Editor de scripts
+Process Container desde el historial
+Guía del flujo de trabajo
+Ayuda
+Primeros pasos
+Atajos de teclado
+Acerca de Sidera
+Menú
+Usados recientemente
+No se encontró ningún proceso.
+Restaurar ventana
+Restaurar tamaño de ventana
+Nuevo identificador
+Usar como máscara
+«{0}» se ha modificado. Los cambios no guardados se perderán.
+Duplicado de
+Ajustar (0)
+Zoom 1:1 (1)
+Alejar (−)
+Acercar (+)
+Auto-STF vinculada (Ctrl+A)
+Auto-STF canales por separado (Ctrl+⇧+A)
+STF desactivada (Ctrl+F12)
+Mover y hacer zoom
+Dibujar rectángulo de vista previa
+§5
+Tocar para ver valores de píxel
+Mostrar máscara (Ctrl+K)
+Deshacer (Ctrl+Z)
+Rehacer (Ctrl+Y)
+Ventanas en mosaico
+Ventanas en cascada
+Dibuja un rectángulo en la imagen para definir una vista previa
+No hay ninguna imagen abierta.
+Guardar como icono de proceso
+Se recalcula cuando hace falta
+Proceso desconocido en el icono
+El contenedor está vacío
+Tocar para renombrar
+Nombre
+Aplicar a la imagen activa
+Aplicar
+Eliminar
+No hay imagen activa
+El historial no contiene pasos repetibles
+Subir
+Bajar
+Abrir paso
+Quitar
+Vacío.
+Canales
+§6
+Histograma
+Histograma (logarítmico)
+Calcular estadísticas
+Editar cabecera FITS
+CLAVE
+Clave
+Comentario
+Añadir
+Maximizar
+Minimizar a icono
+Menú de ventana
+Cambiar tamaño
+toca para abrir
+Icono
+Imágenes abiertas
+No hay imágenes abiertas.
+Descripción
+Mostrar/ocultar descripción
+Cambiar tamaño del diálogo
+Guardar los ajustes actuales como icono de proceso (reutilizable, se aplica arrastrando y soltando)
+=
+Valores predeterminados
+Restablecer
+Vista previa en tiempo real (reducida) en la ventana de imagen
+Tiempo real
+§7
+Aplicar al rectángulo de vista previa (o a la zona visible) sin modificar la imagen
+Ejecutar
+Vista previa activa
+Descartar
+Tomar la mediana de luminancia de la imagen activa
+Todas
+Como la activa
+Todas las imágenes del tamaño de la imagen activa
+Se aplicará a la imagen activa
+Copiar
+Copiado al portapapeles
+No se pudo copiar
+Histograma con controles deslizantes
+Medios tonos
+Tomar de STF
+Auto
+Estiramiento automático (algoritmo STF)
+Restablecer canal
+No hay STF activa para esta imagen
+Parámetros de STF tomados – «Aplicar» hace permanente el estiramiento
+Auto (vinculada)
+Auto (por separado)
+Auto-STF más fuerte (fondo objetivo 0,35)
+Desactivado
+«Aplicar» transfiere la STF de forma permanente a los píxeles (estiramiento no lineal).
+§8
+No hay imagen activa.
+La STF está desactivada – introduce valores o elige Auto.
+Editor de curvas
+Eliminar punto
+Restablecer curva
+Curva en S
+Curva de contraste clásica
+Tocar añade un punto, arrastrar lo mueve y tocar dos veces lo elimina.
+Función de transferencia
+Eje x 0 … 0,2 (sombras)
+Generar muestras
+Eliminar todas
+Sin muestras (se generan automáticamente al aplicar)
+Margen del 3 %
+Desde la vista previa
+Arrastrar en la imagen: mover el marco, cambiar el tamaño en esquinas/bordes, dibujar de nuevo fuera.
+Medir estrellas una a una tocándolas
+Quitar marcas
+No se encontró ninguna estrella en este punto
+Falló el ajuste de PSF
+Sustituye «STERNE» por el nombre de tu imagen de estrellas
+Requiere una imagen llamada «Ha» del mismo tamaño
+Plantilla
+Imágenes y coordenadas
+Estadísticas (imagen)
+§9
+Funciones y operadores
+Imágenes (tocar para insertar):
+Generar datos de demostración
+Sesión OSC sintética: 10 lights, 6 darks, 6 flats, 8 bias
+Asignar imágenes abiertas
+Asigna las imágenes abiertas según IMAGETYP
+Vaciar todo
++ Archivos
+Cargando archivos
+No se encontraron imágenes abiertas con IMAGETYP
+Generando sesión de demostración
+Imagen de 8 bits: para el procesado astronómico es mejor usar FITS, XISF o TIFF de 16/32 bits
+Abrir archivos
+Guardado cancelado
+Espera un momento y vuelve a intentarlo
+Este formato no se puede guardar aquí
+Calidad JPEG
+Guardar como
+Formato
+Nombre de archivo
+Incluir el estiramiento STF (la STF está desactivada)
+Guardar
+La máscara debe tener el mismo tamaño que la imagen
+Una imagen no puede ser su propia máscara
+No hay ninguna imagen de máscara adecuada (mismo tamaño) abierta – créala p. ej. con StarMask o RangeSelection
+§10
+Máscara para
+Imagen de máscara
+Mostrar máscara (rojo = protegido)
+Establecer máscara
+Script
+Scripts de ejemplo
+Ejemplos …
+Referencia de la API (objeto S, todas las llamadas con await)
+▶ Ejecutar
+■ Detener
+Guardar como .txt
+Blink necesita al menos dos imágenes abiertas del mismo tamaño
+Reproducir
+Intervalo
+Anterior
+Siguiente
+Cerrar Blink
+¡Vamos!
+–  en la barra de título
+Normalizado 0…1
+16 bits 0…65535
+8 bits 0…255
+Ajustes
+Mostrar automáticamente las imágenes nuevas con Auto-STF
+Visualización de valores de píxel
+§11
+Memoria del historial en MB (0 = automática)
+Generando imagen de prueba
+Imagen de prueba sintética (lineal, con gradiente y dominante de color)
+Cerrar todas las imágenes
+Se cerrarán todas las imágenes abiertas. Los cambios no guardados se perderán.
+Nuevo identificador (para PixelMath)
+Recorte de
+La STF está desactivada – elige primero Auto-STF
+No hay máscara establecida
+Máscara de luminancia de
+Máscara de luminancia creada – aplícala con Máscara → Elegir máscara
+Datos de entrenamiento de los modelos de fábrica de IA
+Acción no disponible:
+No hay modelo de fábrica para
+Modelo propio
+pasos en el Laboratorio IA
+Error de validación
+Modelo de fábrica – preentrenado con astrofotos reales
+pasos
+Tesela
+Error – ¿memoria insuficiente?
+Mezclando frecuencias
+Comprobando zonas de estrellas
+Midiendo la PSF
+Canal
+§12
+Máscara de estrellas
+Una imagen con ruido (Neighbor2Neighbor)
+Dos imágenes con ruido independiente (Noise2Noise)
+Imagen con poco ruido + ruido simulado
+Imagen + versión sin estrellas (par)
+Imagen sin estrellas + estrellas simuladas
+Toma lineal propia (autosupervisado)
+Datos de entrenamiento
+Modelo de fábrica
+Paso
+Pérdida
+Error – quizá memoria insuficiente
+Laboratorio IA –
+La arquitectura no coincide con
+Datos
+Fuente / agradecimientos
+Disponible en
+Redes
+Evolución de la pérdida de entrenamiento
+Todavía no hay entrenamiento en esta sesión.
+el modelo importado ya está activo
+Exportar modelo
+Guardar el modelo activo como archivo JSON
+Importar …
+Cargar y activar un archivo de modelo de Sidera (.json)
+§13
+Eliminar el modelo propio y volver al modelo de fábrica preentrenado
+El modelo de fábrica ya está activo
+Restaurar modelo de fábrica
+Modelo de fábrica activo
+Con qué tomas reales se entrenaron los modelos de fábrica
+Entrenamiento en curso …
+media móvil
+activo
+ningún modelo disponible
+La curva de pérdida aparece durante el entrenamiento
+Guía
+No hay ninguna imagen abierta
+Abre un FITS, XISF, TIFF, PNG o JPEG – o genera una imagen de prueba sintética o una sesión de captura de demostración completa para apilar.
+Abrir imagen
+Apilar sesión de demostración
+Historial
+Iconos
+Info
+Consola
+Como contenedor
+Contenedor desde el historial
+Exportar
+Importar
+Vaciar
+Abrir menú
+§14
+Menú principal
+Abrir (Ctrl+O)
+Guardar como (Ctrl+S)
+Buscar proceso …
+Buscar proceso
+Área de imagen
+Vista
+Espacio de trabajo con ventanas de imagen
+Barra lateral
+Guardar todos los pasos hasta el estado actual como Process Container reutilizable
+Paneles
+Icono
+Estado inicial
+Creado por
+Preprocesado
+Fondo
+Color y canales
+Intensidad y estiramiento
+Reducción de ruido
+Enfoque y convolución
+Estrellas y máscaras
+Geometría
+Análisis
+IA (redes propias)
+Bicúbica
+§15
+Bilineal
+Vecino más cercano
+Luminancia
+Canales RGB por separado
+Solo crominancia
+Canales vinculados
+Recorte de sombras (MADN)
+Fondo objetivo
+Interpolación
+Suave (conserva la forma)
+Lineal
+Factor de estiramiento
+Punto negro
+Proteger luces (sin recorte)
+Pesos de luminancia (Rec. 709)
+Factor de estiramiento ln(D+1)
+Intensidad local b
+Punto de simetría SP
+Protección de sombras LP
+Protección de luces HP
+Modo de color
+RGB/K independientes
+Luminancia (conserva el color)
+Iteraciones
+Proporción de recorte de sombras
+§16
+Modo
+Canales por separado
+Radio del núcleo
+Límite de contraste
+Intensidad
+Resolución del histograma
+Capas wavelet
+Máscara de brillo
+Todos los canales juntos
+Por canal
+Umbral
+Referencia de fondo
+Automático (zonas oscuras)
+Rectángulo de vista previa
+Límite superior
+Modo de trabajo
+Reescalar si es necesario
+Recortar
+Referencia de blanco
+Estrellas (automático)
+Automático
+Sensibilidad a estrellas (σ)
+Color a eliminar
+Verde
+Rojo
+§17
+Azul
+Método de protección
+Conservar el brillo
+Imagen de referencia
+Límite inferior
+Espacio de color
+Canal 1
+Canal 2
+Canal 3
+Canal 1 (R / L / H)
+Canal 2 (G / a / c / S)
+Canal 3 (B / b / h / V / I)
+Nombre de la nueva imagen
+Imagen de luminancia
+Brillo (medios tonos)
+Saturación (medios tonos, < 0.5 = más)
+Reducción de ruido de crominancia
+Escala de reducción de ruido (capas)
+Paleta
+Pesos propios
+Ajustar O/S a Hα con LinearFit
+Proteger el fondo oscuro
+Protección hasta el brillo
+Muestras por fila
+Radio de muestra (px)
+§18
+Grado del polinomio
+Tolerancia (σ)
+Corrección
+Resta (contaminación lumínica)
+División (viñeteo)
+Ninguna (solo modelo)
+Modelo de fondo como nueva imagen
+Muestras por fila (automático)
+Suavizado
+Aplicar a
+Conservar residuo
+Capa activa
+Sesgo (enfoque > 0)
+Umbral (σ)
+Suavidad (α₀/α₁)
+Protección de estructuras brillantes
+Algoritmo
+Medir en las estrellas
+Gaussiana manual
+FWHM de la PSF (px)
+Regularización de ruido
+Deringing
+Intensidad del deringing
+Radio σ (px)
+Deringing oscuro
+§19
+Deringing claro
+Filtro
+Gaussiano
+Caja
+Núcleo propio
+σ (px)
+Tamaño (px)
+Núcleo (filas separadas por salto de línea o ;)
+Normalizar núcleo
+Círculo
+Cuadrado
+Rombo
+Escala (capa wavelet)
+Crecimiento de estrellas pequeñas
+Crecimiento de estrellas grandes
+Binaria
+Ignorar la primera capa (ruido)
+Sombras de la máscara
+Medios tonos de la máscara
+Luces de la máscara
+Suavidad
+Suavizado (σ)
+Usar luminosidad L*
+Operador
+Erosión (mínimo)
+§20
+Dilatación (máximo)
+Punto medio
+Selección
+Elemento estructurante
+Tamaño (px, impar)
+Punto de selección
+Umbral de detección (σ)
+Radio máximo de estrella (px)
+Factor de radio
+Margen adicional (px)
+Borde suave (σ)
+Añadir ruido en las zonas rellenadas
+Imagen de estrellas con «Unscreen» (para recombinación Screen)
+Crear imagen sin estrellas
+Crear imagen solo de estrellas
+Izquierda (px)
+Arriba (px)
+Anchura (px)
+Altura (px)
+Ángulo de giro (°)
+Ángulo (°)
+Ampliar el lienzo
+Valor de relleno
+Operación
+Porcentaje
+§21
+Tamaño objetivo
+Escala (%)
+Método
+Promedio por área
+Factor
+Dirección
+Reducir (binning)
+Ampliar
+Media
+Máximo
+Lights
+Master bias
+Master dark
+Master flat
+El dark contiene el bias
+Escalado del dark
+Según el tiempo de exposición
+Optimizar (ruido mínimo)
+Pedestal de salida
+Normalizar el flat CFA por canal de color
+Sufijo del nombre
+Píxeles calientes automáticamente
+Calientes: umbral (σ)
+Píxeles fríos automáticamente
+Fríos: umbral (σ)
+§22
+Imagen CFA (Bayer)
+Sí
+No
+Master dark para el mapa de defectos
+Umbral del dark (σ)
+Patrón Bayer
+Automático (cabecera)
+SuperPixel (mitad de tamaño)
+Imágenes
+Modelo de PSF
+Fórmula de ponderación
+Condición de aceptación
+Imágenes a registrar
+Transformación
+Solo traslación
+Semejanza (giro + escala)
+Afín
+Tolerancia (px)
+Combinación
+Mínimo
+Normalización
+Aditiva
+Multiplicativa
+Aditiva + escalado
+Pesos
+§23
+Evaluación del ruido
+Tiempo de exposición
+Pesos de subframes
+Rechazo
+Automático (según el número)
+Mín/Máx
+Percentil
+Sigma clipping
+Sigma inferior
+Sigma superior
+Mín/Máx: descartar los más bajos
+Mín/Máx: descartar los más altos
+Percentil inferior
+Percentil superior
+Rechazo de rango inferior (bordes vacíos)
+Crear mapas de rechazo
+Además, dos semipilas (para el Laboratorio IA: Noise2Noise)
+Nombre del resultado
+Cámara a color (CFA)
+No (monocromo)
+Método de debayer
+Cosmetic Correction
+Optimizar
+Registro
+Traslación
+§24
+Semejanza
+Sigma
+Ponderación
+Calidad (SNR × FWHM)
+FWHM máx. (0 = desactivado)
+Excentricidad máx. (0 = desactivado)
+Generar los masters como imágenes
+Generar mapas de rechazo
+Expresión RGB/K
+Expresiones separadas para R, G, B
+Símbolos (p. ej. k = 0.5, t)
+Destino
+Sustituir la imagen de destino
+Crear nueva imagen
+Como la imagen de destino
+Escala de grises
+Anchura (sin imagen de destino)
+Altura (sin imagen de destino)
+Reescalar el resultado a [0,1]
+Limitar a [0,1]
+Zona
+Estimar ruido
+Representación
+Normalizado [0,1]
+16 bits [0,65535]
+§25
+8 bits [0,255]
+Máx. estrellas
+Sensibilidad (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+Coma flotante de 32 bits [0,1]
+— Elegir plantilla —
+Volver a mezclar estrellas con Screen
+Estiramiento automático (MTF)
+Igualar el pedestal del fondo
+Máscara de luminancia (nueva imagen)
+Paleta SHO a partir de Ha, OIII, SII
+Paleta HOO a partir de Ha, OIII
+Mezclar Hα en el canal rojo
+Sintetizar el verde a partir del rojo y el azul
+Darks
+Flats
+Bias
+FITS · coma flotante de 32 bits (sin pérdida, recomendado)
+FITS · entero de 16 bits
+XISF · coma flotante de 32 bits
+TIFF · 16 bits
+TIFF · coma flotante de 32 bits
+PNG · 16 bits
+§27
+PNG · 8 bits
+JPEG · 8 bits (web)
+Propio si está entrenado – si no, modelo de fábrica
+Modelo de fábrica (preentrenado)
+Intensidad – estructuras finas
+Intensidad – estructuras gruesas
+Límite fino/grueso (px)
+Proteger los detalles de los objetos
+Proteger estructuras brillantes (estrellas, núcleos)
+Calcular la imagen de estrellas por
+Automático (estirada → Unscreen)
+Resta (lineal)
+Unscreen (para recombinación Screen)
+Eliminar a fondo las estrellas grandes (2.ª pasada)
+Rellenar restos oscuros de estrellas brillantes
+Añadir ruido en las zonas eliminadas
+Enfocar estrellas
+Enfocar estructuras no estelares
+Medir la PSF automáticamente
+Anchura a media altura de la PSF (px)
+Solo luminancia (más rápido, neutro en color)
+Red
+NoiseX – ruido
+StarX – estrellas
+BlurX – nitidez
+§28
+Imagen (entrada / imagen A)
+Destino (sin estrellas / imagen B)
+Pasos de entrenamiento
+Recortes por paso
+Tamaño de recorte
+Tasa de aprendizaje
+Pesos iniciales
+Modelo activo (ajuste fino)
+Memoria del historial
+Palabras clave FITS
+Apertura
+Cierre

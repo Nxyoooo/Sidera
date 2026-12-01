@@ -1,0 +1,602 @@
+Decompression is not supported by this browser
+⁂
+Compression is not supported by this browser
+⁂
+FITS header incomplete
+⁂
+FITS: invalid image size
+⁂
+FITS data incomplete (file truncated?)
+⁂
+is not supported
+⁂
+Not a FITS file
+⁂
+Tile-compressed FITS files (fpack) are not supported – please save uncompressed
+⁂
+No image data found in the FITS file
+⁂
+Not an XISF file
+⁂
+XISF: no Image element
+⁂
+XISF: invalid geometry
+⁂
+XISF: data block not found
+⁂
+XISF compression “
+⁂
+” is not supported (zlib only). Please save uncompressed or with zlib.
+⁂
+XISF data block too short
+⁂
+BigTIFF is not supported
+⁂
+Not a valid TIFF file
+⁂
+TIFF with color palette is not supported
+⁂
+TIFF: floating-point predictor is not supported
+⁂
+TIFF: no image data
+⁂
+is not supported (supported: none, LZW, Deflate, PackBits)
+⁂
+Too few stars for registration (
+⁂
+No matching star patterns found
+⁂
+No images to integrate
+⁂
+All images must have the same size (register first?)
+⁂
+Calibration image has a different size than the light frame
+⁂
+No light frames specified
+⁂
+Light frames have different sizes:
+⁂
+Note: no bias frames – flats are used uncalibrated
+⁂
+No light frame met the quality criteria
+⁂
+No frames left for integration
+⁂
+PixelMath: empty expression
+⁂
+PixelMath: $T requires a target image
+⁂
+PixelMath: channel index only allowed for images
+⁂
+PixelMath: channel index must be a constant
+⁂
+PixelMath: iif(condition, a, b) expects 3 arguments
+⁂
+PixelMath: internal error
+⁂
+PixelMath: image size unknown
+⁂
+PixelMath: expression missing
+⁂
+Unknown process:
+⁂
+Permanent nonlinear stretch with shadows, midtones and highlights sliders, per channel or combined (RGB/K). “Take from STF” makes the screen stretch permanent.
+⁂
+Screen transfer function: changes only the display, not the data. “Apply” transfers the STF permanently (like STF → HistogramTransformation).
+⁂
+Curves for RGB/K, R, G, B, CIE L*, a*, b*, chroma c*, hue H and saturation S. Tap/drag points, double-tap removes a point.
+⁂
+no change
+⁂
+Color-preserving stretch using the inverse hyperbolic sine – star colors are preserved even under strong stretching.
+⁂
+Generalized Hyperbolic Stretch: precise control of where the stretch applies (symmetry point), how strong (D) and how local (b), with protection for shadows and highlights.
+⁂
+Stretches the image in many small steps through a mask made from itself. Bright areas (star cores) are spared, the background reaches the target value.
+⁂
+Contrast-limited adaptive histogram equalization (CLAHE) on lightness – brings out structures in nebulae. For stretched images.
+⁂
+Compresses the dynamic range of large structures (wavelet residual) and reveals details in bright cores of galaxies and nebulae. For stretched images.
+⁂
+Inverts the image (1 − x).
+⁂
+Normalizes pixel values to [0, 1] (globally or per channel).
+⁂
+Sets pixels above the threshold to 1, all others to 0 (e.g. for masks).
+⁂
+This process requires an RGB color image
+⁂
+Equalizes the sky background of the three channels (neutral gray). Reference: automatically detected background areas, the preview or the whole image.
+⁂
+No preview rectangle defined (“Preview” tool in the image toolbar)
+⁂
+White balance using a white reference: stars measured by aperture photometry (default), the preview (e.g. a spiral galaxy) or the whole image. Also neutralizes the background.
+⁂
+No preview rectangle defined
+⁂
+Too few unsaturated stars for the white reference (
+⁂
+Subtractive Chromatic Noise Reduction: removes color casts or color noise of one color – typically green.
+⁂
+Linearly matches the channels of the target image to a reference image (same background and signal scale) – e.g. before combining narrowband images.
+⁂
+Reference has a different size
+⁂
+Splits a color image into individual channels as new grayscale images (RGB, CIE L*a*b*, L*c*h*, HSV, HSI).
+⁂
+Combines three grayscale images into one color image (RGB or other color spaces).
+⁂
+At least one channel must be selected
+⁂
+All channels must have the same size
+⁂
+Replaces the lightness of a color image with a luminance image. With saturation and lightness transfer functions and optional chrominance noise reduction.
+⁂
+Luminance image has a different size
+⁂
+Combines narrowband images (Hα, [OIII], [SII]) into color images: Hubble palette SHO, HOO, HSO or freely weighted.
+⁂
+This palette requires an [SII] image
+⁂
+Increases or decreases color saturation (CIE L*c*h*), optionally with background protection against amplified color noise.
+⁂
+Converts a color image to grayscale (luminance Rec. 709).
+⁂
+Converts a grayscale image to an RGB image with three identical channels.
+⁂
+Models gradients (light pollution, vignetting) automatically with a 2D polynomial from a grid of background samples and subtracts or divides them.
+⁂
+Too few valid background samples
+⁂
+Background model from freely placed samples (tapping in the image sets/removes samples) with smoothing thin-plate splines – ideal for complex gradients.
+⁂
+Too few valid samples (at least 4)
+⁂
+Too few samples remain after the tolerance check – increase the tolerance
+⁂
+Spline system of equations not solvable – check the samples
+⁂
+Wavelet decomposition (à trous, B3 spline) with noise reduction (soft thresholding) and bias per scale – for denoising and sharpening. Default: linear noise reduction.
+⁂
+Noise reduction via Total Generalized Variation (2nd order): smooths noise, preserves edges and avoids staircase effects. Strength is relative to the measured noise.
+⁂
+Richardson-Lucy or Van Cittert deconvolution with a Gaussian PSF (manual or measured from stars) and deringing. Apply to linear data, ideally through a star/luminance mask.
+⁂
+PSF could not be measured – please enter the FWHM manually
+⁂
+Classic unsharp masking: amplifies structures at the scale of the Gaussian blur, with deringing against dark halos. For stretched images.
+⁂
+Kernel: all rows must contain the same number of values
+⁂
+Kernel: width and height must be odd
+⁂
+Convolution with a Gaussian, box or custom kernel (e.g. for softening masks).
+⁂
+Creates a star mask from small-scale wavelet structures – with separate growth for small and large stars, smoothing and a mask transfer function.
+⁂
+Range mask: selects pixels between a lower and an upper limit (with soft transition and smoothing) – e.g. luminance masks for nebulae.
+⁂
+Morphological filters (erosion, dilation, opening, closing, median, midpoint, selection) – with a star mask the classic star reduction.
+⁂
+Median/selection: maximum size 11 px
+⁂
+Classic (not AI-based) star separation: detects star-like sources, estimates their radius from the profile, masks them as disks and fills them by push-pull inpainting. Nebulae and galaxies are largely preserved. Produces a starless and a stars-only image.
+⁂
+Crop with optional rotation (DynamicCrop): drag a rectangle in the image or enter values. Removes e.g. stacking borders before background modeling.
+⁂
+Rotates the image by an arbitrary angle (counterclockwise positive), optionally with an enlarged canvas.
+⁂
+Lossless rotation by 90°/180° and mirroring.
+⁂
+Scales the image to a percentage or a target size (downsampling by area averaging, upsampling by interpolation).
+⁂
+Integer binning (downsampling by a factor of 2–8 using mean or median) or upsampling by pixel repetition.
+⁂
+Calibrates light frames with master bias, master dark (optionally scaled/optimized) and master flat. Creates new, calibrated images.
+⁂
+No light frames selected
+⁂
+Removes hot and cold pixels – automatically (local comparison, star-safe) and/or using a defect map from the master dark. CFA-capable.
+⁂
+Converts a CFA raw image (color camera, Bayer matrix) into an RGB image. The pattern is read from the FITS header (BAYERPAT).
+⁂
+Debayer requires a single-channel CFA raw image
+⁂
+No Bayer pattern found in the header – please choose manually
+⁂
+Measures subframes (FWHM, eccentricity, star count, noise, SNR), computes weights via a formula and marks images as accepted/rejected. ImageIntegration uses the weights (“Subframe weights”).
+⁂
+No images selected
+⁂
+Registers images to a reference image: star detection, triangle asterism matching, robust transformation (translation, similarity or affine) and interpolation.
+⁂
+Stacks registered images: normalization, weighting, pixel rejection (min/max, percentile, sigma, winsorized sigma, linear fit) and combination. Optionally with rejection maps.
+⁂
+Select at least two images
+⁂
+ImageIntegration: half-stacks need at least 4 images
+⁂
+ImageIntegration: half-stacks _A (even) and _B (odd) created – independent noise, same signal → AI Lab, Noise2Noise mode
+⁂
+Complete preprocessing in one pass: master bias/dark/flat, calibration, cosmetic correction, debayering, measurement & weighting, registration and integration.
+⁂
+No light frames in the list
+⁂
+not registered
+⁂
+Pixel-wise expressions over all open images (name = identifier, $T = target image): arithmetic, comparisons, iif(), mtf(), statistics (med, mean, mad …), color functions (CIEL, H, S …), variables.
+⁂
+No target image – choose “Create new image” or activate an image
+⁂
+Statistics per channel: count, mean, median, standard deviation, average/median absolute deviation, minimum, maximum, noise estimate (wavelets) and SNR.
+⁂
+(preview)
+⁂
+Detects stars and fits elliptical Gaussian or Moffat profiles (Levenberg-Marquardt): FWHM (px and ″), eccentricity, angle, β. Tapping a star measures it individually.
+⁂
+No suitable stars found
+⁂
+The name “
+⁂
+” is already taken
+⁂
+State cannot be reconstructed
+⁂
+History:
+⁂
+Image not found:
+⁂
+(none selected)
+⁂
+· Preview
+⁂
+Mask does not match the image size – applied without mask
+⁂
+STF turned off – the image is now nonlinearly stretched.
+⁂
+Container cancelled
+⁂
+No process icons yet. Tap <b>Icon</b> in a process dialog or save a step from the history. Icons can be applied to an image by drag &amp; drop.
+⁂
+No icon list found
+⁂
+active, linked
+⁂
+active, channels separately
+⁂
+(no image open)
+⁂
+→ no image
+⁂
+With the dialog open: tapping the image sets a sample, tapping a sample removes it, dragging moves it. Place samples on pure background – not on nebulae or bright stars.
+⁂
+Demo session: 10 lights (OSC, RGGB), 6 darks, 6 flats, 8 bias created – with vignetting, dust, hot pixels and a satellite trail.
+⁂
+Format not recognized (supported: FITS, XISF, TIFF, PNG, JPEG, WebP)
+⁂
+Camera RAW is not supported – please export as FITS/TIFF (e.g. with the capture software)
+⁂
+Opened:
+⁂
+Saving not possible:
+⁂
+is being downloaded
+⁂
+JPEG encoding failed
+⁂
+In the Claude viewer the file is delivered as a ZIP (this extension is not allowed directly there) – simply unzip it.
+⁂
+For the web: with STF the image is saved as displayed.
+⁂
+Linear data stays unchanged – ideal for further processing.
+⁂
+Basic workflow for a linear color image
+⁂
+Compare the noise of all images
+⁂
+Read and write pixels
+⁂
+=
+⁂
+Compute a new image (vignette)
+⁂
+=
+⁂
+Apply a process to all images
+⁂
+(no active image)
+⁂
+Invalid image object – expected { w, h, nc, ch: [Float32Array] }
+⁂
+Channel length does not match w×h
+⁂
+failed – details in the console
+⁂
+PixelMath failed – details in the console
+⁂
+Scripts cannot be started in this environment:
+⁂
+Calibrate, register and stack – all in one pass or step by step.
+⁂
+Crop borders
+⁂
+Remove stacking borders with incomplete data before modeling gradients.
+⁂
+Model light pollution and vignetting and subtract or divide them.
+⁂
+Neutralize the background, white balance via stars, remove green cast.
+⁂
+Sharpen while linear
+⁂
+Deconvolution on linear data: BlurX (AI, measures the PSF itself) or classically with Deconvolution through a mask that protects the background.
+⁂
+NoiseX (AI) works on linear and stretched images; classically: MLT or TGV with an inverted luminance mask while the image is linear.
+⁂
+From the linear to the visible image: take over the STF or stretch selectively with GHS/Arcsinh.
+⁂
+Curves, saturation, local contrast and dynamic range compression.
+⁂
+Separate the stars (StarX via AI or StarRemoval classically), process the nebula separately, reduce the stars and blend them back with PixelMath.
+⁂
+Continue training NoiseX, StarX and BlurX with your own images – e.g. with two half-stacks from ImageIntegration for NoiseX.
+⁂
+Archive: FITS/XISF in 32 bit. Web: PNG/JPEG with the stretch baked in.
+⁂
+<div class="prose">
+<p><b>Sidera</b> is a workbench for astrophotos in the browser. All computations run locally on your device – no images are uploaded.</p>
+<h4>Images</h4>
+<p>Via <b>File → Open</b> (or drag &amp; drop) you can load FITS, XISF, TIFF, PNG, JPEG and WebP. Values are kept internally as 32-bit floating-point numbers in the range 0…1. Linear images look black at first – the <b>STF</b> (screen stretch, Ctrl+A) makes them visible without changing the data.</p>
+<h4>Windows</h4>
+<p>Every image has its own window with its name in the title bar. Drag windows freely by the title bar, resize them at the lower right corner and maximize them by double-clicking. <b>–</b> shrinks a window to a square icon with a thumbnail and name; icons can also be moved freely and reopen the window when tapped. The <b>Window</b> menu and the buttons on the right of the toolbar arrange all windows side by side or cascaded, or shrink all to icons. Processes always act on the active (orange-framed) window.</p>
+<h4>Processes</h4>
+<p>The Process Explorer opens dialogs. <b>Apply</b> acts on the active image. <b>Real-time</b> shows point operations instantly, <b>Preview</b> computes a region at full resolution (first draw a region with the <i>preview rectangle</i> tool). Every step goes into the <b>History</b> and can be undone.</p>
+<h4>Masks</h4>
+<p>Under <b>Mask</b> you choose a grayscale image of the same size as a mask. Processes act only where the mask is bright; red marks the protected areas. Masks are created with StarMask, RangeSelection or as a luminance mask.</p>
+<h4>Process icons and containers</h4>
+<p>With <b>◭ Icon</b> you save process settings permanently. Icons can be dragged onto the image. One click turns the history into a process container – a repeatable workflow for further images.</p>
+<h4>Scripts</h4>
+<p>The script editor runs JavaScript in an isolated worker. Through the object <code>S</code> you control processes and read or write pixels directly.</p>
+<h4>AI tools</h4>
+<p><b>NoiseX</b> (noise), <b>BlurX</b> (sharpness/deconvolution) and <b>StarX</b> (star removal) use Sidera’s own small neural networks, pretrained on real astrophotos – the sources are listed under <b>AI → Training data</b>. They run locally in web workers. In the <b>AI Lab</b> you continue training them with your own images; the result stays stored in this browser and can be exported as JSON. The networks are small and trained on a CPU – they do not replace large commercial tools.</p>
+<h4>Planets</h4>
+<p><b>File → Open planetary video</b> loads SER, uncompressed AVI, MP4/WebM/MOV or an image sequence and opens <b>PlanetaryStacking</b>: analyze the frames (sharpness, clouds, clipped planets), choose the share of best frames and stack with alignment points – like in AutoStakkert. <b>PlanetaryExport</b> saves centered frames sorted by quality as a new SER file (like PIPP). Afterwards <b>PlanetaryWavelets</b> sharpens (like RegiStax), and <b>RGBAlign</b> corrects atmospheric dispersion.</p>
+<h4>Remaining time and chess puzzles</h4>
+<p>While a process is running, the progress window shows the estimated remaining time. If it is expected to take longer than 10 seconds, you can solve a chess puzzle in the meantime – the progress stays visible at the top of the puzzle window. The puzzles (mate in 1–3 and winning material) were generated from engine games and checked for a unique solution; puzzles you have already seen only come back once you have been through all of them. Also available via <b>Tools → Chess puzzles</b>.</p>
+<h4>Limitations</h4>
+<p>Not included are functions that need online star catalogs (plate solving, photometric color calibration with catalogs), device control and camera RAW import.</p>
+</div>
+⁂
+Undo / redo
+⁂
+STF off
+⁂
+Mask on/off
+⁂
+Fit / zoom 1:1
+⁂
+Zoom
+⁂
+Fit ↔ 1:1
+⁂
+Show pixel values
+⁂
+Move window
+⁂
+Maximize ↔ restore window
+⁂
+Minimize to icon (tap the icon to reopen)
+⁂
+<div class="prose"><p><b>Sidera {0}</b> – astro image processing in the browser with {1} processes, PixelMath, scripting, history, masks and process icons.</p>
+<p>Independent software, inspired by the workflow of professional astro image processing programs. No affiliation with PixInsight or Pleiades Astrophoto.</p>
+<p>BlurX, NoiseX and StarX are in-house developments with self-trained networks and not products of RC-Astro (BlurXTerminator, NoiseXTerminator and StarXTerminator are trademarks of RC-Astro).</p>
+<p class="muted">Algorithms: à trous wavelets (B3 spline), thin-plate splines, Total Generalized Variation, Richardson-Lucy, Levenberg-Marquardt PSF fits, triangle asterism registration, winsorized sigma and linear fit rejection, CLAHE, Generalized Hyperbolic Stretch, U-Net networks (inference and Adam training in web workers).</p></div>
+⁂
+Mask removed
+⁂
+Tip: a synthetic test image is loaded. Try DBE → BackgroundNeutralization → ColorCalibration → SCNR → HistogramTransformation (“Take from STF”).
+⁂
+Welcome! “Guide” at the top right shows the typical workflow – Help → Getting started explains how to use Sidera.
+⁂
+Weight count does not match the architecture (
+⁂
+Channel count does not match:
+⁂
+2MASS J/H/K, Milky Way field
+⁂
+=
+⁂
+RCW 79: Spitzer IRAC 3.6/4.5/8.0 µm and MIPS 24 µm
+⁂
+M13: five subframes of 5 s each (amateur camera)
+⁂
+astropy tutorial data – provide real camera noise
+⁂
+100 galaxies from COSMOS (HST/ACS)
+⁂
+AI noise reduction with Sidera’s own neural network (not an RC-Astro product). Pretrained on real astrophotos (2MASS, Spitzer, WISE, DSS plates, Hubble, CCD images) with real camera noise and simulated noise models; can be trained further with your own images in the AI Lab. For linear and stretched images. Strength can be set separately for fine and coarse structures.
+⁂
+AI star removal with Sidera’s own neural network (not an RC-Astro product). Trained on real backgrounds (nebulae, galaxies) with real star profiles from 2MASS, Spitzer, WISE and DSS plus simulated stars; can be trained further with your own image pairs in the AI Lab. Replaces the image with the starless version and can create a stars-only image.
+⁂
+AI sharpening/deconvolution with Sidera’s own neural network (not an RC-Astro product). The network knows the PSF FWHM (measured automatically or given) and was trained with real sharp images (Hubble, Spitzer, 2MASS, DSS, CCD) and random PSFs; can be trained further self-supervised on your own images in the AI Lab. For linear data before stretching. Stars and extended structures are controlled separately.
+⁂
+Continues training NoiseX, StarX or BlurX with your own images (fine-tuning in the browser, in a background worker). The result is stored in this browser and used automatically; export/import as JSON. Noise: from a single noisy image (Neighbor2Neighbor) or two images with independent noise (e.g. two half-stacks from ImageIntegration). Stars: image + starless version or starless image + simulated stars. Sharpness: self-supervised from a linear image.
+⁂
+Image and target must have the same size and the same number of channels
+⁂
+Image and target must be different images
+⁂
+Training requires web workers – not available in this environment
+⁂
+AI Lab: stop requested – current state is being saved …
+⁂
+Training ended before a step was completed
+⁂
+stored in this browser –
+⁂
+now uses the own model
+⁂
+active for this session only (browser storage not available)
+⁂
+Not a Sidera AI model file
+⁂
+Unknown network in the file
+⁂
+The factory models of NoiseX, StarX and BlurX were pretrained for Sidera with these real astronomical images (from public sample datasets; the source is given on the right). In addition, noise, stars and PSFs were simulated, because perfect target images cannot be measured for star removal and sharpening. A second training round added: bright stars with long diffraction spikes, halos and reflection rings (StarX), focus errors, tracking errors, astigmatism and coma (BlurX), and a loss that weights the structures of objects more strongly (NoiseX). The networks are small (≈ 340,000 parameters each) and trained on a CPU – they do not reach the quality of large commercial tools, but can be improved with your own images in the AI Lab.
+⁂
+=
+⁂
+The own model ({0}) will be deleted from this browser. Export it first if you want to keep it.
+⁂
+{0} {1} ready – {2} processes. All computations run locally in the browser.
+⁂
+Test image {0} created: {1}×{2}, linear data with light pollution gradient, color cast, nebula, galaxy and {3} stars.
+⁂
+Image too large for the FFT (at most 4096×4096 after padding) – please downsample it first
+⁂
+Automatic histogram stretch: clips a small fraction of shadows and highlights and brings the median to a target value – linked or per channel.
+⁂
+Adaptive nonlinear stretch: brightness ranges with many high-contrast neighboring pixels (above the noise threshold) are spread more, noise-dominated ranges are spared. For linear images.
+⁂
+Exponential transformation controlled by the smoothed lightness s: PIP (Power of Inverted Pixels) y = x^(k·(1−s)+s) brightens dark areas and spares bright ones; SMI (Screen Mask Invert) screens the image with itself, weighted by the inverted mask.
+⁂
+Digital Development Processing (Okano): hyperbolic stretch y = x / (u + a) with break point a, where u is a blurred version of the image (edge emphasis). For linear images.
+⁂
+Multiscale adaptive stretch: the large-scale brightness is stretched to a target background, fine structures are added back with the local slope of the curve – preserving local contrast in bright areas. Color-preserving.
+⁂
+Converts the sample format: rounds pixel values to 8, 16 or 32-bit integers or 32/64-bit floating point (internally the image stays 32-bit floating point; afterwards the values match the target format).
+⁂
+Adaptive Contrast-Driven Noise Reduction: smooths lightness and color separately with a Gaussian filter, protects edges (deviation above the edge threshold) and – via a lightness mask – bright structures.
+⁂
+À trous wavelet transform (B3 spline): per layer a weighting (bias > 0 enhances, < 0 attenuates) and a noise threshold in σ with amount. The residual can be hidden (e.g. for structure images).
+⁂
+Multiscale median transform: decomposition with median filters of increasing size (no rings around stars). Per layer noise threshold (σ) and bias – for noise reduction or sharpening.
+⁂
+Anisotropic diffusion after GREYCstoration: smooths along edges and filaments (direction from the structure tensor) but barely across them – noise disappears, structures stay sharp.
+⁂
+Adds artificial noise: Gaussian, uniform, Poisson (photon noise) or impulse noise (salt & pepper) – e.g. for testing noise filters.
+⁂
+Generates simplex noise (fractal, with several octaves) and adds it to, multiplies it with or replaces the image – for textures, tests and artificial backgrounds.
+⁂
+Discrete Fourier transform (FFT, mirror-padded to 2^n): creates a magnitude image (logarithmic, centered) and a phase image. After editing (e.g. masking out periodic patterns), InverseFourierTransform reassembles the image.
+⁂
+Inverse Fourier transform: reassembles the magnitude and phase images from FourierTransform into an image of the original size.
+⁂
+The magnitude image does not come from FourierTransform
+⁂
+Magnitude and phase must have the same size
+⁂
+Image restoration in the frequency domain with a known PSF (Gaussian or Moffat): Wiener filter or constrained least squares (Laplacian regularization). Fast, without iterations; deringing limits overshoot.
+⁂
+Larson-Sekanina filter for comets: compares the image with radially shifted and rotated copies around the comet nucleus (tap the image to set the center) and reveals rays, envelopes and jets.
+⁂
+Automatic gradient correction: models light pollution and vignetting as a smooth surface on large scales, iteratively excluding stars and nebulae, and subtracts or divides it. No sample points needed.
+⁂
+Dynamic range compression in the gradient domain: large brightness jumps are compressed, small gradients (details) are preserved; the image is then reconstructed from a Poisson equation.
+⁂
+HDR composition in the gradient domain: from several registered exposures the strongest unsaturated gradient is taken per pixel and the result is reconstructed via a Poisson equation.
+⁂
+Please select at least two images
+⁂
+All images must have the same size
+⁂
+Seamless mosaic: registered tiles (same canvas size, black outside the tile) are merged in the gradient domain – brightness steps at the seams disappear.
+⁂
+HDR composition of linear exposures: the images are scaled to the longest exposure via LinearFit, saturated areas are replaced from shorter exposures with a soft transition, and the result is normalized to [0,1].
+⁂
+Divides the image by an operand image (e.g. a flat or a background model), optionally normalized to its median, with an optional pedestal.
+⁂
+Operand has a different size
+⁂
+Manual white balance: subtract the background per channel (automatically detected areas or the preview rectangle) and weight the channels with freely chosen factors – with real-time preview.
+⁂
+Crops or extends the image by fixed margins (positive values crop, negative values add area with the fill value).
+⁂
+The margins are larger than the image
+⁂
+Splits a CFA raw image (Bayer matrix) into four half-size sub-images – one per position of the 2×2 matrix (CFA0 = top left, CFA1 = top right, CFA2 = bottom left, CFA3 = bottom right).
+⁂
+SplitCFA requires a single-channel CFA raw image
+⁂
+Reassembles four sub-images (e.g. from SplitCFA, processed separately) into a CFA raw image of double size.
+⁂
+Manual registration from point pairs: tap the same stars in the reference and the target image (same order). From 1 pair translation, from 2 similarity, from 3 affine – for images where automatic star detection fails.
+⁂
+At least one point pair is required
+⁂
+Repairs defective pixels, columns or rows using a defect map: each marked pixel is replaced from its intact neighbors (mean, median, Gaussian, minimum or maximum). With CFA mode for raw images.
+⁂
+The defect map has a different size
+⁂
+Creates a noise-free superbias from a master bias: column and/or row patterns are measured robustly (median) and smoothed, random noise disappears. Improves calibration when only a few bias frames are available.
+⁂
+Local normalization: matches background and signal scale of each image to the reference image on a selectable scale – different gradients between the frames disappear before integration.
+⁂
+Drizzle integration: the unregistered frames are placed as shrunken “drops” on a finer grid using the transformation determined from the stars – higher resolution for undersampled images. With normalization and outlier rejection.
+⁂
+Result would be too large – choose a smaller scale
+⁂
+All images must have the same number of channels
+⁂
+Fast integration of many frames (e.g. lucky imaging or short exposures): alignment by translation only – via stars or, for the planets and Moon without stars, via phase correlation, refined to subpixel accuracy in both cases –, additive normalization and averaging with simple sigma clipping in two passes.
+⁂
+Aligns star-registered images on a moving comet: tap the comet position in the first and last image; intermediate positions are interpolated from DATE-OBS (or the order). Optionally with a median stack.
+⁂
+Annotates the image with text and an optional leader line with arrow (e.g. object names). Tapping the image sets the text position or the arrow tip.
+⁂
+Text cannot be drawn in this environment
+⁂
+Clone stamp: copies a round area from the source to the target with a soft edge – e.g. to cover satellite trails, dust spots or reflections. Tapping sets the target or the source.
+⁂
+Creates a new image with selectable size, color space and constant value (e.g. as a canvas, a mask or for PixelMath).
+⁂
+Image too large
+⁂
+Does nothing – placeholder, e.g. in process containers or for testing.
+⁂
+Changes the identifier (name) of the active image – handy in process containers and for PixelMath.
+⁂
+Adds, changes or deletes FITS keywords of the active image (e.g. OBJECT, FILTER, EXPTIME). Numbers and T/F are detected automatically. The table in the Info panel shows all keywords.
+⁂
+Invalid keyword (A–Z, 0–9, _ and -, at most 8 characters)
+⁂
+Tap the reference or target image to add a point there (same order).
+⁂
+Tap the first or last image to set the position there.
+⁂
+Open FITS, XISF, TIFF, PNG or JPEG – or drag and drop files here.
+⁂
+SER file too short
+⁂
+Not a SER file
+⁂
+SER: invalid image size or bit depth
+⁂
+SER: no complete frames found
+⁂
+Not an AVI file
+⁂
+AVI: no video stream found
+⁂
+AVI: no frames found
+⁂
+Video playback is not available here
+⁂
+The browser cannot decode this video format – please use SER, uncompressed AVI, MP4 (H.264) or WebM
+⁂
+Video without a picture track
+⁂
+No usable frames found (planet not detected or all frames rejected)
+⁂
+Result would be too large – choose a smaller scale or crop
+⁂
+Please open a video first (SER, AVI, MP4 …) or choose single images
+⁂
+Note: lossy compressed video – for best results use SER or uncompressed AVI.
+⁂
+Stacks planetary, lunar and solar videos like AutoStakkert: find and center the planet (PIPP), rate every frame by sharpness, build a reference from the best frames, compensate local seeing with alignment points (APs) – each AP stacks its locally sharpest frames – and optionally upscale (like “drizzle” 1.5×/2×/3×).
+⁂
+Preprocessing like PIPP: finds the planet in every frame, crops it centered, rejects clipped and dark frames, sorts by quality and saves the best ones as a new, small SER file (or opens them as single images).
+⁂
+Wavelet sharpening like in RegiStax: six layers (fine to coarse), each with a gain (1 = unchanged) and denoising. Dyadic layers (1, 2, 4 … 32 px) or linear ones (1 … 6 px). Ideal for stacked planetary images – with real-time preview.
+⁂
+Aligns red and blue to green with subpixel accuracy – corrects atmospheric dispersion for planets low in the sky (colored fringes at top/bottom). Automatically via correlation or with fixed shifts.

@@ -1,0 +1,6 @@
+test/out/
+i18n/keys.json
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store

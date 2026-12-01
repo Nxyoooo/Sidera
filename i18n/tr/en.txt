@@ -1,0 +1,1047 @@
+§0
+Floating-point data in the range 0…65535 → divided by 65535
+ROWORDER=BOTTOM-UP → flipped vertically
+Height
+Bits per sample not supported
+Integrating channel
+Integrated image
+Scene
+Done
+Identity
+Whole image
+Saturation
+Samples
+Model
+Invert
+Smoothing
+Open
+Close
+Median
+Stars detected
+Mask done
+Inpainting
+90° clockwise
+90° counterclockwise
+Flip horizontally
+Flip vertically
+§1
+0 = keep aspect ratio
+None
+Image
+Stars
+Noise
+Number of integrated images
+Batch preprocessing
+Noise σ
+Detected stars
+Eccentricity
+Image scale
+Size
+Value
+Astro Workbench
+Language
+Preview
+Mask removed (image size changed)
+Reconstructing history
+Please wait – a process is still running
+No active image – please open an image first
+Computing …
+Cancel
+OK
+File
+Open …
+§2
+Create test image
+Demo capture session (stacking)
+Save as …
+Export process icons
+Import process icons …
+Close image
+Close all
+Edit
+Undo
+Redo
+Duplicate
+Rename …
+Preview as new image
+Remove preview rectangle
+Settings …
+Auto-STF (linked)
+Auto-STF (channels separately)
+Turn off STF
+Apply STF permanently
+Fit
+Zoom 1:1
+Convert to grayscale
+Convert to RGB
+Rotate 180°
+Statistics
+§3
+Mask
+Select mask …
+Remove mask
+Invert mask
+Show mask
+Create star mask
+Create range mask
+Luminance mask from active image
+Processes
+Process Explorer
+AI
+NoiseX – remove noise
+BlurX – sharpen (deconvolution)
+StarX – remove stars
+AI Lab – train with your own images
+Training data of the factory models
+Window
+Tile side by side
+Cascade
+Minimize all to icons
+Restore all windows
+Maximize active window
+Open images …
+Tools
+Blink
+§4
+Script editor
+Process container from history
+Workflow guide
+Help
+Getting started
+Keyboard shortcuts
+About Sidera
+Menu
+Recently used
+No process found.
+Restore window
+Restore window size
+New identifier
+Use as mask
+“{0}” has been modified. Unsaved changes will be lost.
+Duplicate of
+Fit (0)
+Zoom 1:1 (1)
+Zoom out (−)
+Zoom in (+)
+Auto-STF linked (Ctrl+A)
+Auto-STF channels separately (Ctrl+⇧+A)
+STF off (Ctrl+F12)
+Pan & zoom
+Draw preview rectangle
+§5
+Tap pixel values
+Show mask (Ctrl+K)
+Undo (Ctrl+Z)
+Redo (Ctrl+Y)
+Windows side by side
+Windows cascaded
+Drag a rectangle in the image to define a preview
+No image open.
+Save as process icon
+Recomputed when needed
+Unknown process in icon
+The container is empty
+Tap to rename
+Name
+Apply to active image
+Apply
+Delete
+No active image
+The history contains no repeatable steps
+Move up
+Move down
+Open step
+Remove
+Empty.
+Channels
+§6
+Histogram
+Histogram (logarithmic)
+Compute statistics
+Edit FITS header
+KEY
+Key
+Comment
+Add
+Maximize
+Minimize to icon
+Window menu
+Resize
+tap to open
+Icon
+Open images
+No images open.
+Description
+Toggle description
+Toggle dialog size
+Save current settings as a process icon (reusable, apply by drag & drop)
+=
+Defaults
+Reset
+Real-time preview (reduced) in the image window
+Real-time
+§7
+Apply to the preview rectangle (or the visible area) without changing the image
+Execute
+Preview active
+Discard
+Use the luminance median of the active image
+All
+Like active
+All images with the size of the active image
+Applied to the active image
+Copy
+Copied to clipboard
+Copying not possible
+Histogram with sliders
+Midtones
+Take from STF
+Auto
+Automatic stretch (STF algorithm)
+Reset channel
+No STF is active for this image
+STF parameters taken – “Apply” makes the stretch permanent
+Auto (linked)
+Auto (separate)
+Stronger Auto-STF (target background 0.35)
+Off
+“Apply” transfers the STF permanently to the pixels (nonlinear stretch).
+§8
+No active image.
+STF is off – enter values or choose Auto.
+Curve editor
+Delete point
+Reset curve
+S-curve
+Classic contrast curve
+Tap adds a point, drag moves it, double-tap deletes it.
+Transfer function
+x-axis 0 … 0.2 (shadows)
+Generate samples
+Delete all
+No samples (generated automatically when applying)
+3 % margin
+From preview
+Drag in the image: move the frame, resize at corners/edges, draw a new one outside.
+Measure stars individually by tapping
+Remove markers
+No star found at this position
+PSF fit failed
+Replace “STERNE” with the name of your star image
+Requires an image named “Ha” of the same size
+Template
+Images & coordinates
+Statistics (image)
+§9
+Functions & operators
+Images (tap to insert):
+Create demo data
+Synthetic OSC session: 10 lights, 6 darks, 6 flats, 8 bias
+Assign open images
+Assigns open images based on IMAGETYP
+Clear all
++ Files
+Loading files
+No open images with IMAGETYP found
+Creating demo session
+8-bit image: for astro processing, better use FITS, XISF or TIFF with 16/32 bits
+Opening files
+Saving cancelled
+Please wait a moment and try again
+This format cannot be saved here
+JPEG quality
+Save as
+Format
+File name
+Include STF stretch (STF is off)
+Save
+The mask must have the same size as the image
+An image cannot be its own mask
+No matching mask image (same size) open – e.g. create one with StarMask or RangeSelection
+§10
+Mask for
+Mask image
+Show mask (red = protected)
+Set mask
+Script
+Example scripts
+Examples …
+API reference (object S, all calls with await)
+▶ Run
+■ Stop
+Save as .txt
+Blink needs at least two open images of the same size
+Play
+Interval
+Previous
+Next
+Close blink
+Let’s go
+–  in the title bar
+Normalized 0…1
+16 bit 0…65535
+8 bit 0…255
+Settings
+Show new images automatically with Auto-STF
+Pixel value display
+§11
+History memory in MB (0 = automatic)
+Creating test image
+Synthetic test image (linear, with gradient and color cast)
+Close all images
+All open images will be closed. Unsaved changes will be lost.
+New identifier (for PixelMath)
+Crop of
+STF is off – choose Auto-STF first
+No mask set
+Luminance mask of
+Luminance mask created – apply via Mask → Select mask
+Training data of the AI factory models
+Action not available:
+No factory model for
+Own model
+steps in the AI Lab
+validation error
+Factory model – pretrained on real astrophotos
+steps
+Tile
+Error – not enough memory?
+Mixing frequencies
+Checking star areas
+Measuring PSF
+Channel
+§12
+Star mask
+One noisy image (Neighbor2Neighbor)
+Two images with independent noise (Noise2Noise)
+Low-noise image + simulated noise
+Image + starless version (pair)
+Starless image + simulated stars
+Own linear image (self-supervised)
+Training data
+Factory model
+Step
+Loss
+Error – possibly not enough memory
+AI Lab –
+Architecture does not match
+Data
+Source / acknowledgement
+Obtained via
+Networks
+Training loss curve
+No training in this session yet.
+imported model is now active
+Export model
+Save active model as JSON file
+Import …
+Load and activate a Sidera model file (.json)
+§13
+Delete own model and return to the pretrained factory model
+Factory model is already active
+Restore factory model
+Factory model active
+Which real images the factory models were trained on
+Training running …
+moving average
+active
+no model available
+Loss curve appears during training
+Guide
+No image open
+Open FITS, XISF, TIFF, PNG or JPEG – or create a synthetic test image or a complete demo capture session for stacking.
+Open image
+Stack demo session
+History
+Icons
+Info
+Console
+As container
+Container from history
+Export
+Import
+Clear
+Open menu
+§14
+Main menu
+Open (Ctrl+O)
+Save as (Ctrl+S)
+Search process …
+Search process
+Image area
+View
+Workspace with image windows
+Sidebar
+Save all steps up to the current state as a reusable process container
+Areas
+Icon
+Initial state
+Created by
+Preprocessing
+Background
+Color & channels
+Intensity & stretch
+Noise reduction
+Sharpening & convolution
+Stars & masks
+Geometry
+Analysis
+AI (own networks)
+Bicubic
+§15
+Bilinear
+Nearest neighbor
+Luminance
+RGB channels separately
+Chrominance only
+Channels linked
+Shadow clipping (MADN)
+Target background
+Interpolation
+Smooth (shape-preserving)
+Linear
+Stretch factor
+Black point
+Protect highlights (no clipping)
+Luminance weights (Rec. 709)
+Stretch factor ln(D+1)
+Local intensity b
+Symmetry point SP
+Shadow protection LP
+Highlight protection HP
+Color mode
+RGB/K independent
+Luminance (color-preserving)
+Iterations
+Shadow clipping fraction
+§16
+Mode
+Channels separately
+Kernel radius
+Contrast limit
+Strength
+Histogram resolution
+Wavelet layers
+Brightness mask
+All channels together
+Per channel
+Threshold
+Background reference
+Automatic (dark areas)
+Preview rectangle
+Upper limit
+Working mode
+Rescale if needed
+Truncate
+White reference
+Stars (automatic)
+Automatic
+Star sensitivity (σ)
+Color to remove
+Green
+Red
+§17
+Blue
+Protection method
+Preserve lightness
+Reference image
+Lower limit
+Color space
+Channel 1
+Channel 2
+Channel 3
+Channel 1 (R / L / H)
+Channel 2 (G / a / c / S)
+Channel 3 (B / b / h / V / I)
+Name of the new image
+Luminance image
+Lightness (midtones)
+Saturation (midtones, < 0.5 = more)
+Chrominance noise reduction
+NR scale (layers)
+Palette
+Custom weights
+Match O/S to Hα via LinearFit
+Protect dark background
+Protection up to lightness
+Samples per row
+Sample radius (px)
+§18
+Polynomial degree
+Tolerance (σ)
+Correction
+Subtraction (light pollution)
+Division (vignetting)
+None (model only)
+Background model as new image
+Samples per row (automatic)
+Smoothing
+Apply to
+Keep residual
+Layer active
+Bias (sharpen > 0)
+Threshold (σ)
+Smoothness (α₀/α₁)
+Protection of bright structures
+Algorithm
+Measure from stars
+Gaussian manual
+PSF FWHM (px)
+Noise regularization
+Deringing
+Deringing strength
+Radius σ (px)
+Deringing dark
+§19
+Deringing bright
+Filter
+Gaussian
+Box
+Custom kernel
+σ (px)
+Size (px)
+Kernel (rows separated by line breaks or ;)
+Normalize kernel
+Circle
+Square
+Diamond
+Scale (wavelet layer)
+Growth of small stars
+Growth of large stars
+Binary
+Ignore first layer (noise)
+Mask shadows
+Mask midtones
+Mask highlights
+Softness
+Smoothing (σ)
+Use lightness L*
+Operator
+Erosion (minimum)
+§20
+Dilation (maximum)
+Midpoint
+Selection
+Structuring element
+Size (px, odd)
+Selection point
+Detection threshold (σ)
+Maximum star radius (px)
+Radius factor
+Additional margin (px)
+Soft edge (σ)
+Add noise in filled areas
+Star image via “unscreen” (for screen recombination)
+Create starless image
+Create stars-only image
+Left (px)
+Top (px)
+Width (px)
+Height (px)
+Rotation angle (°)
+Angle (°)
+Expand canvas
+Fill value
+Operation
+Percent
+§21
+Target size
+Scaling (%)
+Method
+Area averaging
+Factor
+Direction
+Downsample (binning)
+Upsample
+Mean
+Maximum
+Light frames
+Master bias
+Master dark
+Master flat
+Dark contains bias
+Dark scaling
+By exposure time
+Optimize (noise minimum)
+Output pedestal
+Normalize CFA flat per color channel
+Name suffix
+Hot pixels automatic
+Hot: threshold (σ)
+Cold pixels automatic
+Cold: threshold (σ)
+§22
+CFA image (Bayer)
+Yes
+No
+Master dark for defect map
+Dark threshold (σ)
+Bayer pattern
+Automatic (header)
+SuperPixel (half size)
+Images
+PSF model
+Weighting formula
+Acceptance condition
+Images to register
+Transformation
+Translation only
+Similarity (rotation + scaling)
+Affine
+Tolerance (px)
+Combination
+Minimum
+Normalization
+Additive
+Multiplicative
+Additive + scaling
+Weights
+§23
+Noise evaluation
+Exposure time
+Subframe weights
+Rejection
+Automatic (by count)
+Min/max
+Percentile
+Sigma clipping
+Sigma low
+Sigma high
+Min/max: discard lowest
+Min/max: discard highest
+Percentile low
+Percentile high
+Range rejection low (empty borders)
+Generate rejection maps
+Additionally two half-stacks (for AI Lab: Noise2Noise)
+Name of the result
+Color camera (CFA)
+No (monochrome)
+Debayer method
+Cosmetic correction
+Optimize
+Registration
+Translation
+§24
+Similarity
+Sigma
+Weighting
+Quality (SNR × FWHM)
+Max. FWHM (0 = off)
+Max. eccentricity (0 = off)
+Output master frames as images
+Output rejection maps
+RGB/K expression
+Separate expressions for R, G, B
+Symbols (e.g. k = 0.5, t)
+Target
+Replace target image
+Create new image
+Like target image
+Grayscale
+Width (without target image)
+Height (without target image)
+Rescale result to [0,1]
+Clip to [0,1]
+Region
+Estimate noise
+Representation
+Normalized [0,1]
+16 bit [0,65535]
+§25
+8 bit [0,255]
+Max. stars
+Sensitivity (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+32-bit floating point [0,1]
+— Choose template —
+Recombine stars via screen
+Auto stretch (MTF)
+Match background pedestal
+Luminance mask (new image)
+SHO palette from Ha, OIII, SII
+HOO palette from Ha, OIII
+Blend Hα into the red channel
+Synthesize green from red and blue
+Darks
+Flats
+Bias
+FITS · 32-bit floating point (lossless, recommended)
+FITS · 16-bit integer
+XISF · 32-bit floating point
+TIFF · 16-bit
+TIFF · 32-bit floating point
+PNG · 16-bit
+§27
+PNG · 8-bit
+JPEG · 8-bit (web)
+Own model if trained – otherwise factory model
+Factory model (pretrained)
+Strength – fine structures
+Strength – coarse structures
+Fine/coarse boundary (px)
+Protect object details
+Protect bright structures (stars, cores)
+Compute star image via
+Automatic (stretched → unscreen)
+Subtraction (linear)
+Unscreen (for screen recombination)
+Remove large stars more thoroughly (2nd pass)
+Fill dark remnants of bright stars
+Add noise in removed areas
+Sharpen stars
+Sharpen nonstellar structures
+Measure PSF automatically
+PSF FWHM (px)
+Luminance only (faster, color-neutral)
+Network
+NoiseX – noise
+StarX – stars
+BlurX – sharpness
+§28
+Image (input / image A)
+Target (starless / image B)
+Training steps
+Crops per step
+Crop size
+Learning rate
+Start weights
+Active model (fine-tuning)
+History memory
+FITS keywords
+Opening
+Closing
+Retouching & Annotation
+Image Management
+Clip shadows (%)
+Clip highlights (%)
+Target median
+Noise threshold
+Contrast protection
+Curve points
+Lightness only (color-preserving)
+Function
+=
+=
+Order
+§29
+Break point a (0 = automatic)
+Edge emphasis (σ, 0 = off)
+Aggressiveness
+Detail preservation
+Shadow clipping (σ)
+8-bit integer
+16-bit integer
+32-bit integer
+32-bit floating point
+64-bit floating point
+Lightness smoothing (σ)
+Color smoothing (σ)
+Edge protection (σ noise)
+Lightness mask (protect bright areas)
+Mask: midtones
+Bias per layer (comma-separated)
+Noise threshold per layer in σ
+Noise reduction amount
+Layers
+Amplitude (path length px)
+Edge sharpness
+Anisotropy
+Gradient smoothing (α)
+Tensor smoothing (σ)
+Distribution
+§30
+Uniform
+=
+Impulse (salt & pepper)
+Amount (σ or fraction)
+Photons at value 1 (Poisson)
+Seed
+=
+Scale (px)
+Octaves
+Add
+Multiply
+Replace
+Zero frequency centered
+Magnitude image
+Phase image
+=
+=
+=
+Center x (px)
+Center y (px)
+Radial shift (px)
+Output
+Apply to image
+Gradient image only
+Center
+§31
+Structure size (px)
+Object protection (σ)
+Max. gradient (relative)
+Min. gradient (relative)
+=
+Work in logarithmic space
+Images (registered)
+Saturation limit
+Tiles (registered)
+Shrink border (px)
+“No signal” threshold
+Overlap
+First tile on top
+Images (registered, linear)
+Replace above
+Transition (smoothing σ)
+Output HDR mask
+Operand image
+Normalize to operand median
+Pedestal
+Red weight
+Green weight
+Blue weight
+Right (px)
+Bottom (px)
+§32
+CFA0 (top left)
+CFA1 (top right)
+CFA2 (bottom left)
+CFA3 (bottom right)
+Target image
+Points in reference image (x, y; …)
+Points in target image (x, y; …)
+Reference
+Defect map
+Defective where the map is …
+bright (> 0.5)
+dark (< 0.5)
+=
+Vertical
+=
+Pattern
+Columns
+Rows
+Columns and rows
+Profile smoothing (px)
+Images (not registered)
+Scale
+Drop shrink
+Reject above (σ, 0 = off)
+Sigma clipping (σ, 0 = off)
+§33
+Images (registered, in time order)
+Comet x in first image
+Comet y in first image
+Comet x in last image
+Comet y in last image
+Also create median stack
+Comet (first image)
+Comet (last image)
+=
+=
+=
+Font size (px)
+Color
+White
+Yellow
+=
+Black
+Opacity
+Bold
+Leader line with arrow
+Arrow tip x (px)
+Arrow tip y (px)
+Arrow tip
+Target x (px)
+Target y (px)
+§34
+Source x (px)
+Source y (px)
+Source
+Value (gray or red)
+Green value
+Blue value
+Action
+Set (add/replace)
+Always add
+Tapping the image sets
+Tap the image to set the position.
+Clear points
+Alignment
+Automatic (stars, otherwise correlation)
+Phase correlation (no stars)
+Planets (video)
+Mosaic
+Transformation not invertible:
+Analysis {0}/{1}
+Aligning {0}/{1}
+Stacking {0}/{1}
+=
+Or: open single images as frames
+Object
+Planet (center the disk)
+§35
+Surface (Moon, Sun)
+Automatic (header)
+None (mono)
+First frame
+Last frame (0 = to the end)
+Noise robustness (smoothing)
+Quality
+Reject clipped planets
+Crop size (px, 0 = automatic)
+Use best frames (%)
+or number (0 = use percentage)
+Alignment points (correct local distortions)
+Alignment points
+AP size (px)
+AP minimum brightness (relative)
+Local frame selection per AP
+Output scaling
+Normalize frame brightness
+Weight by quality
+Also output the reference image
+Planetary stack
+Sort by quality
+Output color images (debayered)
+Save SER file
+Open as single images (max. 50)
+§36
+Image size
+Layers
+Dyadic (1, 2, 4, 8, 16, 32 px)
+=
+Automatic (correlation)
+Manual
+Red: shift x (px)
+Red: shift y (px)
+Blue: shift x (px)
+Blue: shift y (px)
+Layer 1
+Layer 2
+Layer 3
+Layer 4
+Layer 5
+Layer 6
+Layer 1 – gain
+Layer 2 – gain
+Layer 3 – gain
+Layer 4 – gain
+Layer 5 – gain
+Layer 6 – gain
+Layer 1 – denoise
+Layer 2 – denoise
+Layer 3 – denoise
+§37
+Layer 4 – denoise
+Layer 5 – denoise
+Layer 6 – denoise
+Invalid FEN
+=
+=
+=
+=
+Estimating remaining time …
+almost done
+about {0} left
+Open planetary video …
+FITS header
+Chess puzzles
+Rename image
+Rename icon
+Open video
+=
+Frame preview
+=
+=
+Quality curve
+No video yet – open SER, AVI, MP4/WebM/MOV or several single images.
+Open video …
+Best
+§38
+Show the sharpest frame (after analysis)
+Analyze the frames first
+Analyze frames
+— Choose video —
+— no video open —
+lossy compressed
+No planet detected
+Not analyzed yet – “Analyze frames” shows the quality curve.
+Frames sorted by quality
+{0} of {1} frames usable · {2} will be stacked (marked){3}
+{0} rejected (clouds/clipped)
+Please open a video first
+Choose at least two images for an image sequence
+Frames analyzed
+Usable
+Stacked (per AP)
+Crop
+Mean local correction
+Bit depth
+Pawn
+Knight
+Bishop
+Rook
+Queen
+King
+§39
+No puzzles available
+Difficulty
+Mixed
+Easy
+Medium
+Hard
+Go to result
+Chessboard
+Hint
+Solution
+Next puzzle
+✓ {0} is done
+Opponent is moving …
+White to move
+Black to move
+Puzzle #{0}
+Solved: {0}
+Streak: {0}
+Record: {0}
+Correct! Keep going …
+Not quite – try again.
+Solved – without help next time?
+Solved! Well played.
+Move: {0}
+Move the {0}
+§40
+Solution: {0}
+Mate in 1
+Mate in 2
+Mate in 3
+Win material
+Solve a chess puzzle while you wait

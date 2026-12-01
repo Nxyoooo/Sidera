@@ -1,0 +1,741 @@
+§0
+Drijvendekommagegevens in het bereik 0…65535 → gedeeld door 65535
+ROWORDER=BOTTOM-UP → verticaal gespiegeld
+Hoogte
+Bits per sample niet ondersteund
+Kanaal integreren
+Geïntegreerde afbeelding
+Scène
+Klaar
+Identiteit
+Hele afbeelding
+Verzadiging
+Samples
+Model
+Inverteren
+Gladmaken
+Openen
+Sluiten
+Mediaan
+Sterren gedetecteerd
+Masker klaar
+Inpainting
+90° met de klok mee
+90° tegen de klok in
+Horizontaal spiegelen
+Verticaal spiegelen
+§1
+0 = beeldverhouding behouden
+Geen
+Afbeelding
+Sterren
+Ruis
+Aantal geïntegreerde afbeeldingen
+Batch-voorbewerking
+Ruis σ
+Gedetecteerde sterren
+Excentriciteit
+Beeldschaal
+Grootte
+Waarde
+Astro-werkbank
+Taal
+Voorbeeld
+Masker verwijderd (afbeeldingsgrootte is gewijzigd)
+Geschiedenis wordt hersteld
+Even wachten – er loopt nog een proces
+Geen actieve afbeelding – open eerst een afbeelding
+Bezig met berekenen …
+Annuleren
+OK
+Bestand
+Openen …
+§2
+Testafbeelding maken
+Demo-opnamesessie (stacking)
+Opslaan als …
+Proces-iconen exporteren
+Proces-iconen importeren …
+Afbeelding sluiten
+Alles sluiten
+Bewerken
+Ongedaan maken
+Opnieuw
+Dupliceren
+Naam wijzigen …
+Voorbeeld als nieuwe afbeelding
+Voorbeeldrechthoek verwijderen
+Instellingen …
+Auto-STF (gekoppeld)
+Auto-STF (kanalen apart)
+STF uitschakelen
+STF permanent toepassen
+Passend maken
+Zoom 1:1
+Omzetten naar grijswaarden
+Omzetten naar RGB
+180° draaien
+Statistiek
+§3
+Masker
+Masker kiezen …
+Masker verwijderen
+Masker inverteren
+Masker tonen
+Stermasker maken
+Bereikmasker maken
+Luminantiemasker van actieve afbeelding
+Processen
+Procesverkenner
+AI
+NoiseX – ruis verwijderen
+BlurX – verscherpen (deconvolutie)
+StarX – sterren verwijderen
+AI-lab – trainen met eigen afbeeldingen
+Trainingsdata van de fabrieksmodellen
+Venster
+Naast elkaar
+Trapsgewijs
+Alles minimaliseren tot iconen
+Alle vensters herstellen
+Actief venster maximaliseren
+Geopende afbeeldingen …
+Gereedschap
+Blink
+§4
+Scripteditor
+Process Container uit geschiedenis
+Workflowgids
+Help
+Eerste stappen
+Sneltoetsen
+Over Sidera
+Menu
+Recent gebruikt
+Geen proces gevonden.
+Venster herstellen
+Venstergrootte herstellen
+Nieuwe identificatie
+Als masker gebruiken
+‘{0}’ is bewerkt. Niet-opgeslagen wijzigingen gaan verloren.
+Duplicaat van
+Passend (0)
+Zoom 1:1 (1)
+Uitzoomen (−)
+Inzoomen (+)
+Auto-STF gekoppeld (Ctrl+A)
+Auto-STF kanalen apart (Ctrl+⇧+A)
+STF uit (Ctrl+F12)
+Verschuiven en zoomen
+Voorbeeldrechthoek tekenen
+§5
+Tik voor pixelwaarden
+Masker tonen (Ctrl+K)
+Ongedaan maken (Ctrl+Z)
+Opnieuw (Ctrl+Y)
+Vensters naast elkaar
+Vensters trapsgewijs
+Teken een rechthoek in de afbeelding om een voorbeeld te definiëren
+Geen afbeelding geopend.
+Opslaan als proces-icoon
+Wordt indien nodig opnieuw berekend
+Onbekend proces in icoon
+De container is leeg
+Tik om naam te wijzigen
+Naam
+Op actieve afbeelding toepassen
+Toepassen
+Verwijderen
+Geen actieve afbeelding
+De geschiedenis bevat geen herhaalbare stappen
+Omhoog
+Omlaag
+Stap openen
+Weghalen
+Leeg.
+Kanalen
+§6
+Histogram
+Histogram (logaritmisch)
+Statistiek berekenen
+FITS-header bewerken
+SLEUTEL
+Sleutel
+Commentaar
+Toevoegen
+Maximaliseren
+Minimaliseren tot icoon
+Venstermenu
+Grootte wijzigen
+tik om te openen
+Icoon
+Geopende afbeeldingen
+Geen afbeeldingen geopend.
+Beschrijving
+Beschrijving aan/uit
+Dialooggrootte wisselen
+Huidige instellingen opslaan als proces-icoon (herbruikbaar, toe te passen via slepen en neerzetten)
+=
+Standaardwaarden
+Herstellen
+Realtime voorbeeld (verkleind) in het afbeeldingsvenster
+Realtime
+§7
+Toepassen op de voorbeeldrechthoek (of het zichtbare deel) zonder de afbeelding te wijzigen
+Uitvoeren
+Voorbeeld actief
+Verwerpen
+Mediaan van de luminantie van de actieve afbeelding overnemen
+Alle
+Zoals actieve
+Alle afbeeldingen met de grootte van de actieve afbeelding
+Wordt op de actieve afbeelding toegepast
+Kopiëren
+Naar het klembord gekopieerd
+Kopiëren niet mogelijk
+Histogram met schuifregelaars
+Middentonen
+Overnemen van STF
+Auto
+Automatisch strekken (STF-algoritme)
+Kanaal herstellen
+Voor deze afbeelding is geen STF actief
+STF-parameters overgenomen – ‘Toepassen’ maakt het strekken permanent
+Auto (gekoppeld)
+Auto (apart)
+Sterkere auto-STF (doelachtergrond 0,35)
+Uit
+‘Toepassen’ zet de STF permanent over op de pixels (niet-lineair strekken).
+§8
+Geen actieve afbeelding.
+STF staat uit – voer waarden in of kies Auto.
+Curve-editor
+Punt verwijderen
+Curve herstellen
+S-curve
+Klassieke contrastcurve
+Tikken voegt een punt toe, slepen verplaatst het, dubbeltikken verwijdert het.
+Overdrachtsfunctie
+x-as 0 … 0,2 (schaduwen)
+Samples genereren
+Alle verwijderen
+Geen samples (worden bij het toepassen automatisch gegenereerd)
+3 % rand
+Uit voorbeeld
+Slepen in de afbeelding: kader verplaatsen, grootte wijzigen aan hoeken/randen, daarbuiten opnieuw tekenen.
+Sterren afzonderlijk meten door erop te tikken
+Markeringen verwijderen
+Op deze plek geen ster gevonden
+PSF-fit mislukt
+Vervang ‘STERNE’ door de naam van je sterrenafbeelding
+Vereist een afbeelding met de naam ‘Ha’ van dezelfde grootte
+Sjabloon
+Afbeeldingen en coördinaten
+Statistiek (afbeelding)
+§9
+Functies en operatoren
+Afbeeldingen (tik om in te voegen):
+Demogegevens genereren
+Synthetische OSC-sessie: 10 lights, 6 darks, 6 flats, 8 bias
+Geopende afbeeldingen toewijzen
+Wijst geopende afbeeldingen toe op basis van IMAGETYP
+Alles leegmaken
++ Bestanden
+Bestanden laden
+Geen geopende afbeeldingen met IMAGETYP gevonden
+Demosessie wordt gegenereerd
+8-bit-afbeelding: gebruik voor astrobewerking liever FITS, XISF of TIFF met 16/32 bit
+Bestanden openen
+Opslaan geannuleerd
+Wacht even en probeer het opnieuw
+Dit formaat kan hier niet worden opgeslagen
+JPEG-kwaliteit
+Opslaan als
+Formaat
+Bestandsnaam
+STF-strekking meenemen (STF staat uit)
+Opslaan
+Het masker moet even groot zijn als de afbeelding
+Een afbeelding kan niet haar eigen masker zijn
+Geen passende maskerafbeelding (zelfde grootte) geopend – maak er een, bijv. met StarMask of RangeSelection
+§10
+Masker voor
+Maskerafbeelding
+Masker tonen (rood = beschermd)
+Masker instellen
+Script
+Voorbeeldscripts
+Voorbeelden …
+API-referentie (object S, alle aanroepen met await)
+▶ Uitvoeren
+■ Stoppen
+Opslaan als .txt
+Blink vereist minstens twee geopende afbeeldingen van dezelfde grootte
+Afspelen
+Interval
+Vorige
+Volgende
+Blink sluiten
+Aan de slag
+–  in de titelbalk
+Genormaliseerd 0…1
+16 bit 0…65535
+8 bit 0…255
+Instellingen
+Nieuwe afbeeldingen automatisch met auto-STF tonen
+Weergave van pixelwaarden
+§11
+Geschiedenisgeheugen in MB (0 = automatisch)
+Testafbeelding wordt gemaakt
+Synthetische testafbeelding (lineair, met gradiënt en kleurzweem)
+Alle afbeeldingen sluiten
+Alle geopende afbeeldingen worden gesloten. Niet-opgeslagen wijzigingen gaan verloren.
+Nieuwe identificatie (voor PixelMath)
+Uitsnede uit
+STF staat uit – kies eerst auto-STF
+Geen masker ingesteld
+Luminantiemasker van
+Luminantiemasker gemaakt – toepassen via Masker → Masker kiezen
+Trainingsdata van de AI-fabrieksmodellen
+Actie niet beschikbaar:
+Geen fabrieksmodel voor
+Eigen model
+stappen in het AI-lab
+Validatiefout
+Fabrieksmodel – voorgetraind op echte astrofoto's
+stappen
+Tegel
+Fout – te weinig geheugen?
+Frequenties mengen
+Stergebieden controleren
+PSF meten
+Kanaal
+§12
+Stermasker
+Eén afbeelding met ruis (Neighbor2Neighbor)
+Twee afbeeldingen met onafhankelijke ruis (Noise2Noise)
+Ruisarme afbeelding + gesimuleerde ruis
+Afbeelding + sterloze versie (paar)
+Sterloze afbeelding + gesimuleerde sterren
+Eigen lineaire opname (zelfgesuperviseerd)
+Trainingsdata
+Fabrieksmodel
+Stap
+Verlies
+Fout – mogelijk te weinig geheugen
+AI-lab –
+Architectuur past niet bij
+Gegevens
+Bron / dankbetuiging
+Verkrijgbaar via
+Netwerken
+Verloop van het trainingsverlies
+Nog geen training in deze sessie.
+geïmporteerd model is nu actief
+Model exporteren
+Actief model opslaan als JSON-bestand
+Importeren …
+Sidera-modelbestand (.json) laden en activeren
+§13
+Eigen model verwijderen en terugkeren naar het voorgetrainde fabrieksmodel
+Fabrieksmodel is al actief
+Fabrieksmodel herstellen
+Fabrieksmodel actief
+Met welke echte opnamen de fabrieksmodellen zijn getraind
+Training bezig …
+voortschrijdend gemiddelde
+actief
+geen model beschikbaar
+De verliescurve verschijnt tijdens de training
+Gids
+Geen afbeelding geopend
+Open een FITS, XISF, TIFF, PNG of JPEG – of genereer een synthetische testafbeelding of een complete demo-opnamesessie om te stacken.
+Afbeelding openen
+Demosessie stacken
+Geschiedenis
+Iconen
+Info
+Console
+Als container
+Container uit geschiedenis
+Exporteren
+Importeren
+Leegmaken
+Menu openen
+§14
+Hoofdmenu
+Openen (Ctrl+O)
+Opslaan als (Ctrl+S)
+Proces zoeken …
+Proces zoeken
+Afbeeldingsvlak
+Beeld
+Werkruimte met afbeeldingsvensters
+Zijbalk
+Alle stappen tot de huidige toestand opslaan als herbruikbare Process Container
+Panelen
+Icoon
+Begintoestand
+Gemaakt door
+Voorbewerking
+Achtergrond
+Kleur en kanalen
+Intensiteit en strekken
+Ruisonderdrukking
+Verscherpen en convolutie
+Sterren en maskers
+Geometrie
+Analyse
+AI (eigen netwerken)
+Bicubisch
+§15
+Bilineair
+Dichtstbijzijnde buur
+Luminantie
+RGB-kanalen apart
+Alleen chrominantie
+Kanalen gekoppeld
+Schaduwclipping (MADN)
+Doelachtergrond
+Interpolatie
+Vloeiend (vormbehoudend)
+Lineair
+Strekfactor
+Zwartpunt
+Hooglichten beschermen (geen clipping)
+Luminantiegewichten (Rec. 709)
+Strekfactor ln(D+1)
+Lokale intensiteit b
+Symmetriepunt SP
+Schaduwbescherming LP
+Hooglichtbescherming HP
+Kleurmodus
+RGB/K onafhankelijk
+Luminantie (kleurbehoudend)
+Iteraties
+Clippingaandeel schaduwen
+§16
+Modus
+Kanalen apart
+Kernelstraal
+Contrastgrens
+Sterkte
+Histogramresolutie
+Waveletlagen
+Helderheidsmasker
+Alle kanalen samen
+Per kanaal
+Drempel
+Achtergrondreferentie
+Automatisch (donkere gebieden)
+Voorbeeldrechthoek
+Bovengrens
+Werkmodus
+Indien nodig herschalen
+Afkappen
+Witreferentie
+Sterren (automatisch)
+Automatisch
+Stergevoeligheid (σ)
+Te verwijderen kleur
+Groen
+Rood
+§17
+Blauw
+Beschermingsmethode
+Helderheid behouden
+Referentieafbeelding
+Ondergrens
+Kleurruimte
+Kanaal 1
+Kanaal 2
+Kanaal 3
+Kanaal 1 (R / L / H)
+Kanaal 2 (G / a / c / S)
+Kanaal 3 (B / b / h / V / I)
+Naam van de nieuwe afbeelding
+Luminantieafbeelding
+Helderheid (middentonen)
+Verzadiging (middentonen, < 0.5 = meer)
+Chrominantie-ruisonderdrukking
+Ruisonderdrukkingsschaal (lagen)
+Palet
+Eigen gewichten
+O/S via LinearFit aan Hα aanpassen
+Donkere achtergrond beschermen
+Bescherming tot helderheid
+Samples per rij
+Samplestraal (px)
+§18
+Graad van de polynoom
+Tolerantie (σ)
+Correctie
+Aftrekken (lichtvervuiling)
+Delen (vignettering)
+Geen (alleen model)
+Achtergrondmodel als nieuwe afbeelding
+Samples per rij (automatisch)
+Gladmaken
+Toepassen op
+Residu behouden
+Laag actief
+Bias (verscherpen > 0)
+Drempel (σ)
+Gladheid (α₀/α₁)
+Bescherming van heldere structuren
+Algoritme
+Meten aan sterren
+Gauss handmatig
+PSF-FWHM (px)
+Ruisregularisatie
+Deringing
+Deringing-sterkte
+Straal σ (px)
+Deringing donker
+§19
+Deringing licht
+Filter
+Gauss
+Box
+Eigen kernel
+σ (px)
+Grootte (px)
+Kernel (rijen met regeleinde of ;)
+Kernel normaliseren
+Cirkel
+Vierkant
+Ruit
+Schaal (waveletlaag)
+Groei kleine sterren
+Groei grote sterren
+Binair
+Eerste laag negeren (ruis)
+Masker-schaduwen
+Masker-middentonen
+Masker-hooglichten
+Zachtheid
+Gladmaken (σ)
+Helderheid L* gebruiken
+Operator
+Erosie (minimum)
+§20
+Dilatatie (maximum)
+Middelpunt
+Selectie
+Structuurelement
+Grootte (px, oneven)
+Selectiepunt
+Detectiedrempel (σ)
+Maximale sterstraal (px)
+Straalfactor
+Extra rand (px)
+Zachte rand (σ)
+Ruis aanvullen in opgevulde gebieden
+Sterrenafbeelding via ‘Unscreen’ (voor Screen-recombinatie)
+Sterloze afbeelding maken
+Afbeelding met alleen sterren maken
+Links (px)
+Boven (px)
+Breedte (px)
+Hoogte (px)
+Draaihoek (°)
+Hoek (°)
+Werkvlak vergroten
+Vulwaarde
+Bewerking
+Procent
+§21
+Doelgrootte
+Schaal (%)
+Methode
+Oppervlaktemiddeling
+Factor
+Richting
+Verkleinen (binning)
+Vergroten
+Gemiddelde
+Maximum
+Lightframes
+Master-bias
+Master-dark
+Master-flat
+Dark bevat bias
+Dark-schaling
+Naar belichtingstijd
+Optimaliseren (minimale ruis)
+Uitvoersokkel
+CFA-flat per kleurkanaal normaliseren
+Naamtoevoeging
+Hete pixels automatisch
+Heet: drempel (σ)
+Koude pixels automatisch
+Koud: drempel (σ)
+§22
+CFA-afbeelding (Bayer)
+Ja
+Nee
+Master-dark voor defectkaart
+Dark-drempel (σ)
+Bayerpatroon
+Automatisch (header)
+SuperPixel (halve grootte)
+Afbeeldingen
+PSF-model
+Gewichtsformule
+Acceptatievoorwaarde
+Te registreren afbeeldingen
+Transformatie
+Alleen verschuiving
+Gelijkvormigheid (draaiing + schaal)
+Affien
+Tolerantie (px)
+Combinatie
+Minimum
+Normalisatie
+Additief
+Multiplicatief
+Additief + schaling
+Gewichten
+§23
+Ruisbeoordeling
+Belichtingstijd
+Subframe-gewichten
+Verwerping
+Automatisch (naar aantal)
+Min/max
+Percentiel
+Sigma-clipping
+Sigma onder
+Sigma boven
+Min/max: laagste verwerpen
+Min/max: hoogste verwerpen
+Percentiel onder
+Percentiel boven
+Bereikverwerping onder (lege randen)
+Verwerpingskaarten maken
+Extra twee halve stapels (voor AI-lab: Noise2Noise)
+Naam van het resultaat
+Kleurencamera (CFA)
+Nee (monochroom)
+Debayer-methode
+Cosmetic Correction
+Optimaliseren
+Registratie
+Verschuiving
+§24
+Gelijkvormigheid
+Sigma
+Weging
+Kwaliteit (SNR × FWHM)
+Max. FWHM (0 = uit)
+Max. excentriciteit (0 = uit)
+Masterframes als afbeeldingen uitvoeren
+Verwerpingskaarten uitvoeren
+RGB/K-expressie
+Aparte expressies voor R, G, B
+Symbolen (bijv. k = 0.5, t)
+Doel
+Doelafbeelding vervangen
+Nieuwe afbeelding maken
+Zoals doelafbeelding
+Grijswaarden
+Breedte (zonder doelafbeelding)
+Hoogte (zonder doelafbeelding)
+Resultaat herschalen naar [0,1]
+Begrenzen tot [0,1]
+Gebied
+Ruis schatten
+Weergave
+Genormaliseerd [0,1]
+16 bit [0,65535]
+§25
+8 bit [0,255]
+Max. sterren
+Gevoeligheid (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+32-bit drijvende komma [0,1]
+— Sjabloon kiezen —
+Sterren via Screen terugmengen
+Auto-strekken (MTF)
+Achtergrondsokkel gelijkmaken
+Luminantiemasker (nieuwe afbeelding)
+SHO-palet uit Ha, OIII, SII
+HOO-palet uit Ha, OIII
+Hα in het roodkanaal mengen
+Groen synthetiseren uit rood en blauw
+Darks
+Flats
+Bias
+FITS · 32-bit drijvende komma (verliesvrij, aanbevolen)
+FITS · 16-bit geheel getal
+XISF · 32-bit drijvende komma
+TIFF · 16-bit
+TIFF · 32-bit drijvende komma
+PNG · 16-bit
+§27
+PNG · 8-bit
+JPEG · 8-bit (web)
+Eigen model indien getraind – anders fabrieksmodel
+Fabrieksmodel (voorgetraind)
+Sterkte – fijne structuren
+Sterkte – grove structuren
+Grens fijn/grof (px)
+Details van objecten beschermen
+Heldere structuren (sterren, kernen) beschermen
+Sterrenafbeelding berekenen via
+Automatisch (gestrekt → Unscreen)
+Aftrekken (lineair)
+Unscreen (voor Screen-recombinatie)
+Grote sterren grondiger verwijderen (2e doorgang)
+Donkere resten van heldere sterren opvullen
+Ruis aanvullen in verwijderde gebieden
+Sterren verscherpen
+Niet-stellaire structuren verscherpen
+PSF automatisch meten
+Halfwaardebreedte van de PSF (px)
+Alleen luminantie (sneller, kleurneutraal)
+Netwerk
+NoiseX – ruis
+StarX – sterren
+BlurX – scherpte
+§28
+Afbeelding (invoer / afbeelding A)
+Doel (sterloos / afbeelding B)
+Trainingsstappen
+Uitsneden per stap
+Uitsnedegrootte
+Leersnelheid
+Startgewichten
+Actief model (finetuning)
+Geschiedenisgeheugen
+FITS-sleutelwoorden
+Opening
+Sluiting

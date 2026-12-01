@@ -1,0 +1,741 @@
+§0
+Date în virgulă mobilă în intervalul 0…65535 → împărțite la 65535
+ROWORDER=BOTTOM-UP → oglindit vertical
+Înălțime
+Numărul de biți pe eșantion nu este acceptat
+Se integrează canalul
+Imagine integrată
+Scenă
+Gata
+Identitate
+Întreaga imagine
+Saturație
+Eșantioane
+Model
+Inversare
+Netezire
+Deschide
+Închide
+Mediană
+Stele detectate
+Mască gata
+Inpainting
+90° în sensul acelor de ceasornic
+90° în sens invers acelor de ceasornic
+Oglindire orizontală
+Oglindire verticală
+§1
+0 = păstrează proporțiile
+Niciunul
+Imagine
+Stele
+Zgomot
+Număr de imagini integrate
+Preprocesare în lot
+Zgomot σ
+Stele detectate
+Excentricitate
+Scara imaginii
+Dimensiune
+Valoare
+Atelier astro
+Limbă
+Previzualizare
+Mască eliminată (dimensiunea imaginii s-a schimbat)
+Se reconstruiește istoricul
+Așteptați – un proces încă rulează
+Nicio imagine activă – deschideți mai întâi o imagine
+Se calculează …
+Anulare
+OK
+Fișier
+Deschide …
+§2
+Creează imagine de test
+Sesiune demonstrativă de fotografiere (stivuire)
+Salvează ca …
+Exportă pictogramele de proces
+Importă pictograme de proces …
+Închide imaginea
+Închide tot
+Editare
+Anulează
+Refă
+Duplică
+Redenumește …
+Previzualizare ca imagine nouă
+Elimină dreptunghiul de previzualizare
+Setări …
+Auto-STF (legat)
+Auto-STF (canale separate)
+Dezactivează STF
+Aplică STF permanent
+Potrivește în fereastră
+Zoom 1:1
+Convertește în tonuri de gri
+Convertește în RGB
+Rotește cu 180°
+Statistici
+§3
+Mască
+Alege masca …
+Elimină masca
+Inversează masca
+Afișează masca
+Creează mască de stele
+Creează mască de interval
+Mască de luminanță din imaginea activă
+Procese
+Explorator de procese
+IA
+NoiseX – elimină zgomotul
+BlurX – clarificare (deconvoluție)
+StarX – elimină stelele
+Laborator IA – antrenare cu imaginile proprii
+Date de antrenare ale modelelor de fabrică
+Fereastră
+Aranjează alăturat
+Aranjează în cascadă
+Minimizează tot în pictograme
+Restaurează toate ferestrele
+Maximizează fereastra activă
+Imagini deschise …
+Instrumente
+Blink
+§4
+Editor de scripturi
+Process Container din istoric
+Ghid al fluxului de lucru
+Ajutor
+Primii pași
+Comenzi rapide de la tastatură
+Despre Sidera
+Meniu
+Folosite recent
+Nu s-a găsit niciun proces.
+Restaurează fereastra
+Restaurează dimensiunea ferestrei
+Identificator nou
+Folosește ca mască
+„{0}” a fost modificată. Modificările nesalvate se vor pierde.
+Duplicat al
+Potrivește (0)
+Zoom 1:1 (1)
+Micșorează (−)
+Mărește (+)
+Auto-STF legat (Ctrl+A)
+Auto-STF canale separate (Ctrl+⇧+A)
+STF dezactivat (Ctrl+F12)
+Deplasare și zoom
+Desenează dreptunghi de previzualizare
+§5
+Atingeți pentru valorile pixelilor
+Afișează masca (Ctrl+K)
+Anulează (Ctrl+Z)
+Refă (Ctrl+Y)
+Ferestre alăturate
+Ferestre în cascadă
+Desenați un dreptunghi în imagine pentru a defini o previzualizare
+Nicio imagine deschisă.
+Salvează ca pictogramă de proces
+Se recalculează la nevoie
+Proces necunoscut în pictogramă
+Containerul este gol
+Atingeți pentru a redenumi
+Nume
+Aplică pe imaginea activă
+Aplică
+Șterge
+Nicio imagine activă
+Istoricul nu conține pași repetabili
+Mută în sus
+Mută în jos
+Deschide pasul
+Elimină
+Gol.
+Canale
+§6
+Histogramă
+Histogramă (logaritmică)
+Calculează statistici
+Editează antetul FITS
+CHEIE
+Cheie
+Comentariu
+Adaugă
+Maximizează
+Minimizează în pictogramă
+Meniul ferestrei
+Redimensionează
+atingeți pentru a deschide
+Pictogramă
+Imagini deschise
+Nicio imagine deschisă.
+Descriere
+Afișează/ascunde descrierea
+Comută dimensiunea dialogului
+Salvează setările curente ca pictogramă de proces (reutilizabilă, se aplică prin tragere și plasare)
+=
+Valori implicite
+Resetează
+Previzualizare în timp real (micșorată) în fereastra imaginii
+Timp real
+§7
+Aplică pe dreptunghiul de previzualizare (sau pe zona vizibilă) fără a modifica imaginea
+Execută
+Previzualizare activă
+Renunță
+Preia mediana luminanței imaginii active
+Toate
+Ca imaginea activă
+Toate imaginile cu dimensiunea imaginii active
+Se va aplica pe imaginea activă
+Copiază
+Copiat în clipboard
+Copierea nu este posibilă
+Histogramă cu glisoare
+Tonuri medii
+Preia din STF
+Auto
+Întindere automată (algoritm STF)
+Resetează canalul
+Nicio STF activă pentru această imagine
+Parametrii STF preluați – „Aplică” face întinderea permanentă
+Auto (legat)
+Auto (separat)
+Auto-STF mai puternic (fundal țintă 0,35)
+Dezactivat
+„Aplică” transferă STF permanent asupra pixelilor (întindere neliniară).
+§8
+Nicio imagine activă.
+STF este dezactivat – introduceți valori sau alegeți Auto.
+Editor de curbe
+Șterge punctul
+Resetează curba
+Curbă S
+Curbă de contrast clasică
+Atingerea adaugă un punct, tragerea îl mută, atingerea dublă îl șterge.
+Funcție de transfer
+Axa x 0 … 0,2 (umbre)
+Generează eșantioane
+Șterge toate
+Fără eșantioane (se generează automat la aplicare)
+Margine de 3 %
+Din previzualizare
+Trageți în imagine: mutați cadrul, redimensionați la colțuri/margini, desenați din nou în afara lui.
+Măsurați stelele individual atingându-le
+Elimină marcajele
+Nicio stea găsită în acest loc
+Ajustarea PSF a eșuat
+Înlocuiți „STERNE” cu numele imaginii dvs. de stele
+Necesită o imagine numită „Ha” de aceeași dimensiune
+Șablon
+Imagini și coordonate
+Statistici (imagine)
+§9
+Funcții și operatori
+Imagini (atingeți pentru a insera):
+Generează date demonstrative
+Sesiune OSC sintetică: 10 lights, 6 darks, 6 flats, 8 bias
+Atribuie imaginile deschise
+Atribuie imaginile deschise pe baza IMAGETYP
+Golește tot
++ Fișiere
+Se încarcă fișierele
+Nu s-au găsit imagini deschise cu IMAGETYP
+Se generează sesiunea demonstrativă
+Imagine pe 8 biți: pentru prelucrarea astro folosiți mai bine FITS, XISF sau TIFF pe 16/32 de biți
+Deschide fișiere
+Salvare anulată
+Așteptați puțin și încercați din nou
+Acest format nu poate fi salvat aici
+Calitate JPEG
+Salvează ca
+Format
+Nume fișier
+Include întinderea STF (STF este dezactivat)
+Salvează
+Masca trebuie să aibă aceeași dimensiune ca imaginea
+O imagine nu poate fi propria mască
+Nicio imagine de mască potrivită (aceeași dimensiune) deschisă – creați una, de ex. cu StarMask sau RangeSelection
+§10
+Mască pentru
+Imagine de mască
+Afișează masca (roșu = protejat)
+Setează masca
+Script
+Scripturi exemplu
+Exemple …
+Referință API (obiectul S, toate apelurile cu await)
+▶ Execută
+■ Oprește
+Salvează ca .txt
+Blink necesită cel puțin două imagini deschise de aceeași dimensiune
+Redă
+Interval
+Anterioara
+Următoarea
+Închide Blink
+Să începem
+–  în bara de titlu
+Normalizat 0…1
+16 biți 0…65535
+8 biți 0…255
+Setări
+Afișează automat imaginile noi cu Auto-STF
+Afișarea valorilor pixelilor
+§11
+Memoria istoricului în MB (0 = automat)
+Se creează imaginea de test
+Imagine de test sintetică (liniară, cu gradient și dominantă de culoare)
+Închide toate imaginile
+Toate imaginile deschise vor fi închise. Modificările nesalvate se vor pierde.
+Identificator nou (pentru PixelMath)
+Decupaj din
+STF este dezactivat – alegeți mai întâi Auto-STF
+Nicio mască setată
+Mască de luminanță din
+Mască de luminanță creată – aplicați-o cu Mască → Alege masca
+Date de antrenare ale modelelor IA de fabrică
+Acțiune indisponibilă:
+Niciun model de fabrică pentru
+Model propriu
+pași în Laboratorul IA
+Eroare de validare
+Model de fabrică – preantrenat pe astrofotografii reale
+pași
+Bloc
+Eroare – memorie insuficientă?
+Se amestecă frecvențele
+Se verifică zonele de stele
+Se măsoară PSF
+Canal
+§12
+Mască de stele
+O imagine zgomotoasă (Neighbor2Neighbor)
+Două imagini cu zgomot independent (Noise2Noise)
+Imagine cu zgomot redus + zgomot simulat
+Imagine + versiune fără stele (pereche)
+Imagine fără stele + stele simulate
+Captură liniară proprie (autosupravegheat)
+Date de antrenare
+Model de fabrică
+Pas
+Pierdere
+Eroare – posibil memorie insuficientă
+Laborator IA –
+Arhitectura nu se potrivește cu
+Date
+Sursă / mulțumiri
+Disponibil prin
+Rețele
+Evoluția pierderii de antrenare
+Încă nu a avut loc niciun antrenament în această sesiune.
+modelul importat este acum activ
+Exportă modelul
+Salvează modelul activ ca fișier JSON
+Importă …
+Încarcă și activează un fișier de model Sidera (.json)
+§13
+Șterge modelul propriu și revino la modelul de fabrică preantrenat
+Modelul de fabrică este deja activ
+Restaurează modelul de fabrică
+Model de fabrică activ
+Cu ce capturi reale au fost antrenate modelele de fabrică
+Antrenare în curs …
+medie mobilă
+activ
+niciun model disponibil
+Curba pierderii apare în timpul antrenării
+Ghid
+Nicio imagine deschisă
+Deschideți un FITS, XISF, TIFF, PNG sau JPEG – sau generați o imagine de test sintetică ori o sesiune demonstrativă completă de fotografiere pentru stivuire.
+Deschide imagine
+Stivuiește sesiunea demonstrativă
+Istoric
+Pictograme
+Info
+Consolă
+Ca container
+Container din istoric
+Exportă
+Importă
+Golește
+Deschide meniul
+§14
+Meniu principal
+Deschide (Ctrl+O)
+Salvează ca (Ctrl+S)
+Caută proces …
+Caută proces
+Zona imaginii
+Vizualizare
+Spațiu de lucru cu ferestre de imagine
+Bară laterală
+Salvează toți pașii până la starea curentă ca Process Container reutilizabil
+Panouri
+Pictogramă
+Starea inițială
+Creat de
+Preprocesare
+Fundal
+Culoare și canale
+Intensitate și întindere
+Reducerea zgomotului
+Clarificare și convoluție
+Stele și măști
+Geometrie
+Analiză
+IA (rețele proprii)
+Bicubică
+§15
+Biliniară
+Cel mai apropiat vecin
+Luminanță
+Canale RGB separate
+Doar crominanță
+Canale legate
+Decupare umbre (MADN)
+Fundal țintă
+Interpolare
+Netedă (păstrează forma)
+Liniară
+Factor de întindere
+Punct negru
+Protejează luminile (fără decupare)
+Ponderi de luminanță (Rec. 709)
+Factor de întindere ln(D+1)
+Intensitate locală b
+Punct de simetrie SP
+Protecția umbrelor LP
+Protecția luminilor HP
+Mod de culoare
+RGB/K independente
+Luminanță (păstrează culorile)
+Iterații
+Proporția de decupare a umbrelor
+§16
+Mod
+Canale separate
+Raza nucleului
+Limită de contrast
+Intensitate
+Rezoluția histogramei
+Straturi wavelet
+Mască de luminozitate
+Toate canalele împreună
+Pe canal
+Prag
+Referință de fundal
+Automat (zone întunecate)
+Dreptunghi de previzualizare
+Limită superioară
+Mod de lucru
+Rescalează la nevoie
+Trunchiază
+Referință de alb
+Stele (automat)
+Automat
+Sensibilitate la stele (σ)
+Culoarea de eliminat
+Verde
+Roșu
+§17
+Albastru
+Metodă de protecție
+Păstrează luminozitatea
+Imagine de referință
+Limită inferioară
+Spațiu de culoare
+Canal 1
+Canal 2
+Canal 3
+Canal 1 (R / L / H)
+Canal 2 (G / a / c / S)
+Canal 3 (B / b / h / V / I)
+Numele imaginii noi
+Imagine de luminanță
+Luminozitate (tonuri medii)
+Saturație (tonuri medii, < 0.5 = mai mult)
+Reducerea zgomotului de crominanță
+Scara reducerii zgomotului (straturi)
+Paletă
+Ponderi proprii
+Ajustează O/S la Hα prin LinearFit
+Protejează fundalul întunecat
+Protecție până la luminozitate
+Eșantioane pe rând
+Raza eșantionului (px)
+§18
+Gradul polinomului
+Toleranță (σ)
+Corecție
+Scădere (poluare luminoasă)
+Împărțire (vignetare)
+Niciuna (doar model)
+Modelul de fundal ca imagine nouă
+Eșantioane pe rând (automat)
+Netezire
+Aplică pe
+Păstrează reziduul
+Strat activ
+Bias (clarificare > 0)
+Prag (σ)
+Netezime (α₀/α₁)
+Protecția structurilor luminoase
+Algoritm
+Măsoară pe stele
+Gauss manual
+FWHM PSF (px)
+Regularizarea zgomotului
+Deringing
+Intensitatea deringing-ului
+Rază σ (px)
+Deringing întunecat
+§19
+Deringing luminos
+Filtru
+Gauss
+Box
+Nucleu propriu
+σ (px)
+Dimensiune (px)
+Nucleu (rânduri separate prin linie nouă sau ;)
+Normalizează nucleul
+Cerc
+Pătrat
+Romb
+Scară (strat wavelet)
+Creșterea stelelor mici
+Creșterea stelelor mari
+Binară
+Ignoră primul strat (zgomot)
+Umbrele măștii
+Tonurile medii ale măștii
+Luminile măștii
+Moliciune
+Netezire (σ)
+Folosește luminozitatea L*
+Operator
+Eroziune (minim)
+§20
+Dilatare (maxim)
+Punct median
+Selecție
+Element structurant
+Dimensiune (px, impar)
+Punct de selecție
+Prag de detectare (σ)
+Raza maximă a stelelor (px)
+Factor de rază
+Margine suplimentară (px)
+Margine moale (σ)
+Completează zgomotul în zonele umplute
+Imagine de stele prin „Unscreen” (pentru recombinare Screen)
+Creează imagine fără stele
+Creează imagine doar cu stele
+Stânga (px)
+Sus (px)
+Lățime (px)
+Înălțime (px)
+Unghi de rotație (°)
+Unghi (°)
+Extinde suprafața de lucru
+Valoare de umplere
+Operație
+Procent
+§21
+Dimensiune țintă
+Scalare (%)
+Metodă
+Medie pe suprafață
+Factor
+Direcție
+Micșorează (binning)
+Mărește
+Medie
+Maxim
+Cadre light
+Master bias
+Master dark
+Master flat
+Dark-ul conține bias
+Scalarea dark-ului
+După timpul de expunere
+Optimizează (zgomot minim)
+Piedestal de ieșire
+Normalizează flat-ul CFA pe canal de culoare
+Sufix de nume
+Pixeli fierbinți automat
+Fierbinți: prag (σ)
+Pixeli reci automat
+Reci: prag (σ)
+§22
+Imagine CFA (Bayer)
+Da
+Nu
+Master dark pentru harta defectelor
+Prag dark (σ)
+Model Bayer
+Automat (antet)
+SuperPixel (jumătate de dimensiune)
+Imagini
+Model PSF
+Formula ponderilor
+Condiție de acceptare
+Imagini de aliniat
+Transformare
+Doar translație
+Asemănare (rotație + scalare)
+Afină
+Toleranță (px)
+Combinare
+Minim
+Normalizare
+Aditivă
+Multiplicativă
+Aditivă + scalare
+Ponderi
+§23
+Evaluarea zgomotului
+Timp de expunere
+Ponderile subcadrelor
+Respingere
+Automat (după număr)
+Min/Max
+Percentilă
+Sigma clipping
+Sigma inferior
+Sigma superior
+Min/Max: respinge cele mai mici
+Min/Max: respinge cele mai mari
+Percentilă inferioară
+Percentilă superioară
+Respingere de interval inferior (margini goale)
+Creează hărți de respingere
+Suplimentar două semistive (pentru Laboratorul IA: Noise2Noise)
+Numele rezultatului
+Cameră color (CFA)
+Nu (monocromă)
+Metodă de debayer
+Cosmetic Correction
+Optimizează
+Aliniere
+Translație
+§24
+Asemănare
+Sigma
+Ponderare
+Calitate (SNR × FWHM)
+FWHM max. (0 = dezactivat)
+Excentricitate max. (0 = dezactivat)
+Generează cadrele master ca imagini
+Generează hărți de respingere
+Expresie RGB/K
+Expresii separate pentru R, G, B
+Simboluri (de ex. k = 0.5, t)
+Țintă
+Înlocuiește imaginea țintă
+Creează imagine nouă
+Ca imaginea țintă
+Tonuri de gri
+Lățime (fără imagine țintă)
+Înălțime (fără imagine țintă)
+Rescalează rezultatul la [0,1]
+Limitează la [0,1]
+Zonă
+Estimează zgomotul
+Reprezentare
+Normalizat [0,1]
+16 biți [0,65535]
+§25
+8 biți [0,255]
+Stele max.
+Sensibilitate (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+Virgulă mobilă pe 32 de biți [0,1]
+— Alegeți un șablon —
+Reamestecă stelele prin Screen
+Întindere automată (MTF)
+Egalizează piedestalul fundalului
+Mască de luminanță (imagine nouă)
+Paletă SHO din Ha, OIII, SII
+Paletă HOO din Ha, OIII
+Amestecă Hα în canalul roșu
+Sintetizează verdele din roșu și albastru
+Darks
+Flats
+Bias
+FITS · virgulă mobilă pe 32 de biți (fără pierderi, recomandat)
+FITS · întreg pe 16 biți
+XISF · virgulă mobilă pe 32 de biți
+TIFF · 16 biți
+TIFF · virgulă mobilă pe 32 de biți
+PNG · 16 biți
+§27
+PNG · 8 biți
+JPEG · 8 biți (web)
+Propriul model, dacă e antrenat – altfel modelul de fabrică
+Model de fabrică (preantrenat)
+Intensitate – structuri fine
+Intensitate – structuri grosiere
+Limită fin/grosier (px)
+Protejează detaliile obiectelor
+Protejează structurile luminoase (stele, nuclee)
+Calculează imaginea de stele prin
+Automat (întinsă → Unscreen)
+Scădere (liniară)
+Unscreen (pentru recombinare Screen)
+Elimină mai temeinic stelele mari (a 2-a trecere)
+Umple resturile întunecate ale stelelor strălucitoare
+Completează zgomotul în zonele eliminate
+Clarifică stelele
+Clarifică structurile nestelare
+Măsoară PSF automat
+Lățimea la semiînălțime a PSF (px)
+Doar luminanță (mai rapid, neutru cromatic)
+Rețea
+NoiseX – zgomot
+StarX – stele
+BlurX – claritate
+§28
+Imagine (intrare / imagine A)
+Țintă (fără stele / imagine B)
+Pași de antrenare
+Decupaje pe pas
+Dimensiunea decupajului
+Rata de învățare
+Ponderi inițiale
+Model activ (ajustare fină)
+Memoria istoricului
+Cuvinte cheie FITS
+Deschidere (morfologică)
+Închidere (morfologică)

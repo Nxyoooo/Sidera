@@ -1,0 +1,741 @@
+§0
+0…65535 aralığında kayan noktalı veri → 65535'e bölündü
+ROWORDER=BOTTOM-UP → dikey olarak çevrildi
+Yükseklik
+Örnek başına bit sayısı desteklenmiyor
+Kanal entegre ediliyor
+Entegre görüntü
+Sahne
+Tamamlandı
+Özdeşlik
+Tüm görüntü
+Doygunluk
+Örnekler
+Model
+Ters çevir
+Yumuşat
+Aç
+Kapat
+Medyan
+Yıldız algılandı
+Maske hazır
+Inpainting
+Saat yönünde 90°
+Saat yönünün tersine 90°
+Yatay aynala
+Dikey aynala
+§1
+0 = en-boy oranını koru
+Yok
+Görüntü
+Yıldızlar
+Gürültü
+Entegre edilen görüntü sayısı
+Toplu ön işleme
+Gürültü σ
+Algılanan yıldızlar
+Dışmerkezlik
+Görüntü ölçeği
+Boyut
+Değer
+Astro tezgâhı
+Dil
+Önizleme
+Maske kaldırıldı (görüntü boyutu değişti)
+Geçmiş yeniden oluşturuluyor
+Lütfen bekleyin – bir işlem hâlâ çalışıyor
+Etkin görüntü yok – önce bir görüntü açın
+Hesaplanıyor …
+İptal
+Tamam
+Dosya
+Aç …
+§2
+Test görüntüsü oluştur
+Demo çekim oturumu (yığınlama)
+Farklı kaydet …
+İşlem simgelerini dışa aktar
+İşlem simgelerini içe aktar …
+Görüntüyü kapat
+Tümünü kapat
+Düzen
+Geri al
+Yinele
+Çoğalt
+Yeniden adlandır …
+Önizlemeyi yeni görüntü yap
+Önizleme dikdörtgenini kaldır
+Ayarlar …
+Otomatik STF (bağlantılı)
+Otomatik STF (kanallar ayrı)
+STF'yi kapat
+STF'yi kalıcı uygula
+Pencereye sığdır
+Yakınlaştırma 1:1
+Gri tonlamaya dönüştür
+RGB'ye dönüştür
+180° döndür
+İstatistikler
+§3
+Maske
+Maske seç …
+Maskeyi kaldır
+Maskeyi ters çevir
+Maskeyi göster
+Yıldız maskesi oluştur
+Aralık maskesi oluştur
+Etkin görüntüden parlaklık maskesi
+İşlemler
+İşlem gezgini
+YZ
+NoiseX – gürültüyü kaldır
+BlurX – keskinleştir (dekonvolüsyon)
+StarX – yıldızları kaldır
+YZ Laboratuvarı – kendi görüntülerinizle eğitin
+Fabrika modellerinin eğitim verileri
+Pencere
+Yan yana diz
+Basamaklı diz
+Tümünü simgeye küçült
+Tüm pencereleri geri yükle
+Etkin pencereyi büyüt
+Açık görüntüler …
+Araçlar
+Blink
+§4
+Betik düzenleyici
+Geçmişten Process Container
+İş akışı kılavuzu
+Yardım
+İlk adımlar
+Klavye kısayolları
+Sidera hakkında
+Menü
+Son kullanılanlar
+İşlem bulunamadı.
+Pencereyi geri yükle
+Pencere boyutunu geri yükle
+Yeni tanımlayıcı
+Maske olarak kullan
+"{0}" düzenlendi. Kaydedilmemiş değişiklikler kaybolacak.
+Kopya:
+Sığdır (0)
+Yakınlaştırma 1:1 (1)
+Uzaklaştır (−)
+Yakınlaştır (+)
+Otomatik STF bağlantılı (Ctrl+A)
+Otomatik STF kanallar ayrı (Ctrl+⇧+A)
+STF kapalı (Ctrl+F12)
+Kaydır ve yakınlaştır
+Önizleme dikdörtgeni çiz
+§5
+Piksel değerleri için dokunun
+Maskeyi göster (Ctrl+K)
+Geri al (Ctrl+Z)
+Yinele (Ctrl+Y)
+Pencereler yan yana
+Pencereler basamaklı
+Önizleme tanımlamak için görüntüde bir dikdörtgen çizin
+Açık görüntü yok.
+İşlem simgesi olarak kaydet
+Gerektiğinde yeniden hesaplanır
+Simgede bilinmeyen işlem
+Konteyner boş
+Yeniden adlandırmak için dokunun
+Ad
+Etkin görüntüye uygula
+Uygula
+Sil
+Etkin görüntü yok
+Geçmişte tekrarlanabilir adım yok
+Yukarı taşı
+Aşağı taşı
+Adımı aç
+Kaldır
+Boş.
+Kanallar
+§6
+Histogram
+Histogram (logaritmik)
+İstatistikleri hesapla
+FITS başlığını düzenle
+ANAHTAR
+Anahtar
+Yorum
+Ekle
+Büyüt
+Simgeye küçült
+Pencere menüsü
+Boyutlandır
+açmak için dokunun
+Simge
+Açık görüntüler
+Açık görüntü yok.
+Açıklama
+Açıklamayı göster/gizle
+İletişim kutusu boyutunu değiştir
+Geçerli ayarları işlem simgesi olarak kaydet (yeniden kullanılabilir, sürükle-bırak ile uygulanır)
+=
+Varsayılan değerler
+Sıfırla
+Görüntü penceresinde gerçek zamanlı önizleme (küçültülmüş)
+Gerçek zamanlı
+§7
+Görüntüyü değiştirmeden önizleme dikdörtgenine (veya görünen alana) uygula
+Çalıştır
+Önizleme etkin
+Vazgeç
+Etkin görüntünün parlaklık medyanını al
+Tümü
+Etkin gibi
+Etkin görüntüyle aynı boyuttaki tüm görüntüler
+Etkin görüntüye uygulanacak
+Kopyala
+Panoya kopyalandı
+Kopyalanamadı
+Kaydırıcılı histogram
+Orta tonlar
+STF'den al
+Otomatik
+Otomatik germe (STF algoritması)
+Kanalı sıfırla
+Bu görüntü için etkin STF yok
+STF parametreleri alındı – "Uygula" germeyi kalıcı yapar
+Otomatik (bağlantılı)
+Otomatik (ayrı)
+Daha güçlü otomatik STF (hedef arka plan 0,35)
+Kapalı
+"Uygula", STF'yi piksellere kalıcı olarak aktarır (doğrusal olmayan germe).
+§8
+Etkin görüntü yok.
+STF kapalı – değer girin veya Otomatik'i seçin.
+Eğri düzenleyici
+Noktayı sil
+Eğriyi sıfırla
+S eğrisi
+Klasik kontrast eğrisi
+Dokunmak nokta ekler, sürüklemek taşır, çift dokunmak siler.
+Aktarım fonksiyonu
+x ekseni 0 … 0,2 (gölgeler)
+Örnek oluştur
+Tümünü sil
+Örnek yok (uygulama sırasında otomatik oluşturulur)
+%3 kenar boşluğu
+Önizlemeden
+Görüntüde sürükleyin: çerçeveyi taşıyın, köşelerden/kenarlardan boyutlandırın, dışarıda yeniden çizin.
+Yıldızlara dokunarak tek tek ölçün
+İşaretleri kaldır
+Bu noktada yıldız bulunamadı
+PSF uydurma başarısız
+"STERNE" yerine yıldız görüntünüzün adını yazın
+Aynı boyutta "Ha" adlı bir görüntü gerekir
+Şablon
+Görüntüler ve koordinatlar
+İstatistikler (görüntü)
+§9
+Fonksiyonlar ve operatörler
+Görüntüler (eklemek için dokunun):
+Demo verisi oluştur
+Sentetik OSC oturumu: 10 light, 6 dark, 6 flat, 8 bias
+Açık görüntüleri ata
+Açık görüntüleri IMAGETYP'ye göre atar
+Tümünü temizle
++ Dosyalar
+Dosyalar yükleniyor
+IMAGETYP içeren açık görüntü bulunamadı
+Demo oturumu oluşturuluyor
+8 bit görüntü: astro işleme için 16/32 bit FITS, XISF veya TIFF kullanmak daha iyidir
+Dosyaları aç
+Kaydetme iptal edildi
+Lütfen biraz bekleyip tekrar deneyin
+Bu biçim burada kaydedilemez
+JPEG kalitesi
+Farklı kaydet
+Biçim
+Dosya adı
+STF germesini dahil et (STF kapalı)
+Kaydet
+Maske, görüntüyle aynı boyutta olmalıdır
+Bir görüntü kendi maskesi olamaz
+Uygun maske görüntüsü (aynı boyutta) açık değil – örn. StarMask veya RangeSelection ile oluşturun
+§10
+Maske:
+Maske görüntüsü
+Maskeyi göster (kırmızı = korunuyor)
+Maskeyi ayarla
+Betik
+Örnek betikler
+Örnekler …
+API başvurusu (S nesnesi, tüm çağrılar await ile)
+▶ Çalıştır
+■ Durdur
+.txt olarak kaydet
+Blink için aynı boyutta en az iki açık görüntü gerekir
+Oynat
+Aralık
+Önceki
+Sonraki
+Blink'i kapat
+Başlayalım
+–  başlık çubuğunda
+Normalleştirilmiş 0…1
+16 bit 0…65535
+8 bit 0…255
+Ayarlar
+Yeni görüntüleri otomatik STF ile göster
+Piksel değeri gösterimi
+§11
+MB cinsinden geçmiş belleği (0 = otomatik)
+Test görüntüsü oluşturuluyor
+Sentetik test görüntüsü (doğrusal, gradyan ve renk sapmalı)
+Tüm görüntüleri kapat
+Tüm açık görüntüler kapatılacak. Kaydedilmemiş değişiklikler kaybolacak.
+Yeni tanımlayıcı (PixelMath için)
+Kesit:
+STF kapalı – önce otomatik STF'yi seçin
+Maske ayarlanmadı
+Parlaklık maskesi:
+Parlaklık maskesi oluşturuldu – Maske → Maske seç ile uygulayın
+YZ fabrika modellerinin eğitim verileri
+İşlem kullanılamıyor:
+Fabrika modeli yok:
+Kendi modeliniz
+adım (YZ Laboratuvarı)
+Doğrulama hatası
+Fabrika modeli – gerçek astrofotoğraflarla önceden eğitildi
+adım
+Karo
+Hata – bellek yetersiz mi?
+Frekanslar karıştırılıyor
+Yıldız bölgeleri denetleniyor
+PSF ölçülüyor
+Kanal
+§12
+Yıldız maskesi
+Tek gürültülü görüntü (Neighbor2Neighbor)
+Bağımsız gürültülü iki görüntü (Noise2Noise)
+Az gürültülü görüntü + benzetilmiş gürültü
+Görüntü + yıldızsız sürüm (çift)
+Yıldızsız görüntü + benzetilmiş yıldızlar
+Kendi doğrusal çekiminiz (öz denetimli)
+Eğitim verileri
+Fabrika modeli
+Adım
+Kayıp
+Hata – bellek yetersiz olabilir
+YZ Laboratuvarı –
+Mimari uyuşmuyor:
+Veriler
+Kaynak / teşekkür
+Erişim:
+Ağlar
+Eğitim kaybının seyri
+Bu oturumda henüz eğitim yapılmadı.
+içe aktarılan model artık etkin
+Modeli dışa aktar
+Etkin modeli JSON dosyası olarak kaydet
+İçe aktar …
+Sidera model dosyasını (.json) yükle ve etkinleştir
+§13
+Kendi modelinizi silin ve önceden eğitilmiş fabrika modeline dönün
+Fabrika modeli zaten etkin
+Fabrika modelini geri yükle
+Fabrika modeli etkin
+Fabrika modellerinin hangi gerçek çekimlerle eğitildiği
+Eğitim sürüyor …
+hareketli ortalama
+etkin
+kullanılabilir model yok
+Kayıp eğrisi eğitim sırasında görünür
+Kılavuz
+Açık görüntü yok
+FITS, XISF, TIFF, PNG veya JPEG açın – ya da sentetik bir test görüntüsü veya yığınlamak için eksiksiz bir demo çekim oturumu oluşturun.
+Görüntü aç
+Demo oturumunu yığınla
+Geçmiş
+Simgeler
+Bilgi
+Konsol
+Konteyner olarak
+Geçmişten konteyner
+Dışa aktar
+İçe aktar
+Temizle
+Menüyü aç
+§14
+Ana menü
+Aç (Ctrl+O)
+Farklı kaydet (Ctrl+S)
+İşlem ara …
+İşlem ara
+Görüntü alanı
+Görünüm
+Görüntü pencereli çalışma alanı
+Kenar çubuğu
+Mevcut duruma kadarki tüm adımları yeniden kullanılabilir Process Container olarak kaydet
+Paneller
+Simge
+Başlangıç durumu
+Oluşturan
+Ön işleme
+Arka plan
+Renk ve kanallar
+Yoğunluk ve germe
+Gürültü azaltma
+Keskinleştirme ve evrişim
+Yıldızlar ve maskeler
+Geometri
+Analiz
+YZ (kendi ağları)
+Bikübik
+§15
+Bilineer
+En yakın komşu
+Parlaklık
+RGB kanalları ayrı
+Yalnızca renklilik
+Kanallar bağlantılı
+Gölge kırpma (MADN)
+Hedef arka plan
+Enterpolasyon
+Yumuşak (şekli korur)
+Doğrusal
+Germe katsayısı
+Siyah nokta
+Parlak alanları koru (kırpma yok)
+Parlaklık ağırlıkları (Rec. 709)
+Germe katsayısı ln(D+1)
+Yerel yoğunluk b
+Simetri noktası SP
+Gölge koruması LP
+Parlak alan koruması HP
+Renk modu
+RGB/K bağımsız
+Parlaklık (rengi korur)
+Yinelemeler
+Gölge kırpma oranı
+§16
+Mod
+Kanallar ayrı
+Çekirdek yarıçapı
+Kontrast sınırı
+Güç
+Histogram çözünürlüğü
+Dalgacık katmanları
+Parlaklık maskesi
+Tüm kanallar birlikte
+Kanal başına
+Eşik
+Arka plan referansı
+Otomatik (karanlık alanlar)
+Önizleme dikdörtgeni
+Üst sınır
+Çalışma modu
+Gerekirse yeniden ölçekle
+Kırp
+Beyaz referansı
+Yıldızlar (otomatik)
+Otomatik
+Yıldız duyarlılığı (σ)
+Kaldırılacak renk
+Yeşil
+Kırmızı
+§17
+Mavi
+Koruma yöntemi
+Parlaklığı koru
+Referans görüntü
+Alt sınır
+Renk uzayı
+Kanal 1
+Kanal 2
+Kanal 3
+Kanal 1 (R / L / H)
+Kanal 2 (G / a / c / S)
+Kanal 3 (B / b / h / V / I)
+Yeni görüntünün adı
+Parlaklık görüntüsü
+Parlaklık (orta tonlar)
+Doygunluk (orta tonlar, < 0.5 = daha fazla)
+Renklilik gürültüsü azaltma
+Gürültü azaltma ölçeği (katmanlar)
+Palet
+Özel ağırlıklar
+O/S'yi LinearFit ile Hα'ya uydur
+Karanlık arka planı koru
+Parlaklığa kadar koruma
+Satır başına örnek
+Örnek yarıçapı (px)
+§18
+Polinom derecesi
+Tolerans (σ)
+Düzeltme
+Çıkarma (ışık kirliliği)
+Bölme (vinyet)
+Yok (yalnızca model)
+Arka plan modeli yeni görüntü olarak
+Satır başına örnek (otomatik)
+Yumuşatma
+Uygulanacak yer
+Artığı koru
+Katman etkin
+Sapma (keskinleştirme > 0)
+Eşik (σ)
+Pürüzsüzlük (α₀/α₁)
+Parlak yapıların korunması
+Algoritma
+Yıldızlardan ölç
+Gauss elle
+PSF FWHM (px)
+Gürültü düzenlileştirme
+Halka giderme
+Halka giderme gücü
+Yarıçap σ (px)
+Koyu halka giderme
+§19
+Açık halka giderme
+Filtre
+Gauss
+Kutu
+Özel çekirdek
+σ (px)
+Boyut (px)
+Çekirdek (satırlar satır sonu veya ; ile)
+Çekirdeği normalleştir
+Daire
+Kare
+Eşkenar dörtgen
+Ölçek (dalgacık katmanı)
+Küçük yıldızların büyümesi
+Büyük yıldızların büyümesi
+İkili
+İlk katmanı yok say (gürültü)
+Maske gölgeleri
+Maske orta tonları
+Maske parlak alanları
+Yumuşaklık
+Yumuşatma (σ)
+L* açıklığını kullan
+Operatör
+Aşındırma (minimum)
+§20
+Genişletme (maksimum)
+Orta nokta
+Seçim
+Yapı elemanı
+Boyut (px, tek sayı)
+Seçim noktası
+Algılama eşiği (σ)
+En büyük yıldız yarıçapı (px)
+Yarıçap katsayısı
+Ek kenar (px)
+Yumuşak kenar (σ)
+Doldurulan alanlara gürültü ekle
+"Unscreen" ile yıldız görüntüsü (Screen ile yeniden birleştirme için)
+Yıldızsız görüntü oluştur
+Yalnızca yıldız görüntüsü oluştur
+Sol (px)
+Üst (px)
+Genişlik (px)
+Yükseklik (px)
+Döndürme açısı (°)
+Açı (°)
+Tuvali genişlet
+Dolgu değeri
+İşlem
+Yüzde
+§21
+Hedef boyut
+Ölçekleme (%)
+Yöntem
+Alan ortalaması
+Katsayı
+Yön
+Küçült (binning)
+Büyüt
+Ortalama
+Maksimum
+Light kareler
+Master bias
+Master dark
+Master flat
+Dark bias içerir
+Dark ölçekleme
+Pozlama süresine göre
+Optimize et (en az gürültü)
+Çıkış tabanı
+CFA flat'ı renk kanalı başına normalleştir
+Ad eki
+Sıcak pikseller otomatik
+Sıcak: eşik (σ)
+Soğuk pikseller otomatik
+Soğuk: eşik (σ)
+§22
+CFA görüntüsü (Bayer)
+Evet
+Hayır
+Kusur haritası için master dark
+Dark eşiği (σ)
+Bayer deseni
+Otomatik (başlık)
+SuperPixel (yarı boyut)
+Görüntüler
+PSF modeli
+Ağırlık formülü
+Kabul koşulu
+Hizalanacak görüntüler
+Dönüşüm
+Yalnızca öteleme
+Benzerlik (döndürme + ölçek)
+Afin
+Tolerans (px)
+Birleştirme
+Minimum
+Normalleştirme
+Toplamsal
+Çarpımsal
+Toplamsal + ölçekleme
+Ağırlıklar
+§23
+Gürültü değerlendirmesi
+Pozlama süresi
+Alt kare ağırlıkları
+Reddetme
+Otomatik (sayıya göre)
+Min/Maks
+Yüzdelik
+Sigma kırpma
+Alt sigma
+Üst sigma
+Min/Maks: en düşükleri at
+Min/Maks: en yüksekleri at
+Alt yüzdelik
+Üst yüzdelik
+Alt aralık reddi (boş kenarlar)
+Reddetme haritaları oluştur
+Ek olarak iki yarım yığın (YZ Laboratuvarı için: Noise2Noise)
+Sonucun adı
+Renkli kamera (CFA)
+Hayır (tek renkli)
+Debayer yöntemi
+Cosmetic Correction
+Optimize et
+Hizalama
+Öteleme
+§24
+Benzerlik
+Sigma
+Ağırlıklandırma
+Kalite (SNR × FWHM)
+En büyük FWHM (0 = kapalı)
+En büyük dışmerkezlik (0 = kapalı)
+Master kareleri görüntü olarak çıkar
+Reddetme haritalarını çıkar
+RGB/K ifadesi
+R, G, B için ayrı ifadeler
+Semboller (örn. k = 0.5, t)
+Hedef
+Hedef görüntüyü değiştir
+Yeni görüntü oluştur
+Hedef görüntü gibi
+Gri tonlama
+Genişlik (hedef görüntü yoksa)
+Yükseklik (hedef görüntü yoksa)
+Sonucu [0,1] aralığına yeniden ölçekle
+[0,1] ile sınırla
+Alan
+Gürültüyü tahmin et
+Gösterim
+Normalleştirilmiş [0,1]
+16 bit [0,65535]
+§25
+8 bit [0,255]
+En çok yıldız
+Duyarlılık (σ)
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+=
+§26
+=
+=
+=
+=
+=
+=
+32 bit kayan nokta [0,1]
+— Şablon seçin —
+Yıldızları Screen ile geri karıştır
+Otomatik germe (MTF)
+Arka plan tabanını eşitle
+Parlaklık maskesi (yeni görüntü)
+Ha, OIII, SII'den SHO paleti
+Ha, OIII'den HOO paleti
+Hα'yı kırmızı kanala karıştır
+Kırmızı ve maviden yeşil sentezle
+Dark'lar
+Flat'ler
+Bias'lar
+FITS · 32 bit kayan nokta (kayıpsız, önerilen)
+FITS · 16 bit tamsayı
+XISF · 32 bit kayan nokta
+TIFF · 16 bit
+TIFF · 32 bit kayan nokta
+PNG · 16 bit
+§27
+PNG · 8 bit
+JPEG · 8 bit (web)
+Eğitildiyse kendi modeliniz – değilse fabrika modeli
+Fabrika modeli (önceden eğitilmiş)
+Güç – ince yapılar
+Güç – kaba yapılar
+İnce/kaba sınırı (px)
+Nesnelerin ayrıntılarını koru
+Parlak yapıları (yıldızlar, çekirdekler) koru
+Yıldız görüntüsü hesaplama yöntemi
+Otomatik (gerilmiş → Unscreen)
+Çıkarma (doğrusal)
+Unscreen (Screen ile yeniden birleştirme için)
+Büyük yıldızları daha kapsamlı kaldır (2. geçiş)
+Parlak yıldızların koyu kalıntılarını doldur
+Kaldırılan alanlara gürültü ekle
+Yıldızları keskinleştir
+Yıldız dışı yapıları keskinleştir
+PSF'yi otomatik ölç
+PSF yarı yükseklik genişliği (px)
+Yalnızca parlaklık (daha hızlı, renk açısından nötr)
+Ağ
+NoiseX – gürültü
+StarX – yıldızlar
+BlurX – keskinlik
+§28
+Görüntü (girdi / görüntü A)
+Hedef (yıldızsız / görüntü B)
+Eğitim adımları
+Adım başına kesit
+Kesit boyutu
+Öğrenme oranı
+Başlangıç ağırlıkları
+Etkin model (ince ayar)
+Geçmiş belleği
+FITS anahtar sözcükleri
+Açma (morfolojik)
+Kapama (morfolojik)
