@@ -48,6 +48,21 @@ und veröffentlicht sie als Release – ab dann bieten alle installierten Progra
 die im Workflow genannten Secrets hinterlegen (ohne Signatur: Windows zeigt beim Installieren eine SmartScreen-Warnung,
 macOS braucht beim ersten Start Rechtsklick → *Öffnen*).
 
+## KI-Netze mit eigenen Datensätzen trainieren
+
+Neben dem KI-Labor im Programm gibt es ein Kommandozeilen-Werkzeug, das NoiseX, StarX oder BlurX mit allen Bildern
+eines Ordners weitertrainiert (FITS, XISF, TIFF, PNG; Farbkamera-Rohbilder werden debayert). Ein Teil der Bilder wird
+zur Validierung zurückgehalten; das Ergebnis ist eine Modelldatei, die im KI-Labor importiert werden kann.
+
+```bash
+python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000            # NoiseX aus verrauschten Einzelbildern
+python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/   # StarX aus Bildpaaren
+python3 tools/train_ai.py --net blur --data lineare_stacks/ --fwhm 3.2 --write        # BlurX; --write ersetzt die Werksgewichte, wenn die Validierung besser ist
+python3 tools/train_ai.py --help                                                     # alle Optionen
+```
+
+Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`) eintragen.
+
 ## Testen
 
 ```bash

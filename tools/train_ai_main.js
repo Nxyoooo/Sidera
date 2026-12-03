@@ -1,0 +1,136 @@
+// =====================================================================
+//  KI-Training auf der Kommandozeile (aufgerufen über tools/train_ai.py).
+//  Trainiert NoiseX, StarX oder BlurX mit Bildern aus einem lokalen Ordner
+//  weiter – mit derselben Engine und denselben Trainingsdaten-Verfahren wie
+//  das KI-Labor im Programm. Ein Teil der Bilder wird zur Validierung
+//  zurückgehalten; Werksgewichte werden nur ersetzt, wenn sich der
+//  Validierungsfehler verbessert (oder mit --force).
+// =====================================================================
+(async () => {
+  const fs = require('fs'), path = require('path');
+  const A = JSON.parse(process.env.SIDERA_ARGS || '{}');
+  const ROOT = process.env.SIDERA_ROOT;
+  const log = (...a) => console.log(...a);
+  const die = m => { console.error('Fehler: ' + m); process.exit(1); };
+
+  const MODES = { noise: ['ne2ne', 'n2n', 'synthnoise'], star: ['synthstars', 'pair'], blur: ['blur'] };
+  const net = A.net || 'noise';
+  if (!AI_NETS[net]) die('--net muss noise, star oder blur sein');
+  const mode = A.mode || MODES[net][0];
+  if (!MODES[net].includes(mode)) die(`--mode ${mode} passt nicht zu ${net} (möglich: ${MODES[net].join(', ')})`);
+  const md = AI_MODES[mode], info = AI_NETS[net];
+  if (!A.data) die('--data <Ordner> fehlt');
+  if (md.needT && !A.targets) die(`Modus ${mode} braucht --targets <Ordner> mit Bildern gleichen Namens (${mode === 'pair' ? 'sternlose Versionen' : 'zweite Aufnahme mit unabhängigem Rauschen'})`);
+  if (mode === 'synthstars') log('Hinweis: Im Modus synthstars müssen die Bilder STERNLOS sein (z. B. mit StarX/StarRemoval erzeugt) – echte Sterne würden sonst als „Hintergrund“ gelernt.');
+  if (mode === 'blur') log('Hinweis: BlurX lernt aus linearen, möglichst scharfen Aufnahmen; --fwhm sollte der gemessenen Sterngröße entsprechen (DynamicPSF).');
+  const P = +(A.patch || 64), steps = +(A.steps || 1000), batch = +(A.batch || 4), lr = +(A.lr || 2e-4);
+  const need = md.crop(P), CS = Math.max(need, Math.min(256, 2 * need));
+
+  // ---------- Bilder einlesen ----------
+  const EXT = /\.(fits?|fts|xisf|tiff?|png)$/i;
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : EXT.test(e.name) ? [path.join(d, e.name)] : []);
+  if (!fs.existsSync(A.data)) die('Ordner nicht gefunden: ' + A.data);
+  let files = walk(A.data).sort();
+  if (A.limit) files = files.slice(0, +A.limit);
+  if (!files.length) die('Keine Bilder (FITS, XISF, TIFF, PNG) in ' + A.data);
+  async function load(f) {
+    const buf = new Uint8Array(fs.readFileSync(f)), ext = f.toLowerCase();
+    const r = /\.xisf$/.test(ext) ? await parseXISF(buf) : /\.tiff?$/.test(ext) ? await parseTIFF(buf) : /\.png$/.test(ext) ? await parsePNG(buf) : parseFITS(buf);
+    let img = r.img;
+    const bayer = r.info && r.info.bayer || (r.fits || []).find(c => c.k === 'BAYERPAT') && String((r.fits || []).find(c => c.k === 'BAYERPAT').v).trim();
+    if (img.nc === 1 && bayer && /^[RGB]{4}$/.test(bayer)) img = debayer(img, bayer, 'bilinear');
+    return img;
+  }
+  let rs = (+(A.seed || 20261203)) >>> 0 || 1; const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
+  const perImage = +(A.crops || 24);
+  const banks = [];
+  for (const f of files) {
+    try {
+      const img = await load(f), w = img.w, h = img.h;
+      if (w < CS || h < CS) { log(`  übersprungen (zu klein, ${w}×${h}): ${path.relative(A.data, f)}`); continue; }
+      let tgt = null;
+      if (md.needT) {
+        const tf = path.join(A.targets, path.relative(A.data, f));
+        if (!fs.existsSync(tf)) { log(`  übersprungen (kein Ziel in --targets): ${path.relative(A.data, f)}`); continue; }
+        tgt = await load(tf);
+        if (!img.sameSize(tgt) || img.nc !== tgt.nc) { log(`  übersprungen (Ziel hat andere Größe): ${path.relative(A.data, f)}`); continue; }
+      }
+      const C = mode === 'blur' ? img.nc : Math.min(3, img.nc), stats = img.ch.slice(0, C).map(c => aiNorm(c, w, h));
+      const list = [];
+      for (let k = 0; k < perImage; k++) {
+        const x0 = Math.floor(rnd() * (w - CS + 1)), y0 = Math.floor(rnd() * (h - CS + 1));
+        const cut = im => Array.from({ length: C }, (_, c) => { const o = new Float32Array(CS * CS), s = im.ch[c]; for (let y = 0; y < CS; y++) o.set(s.subarray((y0 + y) * w + x0, (y0 + y) * w + x0 + CS), y * CS); return o; });
+        list.push({ c: C, w: CS, h: CS, d: cut(img), t: tgt ? cut(tgt) : null, m: stats.map(s => s.m), s: stats.map(s => s.s) });
+      }
+      banks.push({ file: path.relative(A.data, f), list });
+      log(`  ${path.relative(A.data, f)}: ${w}×${h}, ${img.nc} Kanal/Kanäle, Rauschen σ≈${stats[0].s.toExponential(2)}`);
+    } catch (e) { log(`  übersprungen (${e.message}): ${path.relative(A.data, f)}`); }
+  }
+  if (!banks.length) die('Keine verwendbaren Bilder');
+  // Validierung: jedes 5. Bild (bei nur einem Bild: ein Viertel seiner Ausschnitte)
+  let train = [], val = [];
+  if (banks.length >= 2) banks.forEach((b, i) => (i % 5 === 4 || (banks.length < 5 && i === banks.length - 1) ? val : train).push(...b.list));
+  else { const l = banks[0].list, n = Math.max(1, Math.floor(l.length / 4)); val = l.slice(0, n); train = l.slice(n); }
+  log(`${banks.length} Bilder → ${train.length} Trainings- und ${val.length} Validierungsausschnitte à ${CS}² px`);
+
+  // ---------- Startmodell ----------
+  let base = aiFactory(net), baseLabel = 'Werksmodell';
+  if (A.init && A.init !== 'werk') {
+    const d = JSON.parse(fs.readFileSync(A.init, 'utf8'));
+    if (d.format !== 'sidera-unet-1' || (d.net || d.meta && d.meta.net) !== net) die('--init ist keine Sidera-Modelldatei für ' + info.title);
+    base = { spec: { arch: d.arch, layers: d.layers }, flat: NN.decodeFlat(d), meta: d.meta || {} }; baseLabel = path.basename(A.init);
+  }
+  let fwhm = 3;
+  if (mode === 'blur') fwhm = +(A.fwhm || 3);
+  const cfg = { mode, cin: info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, seed: (+(A.seed || 20261203)) | 1 };
+
+  // ---------- Trainings-Worker im selben Prozess ----------
+  const self = { postMessage: m => self._on && self._on(m) };
+  const src = nnTrainWorkerMain.toString().replace('self.onmessage = ', 'self.__sample = sample; self.__seed = s => { rngState = (s >>> 0) || 1; }; self.onmessage = ');
+  new Function('self', 'nnCore', '(' + src + ')();')(self, nnCore);
+
+  // feste Validierungsproben (gleicher Zufall für vorher/nachher)
+  self.__seed(424242);
+  const vs = []; for (let i = 0, tries = 0; vs.length < +(A.valSamples || 48) && tries < 500; tries++) { const s = self.__sample(cfg, val, P); if (s) vs.push(s); }
+  function evaluate(flat) {
+    const M = NN.build(base.spec, flat); let l1 = 0, l2 = 0, i1 = 0, i2 = 0, n = 0;
+    for (const s of vs) {
+      const Y = NN.toPlanar(NN.forward(M, NN.fromPlanar(s.x, cfg.cin, P, P)));
+      for (let i = 0; i < Y.length; i++) { const d = Y[i] - s.y[i], d0 = s.x[i] - s.y[i]; l1 += Math.abs(d); l2 += d * d; i1 += Math.abs(d0); i2 += d0 * d0; n++; }
+    }
+    return { l1_in: i1 / n, mse_in: i2 / n, l1_out: l1 / n, mse_out: l2 / n };
+  }
+  const v0 = evaluate(base.flat);
+  log(`Validierung vorher (${baseLabel}): L1 ${v0.l1_out.toFixed(4)}, MSE ${v0.mse_out.toFixed(4)}  (ohne Netz: L1 ${v0.l1_in.toFixed(4)})`);
+
+  log(`Training ${info.title} · ${md.label} · ${steps} Schritte × ${batch} × ${P}² px · Lernrate ${lr}`);
+  const t0 = Date.now();
+  const res = await new Promise((resolve, reject) => {
+    self._on = m => {
+      if (m.type === 'progress' && (m.step % Math.max(1, Math.round(steps / 40)) === 0 || m.step === steps)) {
+        const sec = (Date.now() - t0) / 1000, eta = sec / m.step * (steps - m.step);
+        log(`  Schritt ${m.step}/${steps} · Verlust ${m.avg.toFixed(4)} · ${Math.round(sec)} s, noch ~${Math.round(eta)} s`);
+      } else if (m.type === 'done') resolve(m);
+      else if (m.type === 'error') reject(new Error(m.message));
+    };
+    self.onmessage({ data: { cmd: 'train', spec: base.spec, flat: base.flat, bank: train, cfg } });
+  });
+  const v1 = evaluate(res.flat), better = v1.l1_out < v0.l1_out;
+  log(`Validierung nachher: L1 ${v1.l1_out.toFixed(4)}, MSE ${v1.mse_out.toFixed(4)} → ${better ? 'besser' : 'nicht besser'} (${(100 * (v1.l1_out / v0.l1_out - 1)).toFixed(1)} %)`);
+
+  // ---------- Ergebnis speichern ----------
+  const meta = { net, mode, modeLabel: md.label, steps: (base.meta.steps || 0) + steps, round: (base.meta.round || 2) + 1, date: new Date().toISOString().slice(0, 10),
+    data: A.name || path.basename(path.resolve(A.data)), images: banks.length, val: v1, valBefore: v0, fwhm: mode === 'blur' ? fwhm : undefined };
+  const out = A.out || path.join(ROOT, 'test', 'out', `${info.file}-trainiert.json`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, JSON.stringify({ format: 'sidera-unet-1', net, arch: base.spec.arch, layers: base.spec.layers, dtype: 'f32', weights: NN.encodeFlat(res.flat, 'f32'), meta }));
+  log('Modell gespeichert (im KI-Labor importierbar): ' + out);
+  if (A.write) {
+    if (!better && !A.force) { log('Werksgewichte NICHT ersetzt – Validierung hat sich nicht verbessert (mit --force trotzdem schreiben).'); process.exit(2); }
+    const wf = path.join(ROOT, 'src', '87_ai_weights.js'), txt = fs.readFileSync(wf, 'utf8'), i = txt.indexOf('{'), W = JSON.parse(txt.slice(i, txt.lastIndexOf('}') + 1));
+    W[net] = { format: 'sidera-unet-1', arch: base.spec.arch, layers: base.spec.layers, weights: NN.encodeFlat(res.flat, 'f16'), meta };
+    const head = '// Automatisch erzeugt: Gewichte der Sidera-KI-Netze (float16, Base64). Weitertrainiert mit tools/train_ai.py\n';
+    fs.writeFileSync(wf, head + 'const AI_WEIGHTS = ' + JSON.stringify(W) + ';\n');
+    log('Werksgewichte für ' + info.title + ' in src/87_ai_weights.js ersetzt – jetzt python3 build.py ausführen.');
+  }
+})().catch(e => { console.error(e); process.exit(1); });
