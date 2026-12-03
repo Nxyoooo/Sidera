@@ -1,0 +1,117 @@
+# Baut die Desktop-Installer (Windows, macOS, Linux) und veröffentlicht sie als GitHub-Release.
+# Auslöser: ein Versions-Tag (z. B. v1.1.0) – die installierten Programme finden das Release
+# beim nächsten Start über den eingebauten Updater. Manuell gestartet (workflow_dispatch)
+# werden die Installer nur als Artefakte gebaut, ohne Release.
+#
+# Optionale Repository-Secrets für signierte Programme:
+#   MAC_CERT_P12_BASE64, MAC_CERT_PASSWORD           – Developer-ID-Zertifikat (macOS)
+#   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID – Notarisierung (macOS)
+#   WIN_CERT_P12_BASE64, WIN_CERT_PASSWORD           – Code-Signing-Zertifikat (Windows)
+# Ohne Zertifikat wird macOS nur ad hoc signiert: Sidera läuft (Erststart per Rechtsklick → Öffnen),
+# Updates öffnen dann die Release-Seite statt sich selbst zu installieren.
+name: Desktop-App
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version prüfen
+        run: |
+          V="v$(node -p "require('./desktop/package.json').version")"
+          test "$V" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME passt nicht zu desktop/package.json ($V)"; exit 1; }
+          grep -q "const APP_VERSION = '${V#v}'" src/10_core.js || { echo "APP_VERSION in src/10_core.js ist nicht ${V#v}"; exit 1; }
+      - name: Release-Entwurf anlegen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Sidera ${GITHUB_REF_NAME#v}" --generate-notes
+
+  build:
+    needs: release
+    if: always() && (needs.release.result == 'success' || needs.release.result == 'skipped')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: macos-latest
+            target: --mac
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Web-App bauen
+        run: |
+          python i18n/build_i18n.py
+          python build.py
+      - name: Abhängigkeiten
+        working-directory: desktop
+        run: npm ci
+      - name: Installer bauen
+        working-directory: desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_LINK: ${{ matrix.os == 'macos-latest' && secrets.MAC_CERT_P12_BASE64 || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.MAC_CERT_PASSWORD || '' }}
+          WIN_CSC_LINK: ${{ secrets.WIN_CERT_P12_BASE64 }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          EXTRA=()
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            if [ -n "$CSC_LINK" ]; then
+              EXTRA+=(-c.mac.hardenedRuntime=true)
+              [ -n "$APPLE_ID" ] && EXTRA+=(-c.mac.notarize=true)
+            else
+              unset CSC_LINK CSC_KEY_PASSWORD; export CSC_IDENTITY_AUTO_DISCOVERY=false
+              EXTRA+=(-c.mac.identity=-)
+            fi
+          fi
+          [ -z "$CSC_LINK" ] && unset CSC_LINK CSC_KEY_PASSWORD
+          [ -z "$WIN_CSC_LINK" ] && unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
+          PUBLISH=never
+          [[ "$GITHUB_REF" == refs/tags/v* ]] && PUBLISH=always
+          node scripts/prepare.js
+          npx electron-builder ${{ matrix.target }} --publish "$PUBLISH" "${EXTRA[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sidera-${{ runner.os }}
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.dmg
+            desktop/release/*.zip
+            desktop/release/*.AppImage
+            desktop/release/*.yml
+          if-no-files-found: warn
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release veröffentlichen (erst jetzt sehen die Programme das Update)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest

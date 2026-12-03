@@ -1,0 +1,104 @@
+{
+  "name": "sidera-desktop",
+  "productName": "Sidera",
+  "version": "1.0.0",
+  "description": "Sidera – Astro-Werkbank als Desktop-Programm",
+  "author": "Sidera",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "scripts": {
+    "start": "node scripts/prepare.js && electron .",
+    "dist:win": "node scripts/prepare.js && electron-builder --win --publish never",
+    "dist:mac": "node scripts/prepare.js && electron-builder --mac --publish never",
+    "dist:linux": "node scripts/prepare.js && electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "io.github.nxyoooo.sidera",
+    "productName": "Sidera",
+    "copyright": "Sidera",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "app/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Nxyoooo",
+        "repo": "Sidera",
+        "releaseType": "draft"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "Sidera-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sidera",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.photography",
+      "artifactName": "Sidera-${version}-mac.${ext}",
+      "hardenedRuntime": false,
+      "darkModeSupport": true
+    },
+    "dmg": {
+      "title": "Sidera ${version}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Graphics",
+      "artifactName": "Sidera-${version}.${ext}"
+    }
+  }
+}

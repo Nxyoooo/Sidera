@@ -8,6 +8,8 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
 - Fenster-Arbeitsfläche mit Prozess-Icons, Verlauf, Skripte, Batch
 - Restzeit-Schätzung für jeden Prozess, bei Wartezeiten über 10 s ein **Schachrätsel** (1.552 geprüfte Aufgaben)
 - Sprachen: Deutsch (Quelle), Englisch, Russisch
+- **Info-Knopf „i“** bei jedem Prozess: was er kann, wie er funktioniert, wie man ihn einsetzt, alle Einstellungen
+- **Desktop-Programm** für Windows und macOS (und Linux) mit automatischer Update-Prüfung bei jedem Start
 
 ## Bauen
 
@@ -17,6 +19,34 @@ python3 build.py             # src/* → dist/index.html
 ```
 
 `dist/index.html` einfach im Browser öffnen.
+
+## Desktop-Programm (Windows, macOS, Linux)
+
+Die Desktop-Version liegt in `desktop/`: eine Electron-Hülle um `dist/index.html` mit Installer und Updater.
+
+```bash
+python3 build.py && cd desktop && npm ci
+npm start                 # Programm direkt starten
+npm run dist:win          # Installer bauen (dist:mac / dist:linux), Ausgabe in desktop/release/
+```
+
+**Updates:** Bei jedem Start fragt Sidera die GitHub-Releases dieses Repos ab (Menü *Hilfe → Nach Updates suchen …* jederzeit).
+Ist eine neuere Version da, kann man sie installieren, später erinnern lassen oder überspringen. Windows und Linux (AppImage)
+laden das Update herunter und installieren es beim Neustart; macOS ersetzt sich nur mit Developer-ID-Signatur selbst –
+sonst öffnet Sidera die Release-Seite zum Herunterladen.
+
+**Neue Version veröffentlichen:**
+
+```bash
+node desktop/scripts/version.js 1.1.0     # setzt desktop/package.json und APP_VERSION
+python3 build.py
+git commit -am "Version 1.1.0" && git tag v1.1.0 && git push && git push --tags
+```
+
+Der Workflow `.github/workflows/desktop.yml` baut dann Windows-Installer (x64 + ARM), macOS-DMG (Universal) und Linux-AppImage
+und veröffentlicht sie als Release – ab dann bieten alle installierten Programme das Update an. Für signierte Programme
+die im Workflow genannten Secrets hinterlegen (ohne Signatur: Windows zeigt beim Installieren eine SmartScreen-Warnung,
+macOS braucht beim ersten Start Rechtsklick → *Öffnen*).
 
 ## Testen
 
@@ -37,5 +67,8 @@ python3 tools/run_node_test.py planet_test.js   # einzelner Node-Test gegen die 
 | `src/template.html`, `src/styles.css` | Gerüst und Gestaltung |
 | `build.py` | Reihenfolge der Quelldateien und Zusammenbau |
 | `i18n/` | Schlüssel und Übersetzungen (`tr/en.txt`, `tr/ru.txt`, `*_t3.txt` für lange Texte) |
+| `src/85h_proc_help.js` | Erklärungen für den Info-Knopf jedes Prozesses |
+| `desktop/` | Desktop-Programm: `main.js` (Fenster, Protokoll `sidera://`), `updater.js`, `preload.js`, Build-Konfiguration in `package.json` |
+| `.github/workflows/desktop.yml` | baut und veröffentlicht die Installer bei einem Versions-Tag |
 | `tools/` | Testrunner, Schach-Perft, Rätselgenerator und -prüfer |
 | `test/` | Node-Tests (`*.js`), Browser-Tests (`*.py`, `ui/`), Ausgaben in `test/out/` |

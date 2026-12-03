@@ -440,7 +440,7 @@ const ACTIONS = {
   maskShow: () => { const v = activeView(); if (v && v.mask) { v.mask.shown = !v.mask.shown; render(); refreshViewbar(); } else toast('Keine Maske gesetzt'); },
   lumMask: () => { const v = activeView(); if (!v) return; addView(new Img(v.img.w, v.img.h, 1, [v.img.nc >= 3 ? lightnessOf(v.img) : v.img.ch[0].slice()]), { id: v.id + '_lum', created: 'Luminanzmaske von ' + v.id, autoSTF: false }); toast('Luminanzmaske erstellt – mit Maske → Maske wählen anwenden'); },
   explorer: () => { if (isMobile()) openDrawer('explorer'); else $('#procSearch').focus(); },
-  blink: openBlink, script: () => openScriptEditor(), containerFromHistory, guide: openGuide, help: openHelp, shortcuts: openShortcuts, about: openAbout,
+  blink: openBlink, script: () => openScriptEditor(), containerFromHistory, guide: openGuide, help: openHelp, shortcuts: openShortcuts, about: openAbout, checkUpdates: () => { if (window.SideraDesktop) window.SideraDesktop.checkForUpdates(); },
   aiCredits: () => openModal({ title: 'Trainingsdaten der KI-Werksmodelle', wide: true, body: aiCreditsBody() }),
   winTile: () => arrangeWindows('tile'), winCascade: () => arrangeWindows('cascade'), winMinAll: () => arrangeWindows('minimize'), winRestoreAll: () => arrangeWindows('restore'),
   winMax: () => { const v = activeView(); if (v) toggleMaxWindow(v); }, winList: openWindowList

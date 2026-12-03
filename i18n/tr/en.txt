@@ -1061,3 +1061,4 @@ Range {0} … {1}
 on
 off
 Explanation
+Check for updates …

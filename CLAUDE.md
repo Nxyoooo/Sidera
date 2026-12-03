@@ -21,5 +21,13 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - Dynamische Texte mit `t('… {0} …', wert)`; Template-Literals werden nicht übersetzt.
 - Nur `de`, `en`, `ru` werden gebaut (`INCLUDE` in `build_i18n.py`).
 
+## Prozess-Erklärungen (Info-Knopf)
+- Neue Prozesse brauchen einen Eintrag in `PROC_HELP` (`src/85h_proc_help.js`): `[wie er funktioniert, wie man ihn einsetzt]`. Beide Texte als Stufe-3-Schlüssel übersetzen.
+
+## Desktop-Programm
+- `desktop/` (Electron). `npm start` dort startet die App mit dem aktuellen `dist/index.html`.
+- Version nur über `node desktop/scripts/version.js x.y.z` ändern (hält `APP_VERSION` und `desktop/package.json` gleich). Release = Tag `vx.y.z` pushen.
+- Updater testen: `SIDERA_UPDATE_URL=http://…/` zeigt auf einen Ordner mit `latest-*.yml` (generic provider).
+
 ## Schachrätsel
 - `tools/gen_puzzles.js <seed> <minuten>` erzeugt Kandidaten, `tools/pack_puzzles.js <dateien…>` prüft sie unabhängig und schreibt `src/78_chess_puzzles.js`. Engine-Änderungen mit `node tools/perft.js` prüfen.
