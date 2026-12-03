@@ -1045,3 +1045,19 @@ Mate in 2
 Mate in 3
 Win material
 Solve a chess puzzle while you wait
+What can this process do?
+How does it work?
+How to use it
+Open process
+Explanation: what the process does and how it works
+Works on the active image
+Creates new images
+Works with several images
+Measures and shows results
+Works on the active image or creates a new one
+With real-time preview
+Default: {0}
+Range {0} … {1}
+on
+off
+Explanation

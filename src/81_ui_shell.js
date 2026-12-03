@@ -201,8 +201,10 @@ function renderExplorer() {
   const box = $('#explorerList'); if (!box) return;
   const q = ($('#procSearch').value || '').trim().toLowerCase();
   box.innerHTML = '';
-  const item = d => el('button', { class: 'proc-item', title: d.desc, onclick: () => { openProcess(d.id); if (isMobile()) closeDrawers(); } },
-    el('span', { class: 'proc-short', text: d.short || d.id.slice(0, 4) }), el('span', { class: 'proc-name', text: d.id }));
+  const item = d => el('div', { class: 'proc-row' },
+    el('button', { class: 'proc-item', title: d.desc, onclick: () => { openProcess(d.id); if (isMobile()) closeDrawers(); } },
+      el('span', { class: 'proc-short', text: d.short || d.id.slice(0, 4) }), el('span', { class: 'proc-name', text: d.id })),
+    el('button', { class: 'proc-info info-btn', title: 'Erklärung: was der Prozess kann und wie er funktioniert', 'aria-label': 'Erklärung', text: 'i', onclick: e => { e.stopPropagation(); openProcHelp(d.id); } }));
   if (!q && App.recent.length) {
     const g = el('div', { class: 'proc-group' }, el('div', { class: 'proc-cat', text: 'Zuletzt verwendet' }));
     for (const id of App.recent) if (PROCS[id]) g.append(item(PROCS[id]));

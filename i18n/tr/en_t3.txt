@@ -600,3 +600,383 @@ Preprocessing like PIPP: finds the planet in every frame, crops it centered, rej
 Wavelet sharpening like in RegiStax: six layers (fine to coarse), each with a gain (1 = unchanged) and denoising. Dyadic layers (1, 2, 4 … 32 px) or linear ones (1 … 6 px). Ideal for stacked planetary images – with real-time preview.
 ⁂
 Aligns red and blue to green with subpixel accuracy – corrects atmospheric dispersion for planets low in the sky (colored fringes at top/bottom). Automatically via correlation or with fixed shifts.
+⁂
+Every pixel value is remapped through a curve made of black point (shadows), midtones balance and white point (highlights). Values below the black point become 0, values above the white point become 1; in between, the midtones transfer function lifts dark tones without moving the ends. The histogram shows how many pixels are clipped.
+⁂
+The classic step from a linear to a stretched image. Raise the shadows only until hardly any pixels are clipped, then drag the midtones to the left. Most convenient: adjust the STF first and make it permanent with “Take over from STF”.
+⁂
+From the median and the mean absolute deviation (MADN) of each channel a stretch is computed that brings the background to the target value and clips the noise just above black. This curve is applied only to the display; the pixel data stay linear and unchanged.
+⁂
+Linear images are almost black – with the STF you can still see them. Turn off “Channels linked” if there is a colour cast. Stay linear for noise reduction, deconvolution and background modelling and only use the STF; stretch permanently later.
+⁂
+A smooth curve is fitted through the points you set (PCHIP without overshoot, Akima or linear) and applied as a lookup table to the chosen channel. For L*, a*, b*, c*, H and S the image is first converted to the matching colour space and back afterwards.
+⁂
+For fine work on the stretched image: a gentle S-curve on RGB/K increases contrast, a raised curve on S or c* increases saturation. With a mask, curves can be limited to the nebula or the background.
+⁂
+A luminance L is computed from the channels and stretched with asinh(β·L)/asinh(β). All three channels are multiplied by the same factor, so the ratio R:G:B – the colour – is preserved. Highlight protection scales so that no channel exceeds 1.
+⁂
+Ideal as the first stretch for star fields and galaxies when star colours should stay strong. Set the black point just below the background, raise the stretch factor step by step; a gentle HistogramTransformation often follows.
+⁂
+A family of hyperbolic curves: D sets the strength, b how tightly the stretch is concentrated around the symmetry point SP (large b = very local). Below LP and above HP the curve is linear so shadows and highlights are not crushed.
+⁂
+Set SP to the brightness of the background or faint nebulosity (read it off the histogram) and stretch in several small passes. With HP < 1 star cores stay small; in colour-preserving mode the colours stay stable.
+⁂
+The image is stretched in many small midtones steps. Before each step the current image itself serves as the mask: bright pixels are stretched very little, dark ones strongly. The step size is chosen so that the background reaches exactly the target value after all iterations.
+⁂
+Good for images with bright stars or galaxy cores that burn out with a normal stretch. The result often looks a bit flat – afterwards bring back contrast with curves or LocalHistogramEqualization.
+⁂
+Around each pixel a local histogram is built within the kernel radius and the pixel is redistributed so that local contrast increases (CLAHE). The contrast limit clips the histogram so that noise in flat areas does not explode; the strength blends with the original.
+⁂
+After stretching, to bring out structures in nebulae and dust clouds. Choose a radius about the size of the structures, keep the strength rather low (0.2–0.5) and preferably use a luminance mask so the background stays calm.
+⁂
+The image is decomposed into wavelet layers. The coarse residual – the large-scale brightness – is flattened iteratively while the fine layers are kept. This reduces the dynamic range of bright areas while their details become visible. The lightness mask limits the effect to bright zones.
+⁂
+For galaxy cores (M31, M42 Trapezium) and bright nebula regions after stretching. More layers act on larger structures; if the result is too flat, reduce the strength or help with curves.
+⁂
+Every value x is replaced by 1 − x, in all channels.
+⁂
+To invert masks, for negative views (faint structures are often easier to see inverted) or combined with SCNR for magenta correction (invert, remove green, invert back).
+⁂
+Minimum and maximum are found and the values are shifted and scaled linearly so that the minimum becomes 0 and the maximum 1 – either with common limits for all channels or for each channel separately.
+⁂
+After PixelMath calculations or imports with an unusual value range. “Per channel” changes the colour balance – for colour images usually choose “global”.
+⁂
+Every pixel is compared with the threshold: above it becomes 1, otherwise 0. For colour images this happens per channel.
+⁂
+To create hard masks, e.g. from a star mask or a luminance mask. For soft transitions, blur the mask slightly with Convolution afterwards.
+⁂
+In the reference areas the mean background is measured per channel (pixels above the upper limit are ignored so stars do not interfere). The channels are then shifted or scaled until all have the same background value – the sky becomes neutral grey.
+⁂
+In the linear state after gradient removal and before or together with ColorCalibration. If nebulosity fills the frame, put a preview rectangle on an empty piece of sky and choose it as reference.
+⁂
+With the star reference many stars are detected and measured by aperture photometry (flux minus local background). From the robustly averaged flux ratios, factors for R, G and B are derived that make an average star white. The background is neutralised first.
+⁂
+For a natural white balance on linear, gradient-free data. For galaxy images you can instead put a preview on a spiral galaxy as the white reference. Increase the star sensitivity if too few stars are found.
+⁂
+For the chosen colour (usually green) a limit is formed from the other two channels – depending on the protection method their mean or maximum. If green is above it, it is lowered towards that value by the strength. Optionally the original lightness is restored.
+⁂
+Against the green cast after colour calibration and against green colour noise, especially in SHO narrowband images (Hubble palette). “Average Neutral” is the gentlest method; a strength below 1 leaves some green.
+⁂
+For each channel the pixel pairs (target, reference) between the lower and upper limit are taken and a line y = a + b·x is fitted robustly. The target image is converted with this line so that background and signal scale match the reference.
+⁂
+Before ChannelCombination or NarrowbandCombination, so that weak channels (e.g. [OIII], [SII]) have the same brightness scale as Hα. Choose the channel with the strongest signal as reference. Apply to linear data only.
+⁂
+The colour image is converted to the chosen colour space (RGB, CIE L*a*b*, L*c*h*, HSV or HSI), and every ticked channel is opened as its own greyscale image.
+⁂
+For example to process the lightness L* separately (sharpening, noise reduction) and later put it back with LRGBCombination, or to inspect individual channels of a colour camera image.
+⁂
+The three chosen greyscale images are interpreted as channels of the chosen colour space and converted into an RGB image. All images must have the same size; empty slots are filled with 0.
+⁂
+For monochrome cameras with filters: combine the R, G and B stacks into a colour image after StarAlignment and LinearFit. Then run BackgroundNeutralization and ColorCalibration.
+⁂
+The colour image is split into CIE L*a*b*, its L* is replaced by the luminance image (adjusted by a midtones curve) and the chrominance is boosted by a second curve. Optionally the chrominance is denoised with wavelets first, because it is usually noisier than the luminance.
+⁂
+When you have a deep, sharp L exposure and a shorter RGB exposure. Both should be stretched and look similarly bright; for pale colours move the saturation slider below 0.5.
+⁂
+Each output channel R, G and B is a weighted sum of Hα, [OIII] and [SII]. The palettes preset these weights (SHO: S→R, H→G, O→B; HOO: H→R, O→G and B …); with “free” you set them yourself. O and S can first be matched to Hα with LinearFit.
+⁂
+For narrowband exposures with a mono camera or a dual-band filter (split the channels with ChannelExtraction first). After combining, usually SCNR against green and a colour curve; the images must be registered and linear.
+⁂
+The image is converted to CIE L*c*h* and the chroma c* is increased or decreased by the chosen factor; lightness and hue stay the same. Background protection fades the effect out softly below the protection lightness.
+⁂
+Towards the end of processing on the stretched image. Better several small steps than one big one; with background protection active, colour noise in the dark sky is not amplified.
+⁂
+The luminance is computed from R, G and B according to Rec. 709 (0.2126·R + 0.7152·G + 0.0722·B) and stored as the only channel.
+⁂
+When you only need the brightness, for example for masks, measurements or black-and-white images.
+⁂
+The greyscale channel is copied three times, producing an RGB image with identical channels.
+⁂
+So that colour processes (coloured annotations, combining with colour images, PixelMath with three expressions) can be applied to a greyscale image.
+⁂
+A grid of samples is laid over the image. Each sample measures the median within its radius; samples that deviate from their surroundings by more than the tolerance (stars, nebulae) are rejected. A smooth 2D polynomial of the chosen degree – the background model – is fitted through the rest and subtracted from or divided into the image.
+⁂
+Early in the linear state, right after integration and cropping. Light pollution: subtract; vignetting without flats: divide. For large nebulae filling the frame, better use DynamicBackgroundExtraction or GradientCorrection and keep the degree low.
+⁂
+You place the samples yourself (or let a grid be generated and remove samples on objects). Each sample yields a robust background value; a smoothing thin-plate spline is fitted through these points and can reproduce irregular, non-polynomial gradients.
+⁂
+For complex gradients (moon, city lights from several sides, amp glow). Place samples only on real empty sky – a sample on faint nebulosity would be subtracted as well. Check the background model as a separate image: it should contain no object structures.
+⁂
+The à trous wavelet transform splits the image into layers with structures of 1, 2, 4, 8 … pixels plus a residual. Per layer, small coefficients below the threshold (in multiples of the measured noise) are softly attenuated, and a bias boosts or damps the layer. The image is then reassembled.
+⁂
+As noise reduction in the linear state, ideally through an inverted luminance mask so bright structures are protected. The finest layers carry most of the noise – use higher thresholds there. A positive bias on middle layers can also sharpen.
+⁂
+An optimisation procedure looks for an image that is close to the original but has the smallest possible total generalized variation: jumps (edges) are allowed, noisy flicker is penalised, and the second order produces smooth gradients instead of staircase steps. The strength is scaled automatically to the measured noise.
+⁂
+For strong noise reduction in the background, linear or stretched. Bright structure protection > 0 leaves stars and nebula cores untouched. Too high a strength gives a “plastic” look – then lower the strength or reduce the iterations.
+⁂
+The image is treated as the original convolved with a point spread function (PSF). Richardson-Lucy or Van Cittert estimate the original iteratively: convolve the estimate with the PSF, compare with the exposure, convolve the correction back. Noise regularisation slows the amplification of noise; deringing prevents dark rings around stars.
+⁂
+On linear, gradient-free data with a good signal-to-noise ratio, through a mask that excludes the background. Let the PSF be measured automatically from stars. Prefer fewer iterations; increase the deringing strength if rings appear. For most images BlurX is easier.
+⁂
+A copy blurred with a Gaussian (radius σ) is subtracted from the image; the difference contains structures of that size and is added back to the image with the strength. Deringing limits how far pixels may drop below their dark or rise above their bright surroundings.
+⁂
+For final sharpening of stretched images, preferably on the luminance only and through a mask that spares background and stars. Match σ to the structure size (1–3 px for details), keep the strength moderate.
+⁂
+Every pixel is replaced by the weighted sum of its neighbours. The weights come from a Gaussian kernel (σ), a box kernel (equal weights) or a freely entered kernel; when normalised they add up to 1 so brightness is preserved.
+⁂
+Mainly for blurring masks so transitions do not show. Free kernels (e.g. Laplacian) are good for experiments with edge filters – then switch off “normalise”.
+⁂
+The small wavelet layers mainly contain stars. A structure image is formed from them, binarised with the threshold, grown by different amounts depending on star size, smoothed and shaped by a mask transfer function (shadows, midtones, highlights).
+⁂
+To protect stars during stretching, noise reduction or saturation – or inverted, to work on stars only (e.g. MorphologicalTransformation for star reduction). If nebula structures end up in the mask, raise the threshold or lower the scale.
+⁂
+For each pixel the brightness (L* or the channel values) is examined: between the lower and upper limit the mask becomes 1, outside 0, with a soft transition of the chosen width. The mask is then smoothed with a Gaussian filter.
+⁂
+For luminance masks: e.g. sharpen only bright nebula parts or denoise only the dark background (then invert). Tune the limits with the real-time preview on the stretched image.
+⁂
+A structuring element (circle, square, cross …) is moved across the image. Erosion takes the minimum of the neighbourhood (stars shrink), dilation the maximum, opening/closing combine both, median and selection point pick a rank value. The strength blends the result with the original.
+⁂
+Classic star reduction: create a star mask, apply it to the image, then erosion with a small circle (3–5 px), 1–2 iterations, strength 0.5–0.8. Without a mask, nebula structures are affected too.
+⁂
+Star-like sources are detected with a threshold in noise units, and their radius is estimated from the radial brightness profile. Each star is masked as a disc (radius × factor + margin) and filled from the surroundings by push-pull inpainting; optionally matching noise is added. The stars-only image is the difference or computed by “unscreen”.
+⁂
+When StarX does not fit or as a fast, transparent alternative. Works best on stretched images with round stars. Process the starless image (contrast, saturation) and blend the star image back afterwards with PixelMath using screen.
+⁂
+The chosen rectangle (optionally rotated by the angle) is resampled from the image using the chosen interpolation. Without rotation the pixels are copied unchanged.
+⁂
+Right after integration, to cut off ragged stacking edges – otherwise they disturb background modelling, statistics and colour calibration. Also for the final framing.
+⁂
+Each target pixel is rotated back into the source image and interpolated there with the chosen method. With an enlarged canvas the image is extended so nothing is cut off; new corners receive the fill value.
+⁂
+To orient the image to the north or straighten an object. For 90° steps FastRotation is lossless and faster. Afterwards remove the corners with DynamicCrop if needed.
+⁂
+The pixels are only reordered (rows and columns swapped or mirrored) – nothing is interpolated, so it is completely lossless.
+⁂
+For 90°/180° rotations and flips, e.g. when the camera was mounted in portrait orientation or the image is mirrored.
+⁂
+When downsizing, each new pixel averages the area it covers (no aliasing). When upsizing, bicubic, Lanczos or bilinear interpolation is used. Height 0 or width 0 keeps the aspect ratio.
+⁂
+To downsize for web or social media, or to upsize undersampled exposures before processing. Also for quick tests on a smaller copy.
+⁂
+When downsizing, blocks of factor × factor pixels are combined into one pixel (mean or median) – like hardware binning. When upsizing, each pixel is repeated factor × factor times.
+⁂
+Binning greatly improves the signal-to-noise ratio of oversampled exposures (long focal length, small pixels) and speeds up processing. Median is more robust against hot pixels.
+⁂
+For each light frame: (light − bias − dark·k) ÷ (normalised flat). If the dark contains the bias, it is not subtracted twice. With scaling, k is determined from the exposure time or by noise minimisation. For colour cameras the flat is normalised per Bayer colour so no colour cast appears.
+⁂
+As the first step with finished master frames. Use darks with the same temperature and exposure as the lights; flats remove vignetting and dust donuts. For everything in one pass use BatchPreprocessing.
+⁂
+Each pixel is compared with its neighbours (in CFA images with neighbours of the same colour). If it deviates by more than the threshold upwards (hot) or downwards (cold) without a star-like structure behind it, it is replaced by the median of its neighbours. A defect map from the master dark can be used as well.
+⁂
+After calibration, before debayering and registration – especially with uncooled cameras or without dithering. Don't choose thresholds too low, otherwise faint stars are affected.
+⁂
+With a colour camera each pixel measures only one colour (Bayer pattern RGGB, BGGR …). The two missing colours are interpolated from neighbouring pixels – bilinear (fast, soft) or with edge-directed methods that reduce colour fringes.
+⁂
+After calibration and CosmeticCorrection, before registration. If the pattern is not in the FITS header, choose it manually; a wrong pattern shows as a strong green or magenta cast and grid artefacts.
+⁂
+In each frame stars are detected and measured with a PSF model, giving FWHM, eccentricity and star count. Noise and SNR are estimated with wavelets. The weighting formula and the approval condition are evaluated for each frame with these variables.
+⁂
+After calibration, before integration: weed out cloudy frames, tracking errors (high eccentricity) and blurred frames (high FWHM). Sort the table to find limits; ImageIntegration uses the weights.
+⁂
+Stars are detected in the reference and target image. Position-independent features are formed from triangles of bright stars and compared between the images. Matching pairs yield the transformation by robust estimation (outliers are rejected), and the target image is interpolated with it.
+⁂
+After calibration/debayering and before integration. Choose the best frame (smallest FWHM) as reference. “Similarity” is usually enough; “affine” for images from different optics. If too few stars are found, lower the sensitivity.
+⁂
+The images are first normalised (background and scale matched) and weighted (e.g. by noise). Then for every pixel outliers – satellite trails, aircraft, cosmic rays – are rejected with the chosen rejection method, and the remaining values are averaged or the median is taken.
+⁂
+With registered images. “Automatic” picks the rejection method by the number of frames (Winsorized sigma from about 10 frames, linear fit from 20). Rejection maps show what was discarded. More frames mean less noise (√N).
+⁂
+The process runs the individual steps one after another: integrate master bias, dark and flat, calibrate lights, cosmetic correction, debayer, measuring and weighting as in SubframeSelector, registration to the best frame and final integration. All intermediate results stay in memory.
+⁂
+For everyday use: assign lights, darks, flats and bias once and get the finished master image. Use FWHM and eccentricity limits to reject bad frames automatically. Then continue with DynamicCrop and background removal.
+⁂
+The expression is evaluated for every pixel; image names stand for that image's pixel value at the same position, $T for the target image. There are arithmetic, comparisons, iif(condition, a, b), mtf(), image statistics (med, mean, mad …), colour functions and your own symbols. The result replaces the target or becomes a new image.
+⁂
+The Swiss army knife: blend images (e.g. 0.7*Ha + 0.3*R), screen stars back in (~(~starless*~stars)), build masks (iif($T > 0.3, 1, 0)) or subtract constants. With “Separate expressions” you can compute differently per channel.
+⁂
+For each channel (in the whole image or the preview) the figures are computed directly from the pixel values. The noise is estimated from the finest wavelet layer, because it contains almost only noise; SNR is the ratio of signal to this noise.
+⁂
+To compare images (e.g. noise before and after noise reduction), to detect clipping (minimum 0 or maximum 1) or to read the background value for other processes.
+⁂
+Stars above the sensitivity are found, and an elliptical Gaussian or Moffat profile is fitted to each with Levenberg-Marquardt. This gives the full width at half maximum (FWHM), eccentricity, angle of the major axis and, for the Moffat profile, the wing parameter β. With pixel size and focal length in the header, the FWHM is also given in arcseconds.
+⁂
+To judge focus and seeing, to detect tracking errors (eccentricity > 0.5) and to determine the PSF width for Deconvolution, RestorationFilter or BlurX.
+⁂
+Shadows and highlights are clipped at the percentiles that correspond to the chosen fractions. Then the midtones balance is computed so that the median reaches exactly the target value – for all channels together or for each separately.
+⁂
+For a quick, reproducible first stretch, e.g. in process containers or batch processing. Per-channel mode neutralises the background along the way, but can shift colours.
+⁂
+For all pairs of neighbouring pixels the process checks whether their difference is above the noise threshold. Brightness ranges with many such contrasts get more room in the computed curve (stronger spreading), ranges that contain only noise get less. Contrast protection limits how extreme the curve becomes.
+⁂
+As an alternative to histogram stretching for linear images with a large dynamic range. The noise threshold is the key control: smaller values stretch more but show more noise.
+⁂
+A smoothed lightness s is computed from the image as a mask. PIP raises each pixel to an exponent that is small (brightening) in dark areas and close to 1 in bright ones. SMI screens the image with itself and weights this with the inverted mask, so that mainly the shadows are brightened.
+⁂
+To lift faint outer regions of nebulae and galaxies without burning out the bright parts – on stretched images. The order controls the strength; smoothing prevents fine noise from driving the mask.
+⁂
+Each pixel is stretched with y = x / (u + a), where a is the knee (determined automatically from the background) and u a blurred copy of the image. Because the denominator depends locally on the surroundings, edges are emphasised as well – similar to developing analogue film.
+⁂
+As a quick one-step stretch for linear images, especially galaxies and globular clusters. Set edge emphasis to 0 if rings appear around bright stars.
+⁂
+The image is split into a large-scale brightness (wavelet residual) and fine details. The large-scale brightness is stretched to the target background; the details are multiplied by the local slope of the stretch curve and added back, so they do not flatten in bright areas. Colours are preserved through a common ratio.
+⁂
+As a high-quality first stretch for nebulae and galaxies with a large dynamic range. Raise detail preservation if cores look flat; lower aggressiveness if the background becomes too bright.
+⁂
+The values are rounded to the grid of the target format: 8-bit has 256 levels, 16-bit 65536 levels, 32-bit integer and floating point practically no visible rounding. Internally the image stays 32-bit floating point.
+⁂
+To check how an image will look after saving as an 8- or 16-bit file (posterisation in the background), or to prepare data for a specific export format.
+⁂
+Lightness and colour are smoothed separately with Gaussian filters of different widths. If a pixel deviates from its smoothed version by more than the edge threshold (in noise units), it counts as structure and is protected. A lightness mask additionally protects bright areas; several iterations strengthen the effect.
+⁂
+For stretched images with a blotchy background and colour noise. Colour tolerates much stronger smoothing than lightness. If fine structures are lost, reduce the strength or the lightness smoothing.
+⁂
+The image is decomposed with the B3 spline kernel into wavelet layers (1, 2, 4, 8 … px) and a residual. Each layer is weighted by (1 + bias); coefficients below the noise threshold (in σ of the layer) are attenuated with the chosen strength. Without the residual only structures remain.
+⁂
+For targeted sharpening of individual structure sizes (positive bias on layers 2–3) or denoising the fine layers. Switch off the residual to get a structure image for masks or analysis.
+⁂
+Instead of smoothing filters, the image is decomposed with median filters of increasing size. Median filters produce no undershoot or overshoot at bright, sharp structures such as stars, so no dark rings appear. Per layer, noise threshold and bias work as with wavelets.
+⁂
+For noise reduction and sharpening in images with many bright stars, where wavelets would create rings. A bit slower than the wavelet methods.
+⁂
+The direction of the local edges is determined for each pixel from the structure tensor. The image is then smoothed along that direction over the chosen path length, and hardly across it (anisotropy). This removes noise while filaments and edges stay sharp.
+⁂
+For nebulae with fine filaments (Veil, cirrus) on stretched images. Too large an amplitude gives a painted look – better several iterations with a small amplitude.
+⁂
+A random number from the chosen distribution is added to each pixel (Gaussian, uniform), the value is replaced by a Poisson count (photon noise) or randomly set to 0 or 1 (impulse noise). The same seed gives the same noise.
+⁂
+For testing and comparing noise filters, for training data in the AI lab, or to make over-smoothed areas look more natural with a little fine grain.
+⁂
+Simplex noise is a smooth random pattern with a typical structure size (scale). Several octaves with half the size and half the amplitude are superimposed to create a fractal, cloud-like pattern that is added to the image, multiplied with it or written instead of it.
+⁂
+For textures, artificial gradients for testing background processes, or synthetic sky backgrounds.
+⁂
+The image is padded by mirroring to a power of two and decomposed into frequencies by the fast Fourier transform (FFT). The magnitude image shows how strongly each frequency occurs (logarithmic, zero frequency in the centre), the phase image their position.
+⁂
+For finding and removing periodic interference: stripes, moiré or patterns appear in the magnitude image as bright dots. Darken them with CloneStamp or PixelMath and convert back with InverseFourierTransform.
+⁂
+Magnitude and phase images are reassembled into complex frequency values (undoing the logarithmic display) and converted back into an image by the inverse FFT, which is cropped to the original size.
+⁂
+As the second step after FourierTransform and editing the magnitude image. Do not change the phase image, otherwise artefacts appear.
+⁂
+Image and PSF are transformed into frequency space. The Wiener filter divides by the PSF but damps frequencies where noise dominates (regularisation). Constrained least squares instead penalises restless solutions via the Laplacian. A single computation step – therefore very fast.
+⁂
+As a fast alternative to iterative deconvolution for linear images with a known PSF (measure the FWHM with DynamicPSF). Increase regularisation if rings and amplified noise appear.
+⁂
+Two copies rotated by ± the rotation angle around the comet's head and shifted radially are subtracted from the image. Whatever is rotationally symmetric cancels out; rays, shells and jets that change with the angle remain as bright and dark structures.
+⁂
+For comet images, to reveal fine structures in the coma. Place the centre exactly on the brightest point of the coma. The result is an analysis view – for nice images blend it into the original with a small strength.
+⁂
+The image is strongly downsized and smoothed at the structure size. Pixels that lie above the model by more than the protection limit (stars, nebulae, galaxies) are excluded and the model is recomputed in several rounds. The smooth surface that remains is the background model.
+⁂
+For fast, automatic gradient removal without sample points, in the linear state after cropping. Choose the structure size clearly larger than the largest object, otherwise faint nebulosity is removed too.
+⁂
+The brightness gradients of the image are computed. Large gradients are compressed by the exponent and capped above the maximum, small ones stay unchanged. The image is reassembled from the modified gradient field by solving a Poisson equation.
+⁂
+For images with extreme brightness differences (Orion Nebula, Andromeda) after stretching. Computing in the logarithm strengthens the effect in dark areas. Blend the result with the original if it looks too flat.
+⁂
+The gradients are computed for every image. Per pixel, the gradient with the largest magnitude is taken from an image that is not saturated at that position. The combined gradient field is assembled into one image by solving a Poisson equation.
+⁂
+For exposure series of very bright objects (e.g. 10 s, 60 s, 300 s of the Orion Nebula). The images must be registered; also works with stretched images.
+⁂
+Each tile is shrunk slightly at its border so that unclean edges disappear. Instead of the pixel values, the gradients of the tiles are combined (averaged or overwritten in overlaps); Poisson reconstruction gives an image without brightness jumps at the seams.
+⁂
+For mosaics: first register the tiles with StarAlignment onto a common, large canvas (black outside the tile), then merge them here. Remove gradients from each tile beforehand.
+⁂
+The images are sorted by exposure and each shorter one is brought to the scale of the longest exposure with LinearFit. Where the longer exposure exceeds the limit (saturated), it is replaced by the shorter one with a soft transition. The result has a larger dynamic range and is normalised to [0,1].
+⁂
+For linear, registered stacks with different exposure times – e.g. to rescue the burnt-out core of M42. Then continue with an HDR-capable stretch (HDRMultiscaleTransform, MaskedStretch).
+⁂
+Each pixel is divided by the corresponding pixel of the operand image. With normalisation the operand image is first divided by its median so that overall brightness is preserved; the pedestal prevents division by very small values.
+⁂
+For a later flat correction if the flats were taken afterwards, or to divide out an externally created background model (vignetting).
+⁂
+First the background of each channel is measured in the background areas (automatic or preview) and subtracted. Then each channel is multiplied by its weight. With the real-time preview you see the effect immediately on the stretched image.
+⁂
+When automatic colour calibration is not convincing or you want a particular colour mood. Apply to linear data and adjust the weights until stars of different colours and the background look consistent.
+⁂
+The given number of pixels is removed from each side. With negative values the canvas is instead extended by that number of pixels and filled with the fill value.
+⁂
+For exact, reproducible margins – e.g. in process containers for many images of the same size. For freely dragging a crop, DynamicCrop is more convenient.
+⁂
+The pixels of the raw image are sorted by their position in the 2×2 Bayer matrix: all top-left pixels form CFA0, top-right CFA1 and so on. Nothing is interpolated; each sub-image contains real measurements of one colour.
+⁂
+To process or measure the colour channels of a colour-camera raw image individually (e.g. separate calibration, analysing defective pixels per colour). Reassemble with MergeCFA.
+⁂
+The four sub-images are sorted pixel by pixel back into the 2×2 positions of the Bayer matrix; the result is a CFA raw image of double width and height.
+⁂
+As the counterpart to SplitCFA after the sub-images have been processed individually. The image can then be converted to colour with Debayer as usual.
+⁂
+The transformation is computed from the point pairs by least squares: with one pair only a translation, with two a similarity (translation, rotation, scale), from three an affine transformation. The target image is interpolated onto the reference with it.
+⁂
+When StarAlignment fails – e.g. for moon and planet images, very few stars or very different exposures. Place the points as far apart as possible and in the same order in both images.
+⁂
+The defect map marks the bad pixels (white or black, depending on the setting). Each marked pixel is computed from the intact pixels in the structuring element around it – depending on the operation as mean, median, Gaussian-weighted, minimum or maximum. In CFA mode only neighbours of the same Bayer colour are used.
+⁂
+For known, permanent sensor defects such as hot columns or dead rows. Create the map once (e.g. with PixelMath/Binarize from a master dark) and apply it to all calibrated lights before debayering.
+⁂
+A bias contains a fixed pattern (column and row offsets) plus random noise. The median is taken per column or row, optionally smoothed, and a new image is built from it that contains only the fixed pattern without random noise.
+⁂
+When only a few bias frames are available: use the superbias instead of the noisy master bias in ImageCalibration – that way calibration adds no extra noise to the image.
+⁂
+The reference and each image are smoothed at the chosen scale, with objects (stars, nebulae) excluded via the protection limit. From the local background and local dispersion, a linear correction per location is derived that matches the image to the reference.
+⁂
+Before ImageIntegration when the frames have different gradients (moonrise, changing light pollution, several nights). Use a frame with as little gradient as possible as reference.
+⁂
+For each unregistered image the transformation to the reference is determined from the stars. Each input pixel is mapped as a shrunken “drop” onto a finer output grid and distributes its value proportionally to the output pixels it hits. Thanks to the offsets between exposures the fine grid fills up and gains real resolution.
+⁂
+For undersampled exposures (short focal length, large pixels, blocky stars) and many dithered frames (at least 20–30). Scale 2, drop size 0.7–0.9. Without dithering drizzle does not help.
+⁂
+Each image is only shifted, not rotated: the offset is determined from stars or by phase correlation (for moon and planets) and refined to sub-pixel accuracy. After additive normalisation all images are averaged, with outliers removed by sigma clipping in two passes.
+⁂
+For many short exposures, lucky imaging or lunar shots where full registration would take too long. For planetary videos with seeing, PlanetaryStacking is better suited.
+⁂
+From the comet positions in the first and last frame and the exposure times (DATE-OBS), the comet's position is interpolated linearly for each frame. Each image is shifted so that the comet is at the same place everywhere. In the optional median stack the now moving stars largely disappear.
+⁂
+For comet images: first register normally with StarAlignment (on the stars), then align on the comet here. The comet stack and the star stack can then be combined with PixelMath.
+⁂
+The text is drawn into the pixels at the text position with the chosen font size, colour and opacity. Optionally a line with an arrowhead is drawn from the text to the arrow position.
+⁂
+As the last step, to label objects (e.g. “M 42”, “NGC 1977”). Because the label is written permanently into the pixels, save a copy of the unlabelled image first.
+⁂
+A circular area around the source is copied to the target position. The edge fades softly depending on softness so no seam is visible; the opacity blends with the original.
+⁂
+For small retouching: satellite trails, dust spots, reflections or remaining artefacts. The source should have a background similar to the target. Use sparingly – large interventions look artificial.
+⁂
+A new image of the chosen size is created and all pixels are filled with the constant value (or the values for red, green and blue).
+⁂
+As a canvas for mosaics, as an empty mask, as a constant for PixelMath or to try out processes on a test area.
+⁂
+The image is returned unchanged; only an entry in the history is created.
+⁂
+As a placeholder in process containers or scripts and for testing workflows.
+⁂
+The identifier of the active image is changed. Invalid characters are replaced so that the name can still be used as a variable in PixelMath.
+⁂
+To give images meaningful names (e.g. Ha, OIII, starless) before referring to them in PixelMath or combination processes.
+⁂
+The keyword is set, changed or deleted in the image's FITS header. Numbers and the values T/F are automatically stored as a number or boolean, everything else as text. When saving as FITS the header is written along with it.
+⁂
+To add missing information that other processes use – such as XPIXSZ and FOCALLEN for FWHM in arcseconds, BAYERPAT for Debayer, DATE-OBS for CometAlignment or EXPTIME for dark scaling.
+⁂
+The planet is found and centred in every frame. Each frame gets a sharpness score (gradient energy after smoothing against noise); a reference is averaged from the best ones. A grid of alignment points (APs) is laid over the planetary disc: for each AP the local shift of every frame is determined by correlation, and only the locally sharpest frames are stacked there and softly blended together.
+⁂
+For videos (SER, AVI, MP4) of Jupiter, Saturn, Mars, the Moon and the Sun. Typically 10–25 % of the best frames; more with good seeing. For large objects (Moon) make the APs smaller and more numerous. Then sharpen the result with PlanetaryWavelets and correct with RGBAlign if needed.
+⁂
+As with PIPP, the planet is searched for in every frame, cropped centred and rated. Cut-off or too dark frames are rejected, the rest are sorted by quality, and the best are written as a new, small SER file or opened as individual images.
+⁂
+To shrink and centre huge video files before stacking (here or in other programs) – saves memory and time, especially with poorly tracked recordings.
+⁂
+The image is decomposed into six detail layers (dyadic 1, 2, 4 … 32 px or linear 1 … 6 px). Each layer is multiplied by its gain; denoising first attenuates small coefficients of the layer. The sum of the residual and the amplified layers gives the sharpened image.
+⁂
+Right after planetary stacking. With the real-time preview, first raise layers 1–2 until details appear, and increase denoising as soon as grain becomes visible. Too much gain creates bright edges at the planet's limb.
+⁂
+The red and blue channels are compared with the green channel by cross-correlation; the shift with the best match is determined to sub-pixel accuracy and the channel is shifted with interpolation accordingly. In manual mode the entered values are used.
+⁂
+When a stacked planet shows coloured fringes at the top and bottom (atmospheric dispersion at low altitude). Apply before or after wavelet sharpening; with colour cameras an ADC at the telescope is the better solution.
+⁂
+Each channel is normalised by median and noise and converted into noise units with asinh. A U-Net – a convolutional neural network that downsizes, analyses and re-enlarges the image – predicts the noise-free image in overlapping tiles. The removed residual is split into fine and coarse parts and dosed with the two strengths; spatially coherent structures in the residual are recognised as detail and given back.
+⁂
+For most images the simplest and strongest noise reduction – linear before stretching (recommended) or afterwards. With a coarse strength below 1 a natural grain remains. If fine nebula structures disappear, increase “Protect object details”. The network can be trained further in the AI lab with your own exposures.
+⁂
+A U-Net predicts the star-free background for every pixel in overlapping tiles. A second pass on downsized copies (1/2, 1/4) captures large stars including halo and diffraction spikes. Dark remnants are filled from the surroundings and given matching noise. The stars-only image is the difference (linear) or computed by unscreen (stretched).
+⁂
+For separate processing of nebula and stars: stretch, sharpen and saturate the starless image strongly, process the stars only lightly, and then recombine with PixelMath using ~((~starless)*(~stars)). Works linear and stretched; keep the second pass enabled if remnants remain.
+⁂
+First the PSF full width at half maximum is measured from stars (Moffat fit) or given. The U-Net receives this width as a second input next to the channel normalised in noise units and predicts the sharper image in tiles. Using an automatically generated star mask, stars and extended structures are sharpened separately with their own strengths.
+⁂
+As the first step after gradient removal, on linear data and before NoiseX and stretching. Sharpen stars shrinks bloated stars, sharpen non-stellar structures brings out details in nebulae and galaxies. The training range is 1.25–9 px FWHM; for larger stars bin first.
+⁂
+Random crops are cut from your images and turned into training pairs: for noise from two independent noise realisations or by Neighbor2Neighbor subsampling of a single image, for stars from an image and its starless version, for sharpness by artificially blurring a 2×2-binned sharp template. A background worker optimises the network weights with Adam; the result is stored in the browser.
+⁂
+When the factory models are not optimal for your camera or optics. Start with several hundred steps on crops of your own linear exposures and compare the result with the factory model (model selection in NoiseX/StarX/BlurX). Datasets you have downloaded yourself can be opened here as images and used for training.

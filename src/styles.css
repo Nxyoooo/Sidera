@@ -60,6 +60,22 @@ kbd { font-size: 11px; padding: 1px 5px; border: 1px solid var(--line); border-r
 .proc-cat { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 8px 8px 4px; }
 .proc-item { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 5px 8px; border-radius: 6px; text-align: left; color: var(--ink); }
 .proc-item:hover { background: var(--raise); }
+.proc-row { display: flex; align-items: center; gap: 2px; }
+.proc-row .proc-item { flex: 1 1 auto; min-width: 0; }
+.info-btn { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; }
+.proc-info { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgba(92, 200, 214, 0.35); background: none; color: var(--sel); font-size: 12px; line-height: 20px; opacity: 0.55; cursor: pointer; }
+.proc-row:hover .proc-info, .proc-info:focus-visible { opacity: 1; }
+.proc-info:hover { background: rgba(92, 200, 214, 0.12); }
+@media (hover: none) { .proc-info { opacity: 0.9; width: 28px; height: 28px; line-height: 26px; } }
+.proc-help .ph-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.proc-help .ph-chip { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+.proc-help .ph-chip.rt { color: var(--sel); border-color: rgba(92, 200, 214, 0.35); }
+.proc-help .ph-h { margin: 14px 0 4px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.proc-help .ph-p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); max-width: 70ch; }
+.proc-help .ph-params { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.proc-help .ph-params li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.proc-help .ph-pl { color: var(--ink); }
+.proc-help .ph-pi { color: var(--muted); font-family: var(--font-num); font-size: 12px; }
 .proc-short { flex: 0 0 52px; font-family: var(--font-num); font-size: 10.5px; color: var(--accent); background: rgba(240, 166, 65, 0.08); border: 1px solid rgba(240, 166, 65, 0.22); border-radius: 4px; padding: 1px 4px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .proc-name { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
