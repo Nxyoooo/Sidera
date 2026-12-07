@@ -107,7 +107,52 @@ self.onmessage = e => {
 function aiPoolReset() { if (_aiPool) for (const w of _aiPool.workers) w.terminate(); _aiPool = null; }
 function aiNorm(ch, w, h) {
   const m = medianOf(sampleOf(ch, 1e6)), s = Math.max(1e-5, noiseSigma(ch, w, h));
-  return { m, s };
+  return { m, s, sq: Math.max(s, aiQuantFloor(ch)) };
+}
+// Untergrenze für σ bei 8-Bit-Daten (JPEG/PNG aus Stack-Programmen): dort ist der Hintergrund oft glattgebügelt (σ≈0),
+// und schon ein Graustufen-Sprung oder JPEG-Artefakt erschiene als vielfaches Rauschen. sq wird nur für Schwellen benutzt.
+function aiQuantFloor(ch) {
+  const s = sampleOf(ch, 20000); let q8 = 0;
+  for (let i = 0; i < s.length; i++) { const v = s[i] * 255; if (Math.abs(v - Math.round(v)) < 2e-3) q8++; }
+  return q8 > 0.95 * s.length ? 0.5 / 255 : 0;
+}
+// Scheiben um helle, kompakte Sterne (azimutales Median-Profil wie bei StarRemoval). Begrenzt die verkleinerten
+// StarX-Durchgänge auf echte Sterne, damit Nebelkerne (z. B. M42) und Galaxien nicht als „große Sterne“ abgetragen werden.
+// removed (optional): was der Durchgang in voller Auflösung entfernt hat – nur Quellen, deren Kern das Netz dort schon
+// als Stern entfernt hat, bekommen eine Scheibe (ein Nebelkern bleibt in voller Auflösung stehen).
+// starless (optional): sternloses Ergebnis in voller Auflösung – ein übrig gebliebener Halo ist viel schwächer als der
+// Stern selbst; liegt der Stern auf einer hellen Fläche (Nebelkern), bleibt er ohne Scheibe.
+function aiBrightStarDiscs(L, w, h, noise, maxR = 64, removed = null, starless = null) {
+  const K = maxR + 6, n = w * h, mask = new Float32Array(n);
+  const st = detectStars(L, w, h, { maxStars: 2500, sensitivity: 5, bg: backgroundMap(L, w, h, 32), noise, minFWHM: 0.7, maxFWHM: 60, maxEcc: 0.95, border: 2 });
+  if (!st.length) return { mask, count: 0 };
+  const fw = medianOf(Float32Array.from(st.slice(0, 400).map(s => s.fwhm))), khT = Math.max(1.5, 0.5 * fw);
+  const side = 2 * (K + 1) + 1, vbuf = new Float32Array(side * side), kbuf = new Int32Array(side * side), cnt = new Int32Array(K + 2), off = new Int32Array(K + 3);
+  const P = new Float32Array(K + 1), Q = new Float32Array(K + 1);
+  const profile = (src, cx, cy, out) => { // azimutales Median-Profil in 1-px-Ringen
+    const R = K + 1, xi = Math.round(cx), yi = Math.round(cy); let m = 0; cnt.fill(0);
+    for (let dy = -R; dy <= R; dy++) { const y = yi + dy; if (y < 0 || y >= h) continue; for (let dx = -R; dx <= R; dx++) { const x = xi + dx; if (x < 0 || x >= w) continue; const k = Math.floor(Math.hypot(x - cx, y - cy)); if (k > K) continue; kbuf[m] = k; vbuf[m] = src[y * w + x]; cnt[k]++; m++; } }
+    off[0] = 0; for (let k = 0; k <= K; k++) off[k + 1] = off[k] + cnt[k];
+    const pos = off.slice(), sorted = new Float32Array(m);
+    for (let i = 0; i < m; i++) sorted[pos[kbuf[i]]++] = vbuf[i];
+    for (let k = 0; k <= K; k++) { const c = cnt[k]; out[k] = c ? quickselect(sorted.subarray(off[k], off[k] + c), c, c >> 1) : (k ? out[k - 1] : 0); }
+  };
+  let count = 0;
+  for (const s of st.slice(0, 800)) {
+    profile(L, s.x, s.y, P);
+    const amp = P[0] - P[K]; if (amp < 12 * noise) continue;
+    let kh = K, k10 = K, k3 = K;
+    for (let k = 0; k <= K; k++) { const v = P[k] - P[K]; if (kh === K && v < 0.5 * amp) kh = k; if (k10 === K && v < 0.1 * amp) k10 = k; if (v < 0.03 * amp) { k3 = k; break; } }
+    if (kh > 3 * khT + 1 || k10 > 8 * khT + 3) continue; // ausgedehnt: Nebelkern, Galaxie
+    if (removed) { let rm = 0, c9 = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = Math.round(s.x) + dx, y = Math.round(s.y) + dy; if (x >= 0 && y >= 0 && x < w && y < h) { rm += removed[y * w + x]; c9++; } } if (rm / c9 < 0.5 * amp) continue; }
+    if (starless) { profile(starless, s.x, s.y, Q); if (Q[Math.min(K, 2 * kh + 1)] - Q[K] > 0.3 * amp) continue; } // Stern auf heller Fläche
+    const r = Math.min(maxR, Math.max(2 * k10, Math.min(1.5 * k3, 5 * k10 + 4)) + 3), R = Math.ceil(r); // langsamer 3-%-Abfall = Nebel, kein Halo
+    for (let y = Math.max(0, Math.floor(s.y - R)); y <= Math.min(h - 1, Math.ceil(s.y + R)); y++) for (let x = Math.max(0, Math.floor(s.x - R)); x <= Math.min(w - 1, Math.ceil(s.x + R)); x++) {
+      const v = clamp01((r - Math.hypot(x - s.x, y - s.y)) / 3); if (v > mask[y * w + x]) mask[y * w + x] = v;
+    }
+    count++;
+  }
+  return { mask, count };
 }
 function aiToZ(ch, st) { const z = new Float32Array(ch.length), k = 1 / (NN.KZ * st.s), m = st.m; for (let i = 0; i < ch.length; i++) z[i] = Math.asinh((ch[i] - m) * k); return z; }
 function aiFromZ(z, st) { const o = new Float32Array(z.length), k = NN.KZ * st.s, m = st.m; for (let i = 0; i < z.length; i++) o[i] = m + k * Math.sinh(z[i]); return o; }
@@ -256,28 +301,32 @@ defProc({
     const n = img.n, nc = Math.min(3, img.nc), w = img.w, h = img.h;
     if (big) { // verkleinerte Durchgänge (1/2, 1/4): große Sterne samt Halo und Spikes erscheinen kleiner und werden vollständiger erfasst
       let touched = 0;
+      const Lum = luminanceOf(img), Ly = luminanceOf(res), rem = new Float32Array(n);
+      for (let i = 0; i < n; i++) rem[i] = Lum[i] - Ly[i];
+      const disc = aiBrightStarDiscs(Lum, w, h, Math.max(1e-6, aiNorm(Lum, w, h).sq), 64, rem, Ly);
       const levels = [2, 4].filter(k => Math.min(w, h) / k >= 96);
       for (let li = 0; li < levels.length; li++) {
         const k = levels[li], w2 = Math.floor(w / k), h2 = Math.floor(h / k), half = new Img(w2, h2, img.nc);
         for (let c = 0; c < img.nc; c++) half.ch[c] = resampleAreaCh(img.ch[c], w, h, w2, h2);
         const r2 = await aiApply3('star', half, p, ctx.job.sub(0.72 + 0.18 * li / levels.length, 0.72 + 0.18 * (li + 1) / levels.length), `StarX · große Sterne (1/${k})`);
         const starL = new Float32Array(w2 * h2);
-        for (let c = 0; c < nc; c++) { const a = half.ch[c], b = r2.res.ch[c], s2 = Math.max(1e-7, r2.st[c].s); for (let i = 0; i < starL.length; i++) { const v = (a[i] - b[i]) / s2; if (v > starL[i]) starL[i] = v; } }
+        for (let c = 0; c < nc; c++) { const a = half.ch[c], b = r2.res.ch[c], s2 = Math.max(1e-7, r2.st[c].s, st[c].sq / k); for (let i = 0; i < starL.length; i++) { const v = (a[i] - b[i]) / s2; if (v > starL[i]) starL[i] = v; } }
         const ext = new Float32Array(w2 * h2); for (let i = 0; i < ext.length; i++) ext[i] = starL[i] > 3 ? 1 : 0;
         const area = gaussBlur(ext, w2, h2, 2.5), bigM = new Float32Array(w2 * h2);
         for (let i = 0; i < bigM.length; i++) bigM[i] = area[i] > 0.55 ? 1 : 0;
         const Mh = gaussBlur(morphFilter(bigM, w2, h2, true, 'circle', 2 + li), w2, h2, 1.5), M = aiUpsample(Mh, w2, h2, w, h);
+        for (let i = 0; i < n; i++) M[i] *= disc.mask[i]; // nur um echte, kompakte Sterne
         for (let c = 0; c < nc; c++) {
-          const up = aiUpsample(r2.res.ch[c], w2, h2, w, h), y = res.ch[c], s = st[c].s;
+          const up = aiUpsample(r2.res.ch[c], w2, h2, w, h), y = res.ch[c], s = st[c].sq;
           for (let i = 0; i < n; i++) if (M[i] > 0.01) { const d = y[i] - up[i] - s; if (d > 0) { y[i] -= M[i] * d; if (c === 0) touched++; } }
         }
       }
-      ctx.log(`StarX: verkleinerte Durchgänge (${levels.map(k => '1/' + k).join(', ')}) – ${(100 * touched / n).toFixed(2)} % der Fläche an großen Sternen nachgebessert`);
+      ctx.log(`StarX: verkleinerte Durchgänge (${levels.map(k => '1/' + k).join(', ')}) – ${disc.count} helle Sterne, ${(100 * touched / n).toFixed(2)} % der Fläche nachgebessert`);
     }
     if (p.repair) { // Sterne addieren nur Licht: wo entfernt wurde, nicht unter den von außen interpolierten Hintergrund fallen
       await ctx.job.step(0.92, 'Sternbereiche prüfen');
       const R = new Float32Array(n);
-      for (let c = 0; c < nc; c++) { const x = img.ch[c], y = res.ch[c], s = st[c].s; for (let i = 0; i < n; i++) if (x[i] - y[i] > 3 * s) R[i] = 1; }
+      for (let c = 0; c < nc; c++) { const x = img.ch[c], y = res.ch[c], s = st[c].sq; for (let i = 0; i < n; i++) if (x[i] - y[i] > 3 * s) R[i] = 1; }
       const Rd = morphFilter(R, w, h, true, 'circle', 2), wts = new Float32Array(n);
       let cnt = 0; for (let i = 0; i < n; i++) { wts[i] = Rd[i] > 0 ? 0 : 1; cnt += Rd[i] > 0; }
       if (cnt > 0 && cnt < n) for (let c = 0; c < nc; c++) {
@@ -288,10 +337,10 @@ defProc({
     }
     let rnd = 987654321; const gauss = () => { let u = 0; while (!u) { rnd ^= rnd << 13; rnd ^= rnd >>> 17; rnd ^= rnd << 5; u = (rnd >>> 0) / 4294967296; } rnd ^= rnd << 13; rnd ^= rnd >>> 17; rnd ^= rnd << 5; return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * ((rnd >>> 0) / 4294967296)); };
     for (let c = 0; c < nc; c++) {
-      const x = img.ch[c], y = res.ch[c], s = st[c].s;
+      const x = img.ch[c], y = res.ch[c], s = st[c].s, sq = st[c].sq;
       for (let i = 0; i < n; i++) {
         let v = y[i];
-        if (p.noiseFill) { const d = (x[i] - v) / s; if (d > 2) v += s * gauss() * Math.min(1, (d - 2) / 4); }
+        if (p.noiseFill) { const d = (x[i] - v) / sq; if (d > 2) v += s * gauss() * Math.min(1, (d - 2) / 4); }
         y[i] = clamp01(v);
       }
     }
@@ -340,19 +389,35 @@ defProc({
       if (ps.n >= 3 && ps.fwhm > 0) { f = ps.fwhm; ctx.log(`BlurX: PSF gemessen – FWHM ${f.toFixed(2)} px aus ${ps.n} Sternen`); }
       else ctx.log(`BlurX: zu wenige messbare Sterne – verwende FWHM ${f.toFixed(2)} px`, 'warn');
     }
-    if (f < 1.25 || f > 9) ctx.log(`BlurX: FWHM ${f.toFixed(2)} px liegt außerhalb des Trainingsbereichs (1,25–9 px) – wird begrenzt`, 'warn');
-    const fc = Math.min(9, Math.max(1.25, f)), condV = (fc - 3) / 2;
-    const rec = await aiGetModel('blur', p.model); aiNoteModel(ctx, rec, 'BlurX');
-    const cond = new Float32Array(w * h).fill(condV);
-    const chans = p.lumOnly && img.nc >= 3 ? [L] : img.ch.slice(0, Math.min(3, img.nc));
-    const D = [];
-    for (let c = 0; c < chans.length; c++) {
-      const st = aiNorm(chans[c], w, h), sj = ctx.job.sub(0.03 + 0.85 * c / chans.length, 0.03 + 0.85 * (c + 1) / chans.length);
-      const o = await aiInfer(rec, [aiToZ(chans[c], st), cond], w, h, sj, `BlurX ${chans.length > 1 ? 'Kanal ' + (c + 1) : ''}`.trim());
-      D.push(aiFromZ(o[0], st));
+    const f0 = f, rec = await aiGetModel('blur', p.model); aiNoteModel(ctx, rec, 'BlurX');
+    const deconv = async (chs, ww, hh, fw, job0, tag = '') => { // Netz je Kanal, FWHM als Bedingung
+      const cond = new Float32Array(ww * hh).fill((Math.min(9, Math.max(1.25, fw)) - 3) / 2), D = [];
+      for (let c = 0; c < chs.length; c++) {
+        const st = aiNorm(chs[c], ww, hh), sj = job0.sub(c / chs.length, (c + 1) / chs.length);
+        const o = await aiInfer(rec, [aiToZ(chs[c], st), cond], ww, hh, sj, `BlurX${tag} ${chs.length > 1 ? 'Kanal ' + (c + 1) : ''}`.trim());
+        D.push(aiFromZ(o[0], st));
+      }
+      return D;
+    };
+    let chans = p.lumOnly && img.nc >= 3 ? [L] : img.ch.slice(0, Math.min(3, img.nc)), j0 = 0.03;
+    // Große PSF (z. B. verkleinerte oder unscharfe Aufnahmen): zuerst verkleinert schärfen, wo die PSF im Trainingsbereich liegt,
+    // die Korrektur hochskalieren und danach in voller Auflösung nachschärfen
+    const k = f > 9.5 ? Math.min(8, Math.ceil(f / 4.5)) : 1;
+    if (k > 1 && Math.min(w, h) / k >= 48) {
+      const w2 = Math.floor(w / k), h2 = Math.floor(h / k), small = chans.map(c => resampleAreaCh(c, w, h, w2, h2));
+      const Ds = await deconv(small, w2, h2, f / k, ctx.job.sub(0.03, 0.2), ` 1/${k}`);
+      chans = chans.map((c, i) => { const d = new Float32Array(w2 * h2); for (let q = 0; q < d.length; q++) d[q] = Ds[i][q] - small[i][q]; const up = aiUpsample(d, w2, h2, w, h), o = new Float32Array(w * h); for (let q = 0; q < o.length; q++) o[q] = clamp01(c[q] + up[q]); return o; });
+      const Lp = chans.length === 1 ? chans[0] : (() => { const t = img.clone(); for (let c = 0; c < chans.length; c++) t.ch[c] = chans[c]; return luminanceOf(t); })();
+      const ps2 = psfSummary(Lp, w, h, detectStars(Lp, w, h, { sensitivity: 8, maxStars: 300, maxEcc: 0.85, maxFWHM: 24 }), 40, 'moffat');
+      const f2 = ps2.n >= 3 && ps2.fwhm > 0 ? ps2.fwhm : f / 1.5;
+      ctx.log(`BlurX: große PSF – erst in 1/${k} Auflösung geschärft (FWHM ${f.toFixed(1)} → ${f2.toFixed(1)} px), dann in voller Auflösung`);
+      f = f2; j0 = 0.2;
     }
+    if (f < 1.25 || f > 9) ctx.log(`BlurX: FWHM ${f.toFixed(2)} px liegt außerhalb des Trainingsbereichs (1,25–9 px) – wird begrenzt`, 'warn');
+    const fc = Math.min(9, Math.max(1.25, f));
+    const D = await deconv(chans, w, h, fc, ctx.job.sub(j0, 0.88));
     await ctx.job.step(0.9, 'Sternmaske');
-    const { mask, count } = aiStarMask(L, w, h, fc);
+    const { mask, count } = aiStarMask(L, w, h, Math.min(30, Math.max(fc, f0)));
     ctx.log(`BlurX: ${count} Sterne in der Sternmaske`);
     const res = img.clone(), aS = p.sharpenStars, aN = p.sharpenNonstellar;
     if (chans.length === 1 && img.nc >= 3) {
