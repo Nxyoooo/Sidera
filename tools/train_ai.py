@@ -21,6 +21,7 @@ Optionen:
   --out DATEI               Ergebnis (Standard test/out/sidera-<netz>-trainiert.json, im KI-Labor importierbar)
   --write                   Werksgewichte in src/87_ai_weights.js ersetzen, wenn die Validierung besser ist (--force: immer)
   --name TEXT               Name des Datensatzes für die Metadaten
+  --install DATEI           ein bereits trainiertes Modell (JSON aus --out oder KI-Labor-Export) als Werksmodell übernehmen
 """
 import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,7 +34,7 @@ while i < len(av):
     if k in ('write', 'force'): args[k] = True; i += 1; continue
     if i + 1 >= len(av): sys.exit('Wert fehlt für ' + a)
     args[k] = av[i + 1]; i += 2
-for k in ('data', 'targets', 'init', 'out'):
+for k in ('data', 'targets', 'init', 'out', 'install'):
     if k in args: args[k] = os.path.abspath(os.path.expanduser(args[k]))
 order = re.findall(r"'(\d\d\w*_[\w]+\.js)'", open(os.path.join(ROOT, 'build.py'), encoding='utf-8').read())
 ai = {'84_ai_engine.js', '85_ai_procs.js', '87_ai_weights.js'}

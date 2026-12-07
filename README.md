@@ -10,6 +10,14 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
 - Sprachen: Deutsch (Quelle), Englisch, Russisch
 - **Info-Knopf „i“** bei jedem Prozess: was er kann, wie er funktioniert, wie man ihn einsetzt, alle Einstellungen
 - **Desktop-Programm** für Windows und macOS (und Linux) mit automatischer Update-Prüfung bei jedem Start
+- **Bearbeitungs-Assistent** (Werkzeuge → Assistent): acht Schritte vom Stapel zum fertigen Bild (Zuschnitt, Hintergrund,
+  Farbe, Schärfe, Strecken, Tonkurve, Sterne, Feinschliff) mit Schrittzähler „06 / 08“, Histogramm und Kurve; jeder Schritt
+  automatisch oder von Hand. Am Ende **Reel-Export** als Hochformat-Video (1080×1920, MP4/H.264 wo der Browser es kann)
+- **Tonkurve** (ToneCurve): Kontrastkurve gezielt auf den Nebel mit geschütztem Himmel und Sternen plus Feinschärfung 0–3,
+  Histogramm und Kurve übereinander, Drehpunkt per Ziehen; **StarReduction**: Sterne in einem Schritt verkleinern
+- Gestaltung „Sternwarte“: warmes Schwarz, Papierschrift, ein roter Akzent, Skalenstriche; eingebettete Schriften
+  (Fira Sans Condensed, IBM Plex Mono, Spectral – OFL, siehe `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R)
+  schont die Dunkeladaption am Teleskop
 
 ## Bauen
 
@@ -58,8 +66,15 @@ zur Validierung zurückgehalten; das Ergebnis ist eine Modelldatei, die im KI-La
 python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000            # NoiseX aus verrauschten Einzelbildern
 python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/   # StarX aus Bildpaaren
 python3 tools/train_ai.py --net blur --data lineare_stacks/ --fwhm 3.2 --write        # BlurX; --write ersetzt die Werksgewichte, wenn die Validierung besser ist
+python3 tools/train_ai.py --install modell.json                                       # Modelldatei als Werksgewichte übernehmen
 python3 tools/train_ai.py --help                                                     # alle Optionen
+python3 tools/make_nn_ref.py                                                         # danach: NumPy-Referenzen für den Paritätstest neu erzeugen
 ```
+
+Bilder mit 8 Bit (PNG/JPEG) haben eine Quantisierungsstufe von 1/255; die Normierung setzt deshalb eine Untergrenze für
+das Rauschen, damit flache Bereiche nicht als „rauschfrei“ gelten. Neue Gewichte immer gegen die Werksgewichte prüfen
+(`python3 tools/run_node_test.py ai_engine_test.js --ai`) und das Ergebnis auch ansehen – eine bessere Validierungszahl
+allein reicht nicht.
 
 Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`) eintragen.
 
@@ -85,5 +100,7 @@ python3 tools/run_node_test.py planet_test.js   # einzelner Node-Test gegen die 
 | `src/85h_proc_help.js` | Erklärungen für den Info-Knopf jedes Prozesses |
 | `desktop/` | Desktop-Programm: `main.js` (Fenster, Protokoll `sidera://`), `updater.js`, `preload.js`, Build-Konfiguration in `package.json` |
 | `.github/workflows/desktop.yml` | baut und veröffentlicht die Installer bei einem Versions-Tag |
-| `tools/` | Testrunner, Schach-Perft, Rätselgenerator und -prüfer |
+| `tools/` | Testrunner, Schach-Perft, Rätselgenerator und -prüfer, KI-Training (`train_ai.py`), NumPy-Referenz (`make_nn_ref.py`) |
+| `src/75t_proc_tone.js`, `src/86t_ui_assistant.js` | Tonkurve; Bearbeitungs-Assistent und Reel-Export |
+| `src/fonts/` | eingebettete Schriften (woff2, werden von `build.py` als base64 eingebaut) |
 | `test/` | Node-Tests (`*.js`), Browser-Tests (`*.py`, `ui/`), Ausgaben in `test/out/` |

@@ -132,11 +132,12 @@ function menuModel() {
     { label: 'Maske', items: [{ label: 'Maske wählen …', act: 'maskSelect' }, { label: 'Maske entfernen', act: 'maskRemove' }, { label: 'Maske invertieren', act: 'maskInvert' }, { label: 'Maske anzeigen', act: 'maskShow', key: 'Strg+K' }, '-',
       { label: 'Sternmaske erzeugen', proc: 'StarMask' }, { label: 'Bereichsmaske erzeugen', proc: 'RangeSelection' }, { label: 'Luminanzmaske aus aktivem Bild', act: 'lumMask' }] },
     { label: 'Prozesse', items: [{ label: 'Prozess-Explorer', act: 'explorer' }, '-', ...procSub] },
-    { label: 'KI', items: [{ label: 'NoiseX – Rauschen entfernen', proc: 'NoiseX' }, { label: 'BlurX – Schärfen (Dekonvolution)', proc: 'BlurX' }, { label: 'StarX – Sterne entfernen', proc: 'StarX' }, '-',
+    { label: 'KI', items: [{ label: 'NoiseX – Rauschen entfernen', proc: 'NoiseX' }, { label: 'BlurX – Schärfen (Dekonvolution)', proc: 'BlurX' }, { label: 'StarX – Sterne entfernen', proc: 'StarX' }, { label: 'StarReduction – Sterne verkleinern', proc: 'StarReduction' }, '-',
       { label: 'KI-Labor – mit eigenen Bildern trainieren', proc: 'KILabor' }, { label: 'Trainingsdaten der Werksmodelle', act: 'aiCredits' }] },
     { label: 'Fenster', items: [{ label: 'Nebeneinander anordnen', act: 'winTile' }, { label: 'Überlappend anordnen', act: 'winCascade' }, '-', { label: 'Alle zu Symbolen verkleinern', act: 'winMinAll' },
-      { label: 'Alle Fenster wiederherstellen', act: 'winRestoreAll' }, { label: 'Aktives Fenster maximieren', act: 'winMax' }, '-', { label: 'Geöffnete Bilder …', act: 'winList' }] },
-    { label: 'Werkzeuge', items: [{ label: 'Blink', act: 'blink' }, { label: 'Schachrätsel', act: 'chess' }, { label: 'Skript-Editor', act: 'script' }, { label: 'Process Container aus Verlauf', act: 'containerFromHistory' }, { label: 'Workflow-Leitfaden', act: 'guide' }] },
+      { label: 'Alle Fenster wiederherstellen', act: 'winRestoreAll' }, { label: 'Aktives Fenster maximieren', act: 'winMax' }, '-', { label: 'Geöffnete Bilder …', act: 'winList' }, '-',
+      { label: 'Rotlicht-Modus (Nachtsicht)', act: 'night', key: '⇧+R' }] },
+    { label: 'Werkzeuge', items: [{ label: 'Bearbeitungs-Assistent (8 Schritte)', act: 'assistant' }, '-', { label: 'Blink', act: 'blink' }, { label: 'Schachrätsel', act: 'chess' }, { label: 'Skript-Editor', act: 'script' }, { label: 'Process Container aus Verlauf', act: 'containerFromHistory' }, { label: 'Workflow-Leitfaden', act: 'guide' }] },
     { label: 'Hilfe', items: [{ label: 'Erste Schritte', act: 'help' }, { label: 'Tastenkürzel', act: 'shortcuts' }, { label: 'Über Sidera', act: 'about' },
       ...(window.SideraDesktop ? ['-', { label: 'Nach Updates suchen …', act: 'checkUpdates' }] : [])] },
     { label: 'Sprache', items: languageMenuItems() }
@@ -282,6 +283,7 @@ function refreshPanels() {
   const t = App.sideTab || 'history';
   if (t === 'history') renderHistory(); else if (t === 'icons') renderIcons(); else if (t === 'info') renderInfo();
   renderTabsDots();
+  if (typeof renderAssistant === 'function' && App.assist && !App.assist.busy) renderAssistant();
 }
 function paramSummary(proc, p) {
   if (!p) return '';
@@ -434,10 +436,10 @@ function openFitsEditor(v) {
 }
 function drawHistogram(cv, img, o = {}) {
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, bins = Math.min(512, W);
-  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(133,146,171,0.18)'; ctx.lineWidth = 1;
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#090807'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(154,145,127,0.18)'; ctx.lineWidth = 1;
   for (let i = 1; i < 4; i++) { const x = Math.round(W * i / 4) + 0.5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  const cols = img.nc >= 3 ? ['rgba(255,110,100,0.75)', 'rgba(110,225,140,0.7)', 'rgba(110,160,255,0.75)'] : ['rgba(217,225,239,0.8)'];
+  const cols = img.nc >= 3 ? ['rgba(255,110,100,0.75)', 'rgba(110,225,140,0.7)', 'rgba(110,160,255,0.75)'] : ['rgba(236,230,217,0.8)'];
   const hs = img.ch.slice(0, cols.length).map(c => { const h = new Float64Array(bins); const st = Math.max(1, Math.floor(c.length / 1.5e6)); for (let i = 0; i < c.length; i += st) h[Math.min(bins - 1, Math.max(0, Math.floor(c[i] * bins)))]++; return h; });
   let mx = 0; for (const h of hs) for (let i = 1; i < bins - 1; i++) mx = Math.max(mx, o.log ? Math.log1p(h[i]) : h[i]);
   ctx.globalCompositeOperation = 'lighter';

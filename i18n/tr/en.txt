@@ -1062,3 +1062,80 @@ on
 off
 Explanation
 Check for updates …
+Tone curve
+Contrast
+§41
+Pivot
+Automatic (middle of the nebula)
+Lower shadows
+Protect highlights
+Protect sky background
+Protect stars
+Luminance (colour-preserving)
+RGB channels (stronger colours)
+Fine sharpening (level 0–3)
+Overall strength
+Histogram and tone curve
+Sky {0} · pivot {1} · contrast {2}
+Star−
+Shrink
+Dim
+Also output star image
+StarReduction – shrink stars
+Shrinking stars
+Crop
+Sharpness
+Stretch
+Finishing
+Remove stack edges · set the frame
+Model gradients · subtract light pollution
+Neutral background · white balance from stars
+§42
+BlurX · smaller stars, finer nebula
+From linear to visible image
+Contrast curve on the nebula · fine sharpening {0}
+StarX separate · shrink · blend back
+Noise · saturation · done
+No stack edges found – crop skipped
+The image is already stretched – step skipped
+Processing assistant
+Assistant
+Close assistant
+Skipped
+Done with {0}
+Running …
+Adjust …
+Opens {0} – after “Apply” continue with “Next”
+Skip
+‹ Back
+Remaining steps automatically
+Done ✓
+Next ›
+{0} of {1} steps recorded
+Export reel (9:16)
+Portrait video with all recorded steps (before/after, histogram and curve)
+This browser cannot record videos (MediaRecorder missing)
+{0} s per step
+§43
+Title (object)
+Duration
+Recording runs in real time – please keep the window in the foreground.
+Export reel
+Record and save
+Recording …
+Recording {0} %
+From the stack
+to the picture
+{0} steps
+Processed with Sidera
+BEFORE
+AFTER
+ASTRO WORKBENCH
+Processing assistant: eight steps from the stack to the finished picture, with reel export
+Processing assistant (8 steps)
+Red-light mode
+Red-light mode (night vision)
+Red-light mode (preserve night vision, Shift+R)
+Two raw stacks (Orion, Pleiades) and four astrophotos (Abell 85, IC 63, Pleiades, M33)
+provided for training Sidera
+Project data

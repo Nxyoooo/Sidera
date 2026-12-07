@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Sidera Astro-Werkbank</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0c0a'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23ece6d9' stroke-width='4'/%3E%3Ccircle cx='39' cy='25' r='5.5' fill='%23e9573a'/%3E%3C/svg%3E">
 <style>
 /*__CSS__*/
 </style>
@@ -17,12 +15,14 @@
   <header class="topbar">
     <button class="icon-btn only-mobile" id="btnDrawer" aria-label="Menü öffnen" title="Menü"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
     <div class="brand">
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.5" ry="4.6" transform="rotate(-24 12 12)" fill="none" stroke="#5cc8d6" stroke-width="1.4"/><path d="M12 4.2l1.5 6.3 6.3 1.5-6.3 1.5-1.5 6.3-1.5-6.3L4.2 12l6.3-1.5z" fill="#f0a641"/></svg>
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8.4" fill="none" stroke="#ece6d9" stroke-width="1.4"/><path d="M13 1.8v2.6M13 21.6v2.6M1.8 13h2.6M21.6 13h2.6" stroke="#9a917f" stroke-width="1.3"/><circle cx="9.8" cy="16" r=".85" fill="#ece6d9"/><circle cx="15.8" cy="10.3" r="2.2" fill="#e9573a"/></svg>
       <span class="brand-name">Sidera</span><span class="brand-sub">Astro-Werkbank</span>
     </div>
     <nav class="menubar only-desktop" id="menubar" aria-label="Hauptmenü"></nav>
     <div class="spacer"></div>
+    <button class="btn sm" id="qAssist" title="Bearbeitungs-Assistent: acht Schritte vom Stapel zum fertigen Bild, mit Reel-Export">Assistent</button>
     <button class="btn ghost sm" id="qGuide" title="Workflow-Leitfaden">Leitfaden</button>
+    <button class="icon-btn night-btn" id="qNight" aria-label="Rotlicht-Modus" title="Rotlicht-Modus (Nachtsicht schonen, Umschalt+R)"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z"/></svg></button>
     <button class="icon-btn" id="qLang" aria-label="Sprache" title="Sprache"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 3.3 4.8 3.3 7.5s-1.1 5.2-3.3 7.5c-2.2-2.3-3.3-4.8-3.3-7.5s1.1-5.2 3.3-7.5z"/></svg></button>
     <button class="icon-btn" id="qOpen" aria-label="Öffnen" title="Öffnen (Strg+O)"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.5 6.5V16h15V8.5H9.5L8 6.5z"/><path d="M2.5 6.5V4h5l1.5 2"/></svg></button>
     <button class="icon-btn" id="qSave" aria-label="Speichern unter" title="Speichern unter (Strg+S)"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h10l3 3v11H4z"/><path d="M7 3v5h6V3M7 17v-5h7v5"/></svg></button>

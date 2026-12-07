@@ -287,10 +287,10 @@ function drawHistBars(ctx, h, W, H, color, logS, x0 = 0, x1 = 1) {
   ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
 }
 function drawGrid(ctx, W, H, n = 4) {
-  ctx.strokeStyle = 'rgba(133,146,171,0.16)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(154,145,127,0.16)'; ctx.lineWidth = 1;
   for (let i = 1; i < n; i++) { const x = Math.round(W * i / n) + 0.5, y = Math.round(H * i / n) + 0.5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 }
-const CH_COLORS = { K: '#d9e1ef', R: '#ff7a6b', G: '#7ee39a', B: '#7fb0ff', L: '#e8e2c8', a: '#f39ad0', b: '#f2d36b', c: '#c9a6ff', H: '#ffb15c', S: '#68d8e8' };
+const CH_COLORS = { K: '#ece6d9', R: '#ff7a6b', G: '#7ee39a', B: '#7fb0ff', L: '#e8e2c8', a: '#f39ad0', b: '#f2d36b', c: '#c9a6ff', H: '#ffb15c', S: '#68d8e8' };
 
 // ---------- Widget: Histogramm-Transformation ----------
 WIDGETS.histogram = {
@@ -339,22 +339,22 @@ WIDGETS.histogram = {
   draw(d) {
     const cv = d.state.cv; if (!cv.isConnected) return;
     const { ctx, W, H } = prepCanvas(cv), c = d.state.ch, padB = 18, HH = H - padB;
-    ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, HH);
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#090807'; ctx.fillRect(0, 0, W, HH);
     drawGrid(ctx, W, HH);
     const hs = d.state.hist;
     if (hs) {
       ctx.globalCompositeOperation = 'lighter';
-      if (c === 'K') { if (hs.length >= 3) ['rgba(255,110,100,0.5)', 'rgba(110,225,140,0.45)', 'rgba(110,160,255,0.5)'].forEach((col, i) => drawHistBars(ctx, hs[i], W, HH, col, d.state.log)); else drawHistBars(ctx, hs[0], W, HH, 'rgba(217,225,239,0.6)', d.state.log); }
+      if (c === 'K') { if (hs.length >= 3) ['rgba(255,110,100,0.5)', 'rgba(110,225,140,0.45)', 'rgba(110,160,255,0.5)'].forEach((col, i) => drawHistBars(ctx, hs[i], W, HH, col, d.state.log)); else drawHistBars(ctx, hs[0], W, HH, 'rgba(236,230,217,0.6)', d.state.log); }
       else drawHistBars(ctx, hs['RGB'.indexOf(c)] || hs[0], W, HH, CH_COLORS[c] + '99', d.state.log);
       ctx.globalCompositeOperation = 'source-over';
     }
     const c0 = d.params[c + 'c0'], m = d.params[c + 'm'], c1 = d.params[c + 'c1'];
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, c0 * W, HH); ctx.fillRect(c1 * W, 0, W - c1 * W, HH);
-    ctx.strokeStyle = '#f0a641'; ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.strokeStyle = '#e9573a'; ctx.lineWidth = 1.6; ctx.beginPath();
     for (let i = 0; i <= 200; i++) { const x = i / 200, y = htApply(x, c0, m, c1); if (i) ctx.lineTo(x * W, HH - y * (HH - 2)); else ctx.moveTo(x * W, HH - y * (HH - 2)); }
     ctx.stroke();
-    const mx = c0 + m * (c1 - c0), tri = (x, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x * W, HH + 2); ctx.lineTo(x * W - 7, H - 1); ctx.lineTo(x * W + 7, H - 1); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0f17'; ctx.lineWidth = 1; ctx.stroke(); };
-    tri(c0, '#1d2433'); tri(mx, '#8592ab'); tri(c1, '#f4f6fb');
+    const mx = c0 + m * (c1 - c0), tri = (x, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x * W, HH + 2); ctx.lineTo(x * W - 7, H - 1); ctx.lineTo(x * W + 7, H - 1); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#090807'; ctx.lineWidth = 1; ctx.stroke(); };
+    tri(c0, '#26231d'); tri(mx, '#9a917f'); tri(c1, '#f6f1e6');
     if (hs) {
       const h = c === 'K' ? d.state.lum : hs['RGB'.indexOf(c)] || hs[0], tot = h.reduce((a, b) => a + b, 0) || 1;
       let lo = 0, hi = 0; for (let i = 0; i < h.length; i++) { const b = (i + 0.5) / h.length; if (b < c0) lo += h[i]; if (b > c1) hi += h[i]; }
@@ -458,14 +458,14 @@ WIDGETS.curves = {
   draw(d) {
     const cv = d.state.cv; if (!cv.isConnected) return;
     const { ctx, W, H } = prepCanvas(cv), ch = d.state.ch;
-    ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H); drawGrid(ctx, W, H);
-    const h = d.state.h && d.state.h[ch]; if (h) drawHistBars(ctx, h, W, H, 'rgba(133,146,171,0.28)', true);
-    ctx.strokeStyle = 'rgba(133,146,171,0.35)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, 0); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#090807'; ctx.fillRect(0, 0, W, H); drawGrid(ctx, W, H);
+    const h = d.state.h && d.state.h[ch]; if (h) drawHistBars(ctx, h, W, H, 'rgba(154,145,127,0.28)', true);
+    ctx.strokeStyle = 'rgba(154,145,127,0.35)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, 0); ctx.stroke(); ctx.setLineDash([]);
     const pts = this.pts(d), lut = curveLUT(pts, d.params.interp);
-    ctx.strokeStyle = CH_COLORS[ch] || '#d9e1ef'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = CH_COLORS[ch] || '#ece6d9'; ctx.lineWidth = 2; ctx.beginPath();
     for (let i = 0; i <= 256; i++) { const x = i / 256, y = lutEval(lut, x); if (i) ctx.lineTo(x * W, H - y * H); else ctx.moveTo(x * W, H - y * H); }
     ctx.stroke();
-    pts.forEach((p, i) => { ctx.fillStyle = i === d.state.sel ? '#f0a641' : '#0b0f17'; ctx.strokeStyle = CH_COLORS[ch] || '#d9e1ef'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p[0] * W, H - p[1] * H, 5.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); });
+    pts.forEach((p, i) => { ctx.fillStyle = i === d.state.sel ? '#e9573a' : '#090807'; ctx.strokeStyle = CH_COLORS[ch] || '#ece6d9'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p[0] * W, H - p[1] * H, 5.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); });
   },
   initPointer(d) {
     const cv = d.state.cv; let drag = null, lastTap = { t: 0, i: -1 };
@@ -503,14 +503,14 @@ WIDGETS.curvePlot = {
   draw(d) {
     const cv = d.state.cv; if (!cv.isConnected) return;
     const { ctx, W, H } = prepCanvas(cv), x1 = d.state.zoom ? 0.2 : 1;
-    ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H); drawGrid(ctx, W, H);
-    if (d.state.h) drawHistBars(ctx, d.state.h, W, H, 'rgba(133,146,171,0.3)', true, 0, x1);
+    ctx.fillStyle = '#090807'; ctx.fillRect(0, 0, W, H); drawGrid(ctx, W, H);
+    if (d.state.h) drawHistBars(ctx, d.state.h, W, H, 'rgba(154,145,127,0.3)', true, 0, x1);
     let f; try { f = d.def.fn.call(d.def, d.params); } catch (e) { return; }
-    ctx.strokeStyle = '#f0a641'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = '#e9573a'; ctx.lineWidth = 2; ctx.beginPath();
     for (let i = 0; i <= 300; i++) { const x = i / 300 * x1, y = f(x); if (i) ctx.lineTo(i / 300 * W, H - y * (H - 2)); else ctx.moveTo(0, H - y * (H - 2)); }
     ctx.stroke();
-    if (d.params.SP !== undefined && d.params.SP <= x1) { ctx.strokeStyle = '#5cc8d6'; ctx.setLineDash([4, 3]); const x = d.params.SP / x1 * W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#5cc8d6'; ctx.font = '11px "IBM Plex Mono", monospace'; ctx.fillText('SP', x + 3, 12); }
-    ctx.fillStyle = 'rgba(217,225,239,0.55)'; ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillText(x1 === 1 ? '1' : '0,2', W - (x1 === 1 ? 10 : 24), H - 4);
+    if (d.params.SP !== undefined && d.params.SP <= x1) { ctx.strokeStyle = '#d6c497'; ctx.setLineDash([4, 3]); const x = d.params.SP / x1 * W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#d6c497'; ctx.font = '11px "IBM Plex Mono", monospace'; ctx.fillText('SP', x + 3, 12); }
+    ctx.fillStyle = 'rgba(236,230,217,0.55)'; ctx.font = '10px "Sidera Mono", monospace'; ctx.fillText(x1 === 1 ? '1' : '0,2', W - (x1 === 1 ? 10 : 24), H - 4);
   }
 };
 
@@ -573,11 +573,11 @@ WIDGETS.crop = {
     const r = this.rectS(d, g), p = d.params;
     ctx.save();
     if (p.angle) { ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.rotate(-p.angle * Math.PI / 180); ctx.translate(-(r.x + r.w / 2), -(r.y + r.h / 2)); }
-    ctx.fillStyle = 'rgba(5,7,12,0.55)'; ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.rect(r.x, r.y, r.w, r.h); ctx.fill('evenodd');
-    ctx.strokeStyle = '#f0a641'; ctx.lineWidth = 1.5; ctx.strokeRect(r.x, r.y, r.w, r.h);
-    ctx.strokeStyle = 'rgba(240,166,65,0.35)'; ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(7,6,5,0.55)'; ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.rect(r.x, r.y, r.w, r.h); ctx.fill('evenodd');
+    ctx.strokeStyle = '#e9573a'; ctx.lineWidth = 1.5; ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = 'rgba(233,87,58,0.35)'; ctx.lineWidth = 1;
     for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(r.x + r.w * i / 3, r.y); ctx.lineTo(r.x + r.w * i / 3, r.y + r.h); ctx.moveTo(r.x, r.y + r.h * i / 3); ctx.lineTo(r.x + r.w, r.y + r.h * i / 3); ctx.stroke(); }
-    ctx.fillStyle = '#f0a641';
+    ctx.fillStyle = '#e9573a';
     for (const [hx, hy] of this.handles(r)) ctx.fillRect(hx - 5, hy - 5, 10, 10);
     ctx.restore();
   },

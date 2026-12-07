@@ -4092,6 +4092,302 @@
 "tier": 2
 },
 {
+"de": "Tonkurve",
+"tier": 2
+},
+{
+"de": "Kontrast",
+"tier": 2
+},
+{
+"de": "Drehpunkt",
+"tier": 2
+},
+{
+"de": "Automatisch (Mitte des Nebels)",
+"tier": 2
+},
+{
+"de": "Schatten absenken",
+"tier": 2
+},
+{
+"de": "Lichter schonen",
+"tier": 2
+},
+{
+"de": "Himmelshintergrund schützen",
+"tier": 2
+},
+{
+"de": "Sterne schützen",
+"tier": 2
+},
+{
+"de": "Helligkeit (farbtreu)",
+"tier": 2
+},
+{
+"de": "RGB-Kanäle (kräftigere Farben)",
+"tier": 2
+},
+{
+"de": "Feinschärfung (Stufe 0–3)",
+"tier": 2
+},
+{
+"de": "Gesamtstärke",
+"tier": 2
+},
+{
+"de": "Histogramm und Tonkurve",
+"tier": 2
+},
+{
+"de": "Himmel {0} · Drehpunkt {1} · Kontrast {2}",
+"tier": 2
+},
+{
+"de": "Stern−",
+"tier": 2
+},
+{
+"de": "Verkleinern",
+"tier": 2
+},
+{
+"de": "Abschwächen",
+"tier": 2
+},
+{
+"de": "Sternbild zusätzlich ausgeben",
+"tier": 2
+},
+{
+"de": "StarReduction – Sterne verkleinern",
+"tier": 2
+},
+{
+"de": "Sterne verkleinern",
+"tier": 2
+},
+{
+"de": "Zuschnitt",
+"tier": 2
+},
+{
+"de": "Schärfe",
+"tier": 2
+},
+{
+"de": "Strecken",
+"tier": 2
+},
+{
+"de": "Feinschliff",
+"tier": 2
+},
+{
+"de": "Stapelränder weg · Ausschnitt festlegen",
+"tier": 2
+},
+{
+"de": "Gradienten modellieren · Lichtverschmutzung abziehen",
+"tier": 2
+},
+{
+"de": "Hintergrund neutral · Weißabgleich über Sterne",
+"tier": 2
+},
+{
+"de": "BlurX · Sterne kleiner, Nebel feiner",
+"tier": 2
+},
+{
+"de": "Vom linearen zum sichtbaren Bild",
+"tier": 2
+},
+{
+"de": "Kontrastkurve auf den Nebel · Feinschärfung {0}",
+"tier": 2
+},
+{
+"de": "StarX trennen · verkleinern · zurückmischen",
+"tier": 2
+},
+{
+"de": "Rauschen · Sättigung · fertig",
+"tier": 2
+},
+{
+"de": "Keine Stapelränder gefunden – Zuschnitt übersprungen",
+"tier": 2
+},
+{
+"de": "Das Bild ist bereits gestreckt – Schritt übersprungen",
+"tier": 2
+},
+{
+"de": "Bearbeitungs-Assistent",
+"tier": 2
+},
+{
+"de": "Assistent",
+"tier": 2
+},
+{
+"de": "Assistent schließen",
+"tier": 2
+},
+{
+"de": "Übersprungen",
+"tier": 2
+},
+{
+"de": "Erledigt mit {0}",
+"tier": 2
+},
+{
+"de": "Läuft …",
+"tier": 2
+},
+{
+"de": "Einstellen …",
+"tier": 2
+},
+{
+"de": "Öffnet {0} – nach „Anwenden“ mit „Weiter“ fortfahren",
+"tier": 2
+},
+{
+"de": "Überspringen",
+"tier": 2
+},
+{
+"de": "‹ Zurück",
+"tier": 2
+},
+{
+"de": "Restliche Schritte automatisch",
+"tier": 2
+},
+{
+"de": "Fertig ✓",
+"tier": 2
+},
+{
+"de": "Weiter ›",
+"tier": 2
+},
+{
+"de": "{0} von {1} Schritten aufgezeichnet",
+"tier": 2
+},
+{
+"de": "Reel exportieren (9:16)",
+"tier": 2
+},
+{
+"de": "Hochformat-Video mit allen aufgezeichneten Schritten (vorher/nachher, Histogramm und Kurve)",
+"tier": 2
+},
+{
+"de": "Dieser Browser kann keine Videos aufnehmen (MediaRecorder fehlt)",
+"tier": 2
+},
+{
+"de": "{0} s je Schritt",
+"tier": 2
+},
+{
+"de": "Titel (Objekt)",
+"tier": 2
+},
+{
+"de": "Dauer",
+"tier": 2
+},
+{
+"de": "Die Aufnahme läuft in Echtzeit – das Fenster bitte im Vordergrund lassen.",
+"tier": 2
+},
+{
+"de": "Reel exportieren",
+"tier": 2
+},
+{
+"de": "Aufnehmen und speichern",
+"tier": 2
+},
+{
+"de": "Aufnahme läuft …",
+"tier": 2
+},
+{
+"de": "Aufnahme {0} %",
+"tier": 2
+},
+{
+"de": "Vom Stapel",
+"tier": 2
+},
+{
+"de": "zum Bild",
+"tier": 2
+},
+{
+"de": "{0} Schritte",
+"tier": 2
+},
+{
+"de": "Bearbeitet mit Sidera",
+"tier": 2
+},
+{
+"de": "VORHER",
+"tier": 2
+},
+{
+"de": "NACHHER",
+"tier": 2
+},
+{
+"de": "ASTRO-WERKBANK",
+"tier": 2
+},
+{
+"de": "Bearbeitungs-Assistent: acht Schritte vom Stapel zum fertigen Bild, mit Reel-Export",
+"tier": 2
+},
+{
+"de": "Bearbeitungs-Assistent (8 Schritte)",
+"tier": 2
+},
+{
+"de": "Rotlicht-Modus",
+"tier": 2
+},
+{
+"de": "Rotlicht-Modus (Nachtsicht)",
+"tier": 2
+},
+{
+"de": "Rotlicht-Modus (Nachtsicht schonen, Umschalt+R)",
+"tier": 2
+},
+{
+"de": "Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)",
+"tier": 2
+},
+{
+"de": "für das Training von Sidera bereitgestellt",
+"tier": 2
+},
+{
+"de": "Projektdaten",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -6005,6 +6301,74 @@
 },
 {
 "de": "Wenn die Werksmodelle für deine Kamera oder Optik nicht optimal sind. Mit mehreren Hundert Schritten auf Ausschnitten deiner eigenen linearen Aufnahmen beginnen und das Ergebnis mit dem Werksmodell vergleichen (Modell-Auswahl in NoiseX/StarX/BlurX). Eigene Datensätze, die du heruntergeladen hast, kannst du hier als Bilder öffnen und zum Training nutzen.",
+"tier": 3
+},
+{
+"de": "Tonkurve für gestreckte Bilder: eine Kontrastkurve gezielt auf den Nebel – Himmelshintergrund und Sterne bleiben geschützt – plus Feinschärfung in drei Stufen. Histogramm und Kurve liegen übereinander, der Drehpunkt wird automatisch in die Nebel-Mitte gelegt.",
+"tier": 3
+},
+{
+"de": "Sterne verkleinern in einem Schritt: StarX trennt Sterne und Nebel, die Sterne werden geschrumpft (Halos stärker als Kerne) und leicht abgeschwächt und per Screen wieder eingemischt. Der Nebel selbst bleibt unverändert. Für gestreckte Bilder.",
+"tier": 3
+},
+{
+"de": "Waagrecht ziehen verschiebt den Drehpunkt, senkrecht ändert den Kontrast. Gefüllt: Histogramm vorher, Linie: nachher.",
+"tier": 3
+},
+{
+"de": "Am Rand eines Stapels fehlen Daten. Diese Streifen verfälschen sonst die Hintergrundmodellierung – deshalb kommen sie zuerst weg.",
+"tier": 3
+},
+{
+"de": "Lichtverschmutzung, Mond und Vignettierung legen einen ungleichmäßigen Schleier über das Bild. Er wird aus Hintergrundproben modelliert und abgezogen.",
+"tier": 3
+},
+{
+"de": "Der Himmel soll neutral grau sein, die Sterne liefern den Weißabgleich. Ein verbliebener Grünstich wird zum Schluss entfernt.",
+"tier": 3
+},
+{
+"de": "BlurX misst die Sterngröße (PSF) und rechnet die Unschärfe von Optik und Luftunruhe zurück – Sterne werden kleiner, Nebelstrukturen feiner.",
+"tier": 3
+},
+{
+"de": "Die Rohdaten sind linear und fast schwarz. Die Streckung hebt die schwachen Signale an, ohne die hellen Bereiche ausbrennen zu lassen.",
+"tier": 3
+},
+{
+"de": "Eine S-Kurve um die Nebel-Mitte gibt Tiefe. Himmel und Sterne bleiben dabei geschützt; eine leichte Feinschärfung holt feine Strukturen heraus.",
+"tier": 3
+},
+{
+"de": "Die vielen Sterne lenken vom Nebel ab. StarX trennt sie ab, sie werden kleiner und etwas dunkler gerechnet und dann wieder eingemischt.",
+"tier": 3
+},
+{
+"de": "Zum Schluss nimmt NoiseX das Restrauschen, eine behutsame Sättigung bringt die Farben – Sterne und dunkler Himmel bleiben geschützt.",
+"tier": 3
+},
+{
+"de": "Assistent: Bild ist bereits gestreckt – Himmel {0} → 0,10 (Schwarzpunkt {1}, Mittelton {2})",
+"tier": 3
+},
+{
+"de": "Format: {0}. Für Instagram/TikTok ist MP4 ideal; WebM lässt sich z. B. mit HandBrake umwandeln.",
+"tier": 3
+},
+{
+"de": "Aus der Helligkeit werden Himmelshintergrund und Rauschen gemessen; der Drehpunkt liegt automatisch im unteren Teil der Nebelhelligkeiten (45. Perzentil aller Pixel über dem Himmel). Um diesen Punkt wird eine S-Kurve gelegt: darunter wird abgedunkelt, darüber aufgehellt, Lichter werden sanft zurückgebogen. Eine Maske aus Nebelhelligkeit und erkannten Sternscheiben begrenzt die Wirkung auf den Nebel; optional folgt eine feine Unschärfemaske nur in dieser Maske.",
+"tier": 3
+},
+{
+"de": "Nach dem Strecken, wenn der Nebel flau wirkt. Im Histogramm-Fenster die Kurve nach oben ziehen für mehr Kontrast, nach links oder rechts für einen anderen Drehpunkt. Hintergrund- und Sternschutz eingeschaltet lassen, damit der Himmel nicht aufhellt und Sterne nicht ausbrennen; Feinschärfung 1 reicht meistens.",
+"tier": 3
+},
+{
+"de": "StarX trennt das Bild zuerst in sternlos und Sterne. Das Sternbild wird per Unscreen gewonnen, mit einem kleinen Kreis-Erosionsfilter und einer Potenzkurve verkleinert, optional abgeschwächt und danach per Screen wieder mit dem sternlosen Bild verbunden. Dadurch bleiben Nebel und Farben unter den Sternen unverändert.",
+"tier": 3
+},
+{
+"de": "Auf dem gestreckten Bild, gegen Ende der Bearbeitung. Verkleinern um 0,4–0,6 lässt das Sternfeld natürlich wirken; höhere Werte heben den Nebel stärker hervor. Abschwächen dämpft zusätzlich helle Sterne. Mit „Sternbild zusätzlich ausgeben“ erhältst du die verkleinerten Sterne als eigenes Bild.",
 "tier": 3
 }
 ]

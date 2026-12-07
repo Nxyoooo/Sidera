@@ -48,7 +48,7 @@ WIDGETS.ailab = {
   draw(d) {
     const c = d.state.canvas, g = c.getContext && c.getContext('2d'); if (!g) return;
     const W = c.width, H = c.height, h = d.state.hist, cs = getComputedStyle(document.documentElement);
-    const fg = cs.getPropertyValue('--muted').trim() || '#9aa', ac = cs.getPropertyValue('--accent').trim() || '#e8a33d', grid = cs.getPropertyValue('--line').trim() || 'rgba(128,128,128,.25)';
+    const fg = cs.getPropertyValue('--muted').trim() || '#9aa', ac = cs.getPropertyValue('--accent').trim() || '#e9573a', grid = cs.getPropertyValue('--line').trim() || 'rgba(128,128,128,.25)';
     g.clearRect(0, 0, W, H); g.font = '20px system-ui, sans-serif'; g.fillStyle = fg;
     if (h.length < 2) { g.fillText(t('Verlust-Kurve erscheint beim Training'), 16, H / 2 + 7); return; }
     const lo = Math.min(...h), hi = Math.max(...h), l0 = Math.log(Math.max(1e-9, lo)), l1 = Math.log(Math.max(1e-9, hi)) + 1e-9;

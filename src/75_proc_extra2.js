@@ -364,7 +364,7 @@ defProc({
     const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : (typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: w, height: h }) : null);
     if (!cv) throw new Error('Text kann in dieser Umgebung nicht gezeichnet werden');
     const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'round';
-    g.font = `${p.bold ? '700 ' : ''}${p.size}px "Barlow Semi Condensed", system-ui, sans-serif`; g.textBaseline = 'top'; g.fillText(p.text, p.x, p.y);
+    g.font = `${p.bold ? '700 ' : ''}${p.size}px "Sidera Sans", system-ui, sans-serif`; g.textBaseline = 'top'; g.fillText(p.text, p.x, p.y);
     if (p.leader) {
       const tw = g.measureText(p.text).width, ax = p.lx < p.x ? p.x - p.size * 0.2 : p.lx > p.x + tw ? p.x + tw + p.size * 0.2 : p.x + tw / 2, ay = p.ly > p.y + p.size ? p.y + p.size * 1.1 : p.ly < p.y ? p.y - p.size * 0.1 : p.y + p.size / 2;
       const lw = Math.max(1, p.size / 14), ang = Math.atan2(p.ly - ay, p.lx - ax), hl = Math.max(6, p.size * 0.45);

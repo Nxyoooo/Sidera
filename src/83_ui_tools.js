@@ -381,7 +381,7 @@ function openHelp() {
 }
 function openShortcuts() {
   const rows = [['Strg+O', 'Öffnen'], ['Strg+S', 'Speichern unter'], ['Strg+Z / Strg+Y', 'Rückgängig / Wiederholen'], ['Strg+A', 'Auto-STF (verknüpft)'], ['Strg+⇧+A', 'Auto-STF (Kanäle einzeln)'], ['Strg+F12', 'STF aus'],
-    ['Strg+K', 'Maske ein/aus'], ['Strg+D', 'Duplizieren'], ['0 / 1', 'Einpassen / Zoom 1:1'], ['+ / −', 'Zoomen'], ['Doppelklick', 'Einpassen ↔ 1:1'], ['Mausrad / zwei Finger', 'Zoomen'], ['Langes Tippen', 'Pixelwerte anzeigen'], ['Titelleiste ziehen', 'Fenster verschieben'], ['Doppelklick Titelleiste', 'Fenster maximieren ↔ wiederherstellen'], ['–  in der Titelleiste', 'Zu Symbol verkleinern (Symbol antippen öffnet wieder)']];
+    ['Strg+K', 'Maske ein/aus'], ['Strg+D', 'Duplizieren'], ['⇧+R', 'Rotlicht-Modus'], ['0 / 1', 'Einpassen / Zoom 1:1'], ['+ / −', 'Zoomen'], ['Doppelklick', 'Einpassen ↔ 1:1'], ['Mausrad / zwei Finger', 'Zoomen'], ['Langes Tippen', 'Pixelwerte anzeigen'], ['Titelleiste ziehen', 'Fenster verschieben'], ['Doppelklick Titelleiste', 'Fenster maximieren ↔ wiederherstellen'], ['–  in der Titelleiste', 'Zu Symbol verkleinern (Symbol antippen öffnet wieder)']];
   openModal({ title: 'Tastenkürzel', body: el('table', { class: 'kv' }, ...rows.map(r => el('tr', {}, el('th', {}, el('kbd', { text: r[0] })), el('td', { text: r[1] })))) });
 }
 const ABOUT_HTML = `<div class="prose"><p><b>Sidera {0}</b> – Astro-Bildbearbeitung im Browser mit {1} Prozessen, PixelMath, Skripting, Verlauf, Masken und Process-Icons.</p>
@@ -443,8 +443,15 @@ const ACTIONS = {
   blink: openBlink, script: () => openScriptEditor(), containerFromHistory, guide: openGuide, help: openHelp, shortcuts: openShortcuts, about: openAbout, checkUpdates: () => { if (window.SideraDesktop) window.SideraDesktop.checkForUpdates(); },
   aiCredits: () => openModal({ title: 'Trainingsdaten der KI-Werksmodelle', wide: true, body: aiCreditsBody() }),
   winTile: () => arrangeWindows('tile'), winCascade: () => arrangeWindows('cascade'), winMinAll: () => arrangeWindows('minimize'), winRestoreAll: () => arrangeWindows('restore'),
-  winMax: () => { const v = activeView(); if (v) toggleMaxWindow(v); }, winList: openWindowList
+  winMax: () => { const v = activeView(); if (v) toggleMaxWindow(v); }, winList: openWindowList,
+  assistant: () => openAssistant(),
+  night: () => setNightMode(!document.documentElement.classList.contains('rotlicht'))
 };
+// Rotlicht-Modus: ganze Oberfläche und Bilder in Rot (schont die Dunkeladaption am Teleskop)
+function setNightMode(on) {
+  document.documentElement.classList.toggle('rotlicht', !!on); store.set('rotlicht', !!on);
+  const b = $('#qNight'); if (b) { b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+}
 function doAction(a) { const f = ACTIONS[a]; if (f) f(); else toast(t('Aktion nicht verfügbar:') + ' ' + a); }
 
 // ---------- Start ----------
@@ -458,6 +465,7 @@ function initKeys() {
     if (hit(mod && k === 'o', 'open') || hit(mod && k === 's', 'save') || hit(mod && k === 'z' && !e.shiftKey, 'undo') || hit(mod && (k === 'y' || (k === 'z' && e.shiftKey)), 'redo')
       || hit(mod && k === 'a', e.shiftKey ? 'stfAutoU' : 'stfAuto') || hit(mod && e.key === 'F12', 'stfOff') || hit(mod && k === 'k', 'maskShow') || hit(mod && k === 'd', 'duplicate')) return;
     if (mod || e.altKey) return;
+    if (e.shiftKey && k === 'r') { e.preventDefault(); doAction('night'); return; }
     if (e.key === '+' || e.key === '=') doAction('zoomIn'); else if (e.key === '-') doAction('zoomOut'); else if (e.key === '0') doAction('zoomFit'); else if (e.key === '1') doAction('zoom1');
   });
 }
@@ -472,6 +480,8 @@ async function init() {
   $('#btnDrawer').addEventListener('click', openDrawerMenu);
   $('#qOpen').addEventListener('click', () => doAction('open')); $('#qSave').addEventListener('click', () => doAction('save'));
   $('#qGuide').addEventListener('click', () => doAction('guide'));
+  $('#qAssist').addEventListener('click', () => doAction('assistant'));
+  $('#qNight').addEventListener('click', () => doAction('night')); setNightMode(store.get('rotlicht', false));
   $('#qLang').addEventListener('click', e => { e.stopPropagation(); const b = $('#qLang'), open = b.classList.contains('open'); closeMenus(); if (open) return; openDropdown(b, languageMenuItems()); const dd = $$('.dropdown').pop(); if (dd) { const r = b.getBoundingClientRect(), w = dd.getBoundingClientRect().width; dd.style.left = Math.max(6, Math.min(r.right - w, innerWidth - w - 6)) + 'px'; } }); $('#emptyOpen').addEventListener('click', () => doAction('open'));
   $('#fileInput').addEventListener('change', e => { openFiles(e.target.files); e.target.value = ''; });
   $('#iconInput').addEventListener('change', async e => { const f = e.target.files[0]; if (f) importIconsFrom(await f.text()); e.target.value = ''; });

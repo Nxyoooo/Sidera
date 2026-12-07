@@ -980,3 +980,37 @@ As the first step after gradient removal, on linear data and before NoiseX and s
 Random crops are cut from your images and turned into training pairs: for noise from two independent noise realisations or by Neighbor2Neighbor subsampling of a single image, for stars from an image and its starless version, for sharpness by artificially blurring a 2×2-binned sharp template. A background worker optimises the network weights with Adam; the result is stored in the browser.
 ⁂
 When the factory models are not optimal for your camera or optics. Start with several hundred steps on crops of your own linear exposures and compare the result with the factory model (model selection in NoiseX/StarX/BlurX). Datasets you have downloaded yourself can be opened here as images and used for training.
+⁂
+Tone curve for stretched images: a contrast curve aimed at the nebula – sky background and stars stay protected – plus fine sharpening in three levels. Histogram and curve are overlaid, and the pivot is placed in the middle of the nebula automatically.
+⁂
+Shrink stars in one step: StarX separates stars and nebula, the stars are shrunk (halos more than cores), slightly dimmed and blended back with Screen. The nebula itself stays unchanged. For stretched images.
+⁂
+Dragging horizontally moves the pivot, vertically changes the contrast. Filled: histogram before, line: after.
+⁂
+Data is missing at the edges of a stack. These strips would distort the background model – so they go first.
+⁂
+Light pollution, the Moon and vignetting lay an uneven veil over the image. It is modelled from background samples and subtracted.
+⁂
+The sky should be neutral grey; the stars provide the white balance. Any remaining green cast is removed at the end.
+⁂
+BlurX measures the star size (PSF) and reverses the blur of optics and seeing – stars get smaller, nebula structures finer.
+⁂
+The raw data is linear and almost black. Stretching lifts the faint signal without burning out the bright areas.
+⁂
+An S-curve around the middle of the nebula adds depth. Sky and stars stay protected; light fine sharpening brings out fine structures.
+⁂
+The many stars distract from the nebula. StarX separates them, they are made smaller and a little darker and then blended back in.
+⁂
+Finally NoiseX removes the remaining noise and a gentle saturation brings out the colours – stars and dark sky stay protected.
+⁂
+Assistant: image is already stretched – sky {0} → 0.10 (black point {1}, midtone {2})
+⁂
+Format: {0}. MP4 is ideal for Instagram/TikTok; WebM can be converted e.g. with HandBrake.
+⁂
+Sky background and noise are measured from the luminance; the pivot is placed automatically in the lower part of the nebula brightness (45th percentile of all pixels above the sky). An S-curve is laid around this point: below it the image is darkened, above it brightened, and highlights are bent back gently. A mask made from nebula brightness and detected star discs limits the effect to the nebula; optionally a fine unsharp mask follows, only inside this mask.
+⁂
+After stretching, when the nebula looks flat. In the histogram window drag the curve upwards for more contrast, left or right for a different pivot. Keep background and star protection on so the sky does not brighten and stars do not burn out; fine sharpening 1 is usually enough.
+⁂
+StarX first separates the image into starless and stars. The star image is obtained with Unscreen, shrunk with a small circular erosion filter and a power curve, optionally dimmed, and then combined with the starless image again via Screen. This leaves the nebula and the colours beneath the stars unchanged.
+⁂
+On the stretched image, towards the end of processing. Shrinking by 0.4–0.6 keeps the star field natural; higher values emphasise the nebula more. Dimming additionally tones down bright stars. With “Also output star image” you get the shrunk stars as a separate image.

@@ -60,7 +60,7 @@ function drawIconThumb(v) {
   if (v.disp.thumbKey === key && v.disp.thumbImg === v.img) return;
   const pb = ensureProxyBase(v), c = ic._thumb, ctx = c.getContext('2d'), S = c.width, a = v.img.w / v.img.h;
   const w = a >= 1 ? S : S * a, h = a >= 1 ? S / a : S;
-  ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, S, S); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#070605'; ctx.fillRect(0, 0, S, S); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(pb, (S - w) / 2, (S - h) / 2, w, h);
   v.disp.thumbKey = key; v.disp.thumbImg = v.img;
 }

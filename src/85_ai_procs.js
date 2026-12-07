@@ -21,7 +21,8 @@ const AI_DATA_CREDITS = [
   ['M13: fünf Einzelbilder à 5 s (Amateurkamera)', 'astropy-Tutorialdaten – liefern echtes Kamerarauschen', 'astropy-data', 'NoiseX'],
   ['100 Galaxien aus COSMOS (HST/ACS)', 'NASA/ESA, COSMOS-Team', 'GalSim-Beispieldaten', 'NoiseX, StarX, BlurX'],
   ['Hubble Deep Field', 'NASA/ESA, R. Williams (STScI)', 'scikit-image', 'NoiseX, StarX, BlurX'],
-  ['M81 (Hubble/Spitzer/GALEX)', 'NASA/JPL-Caltech/ESA/CfA', 'astropy-data', 'NoiseX, StarX, BlurX']
+  ['M81 (Hubble/Spitzer/GALEX)', 'NASA/JPL-Caltech/ESA/CfA', 'astropy-data', 'NoiseX, StarX, BlurX'],
+  ['Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX']
 ];
 
 // ---------- Modellspeicher (IndexedDB, pro Browser) ----------
@@ -360,6 +361,30 @@ defProc({
   }
 });
 
+// ---------- StarReduction: Sterne verkleinern in einem Schritt ----------
+defProc({
+  id: 'StarReduction', cat: 'ai', short: 'Stern−',
+  desc: 'Sterne verkleinern in einem Schritt: StarX trennt Sterne und Nebel, die Sterne werden geschrumpft (Halos stärker als Kerne) und leicht abgeschwächt und per Screen wieder eingemischt. Der Nebel selbst bleibt unverändert. Für gestreckte Bilder.',
+  params: [pNum('amount', 'Verkleinern', 0.5, 0, 1, 0.01), pNum('dim', 'Abschwächen', 0.15, 0, 0.9, 0.01), pBool('stars', 'Sternbild zusätzlich ausgeben', false), pSel('model', 'Modell', 'auto', AI_MODEL_OPTS)],
+  summary: p => `Verkleinern ${p.amount.toFixed(2)} · Abschwächen ${p.dim.toFixed(2)}`,
+  async run(img, p, ctx) {
+    const sx = await PROCS.StarX.run(img, { ...procDefaults('StarX'), stars: false, model: p.model }, { ...ctx, job: ctx.job.sub(0, 0.85) });
+    const y = sx.img, w = img.w, h = img.h, n = w * h, a = p.amount, out = img.blank(), sI = p.stars ? img.blank() : null;
+    await ctx.job.step(0.88, 'Sterne verkleinern');
+    for (let c = 0; c < img.nc; c++) {
+      const x = img.ch[c], yy = c < Math.min(3, img.nc) ? y.ch[c] : x, s = new Float32Array(n);
+      for (let i = 0; i < n; i++) s[i] = clamp01((x[i] - yy[i]) / Math.max(1e-6, 1 - yy[i])); // Unscreen: reines Sternbild
+      const er = a > 0 ? morphFilter(s, w, h, false, 'circle', a > 0.66 ? 2 : 1) : s, k = 1 + 2 * a, o = out.ch[c];
+      for (let i = 0; i < n; i++) {
+        const s0 = s[i], s1 = Math.max(er[i], Math.pow(s0, k)), sr = (1 - p.dim) * (s0 + a * (s1 - s0));
+        o[i] = clamp01(1 - (1 - yy[i]) * (1 - sr)); if (sI) sI.ch[c][i] = sr;
+      }
+    }
+    ctx.log(`StarReduction: Sterne verkleinert (${a.toFixed(2)}) und abgeschwächt (${p.dim.toFixed(2)})`);
+    return sI ? { img: out, outputs: [{ id: ctx.viewId + '_stars', img: sI }] } : out;
+  }
+});
+
 // ---------- BlurX ----------
 function aiStarMask(L, w, h, fwhm) {
   const bg = backgroundMap(L, w, h, 32), noise = Math.max(1e-7, noiseSigma(L, w, h));
@@ -473,7 +498,7 @@ defProc({
     let rs = 2463534242; const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
     for (let k = 0; k < nCrops; k++) {
       const x0 = Math.floor(rnd() * (w - CS + 1)), y0 = Math.floor(rnd() * (h - CS + 1)), cut = im => Array.from({ length: C }, (_, c) => { const o = new Float32Array(CS * CS), s = im.ch[c]; for (let y = 0; y < CS; y++) o.set(s.subarray((y0 + y) * w + x0, (y0 + y) * w + x0 + CS), y * CS); return o; });
-      bank.push({ c: C, w: CS, h: CS, d: cut(img0), t: B ? cut(B.img) : null, m: stats.map(s => s.m), s: stats.map(s => s.s) });
+      bank.push({ c: C, w: CS, h: CS, d: cut(img0), t: B ? cut(B.img) : null, m: stats.map(s => s.m), s: stats.map(s => s.sq || s.s) }); // 8-Bit: Untergrenze für σ
     }
     const cfg = { mode, cin: info.cin, cout: info.cout, patch: P, batch: p.batch, steps: p.steps, lr: p.lr, loss: md.loss, fwhm, seed: (Date.now() & 0x7fffffff) | 1 };
     ctx.log(`KI-Labor: ${info.title} · ${md.label} · ${nCrops} Ausschnitte à ${CS}² px · ${p.steps} Schritte × ${p.batch} × ${P}² px · Start: ${aiModelLabel(base)}`);

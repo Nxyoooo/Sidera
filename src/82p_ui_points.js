@@ -33,12 +33,12 @@ WIDGETS.points = {
     render(); return true;
   },
   overlay(d, ctx, g, v) {
-    const P = d.def.points || [], Ls = d.def.pointLists || [], col = '#f0a641';
+    const P = d.def.points || [], Ls = d.def.pointLists || [], col = '#e9573a';
     const mark = (x, y, label, r, k = 0) => {
       const X = g.ox + (x + 0.5) * g.z, Y = g.oy + (y + 0.5) * g.z, R = r ? Math.max(4, r * g.z) : 9;
       ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X, Y, R, 0, 2 * Math.PI); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(X - R - 5, Y); ctx.lineTo(X - R + 3, Y); ctx.moveTo(X + R - 3, Y); ctx.lineTo(X + R + 5, Y); ctx.moveTo(X, Y - R - 5); ctx.lineTo(X, Y - R + 3); ctx.moveTo(X, Y + R - 3); ctx.lineTo(X, Y + R + 5); ctx.stroke();
-      ctx.fillStyle = col; ctx.font = '600 12px "Barlow Semi Condensed", system-ui, sans-serif'; ctx.fillText(label, X + R + 7, k % 2 ? Y + R + 12 : Y - R - 2);
+      ctx.fillStyle = col; ctx.font = '600 12px "Sidera Sans", system-ui, sans-serif'; ctx.fillText(label, X + R + 7, k % 2 ? Y + R + 12 : Y - R - 2);
     };
     P.forEach((q, k) => { if (!q.view || q.view(d.params) === v.id) mark(+d.params[q.x] || 0, +d.params[q.y] || 0, t(q.label), q.r ? +d.params[q.r] : 0, k); });
     for (const l of Ls) if (l.view(d.params) === v.id) nums2(d.params[l.key]).forEach((pt, i) => mark(pt[0], pt[1], String(i + 1), 0));

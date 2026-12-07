@@ -180,7 +180,7 @@ function renderView(v) {
   if (v.needFit) fitView(v);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const act = v.id === App.activeId, g = geom(v), z = g.z, iw = v.img.w, ih = v.img.h;
-  ctx.fillStyle = '#05070c'; ctx.fillRect(g.ox, g.oy, iw * z, ih * z);
+  ctx.fillStyle = '#070605'; ctx.fillRect(g.ox, g.oy, iw * z, ih * z);
   if (!act && !(v.win && v.win.max) && (z * iw < 2600 && z * ih < 2600)) {
     const pb = ensureProxyBase(v); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(pb, g.ox, g.oy, iw * z, ih * z);
@@ -223,19 +223,19 @@ function renderView(v) {
   if (act && v.regionPreview) {
     const r = v.regionPreview; ctx.imageSmoothingEnabled = z < 1;
     ctx.drawImage(r.canvas, g.ox + r.x * z, g.oy + r.y * z, r.w * z, r.h * z);
-    ctx.strokeStyle = '#f0a641'; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.strokeRect(g.ox + r.x * z, g.oy + r.y * z, r.w * z, r.h * z);
+    ctx.strokeStyle = '#e9573a'; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.strokeRect(g.ox + r.x * z, g.oy + r.y * z, r.w * z, r.h * z);
   }
   if (v.preview) {
-    const p = v.preview; ctx.strokeStyle = '#5cc8d6'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+    const p = v.preview; ctx.strokeStyle = '#d6c497'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
     ctx.strokeRect(g.ox + p.x * z, g.oy + p.y * z, p.w * z, p.h * z); ctx.setLineDash([]);
-    ctx.fillStyle = '#5cc8d6'; ctx.font = '600 12px "Barlow Semi Condensed", system-ui, sans-serif'; ctx.fillText(t('Vorschau'), g.ox + p.x * z + 4, g.oy + p.y * z - 5);
+    ctx.fillStyle = '#d6c497'; ctx.font = '600 12px "Sidera Sans", system-ui, sans-serif'; ctx.fillText(t('Vorschau'), g.ox + p.x * z + 4, g.oy + p.y * z - 5);
   }
   if (act && v.stars && v.stars.length) {
-    ctx.strokeStyle = 'rgba(92,200,214,0.9)'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(214,196,151,0.9)'; ctx.lineWidth = 1.2;
     for (const s of v.stars) { const r = Math.max(5, s.fwhm * 1.6 * z); ctx.beginPath(); ctx.arc(g.ox + (s.x + 0.5) * z, g.oy + (s.y + 0.5) * z, r, 0, 2 * Math.PI); ctx.stroke(); }
   }
   if (act && App.dragRect) {
-    const d = App.dragRect; ctx.strokeStyle = '#5cc8d6'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+    const d = App.dragRect; ctx.strokeStyle = '#d6c497'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
     ctx.strokeRect(g.ox + d.x * z, g.oy + d.y * z, d.w * z, d.h * z); ctx.setLineDash([]);
   }
   const fd = App.focusDlg;

@@ -13,6 +13,19 @@
   const log = (...a) => console.log(...a);
   const die = m => { console.error('Fehler: ' + m); process.exit(1); };
 
+  // --install DATEI: ein schon trainiertes Modell (Export aus KI-Labor oder --out) als Werksmodell übernehmen
+  const installWeights = (net0, spec, flat, meta) => {
+    const wf = path.join(ROOT, 'src', '87_ai_weights.js'), txt = fs.readFileSync(wf, 'utf8'), i = txt.indexOf('{'), W = JSON.parse(txt.slice(i, txt.lastIndexOf('}') + 1));
+    W[net0] = { format: 'sidera-unet-1', arch: spec.arch, layers: spec.layers, weights: NN.encodeFlat(flat, 'f16'), meta };
+    const head = '// Automatisch erzeugt: Gewichte der Sidera-KI-Netze (float16, Base64). Weitertrainiert mit tools/train_ai.py\n';
+    fs.writeFileSync(wf, head + 'const AI_WEIGHTS = ' + JSON.stringify(W) + ';\n');
+    log('Werksgewichte für ' + AI_NETS[net0].title + ' in src/87_ai_weights.js ersetzt – jetzt python3 build.py ausführen.');
+  };
+  if (A.install) {
+    const d = JSON.parse(fs.readFileSync(A.install, 'utf8')), n0 = d.net || (d.meta && d.meta.net);
+    if (d.format !== 'sidera-unet-1' || !AI_NETS[n0]) die('--install ist keine Sidera-Modelldatei');
+    installWeights(n0, { arch: d.arch, layers: d.layers }, NN.decodeFlat(d), d.meta || {}); return;
+  }
   const MODES = { noise: ['ne2ne', 'n2n', 'synthnoise'], star: ['synthstars', 'pair'], blur: ['blur'] };
   const net = A.net || 'noise';
   if (!AI_NETS[net]) die('--net muss noise, star oder blur sein');
@@ -60,10 +73,10 @@
       for (let k = 0; k < perImage; k++) {
         const x0 = Math.floor(rnd() * (w - CS + 1)), y0 = Math.floor(rnd() * (h - CS + 1));
         const cut = im => Array.from({ length: C }, (_, c) => { const o = new Float32Array(CS * CS), s = im.ch[c]; for (let y = 0; y < CS; y++) o.set(s.subarray((y0 + y) * w + x0, (y0 + y) * w + x0 + CS), y * CS); return o; });
-        list.push({ c: C, w: CS, h: CS, d: cut(img), t: tgt ? cut(tgt) : null, m: stats.map(s => s.m), s: stats.map(s => s.s) });
+        list.push({ c: C, w: CS, h: CS, d: cut(img), t: tgt ? cut(tgt) : null, m: stats.map(s => s.m), s: stats.map(s => s.sq || s.s) }); // 8-Bit: Untergrenze für σ
       }
       banks.push({ file: path.relative(A.data, f), list });
-      log(`  ${path.relative(A.data, f)}: ${w}×${h}, ${img.nc} Kanal/Kanäle, Rauschen σ≈${stats[0].s.toExponential(2)}`);
+      log(`  ${path.relative(A.data, f)}: ${w}×${h}, ${img.nc} Kanal/Kanäle, Rauschen σ≈${stats[0].s.toExponential(2)}${stats[0].sq > stats[0].s ? ` (8-Bit, gerechnet mit ${stats[0].sq.toExponential(2)})` : ''}`);
     } catch (e) { log(`  übersprungen (${e.message}): ${path.relative(A.data, f)}`); }
   }
   if (!banks.length) die('Keine verwendbaren Bilder');
@@ -127,10 +140,6 @@
   log('Modell gespeichert (im KI-Labor importierbar): ' + out);
   if (A.write) {
     if (!better && !A.force) { log('Werksgewichte NICHT ersetzt – Validierung hat sich nicht verbessert (mit --force trotzdem schreiben).'); process.exit(2); }
-    const wf = path.join(ROOT, 'src', '87_ai_weights.js'), txt = fs.readFileSync(wf, 'utf8'), i = txt.indexOf('{'), W = JSON.parse(txt.slice(i, txt.lastIndexOf('}') + 1));
-    W[net] = { format: 'sidera-unet-1', arch: base.spec.arch, layers: base.spec.layers, weights: NN.encodeFlat(res.flat, 'f16'), meta };
-    const head = '// Automatisch erzeugt: Gewichte der Sidera-KI-Netze (float16, Base64). Weitertrainiert mit tools/train_ai.py\n';
-    fs.writeFileSync(wf, head + 'const AI_WEIGHTS = ' + JSON.stringify(W) + ';\n');
-    log('Werksgewichte für ' + info.title + ' in src/87_ai_weights.js ersetzt – jetzt python3 build.py ausführen.');
+    installWeights(net, base.spec, res.flat, meta);
   }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -31,3 +31,12 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 
 ## Schachrätsel
 - `tools/gen_puzzles.js <seed> <minuten>` erzeugt Kandidaten, `tools/pack_puzzles.js <dateien…>` prüft sie unabhängig und schreibt `src/78_chess_puzzles.js`. Engine-Änderungen mit `node tools/perft.js` prüfen.
+
+## Gestaltung
+- Farben/Schriften nur über die Tokens in `:root` (`src/styles.css`): `--bg`, `--panel`, `--ink`, `--muted`, `--accent` (einziger Signalton), `--sel` (Messing), `--r` (2px). Canvas-Schriften: `"Sidera Sans"`, `"Sidera Mono"`, `"Sidera Serif"`.
+- Schriften liegen als woff2 in `src/fonts/` (`<paket>-<latin|cyrillic>-<gewicht>-<normal|italic>.woff2`), `build.py` bettet sie ein.
+- Rotlicht-Modus = Klasse `rotlicht` an `<html>`; neue Farben dort mitprüfen.
+
+## Assistent & KI-Gewichte
+- Schritte in `ASSIST_STEPS` (`src/86t_ui_assistant.js`): `t`, `s`, `why` sind Übersetzungsschlüssel.
+- Neue Gewichte: `python3 tools/train_ai.py --install <json>`, dann `python3 tools/make_nn_ref.py` und KI-Tests; Ergebnis immer auch visuell prüfen.
