@@ -35,7 +35,7 @@
   if (!A.data) die('--data <Ordner> fehlt');
   if (md.needT && !A.targets) die(`Modus ${mode} braucht --targets <Ordner> mit Bildern gleichen Namens (${mode === 'pair' ? 'sternlose Versionen' : 'zweite Aufnahme mit unabhängigem Rauschen'})`);
   if (mode === 'synthstars') log('Hinweis: Im Modus synthstars müssen die Bilder STERNLOS sein (z. B. mit StarX/StarRemoval erzeugt) – echte Sterne würden sonst als „Hintergrund“ gelernt.');
-  if (mode === 'blur') log('Hinweis: BlurX lernt aus linearen, möglichst scharfen Aufnahmen; --fwhm sollte der gemessenen Sterngröße entsprechen (DynamicPSF).');
+  if (mode === 'blur') log(A.fwhm && A.fwhm !== 'auto' ? 'Hinweis: BlurX lernt aus möglichst scharfen Aufnahmen; --fwhm sollte der gemessenen Sterngröße entsprechen (DynamicPSF).' : 'BlurX: Sterngröße (FWHM) wird je Bild gemessen (--fwhm X gibt einen festen Wert vor).');
   const P = +(A.patch || 64), steps = +(A.steps || 1000), batch = +(A.batch || 4), lr = +(A.lr || 2e-4);
   const need = md.crop(P), CS = Math.max(need, Math.min(256, 2 * need));
 
@@ -69,14 +69,18 @@
         if (!img.sameSize(tgt) || img.nc !== tgt.nc) { log(`  übersprungen (Ziel hat andere Größe): ${path.relative(A.data, f)}`); continue; }
       }
       const C = mode === 'blur' ? img.nc : Math.min(3, img.nc), stats = img.ch.slice(0, C).map(c => aiNorm(c, w, h));
+      let fw = null; // BlurX: FWHM dieses Bildes (aiImageFWHM in 85_ai_procs.js)
+      if (mode === 'blur' && (!A.fwhm || A.fwhm === 'auto')) {
+        const r = aiImageFWHM(luminanceOf(img), w, h); fw = r.n >= 10 ? r.fwhm : 3;
+      }
       const list = [];
       for (let k = 0; k < perImage; k++) {
         const x0 = Math.floor(rnd() * (w - CS + 1)), y0 = Math.floor(rnd() * (h - CS + 1));
         const cut = im => Array.from({ length: C }, (_, c) => { const o = new Float32Array(CS * CS), s = im.ch[c]; for (let y = 0; y < CS; y++) o.set(s.subarray((y0 + y) * w + x0, (y0 + y) * w + x0 + CS), y * CS); return o; });
-        list.push({ c: C, w: CS, h: CS, d: cut(img), t: tgt ? cut(tgt) : null, m: stats.map(s => s.m), s: stats.map(s => s.sq || s.s) }); // 8-Bit: Untergrenze für σ
+        list.push({ c: C, w: CS, h: CS, d: cut(img), t: tgt ? cut(tgt) : null, m: stats.map(s => s.m), s: stats.map(s => s.sq || s.s), f: fw }); // 8-Bit: Untergrenze für σ
       }
       banks.push({ file: path.relative(A.data, f), list });
-      log(`  ${path.relative(A.data, f)}: ${w}×${h}, ${img.nc} Kanal/Kanäle, Rauschen σ≈${stats[0].s.toExponential(2)}${stats[0].sq > stats[0].s ? ` (8-Bit, gerechnet mit ${stats[0].sq.toExponential(2)})` : ''}`);
+      log(`  ${path.relative(A.data, f)}: ${w}×${h}, ${img.nc} Kanal/Kanäle, Rauschen σ≈${stats[0].s.toExponential(2)}${stats[0].sq > stats[0].s ? ` (8-Bit, gerechnet mit ${stats[0].sq.toExponential(2)})` : ''}${fw ? `, FWHM ${fw.toFixed(2)} px` : ''}`);
     } catch (e) { log(`  übersprungen (${e.message}): ${path.relative(A.data, f)}`); }
   }
   if (!banks.length) die('Keine verwendbaren Bilder');
@@ -94,7 +98,10 @@
     base = { spec: { arch: d.arch, layers: d.layers }, flat: NN.decodeFlat(d), meta: d.meta || {} }; baseLabel = path.basename(A.init);
   }
   let fwhm = 3;
-  if (mode === 'blur') fwhm = +(A.fwhm || 3);
+  if (mode === 'blur') {
+    const fs_ = banks.map(b => b.list[0].f).filter(Boolean).sort((a, b) => a - b);
+    fwhm = A.fwhm && A.fwhm !== 'auto' ? +A.fwhm : fs_.length ? fs_[fs_.length >> 1] : 3; // Median für die Metadaten
+  }
   const cfg = { mode, cin: info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, seed: (+(A.seed || 20261203)) | 1 };
 
   // ---------- Trainings-Worker im selben Prozess ----------

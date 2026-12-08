@@ -391,7 +391,8 @@ function nnTrainWorkerMain() {
       const xa = Math.min(x0, cr.w - 2 * Q), ya = Math.min(y0, cr.h - 2 * Q);
       if (xa < 0 || ya < 0) return null;
       for (let y = 0; y < Q; y++) for (let x = 0; x < Q; x++) { const o = (ya + 2 * y) * cr.w + xa + 2 * x; sharp[y * Q + x] = 0.25 * (src[o] + src[o + 1] + src[o + cr.w] + src[o + cr.w + 1]); }
-      const fsrc = Math.max(0.6, cfg.fwhm / 2), fin = Math.pow(10, Math.log10(Math.max(1.25, fsrc * 1.05)) + rnd() * (Math.log10(7) - Math.log10(Math.max(1.25, fsrc * 1.05)))), fk = Math.sqrt(Math.max(0, fin * fin - fsrc * fsrc));
+      const fsrc = Math.max(0.6, (cr.f || cfg.fwhm) / 2), // cr.f: je Bild gemessene FWHM
+        fin = Math.pow(10, Math.log10(Math.max(1.25, fsrc * 1.05)) + rnd() * (Math.log10(7) - Math.log10(Math.max(1.25, fsrc * 1.05)))), fk = Math.sqrt(Math.max(0, fin * fin - fsrc * fsrc));
       const bl = fk > 0.4 ? convolve(sharp, Q, Q, blurKernel(fk)) : sharp.slice();
       const tg = convolve(sharp, Q, Q, (() => { const R = 2, n = 5, k = new Float32Array(25); let t = 0; const sg = 0.9 / 2.3548; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const v = Math.exp(-(x * x + y * y) / (2 * sg * sg)); k[(y + R) * n + x + R] = v; t += v; } for (let i = 0; i < 25; i++) k[i] /= t; return { k, R, n }; })());
       const sb = s[cc] / 2, sa = Math.max(2.5 * sb, sb * (1 + 6 * rnd())), X = new Float32Array(2 * P * P), Y = new Float32Array(P * P);

@@ -4,7 +4,7 @@
 Beispiele:
   python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000
   python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/ --steps 3000
-  python3 tools/train_ai.py --net blur --data lineare_stacks/ --fwhm 3.2 --steps 2000 --write
+  python3 tools/train_ai.py --net blur --data stacks/ --steps 4000 --write
 
 Optionen:
   --net noise|star|blur     welches Netz (Standard: noise)
@@ -16,7 +16,7 @@ Optionen:
   --targets DIR             zweiter Ordner mit gleichnamigen Dateien (für pair und n2n)
   --steps N --batch N --patch 48|64|96|128 --lr X   Trainingsumfang (Standard 1000 / 4 / 64 / 0.0002)
   --crops N                 Ausschnitte je Bild (Standard 24)   --limit N   höchstens N Bilder
-  --fwhm X                  BlurX: PSF-Halbwertsbreite der Aufnahmen in px (Standard 3)
+  --fwhm X|auto             BlurX: PSF-Halbwertsbreite der Aufnahmen in px (Standard auto: je Bild gemessen)
   --init DATEI              Startgewichte aus einer exportierten Modelldatei statt Werksmodell
   --out DATEI               Ergebnis (Standard test/out/sidera-<netz>-trainiert.json, im KI-Labor importierbar)
   --write                   Werksgewichte in src/87_ai_weights.js ersetzen, wenn die Validierung besser ist (--force: immer)

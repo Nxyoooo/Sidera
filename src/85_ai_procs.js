@@ -22,7 +22,8 @@ const AI_DATA_CREDITS = [
   ['100 Galaxien aus COSMOS (HST/ACS)', 'NASA/ESA, COSMOS-Team', 'GalSim-Beispieldaten', 'NoiseX, StarX, BlurX'],
   ['Hubble Deep Field', 'NASA/ESA, R. Williams (STScI)', 'scikit-image', 'NoiseX, StarX, BlurX'],
   ['M81 (Hubble/Spitzer/GALEX)', 'NASA/JPL-Caltech/ESA/CfA', 'astropy-data', 'NoiseX, StarX, BlurX'],
-  ['Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX']
+  ['Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
+  ['Fünf Astrofotos (NGC 7331, NGC 6188, Pelikannebel, Taurus-Molekülwolke 4, NGC 6888)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX']
 ];
 
 // ---------- Modellspeicher (IndexedDB, pro Browser) ----------
@@ -409,9 +410,10 @@ defProc({
     let f = p.fwhm;
     if (p.autoPSF) {
       await ctx.job.step(0.01, 'PSF messen');
-      const stars = detectStars(L, w, h, { sensitivity: 8, maxStars: 300, maxEcc: 0.85, maxFWHM: 24 });
-      const ps = psfSummary(L, w, h, stars, 40, 'moffat');
-      if (ps.n >= 3 && ps.fwhm > 0) { f = ps.fwhm; ctx.log(`BlurX: PSF gemessen – FWHM ${f.toFixed(2)} px aus ${ps.n} Sternen`); }
+      // Median über Sterne aller Helligkeiten (helle Sterne sind in bearbeiteten Bildern aufgebläht); bei wenigen Sternen die hellsten
+      const md = aiImageFWHM(L, w, h);
+      const ps = md.n >= 10 ? md : psfSummary(L, w, h, detectStars(L, w, h, { sensitivity: 8, maxStars: 300, maxEcc: 0.85, maxFWHM: 24 }), 40, 'moffat');
+      if (ps && ps.n >= 3 && ps.fwhm > 0) { f = ps.fwhm; ctx.log(`BlurX: PSF gemessen – FWHM ${f.toFixed(2)} px aus ${ps.n} Sternen`); }
       else ctx.log(`BlurX: zu wenige messbare Sterne – verwende FWHM ${f.toFixed(2)} px`, 'warn');
     }
     const f0 = f, rec = await aiGetModel('blur', p.model); aiNoteModel(ctx, rec, 'BlurX');
@@ -488,8 +490,8 @@ defProc({
     const base = p.init === 'werk' ? aiFactory(net) : await aiGetModel(net, 'auto');
     let fwhm = 3;
     if (mode === 'blur') {
-      const L = luminanceOf(img0), stars = detectStars(L, w, h, { sensitivity: 8, maxStars: 300, maxEcc: 0.6 }), ps = psfSummary(L, w, h, stars, 40, 'moffat');
-      if (ps.n >= 3) fwhm = ps.fwhm; ctx.log(`KI-Labor: PSF-FWHM des Bildes ${fwhm.toFixed(2)} px (${ps.n} Sterne) – scharfe Vorlage durch 2×2-Binning: ${(fwhm / 2).toFixed(2)} px`);
+      const r = aiImageFWHM(luminanceOf(img0), w, h);
+      if (r.n >= 10) fwhm = r.fwhm; ctx.log(`KI-Labor: PSF-FWHM des Bildes ${fwhm.toFixed(2)} px (${r.n} Sterne) – scharfe Vorlage durch 2×2-Binning: ${(fwhm / 2).toFixed(2)} px`);
     }
     // Normierung wie bei der Anwendung: Median und Rauschen des ganzen Bildes je Kanal
     const C = mode === 'blur' ? img0.nc : Math.min(3, img0.nc), stats = img0.ch.slice(0, C).map(c => aiNorm(c, w, h));
@@ -537,6 +539,14 @@ defProc({
     return { report: { title: 'KI-Labor – ' + info.title, columns: ['Modus', 'Schritte', 'Verlust Anfang', 'Verlust Ende', 'Dauer'], rows: [[md.label, String(steps), first !== null ? first.toFixed(4) : '–', lastAvg !== null ? lastAvg.toFixed(4) : '–', fmtDur(dur)]] } };
   }
 });
+// Sterngröße eines Bildes für das BlurX-Training: Median der Moffat-Anpassungen an bis zu 400 Sterne aller Helligkeiten
+// (nur die hellsten Sterne wären aufgebläht, in Nebeln würden Filamente als Sterne gemessen)
+function aiImageFWHM(L, w, h) {
+  const st = detectStars(L, w, h, { sensitivity: 5, maxStars: 3000, maxEcc: 0.5 }).filter(q => !q.sat), fws = [];
+  for (let i = 0, k = Math.max(1, Math.floor(st.length / 400)); i < st.length; i += k) { const r = fitPSF(L, w, h, st[i], 'moffat'); if (r && r.rmsRel < 0.25 && r.fwhm > 0.6 && r.fwhm < 30) fws.push(r.fwhm); }
+  fws.sort((a, b) => a - b);
+  return { fwhm: fws.length ? fws[fws.length >> 1] : 3, n: fws.length };
+}
 function aiModeOf(p) { return p.net === 'star' ? p.modeStar : p.net === 'blur' ? p.modeBlur : p.modeNoise; }
 function fmtDur(s) { s = Math.round(s); return s < 90 ? s + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h'; }
 async function aiExportModel(net) {

@@ -65,7 +65,7 @@ zur Validierung zurückgehalten; das Ergebnis ist eine Modelldatei, die im KI-La
 ```bash
 python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000            # NoiseX aus verrauschten Einzelbildern
 python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/   # StarX aus Bildpaaren
-python3 tools/train_ai.py --net blur --data lineare_stacks/ --fwhm 3.2 --write        # BlurX; --write ersetzt die Werksgewichte, wenn die Validierung besser ist
+python3 tools/train_ai.py --net blur --data stacks/ --steps 4000 --write             # BlurX; Sterngröße je Bild gemessen, --write ersetzt die Werksgewichte, wenn die Validierung besser ist
 python3 tools/train_ai.py --install modell.json                                       # Modelldatei als Werksgewichte übernehmen
 python3 tools/train_ai.py --help                                                     # alle Optionen
 python3 tools/make_nn_ref.py                                                         # danach: NumPy-Referenzen für den Paritätstest neu erzeugen

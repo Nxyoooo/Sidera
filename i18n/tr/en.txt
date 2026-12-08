@@ -1139,3 +1139,4 @@ Red-light mode (preserve night vision, Shift+R)
 Two raw stacks (Orion, Pleiades) and four astrophotos (Abell 85, IC 63, Pleiades, M33)
 provided for training Sidera
 Project data
+Five astrophotos (NGC 7331, NGC 6188, Pelican Nebula, Taurus Molecular Cloud 4, NGC 6888)
