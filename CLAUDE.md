@@ -26,7 +26,7 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 
 ## Desktop-Programm
 - `desktop/` (Electron). `npm start` dort startet die App mit dem aktuellen `dist/index.html`.
-- Version nur über `node desktop/scripts/version.js x.y.z` ändern (hält `APP_VERSION` und `desktop/package.json` gleich). Release = Tag `vx.y.z` pushen.
+- Version nur über `node desktop/scripts/version.js x.y.z` ändern (hält `APP_VERSION` und `desktop/package.json` gleich). Release = Tag `vx.y.z` pushen oder Workflow „Desktop-App“ manuell mit `release: true` starten (legt Release + Tag selbst an; Hinweise in `desktop/release-notes.md`).
 - Updater testen: `SIDERA_UPDATE_URL=http://…/` zeigt auf einen Ordner mit `latest-*.yml` (generic provider).
 - Updater-Logik (offline, Zeitlimit, Wiederholung) ohne Electron prüfen: `node test/desktop_updater_test.js`.
 - Python-Build-Skripte immer mit `encoding='utf-8'` lesen/schreiben – der Windows-Runner nutzt sonst cp1252.

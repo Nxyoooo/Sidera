@@ -118,6 +118,10 @@ python3 build.py
 git commit -am "Version 1.1.0" && git tag v1.1.0 && git push && git push --tags
 ```
 
+Ohne Tag geht es auch über GitHub: *Actions → Desktop-App → Run workflow*, Zweig wählen und *Als Release veröffentlichen*
+ankreuzen – der Workflow legt das Release und den Tag `v<Version>` dann selbst an (eine schon veröffentlichte Version lehnt er ab).
+Die Installationshinweise im Release stehen in `desktop/release-notes.md`.
+
 Der Workflow `.github/workflows/desktop.yml` baut dann Windows-Installer (x64 + ARM), macOS-DMG (Universal) und Linux-AppImage
 und veröffentlicht sie als Release – ab dann bieten alle installierten Programme das Update an. Für signierte Programme
 die im Workflow genannten Secrets hinterlegen (ohne Signatur: Windows zeigt beim Installieren eine SmartScreen-Warnung,
@@ -167,7 +171,7 @@ python3 tools/run_node_test.py planet_test.js   # einzelner Node-Test gegen die 
 | `i18n/` | Schlüssel und Übersetzungen (`tr/en.txt`, `tr/ru.txt`, `*_t3.txt` für lange Texte) |
 | `src/85h_proc_help.js` | Erklärungen für den Info-Knopf jedes Prozesses |
 | `desktop/` | Desktop-Programm: `main.js` (Fenster, Protokoll `sidera://`), `updater.js`, `preload.js`, Build-Konfiguration in `package.json` |
-| `.github/workflows/desktop.yml` | baut und veröffentlicht die Installer bei einem Versions-Tag |
+| `.github/workflows/desktop.yml` | baut und veröffentlicht die Installer bei einem Versions-Tag oder manuellem Release-Start |
 | `tools/` | Testrunner, Schach-Perft, Rätselgenerator und -prüfer, KI-Training (`train_ai.py`), NumPy-Referenz (`make_nn_ref.py`) |
 | `src/75t_proc_tone.js`, `src/86t_ui_assistant.js` | Tonkurve; Bearbeitungs-Assistent und Reel-Export |
 | `src/fonts/` | eingebettete Schriften (woff2, werden von `build.py` als base64 eingebaut) |

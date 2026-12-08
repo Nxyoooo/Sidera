@@ -1,7 +1,9 @@
 # Baut die Desktop-Installer (Windows, macOS, Linux) und veröffentlicht sie als GitHub-Release.
-# Auslöser: ein Versions-Tag (z. B. v1.1.0) – die installierten Programme finden das Release
-# beim nächsten Start über den eingebauten Updater. Manuell gestartet (workflow_dispatch)
-# werden die Installer nur als Artefakte gebaut, ohne Release.
+# Auslöser: ein Versions-Tag (z. B. v1.1.0) oder ein manueller Start (Actions → Desktop-App →
+# Run workflow) mit „Als Release veröffentlichen“ – dann legt der Workflow das Release (und den Tag
+# v<Version aus desktop/package.json>) selbst an. Die installierten Programme finden das Release beim
+# nächsten Start über den eingebauten Updater. Manuell ohne Häkchen werden die Installer nur als
+# Artefakte gebaut, ohne Release.
 #
 # Optionale Repository-Secrets für signierte Programme:
 #   MAC_CERT_P12_BASE64, MAC_CERT_PASSWORD           – Developer-ID-Zertifikat (macOS)
@@ -15,25 +17,42 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Als Release veröffentlichen (Version aus desktop/package.json)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # format(): das Häkchen kommt je nach Start (Oberfläche/API) als Boolean oder als Text an
+    if: startsWith(github.ref, 'refs/tags/v') || format('{0}', inputs.release) == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: Version prüfen
+        id: version
         run: |
           V="v$(node -p "require('./desktop/package.json').version")"
-          test "$V" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME passt nicht zu desktop/package.json ($V)"; exit 1; }
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            test "$V" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME passt nicht zu desktop/package.json ($V)"; exit 1; }
+          elif [ "$(gh release view "$V" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then
+            echo "Release $V ist schon veröffentlicht – Version mit node desktop/scripts/version.js erhöhen"; exit 1
+          fi
           grep -q "const APP_VERSION = '${V#v}'" src/10_core.js || { echo "APP_VERSION in src/10_core.js ist nicht ${V#v}"; exit 1; }
+          echo "tag=$V" >> "$GITHUB_OUTPUT"
       - name: Release-Entwurf anlegen
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Sidera ${GITHUB_REF_NAME#v}" --generate-notes
+          TAG: ${{ steps.version.outputs.tag }}
+        # --target: ohne Tag entsteht er beim Veröffentlichen an genau diesem Commit
+        run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Sidera ${TAG#v}" --notes-file desktop/release-notes.md --generate-notes
 
   build:
     needs: release
@@ -80,6 +99,7 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
         run: |
           EXTRA=()
           if [ "$RUNNER_OS" = "macOS" ]; then
@@ -94,7 +114,7 @@ jobs:
           [ -z "$CSC_LINK" ] && unset CSC_LINK CSC_KEY_PASSWORD
           [ -z "$WIN_CSC_LINK" ] && unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
           PUBLISH=never
-          [[ "$GITHUB_REF" == refs/tags/v* ]] && PUBLISH=always
+          [ -n "$RELEASE_TAG" ] && PUBLISH=always
           node scripts/prepare.js
           npx electron-builder ${{ matrix.target }} --publish "$PUBLISH" "${EXTRA[@]}"
       - uses: actions/upload-artifact@v4
@@ -109,11 +129,12 @@ jobs:
           if-no-files-found: warn
 
   publish:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [release, build]
+    if: needs.release.outputs.tag != ''
     runs-on: ubuntu-latest
     steps:
       - name: Release veröffentlichen (erst jetzt sehen die Programme das Update)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
