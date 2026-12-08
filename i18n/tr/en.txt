@@ -1174,3 +1174,20 @@ Measuring the PSF across the field
 Round elongated stars (tracking errors, wind)
 Rounding elongated stars
 Measuring star shape
+Palettes
+=
+HOO (bicolour)
+Hubble gold/blue
+Foraxx SHO (dynamic)
+Foraxx HOO (dynamic)
+Natural-colour approximation
+Synthesise [SII] from Hα (without [SII] image)
+Synthesise [SII] from Hα
+Image content
+Colour image: Hα in red, [OIII] in green/blue (dual/tri-band)
+Already SHO: R = [SII], G = Hα, B = [OIII]
+Match lines to Hα
+Boost [OIII]
+Remove green (SCNR)
+Keep image brightness
+Palette colours

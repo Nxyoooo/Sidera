@@ -514,6 +514,23 @@ WIDGETS.curvePlot = {
   }
 };
 
+// ---------- Widget: Farbfelder der Schmalband-Palette (welche Linie bekommt welche Farbe) ----------
+WIDGETS.palette = {
+  mount(d, box) { d.state.sw = el('div', { class: 'pal-swatches', 'aria-label': 'Farben der Palette' }); box.append(d.state.sw); this.draw(d); },
+  viewChanged() {},
+  update(d) { this.draw(d); },
+  sync(d) { this.draw(d); },
+  draw(d) {
+    const pal = NB_PALETTES[d.params.palette], box = d.state.sw; if (!pal || !box) return;
+    const synth = d.params.source !== 'sho', k = synth ? d.params.siiSynth ?? 0.5 : 0, v = 0.75;
+    const items = [['Hα', v, 0, k * v], ['[OIII]', 0, v, 0], ...(synth ? [] : [['[SII]', 0, 0, v]]), ['Hα + [OIII]', v, v, k * v]];
+    box.replaceChildren(...items.map(([lab, h, o, s]) => {
+      const c = nbMix(pal, h, o, s).map(x => Math.round(255 * clamp01(x)));
+      return el('div', { class: 'pal-sw' }, el('span', { class: 'pal-chip', style: { background: `rgb(${c.join(',')})` } }), el('span', { text: lab }));
+    }));
+  }
+};
+
 // ---------- Widget: DBE-Proben ----------
 WIDGETS.dbe = {
   mount(d, box) {

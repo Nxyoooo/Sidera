@@ -392,12 +392,57 @@ defProc({
     return labToRgbInto(lab.L, lab.A, lab.B, img.blank());
   }
 });
+// ---------- Schmalband-Paletten ----------
+// Jede Palette gibt den drei Emissionslinien eine Anzeigefarbe (Matrix: Zeilen R, G, B; Spalten Hα, [OIII], [SII]).
+// Gemischt wird „aufhellend“ (1 − Π(1 − Beitrag)): bei schwachen Werten wie eine Summe, helle Stellen laufen weich gegen 1
+// statt zu beschneiden. Die dynamischen Foraxx-Paletten mischen je Pixel abhängig vom Verhältnis der Linien.
+const NB_PALETTES = {
+  SHO: { M: [[0, 0, 1], [1, 0, 0], [0, 1, 0]] },
+  SHOgold: { M: [[1.00, 0.05, 1.00], [0.62, 0.50, 0.28], [0.10, 1.00, 0.05]] }, // Hα gold, [OIII] himmelblau, [SII] orangerot
+  foraxxSHO: { dyn: 'SHO' },
+  HOO: { M: [[1, 0, 0], [0, 1, 0], [0, 1, 0]] },
+  foraxxHOO: { dyn: 'HOO' },
+  HSO: { M: [[1, 0, 0], [0, 0, 1], [0, 1, 0]] },
+  OHS: { M: [[0, 1, 0], [1, 0, 0], [0, 0, 1]] },
+  natural: { M: [[1.00, 0.05, 0.85], [0.18, 0.85, 0.00], [0.30, 0.75, 0.05]] } // Hα+Hβ rosarot, [OIII] türkis, [SII] tiefrot
+};
+const NB_PALETTE_OPTS = [['SHO', 'SHO (Hubble)'], ['SHOgold', 'Hubble Gold/Blau'], ['foraxxSHO', 'Foraxx SHO (dynamisch)'], ['HOO', 'HOO (bicolor)'],
+  ['foraxxHOO', 'Foraxx HOO (dynamisch)'], ['HSO', 'HSO'], ['OHS', 'OHS'], ['natural', 'Echtfarben-Näherung']];
+// Eine Linienkombination → RGB (für ein Pixel; auch für die Farbfelder im Dialog)
+function nbMix(pal, h, o, s, M) {
+  if (pal.dyn) { // Foraxx: x^(1−x) wächst mit der Linienstärke; wo [OIII] stark ist, übernimmt es den Kanal
+    const po = Math.pow(o, 1 - o), oh = o * h, poh = Math.pow(oh, 1 - oh), g = poh * h + (1 - poh) * o;
+    return pal.dyn === 'SHO' ? [po * s + (1 - po) * h, g, o] : [h, g, o];
+  }
+  const m = M || pal.M, v = [h, o, s];
+  return m.map(row => { let q = 1; for (let k = 0; k < 3; k++) q *= 1 - clamp01(row[k] * v[k]); return 1 - q; });
+}
+// Lineare Anpassung x → a + b·x an die Referenz (ohne fast gesättigte Pixel)
+function nbFit(x, H) {
+  const n = H.length, st = Math.max(1, Math.floor(n / 1e6)); let k = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (let i = 0; i < n; i += st) { if (x[i] >= 0.95 || H[i] >= 0.95) continue; k++; sx += x[i]; sy += H[i]; sxx += x[i] * x[i]; sxy += x[i] * H[i]; }
+  const d = k * sxx - sx * sx, b = d > 0 ? (k * sxy - sx * sy) / d : 1, a = k ? (sy - b * sx) / k : 0, o = new Float32Array(n);
+  if (!(b > 0)) return x.slice();
+  for (let i = 0; i < n; i++) o[i] = clamp01(a + b * x[i]);
+  return o;
+}
+// Linien → Farbbild. S fehlt → aus Hα nachgebildet (Anteil k). green: SCNR (Grün auf den Mittelwert aus Rot und Blau)
+function nbCompose(H, O, S, w, h, p) {
+  const pal = NB_PALETTES[p.palette] || NB_PALETTES.SHO, out = new Img(w, h, 3), [r, g, b] = out.ch, k = p.siiSynth ?? 0.5, ob = p.oiiiBoost ?? 1, gr = p.green || 0;
+  for (let i = 0; i < w * h; i++) {
+    const hv = H[i], ov = clamp01(O[i] * ob), sv = S ? S[i] : clamp01(k * hv), c = nbMix(pal, hv, ov, sv);
+    if (gr > 0) { const m = 0.5 * (c[0] + c[2]); if (c[1] > m) c[1] -= gr * (c[1] - m); }
+    r[i] = c[0]; g[i] = c[1]; b[i] = c[2];
+  }
+  return out;
+}
 defProc({
   id: 'NarrowbandCombination', cat: 'color', short: 'NB-Palette', kind: 'global',
   desc: 'Kombiniert Schmalband-Aufnahmen (Hα, [OIII], [SII]) zu Farbbildern: Hubble-Palette SHO, HOO, HSO oder frei gewichtet.',
   params: [pView('ha', 'Hα', { filter: 'mono' }), pView('oiii', '[OIII]', { filter: 'mono' }), pView('sii', '[SII]', { filter: 'mono', optional: true }),
-    pSel('palette', 'Palette', 'SHO', [['SHO', 'SHO (Hubble)'], ['HOO', 'HOO (bicolor)'], ['HSO', 'HSO'], ['custom', 'Eigene Gewichte']]),
+    pSel('palette', 'Palette', 'SHO', [...NB_PALETTE_OPTS, ['custom', 'Eigene Gewichte']]),
     pBool('fit', 'O/S per LinearFit an Hα anpassen', true),
+    pNum('siiSynth', '[SII] aus Hα nachbilden (ohne [SII]-Bild)', 0.5, 0, 1, 0.01, { when: p => !p.sii }),
     pNum('rH', 'R ← Hα', 0.5, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }), pNum('rO', 'R ← OIII', 0, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }), pNum('rS', 'R ← SII', 0.5, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }),
     pNum('gH', 'G ← Hα', 0.7, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }), pNum('gO', 'G ← OIII', 0.3, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }), pNum('gS', 'G ← SII', 0, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }),
     pNum('bH', 'B ← Hα', 0, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }), pNum('bO', 'B ← OIII', 1, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }), pNum('bS', 'B ← SII', 0, 0, 2, 0.01, { when: p => p.palette === 'custom', g: 'Eigene Gewichte' }),
@@ -405,13 +450,42 @@ defProc({
   run(_, p, ctx) {
     const H = ctx.getImg(p.ha).ch[0], Oi = ctx.getImg(p.oiii), O0 = Oi.ch[0], S0 = p.sii ? ctx.getImg(p.sii).ch[0] : null, w = Oi.w, h = Oi.h, n = w * h;
     if (H.length !== n || (S0 && S0.length !== n)) throw new Error('Alle Kanäle müssen dieselbe Größe haben');
-    const fit = (x) => { let k = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; const st = Math.max(1, Math.floor(n / 1e6)); for (let i = 0; i < n; i += st) { if (x[i] >= 0.95 || H[i] >= 0.95) continue; k++; sx += x[i]; sy += H[i]; sxx += x[i] * x[i]; sxy += x[i] * H[i]; } const d = k * sxx - sx * sx, b = d ? (k * sxy - sx * sy) / d : 1, a = k ? (sy - b * sx) / k : 0, o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = clamp01(a + b * x[i]); return o; };
-    const O = p.fit ? fit(O0) : O0, S = S0 ? (p.fit ? fit(S0) : S0) : null;
-    const M = { SHO: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], HOO: [[1, 0, 0], [0, 1, 0], [0, 1, 0]], HSO: [[1, 0, 0], [0, 0, 1], [0, 1, 0]], custom: [[p.rH, p.rO, p.rS], [p.gH, p.gO, p.gS], [p.bH, p.bO, p.bS]] }[p.palette];
-    if (!S && M.some(r => r[2] > 0)) throw new Error('Diese Palette benötigt ein [SII]-Bild');
-    const out = new Img(w, h, 3);
-    for (let c = 0; c < 3; c++) { const d = out.ch[c], [a, b, s] = M[c]; for (let i = 0; i < n; i++) d[i] = clamp01(a * H[i] + b * O[i] + (S ? s * S[i] : 0)); }
-    return { outputs: [{ id: p.name || 'Narrowband', img: out }] };
+    const O = p.fit ? nbFit(O0, H) : O0, S = S0 ? (p.fit ? nbFit(S0, H) : S0) : null;
+    if (p.palette === 'custom') { // eigene Gewichte: lineare Summe wie bisher
+      const M = [[p.rH, p.rO, p.rS], [p.gH, p.gO, p.gS], [p.bH, p.bO, p.bS]], out = new Img(w, h, 3), k = p.siiSynth ?? 0.5;
+      for (let c = 0; c < 3; c++) { const d = out.ch[c], [a, b, sw] = M[c]; for (let i = 0; i < n; i++) d[i] = clamp01(a * H[i] + b * O[i] + sw * (S ? S[i] : k * H[i])); }
+      return { outputs: [{ id: p.name || 'Narrowband', img: out }] };
+    }
+    return { outputs: [{ id: p.name || 'Narrowband', img: nbCompose(H, O, S, w, h, p) }] };
+  }
+});
+defProc({
+  id: 'NarrowbandPalette', cat: 'color', short: 'Paletten', realtime: true, widget: 'palette',
+  desc: 'Gibt dem Bild eine Schmalband-Farbpalette: Hubble (SHO), Hubble Gold/Blau, Foraxx, HOO, HSO, OHS oder eine Echtfarben-Näherung – direkt aus einem Farbbild mit Dual- oder Tri-Band-Filter (Hα im Rot, [OIII] in Grün und Blau) oder aus einem bereits SHO-gemappten Bild. [SII] wird bei Dual-Band-Aufnahmen aus Hα nachgebildet.',
+  params: [pSel('source', 'Bildinhalt', 'hoo', [['hoo', 'Farbbild: Hα im Rot, [OIII] in Grün/Blau (Dual-/Tri-Band)'], ['sho', 'Bereits SHO: R = [SII], G = Hα, B = [OIII]']]),
+    pSel('palette', 'Palette', 'SHOgold', NB_PALETTE_OPTS),
+    pNum('siiSynth', '[SII] aus Hα nachbilden', 0.5, 0, 1, 0.01, { when: p => p.source !== 'sho' }),
+    pBool('fit', 'Linien an Hα angleichen', true),
+    pNum('oiiiBoost', '[OIII] verstärken', 1, 0.25, 4, 0.01),
+    pNum('green', 'Grün entfernen (SCNR)', 0, 0, 1, 0.01),
+    pNum('saturation', 'Sättigung', 1, 0, 2, 0.01),
+    pBool('keepLum', 'Helligkeit des Bildes beibehalten', true),
+    pNum('amount', 'Stärke', 1, 0, 1, 0.01)],
+  run(img, p) {
+    needColor(img);
+    const w = img.w, h = img.h, n = w * h, [R, G, B] = img.ch;
+    let H, O, S = null;
+    if (p.source === 'sho') { H = G; O = B; S = R; }
+    else { H = R; O = new Float32Array(n); for (let i = 0; i < n; i++) O[i] = 0.5 * (G[i] + B[i]); }
+    if (p.fit) { O = nbFit(O, H); if (S) S = nbFit(S, H); }
+    let out = nbCompose(H, O, S, w, h, p);
+    if (p.keepLum || p.saturation !== 1) { // Helligkeit aus dem Original (L*), Farbe aus der Palette; Sättigung über die Buntheit
+      const lab = rgbToLab(out); if (p.keepLum) lab.L.set(rgbToLab(img).L);
+      if (p.saturation !== 1) for (let i = 0; i < n; i++) { lab.A[i] *= p.saturation; lab.B[i] *= p.saturation; }
+      out = labToRgbInto(lab.L, lab.A, lab.B, out);
+    }
+    if (p.amount < 1) for (let c = 0; c < 3; c++) { const o = out.ch[c], s = img.ch[c]; for (let i = 0; i < n; i++) o[i] = s[i] + p.amount * (o[i] - s[i]); }
+    return out;
   }
 });
 defProc({

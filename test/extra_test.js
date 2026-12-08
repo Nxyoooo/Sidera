@@ -80,6 +80,24 @@
     add('L', half(stretched, true)); add('R', half(stretched, false)); const r3 = await run('GradientMergeMosaic', { targets: ['L', 'R'] });
     const c = corr(r3.outputs[0].img.ch[1], stretched.ch[1]); ok(c > 0.97, `GradientMergeMosaic: Korrelation mit Original ${c.toFixed(4)}`);
   }
+  { // Schmalband-Paletten: Hα-, [OIII]- und gemischte Felder eines Dual-Band-Farbbilds
+    const P = new Img(60, 20, 3), px = (x0, r, g, b) => { for (let y = 0; y < 20; y++) for (let x = x0; x < x0 + 20; x++) { const i = y * 60 + x; P.ch[0][i] = r; P.ch[1][i] = g; P.ch[2][i] = b; } };
+    px(0, 0.6, 0.05, 0.05); px(20, 0.05, 0.45, 0.5); px(40, 0.5, 0.4, 0.4); add('NB', P);
+    const at = (img, x) => img.ch.map(c => c[10 * 60 + x]), fmt = v => v.map(q => q.toFixed(2)).join('/');
+    const g = (await run('NarrowbandPalette', { fit: false }, 'NB')).img, ha = at(g, 10), o3 = at(g, 30);
+    ok(ha[0] > ha[1] && ha[1] > 1.5 * ha[2] && o3[2] > o3[1] && o3[1] > o3[0], `Hubble Gold/Blau: Hα gold ${fmt(ha)}, [OIII] blau ${fmt(o3)}`);
+    const L0 = rgbToLab(P).L, L1 = rgbToLab(g).L; let dL = 0; for (let i = 0; i < L0.length; i++) dL = Math.max(dL, Math.abs(L0[i] - L1[i]));
+    ok(dL < 0.01, `Helligkeit beibehalten: größte Abweichung L* ${(dL * 100).toFixed(2)}`);
+    const id = (await run('NarrowbandPalette', { source: 'sho', palette: 'SHO', fit: false, keepLum: false }, 'NB')).img;
+    ok(Math.max(...P.ch.map((c, k) => rmsd(c, id.ch[k]))) < 1e-6, 'SHO aus SHO-Bild ändert nichts');
+    const fx = (await run('NarrowbandPalette', { source: 'sho', palette: 'foraxxSHO', fit: false, keepLum: false }, 'NB')).img, [s, h, o] = at(P, 50);
+    const po = o ** (1 - o), poh = (o * h) ** (1 - o * h), want = [po * s + (1 - po) * h, poh * h + (1 - poh) * o, o];
+    ok(at(fx, 50).every((v, k) => Math.abs(v - want[k]) < 1e-5), `Foraxx SHO nach Formel: ${fmt(at(fx, 50))}`);
+    const half = (await run('NarrowbandPalette', { amount: 0.5, fit: false, keepLum: false, palette: 'HOO' }, 'NB')).img;
+    ok(finite01(half) && Math.abs(at(half, 10)[1] - 0.5 * (0.05 + at((await run('NarrowbandPalette', { fit: false, keepLum: false, palette: 'HOO' }, 'NB')).img, 10)[1])) < 1e-5, 'Stärke 0,5 mischt mit dem Original');
+    add('Hm', toGray(P)); const nb = await run('NarrowbandCombination', { ha: 'Hm', oiii: 'Hm', palette: 'SHOgold' });
+    ok(nb.outputs[0].img.nc === 3 && finite01(nb.outputs[0].img), 'NarrowbandCombination: Hubble Gold/Blau ohne [SII]-Bild (nachgebildet)');
+  }
   { // Verwaltung
     const r = await run('NewImage', { width: 64, height: 32, space: 'rgb', v0: 0.2, v1: 0.4, v2: 0.6 }); ok(r.outputs[0].img.ch[2][5] === Float32Array.of(0.6)[0], 'NewImage');
     const f = await run('FITSHeader', { key: 'object', value: 'M 42', comment: 'Orion' }, 'A'); ok(f.fits.some(c => c.k === 'OBJECT' && c.v === 'M 42'), 'FITSHeader setzt OBJECT');

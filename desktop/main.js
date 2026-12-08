@@ -94,8 +94,9 @@ function createWindow() {
     if (inp.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
     if (inp.key.toLowerCase() === 'i' && inp.shift && (inp.control || inp.meta)) { win.webContents.toggleDevTools(); e.preventDefault(); }
   });
-  // Bei jedem Start nach Updates suchen (wie PixInsight), kurz nachdem die Oberfläche steht
-  win.webContents.once('did-finish-load', () => setTimeout(() => updater.check({ manual: false }), 2500));
+  // Bei jedem Start nach Updates suchen, kurz nachdem die Oberfläche steht – ohne Internet startet Sidera einfach so,
+  // die Prüfung wird nachgeholt, sobald eine Verbindung besteht
+  win.webContents.once('did-finish-load', () => setTimeout(() => updater.auto(), 2500));
   win.loadURL(START_URL);
 }
 

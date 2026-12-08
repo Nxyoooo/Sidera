@@ -1128,5 +1128,22 @@
 "PSF über das Bildfeld messen",
 "Längliche Sterne runden (Nachführfehler, Wind)",
 "Längliche Sterne runden",
-"Sternform messen"
+"Sternform messen",
+"Paletten",
+"SHO (Hubble)",
+"HOO (bicolor)",
+"Hubble Gold/Blau",
+"Foraxx SHO (dynamisch)",
+"Foraxx HOO (dynamisch)",
+"Echtfarben-Näherung",
+"[SII] aus Hα nachbilden (ohne [SII]-Bild)",
+"[SII] aus Hα nachbilden",
+"Bildinhalt",
+"Farbbild: Hα im Rot, [OIII] in Grün/Blau (Dual-/Tri-Band)",
+"Bereits SHO: R = [SII], G = Hα, B = [OIII]",
+"Linien an Hα angleichen",
+"[OIII] verstärken",
+"Grün entfernen (SCNR)",
+"Helligkeit des Bildes beibehalten",
+"Farben der Palette"
 ]

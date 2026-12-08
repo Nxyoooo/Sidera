@@ -3,10 +3,13 @@
 //  Windows und Linux (AppImage) laden das Update herunter und installieren
 //  es nach Rückfrage. macOS kann nur signierte Programme selbst ersetzen –
 //  ohne Developer-ID-Signatur wird die Release-Seite zum Download geöffnet.
+//  Ohne Internetverbindung startet Sidera ganz normal: keine Meldung, keine
+//  Wartezeit. Sobald eine Verbindung besteht, wird die Prüfung still
+//  nachgeholt; bei langen Sitzungen alle sechs Stunden erneut.
 //  SIDERA_UPDATE_URL=<url> nutzt einen eigenen Update-Server (zum Testen),
 //  SIDERA_NO_UPDATE=1 schaltet die automatische Prüfung ab.
 // =====================================================================
-const { app, dialog, shell } = require('electron');
+const { app, dialog, shell, net } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +25,7 @@ const TXT = {
     ready: 'Sidera {0} wurde heruntergeladen.', readyDetail: 'Zum Installieren wird Sidera neu gestartet. Ungespeicherte Bilder vorher speichern!',
     restart: 'Jetzt neu starten', onQuit: 'Beim Beenden installieren',
     upToDate: 'Sidera ist aktuell.', upToDateDetail: 'Version {0} ist die neueste Version.',
-    failed: 'Die Update-Prüfung ist fehlgeschlagen.', notes: 'Neu in dieser Version:', ok: 'OK'
+    failed: 'Die Update-Prüfung ist fehlgeschlagen.', offline: 'Keine Internetverbindung.', offlineDetail: 'Sidera sucht automatisch nach Updates, sobald eine Verbindung besteht.', notes: 'Neu in dieser Version:', ok: 'OK'
   },
   en: {
     title: 'Sidera update', available: 'Sidera {0} is available.', installed: 'Installed version: {0}.',
@@ -32,7 +35,7 @@ const TXT = {
     ready: 'Sidera {0} has been downloaded.', readyDetail: 'Sidera will restart to install it. Save unsaved images first!',
     restart: 'Restart now', onQuit: 'Install on quit',
     upToDate: 'Sidera is up to date.', upToDateDetail: 'Version {0} is the latest version.',
-    failed: 'Checking for updates failed.', notes: 'What’s new:', ok: 'OK'
+    failed: 'Checking for updates failed.', offline: 'No internet connection.', offlineDetail: 'Sidera checks for updates automatically as soon as a connection is available.', notes: 'What’s new:', ok: 'OK'
   },
   ru: {
     title: 'Обновление Sidera', available: 'Доступна Sidera {0}.', installed: 'Установлена версия {0}.',
@@ -42,12 +45,17 @@ const TXT = {
     ready: 'Sidera {0} загружена.', readyDetail: 'Для установки Sidera перезапустится. Сначала сохраните несохранённые изображения!',
     restart: 'Перезапустить', onQuit: 'Установить при выходе',
     upToDate: 'Установлена последняя версия Sidera.', upToDateDetail: 'Версия {0} — самая новая.',
-    failed: 'Не удалось проверить обновления.', notes: 'Что нового:', ok: 'OK'
+    failed: 'Не удалось проверить обновления.', offline: 'Нет подключения к интернету.', offlineDetail: 'Sidera автоматически проверит обновления, как только появится подключение.', notes: 'Что нового:', ok: 'OK'
   }
 };
 
 let ctx = { getWindow: () => null, getLang: async () => 'de' };
-let lang = 'de', busy = false;
+let lang = 'de', busy = false, laterThisSession = null, timer = null;
+let CHECK_TIMEOUT = 30e3; const RETRY_OFFLINE = 60e3, RETRY_ERROR = 15 * 60e3, RECHECK = 6 * 3600e3;
+// Netz da? (Electron fragt das Betriebssystem; „online“ heißt nur: irgendein Netz – ob GitHub erreichbar ist,
+// zeigt erst die Prüfung selbst)
+const online = () => { try { return typeof net.isOnline === 'function' ? net.isOnline() : true; } catch (e) { return true; } };
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('Zeitüberschreitung bei der Update-Prüfung')), ms))]);
 const tr = (k, ...a) => ((TXT[lang] || TXT.en)[k] || TXT.de[k]).replace(/\{(\d)\}/g, (m, i) => (a[i] !== undefined ? a[i] : m));
 
 // ---------- gemerkter Zustand (übersprungene Version) ----------
@@ -88,6 +96,7 @@ function setProgress(v) { const w = ctx.getWindow(); if (w && !w.isDestroyed()) 
 
 function init(c) {
   ctx = { ...ctx, ...c };
+  if (c.timeout) CHECK_TIMEOUT = c.timeout; // nur für Tests
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.allowPrerelease = false;
@@ -108,20 +117,24 @@ async function check({ manual = false } = {}) {
       await box({ type: 'info', message: tr('upToDate'), detail: tr('upToDateDetail', app.getVersion()) + ' (Entwicklungsversion – Updates nur in der installierten App)', buttons: [tr('ok')] });
       return { status: 'dev' };
     }
-    const r = await autoUpdater.checkForUpdates();
+    if (!online()) {
+      if (manual) await box({ type: 'info', message: tr('offline'), detail: tr('offlineDetail'), buttons: [tr('ok')] });
+      return { status: 'offline' };
+    }
+    const r = await withTimeout(autoUpdater.checkForUpdates(), CHECK_TIMEOUT);
     const info = r && r.updateInfo;
     if (!r || !r.isUpdateAvailable || !info) {
       if (manual) await box({ type: 'info', message: tr('upToDate'), detail: tr('upToDateDetail', app.getVersion()), buttons: [tr('ok')] });
       return { status: 'current' };
     }
     const st = loadState();
-    if (!manual && st.skip === info.version) return { status: 'skipped', version: info.version };
+    if (!manual && (st.skip === info.version || laterThisSession === info.version)) return { status: 'skipped', version: info.version };
     const self = await canSelfInstall();
     const notes = plainNotes(info.releaseNotes);
     const detail = tr('installed', app.getVersion()) + (self ? '' : '\n\n' + tr(process.platform === 'darwin' ? 'macManual' : 'manual')) + (notes ? '\n\n' + tr('notes') + '\n' + notes : '');
     const { response } = await box({ type: 'info', message: tr('available', info.version), detail, buttons: [self ? tr('now') : tr('download'), tr('later'), tr('skip')], defaultId: 0, cancelId: 1 });
     if (response === 2) { saveState({ ...st, skip: info.version }); return { status: 'skipped', version: info.version }; }
-    if (response !== 0) return { status: 'later', version: info.version };
+    if (response !== 0) { laterThisSession = info.version; return { status: 'later', version: info.version }; }
     if (!self) { await shell.openExternal(`https://github.com/${REPO}/releases/tag/v${info.version}`); return { status: 'browser', version: info.version }; }
     setProgress(0.01);
     await autoUpdater.downloadUpdate();
@@ -137,4 +150,15 @@ async function check({ manual = false } = {}) {
   } finally { busy = false; }
 }
 
-module.exports = { init, check };
+// Automatische Prüfung beim Start: blockiert nie den Start. Offline → warten, bis ein Netz da ist (jede Minute
+// nachsehen); Fehler (z. B. WLAN ohne Internet, GitHub nicht erreichbar) → still in 15 Minuten erneut;
+// danach alle sechs Stunden, falls Sidera lange offen bleibt.
+function schedule(ms) { clearTimeout(timer); timer = setTimeout(auto, ms); if (timer.unref) timer.unref(); }
+async function auto() {
+  if (!enabled()) return;
+  if (!online()) { schedule(RETRY_OFFLINE); return; }
+  const r = await check({ manual: false });
+  schedule(r.status === 'error' ? RETRY_ERROR : r.status === 'busy' ? RETRY_OFFLINE : r.status === 'offline' ? RETRY_OFFLINE : RECHECK);
+}
+
+module.exports = { init, check, auto };

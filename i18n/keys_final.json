@@ -4520,6 +4520,74 @@
 "tier": 2
 },
 {
+"de": "Paletten",
+"tier": 2
+},
+{
+"de": "SHO (Hubble)",
+"tier": 2
+},
+{
+"de": "HOO (bicolor)",
+"tier": 2
+},
+{
+"de": "Hubble Gold/Blau",
+"tier": 2
+},
+{
+"de": "Foraxx SHO (dynamisch)",
+"tier": 2
+},
+{
+"de": "Foraxx HOO (dynamisch)",
+"tier": 2
+},
+{
+"de": "Echtfarben-Näherung",
+"tier": 2
+},
+{
+"de": "[SII] aus Hα nachbilden (ohne [SII]-Bild)",
+"tier": 2
+},
+{
+"de": "[SII] aus Hα nachbilden",
+"tier": 2
+},
+{
+"de": "Bildinhalt",
+"tier": 2
+},
+{
+"de": "Farbbild: Hα im Rot, [OIII] in Grün/Blau (Dual-/Tri-Band)",
+"tier": 2
+},
+{
+"de": "Bereits SHO: R = [SII], G = Hα, B = [OIII]",
+"tier": 2
+},
+{
+"de": "Linien an Hα angleichen",
+"tier": 2
+},
+{
+"de": "[OIII] verstärken",
+"tier": 2
+},
+{
+"de": "Grün entfernen (SCNR)",
+"tier": 2
+},
+{
+"de": "Helligkeit des Bildes beibehalten",
+"tier": 2
+},
+{
+"de": "Farben der Palette",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -6541,6 +6609,22 @@
 },
 {
 "de": "Zuerst wird die PSF über das ganze Bildfeld gemessen: Moffat-Anpassungen an Sternen aller Helligkeiten ergeben Halbwertsbreite und Elongation je Feld eines Rasters, gewichtete Momente derselben Sterne in jedem Farbkanal die Unschärfe je Kanal und die genaue Sternlage. In hellen Nebeln wird auf einer Sternebene ohne Nebel gemessen, und nur die kleinste deutliche Größengruppe zählt als Sterne – Nebelknoten und Galaxienkerne verfälschen die PSF so nicht. Aus den Lageunterschieden zwischen Rot, Blau und Grün wird der Farbquerfehler (Skalierung um die Bildmitte plus Verschiebung) bestimmt und vor der Dekonvolution ausgeglichen. Sind die Sterne stark verzogen oder kometenförmig (Nachführsprung, Wind), wird aus hellen, freistehenden Sternen eine Stern-PSF gemittelt (Median der auf den Schwerpunkt ausgerichteten Ausschnitte, je Feld eines 3×3-Rasters); daraus folgt ein Formkern, der einen runden Stern in diese Form überführt, und ein beschleunigter Richardson-Lucy rechnet ihn vor dem Netz zurück. Das Ergebnis wird nachgemessen und verworfen, wenn die Sterne nicht deutlich runder werden oder zu stark schrumpfen. Das U-Net erhält den in Rauscheinheiten normierten Kanal und als zweiten Eingang die Halbwertsbreite je Pixel; es wurde mit echten, scharfen Aufnahmen und simulierten Unschärfen trainiert und schärft in einem Schritt ohne Iteration; im KI-Labor lässt es sich zusätzlich mit simulierten Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration, Nachführfehler, Drizzle 2×) weiter trainieren. Bleiben die Sterne danach gleich gerichtet länglich (Nachführfehler, Wind), wird diese Verzerrung zusätzlich zurückgerechnet: Richardson-Lucy mit einer eindimensionalen Unschärfe entlang der gemessenen Richtung, kachelweise aus dem PSF-Raster, nach unten begrenzt durch den sternlosen Hintergrund, damit keine dunklen Flecken entstehen. Eine Sternmaske trennt Sterne und flächige Strukturen, die getrennt geschärft werden; „Nur korrigieren“ bringt das korrigierte Ergebnis wieder rund auf die gemessene Sterngröße.",
+"tier": 3
+},
+{
+"de": "Gibt dem Bild eine Schmalband-Farbpalette: Hubble (SHO), Hubble Gold/Blau, Foraxx, HOO, HSO, OHS oder eine Echtfarben-Näherung – direkt aus einem Farbbild mit Dual- oder Tri-Band-Filter (Hα im Rot, [OIII] in Grün und Blau) oder aus einem bereits SHO-gemappten Bild. [SII] wird bei Dual-Band-Aufnahmen aus Hα nachgebildet.",
+"tier": 3
+},
+{
+"de": "Jede Palette gibt den drei Emissionslinien eine Anzeigefarbe (SHO: S→R, H→G, O→B; HOO: H→R, O→G und B; Hubble Gold/Blau: Hα gold, [OIII] himmelblau, [SII] orangerot …) und mischt aufhellend, so dass helle Stellen nicht beschneiden; die Foraxx-Paletten mischen je Pixel abhängig vom Verhältnis der Linien. Bei „Eigene Gewichte“ ist jeder Ausgabekanal eine gewichtete Summe, die du selbst einstellst. Vorher können O und S per LinearFit an Hα angeglichen werden; fehlt [SII], wird es als Anteil von Hα nachgebildet.",
+"tier": 3
+},
+{
+"de": "Aus dem Farbbild werden die Emissionslinien zurückgewonnen: bei Dual- oder Tri-Band-Aufnahmen Hα aus dem Rotkanal und [OIII] aus dem Mittel von Grün und Blau, bei bereits SHO-gemappten Bildern [SII], Hα und [OIII] aus R, G und B. Fehlt [SII], wird es als Anteil von Hα nachgebildet; auf Wunsch werden [OIII] und [SII] linear an Hα angeglichen. Jede Palette gibt jeder Linie eine Anzeigefarbe und mischt aufhellend (1 − Π(1 − Beitrag)), so dass helle Stellen weich gegen Weiß laufen statt zu beschneiden; die Foraxx-Paletten mischen je Pixel abhängig vom Verhältnis der Linien (x^(1−x)). Danach wird auf Wunsch die Helligkeit (L*) des Originals übernommen, so dass nur die Farbe wechselt; „Sättigung“ skaliert die Buntheit, „Grün entfernen“ zieht Grün auf den Mittelwert von Rot und Blau.",
+"tier": 3
+},
+{
+"de": "Auf ein gestrecktes Farbbild anwenden, z. B. eine Aufnahme mit Dual-Band-Filter (Hα + [OIII]) an einer Farbkamera. „Hubble Gold/Blau“ ergibt den bekannten Look mit goldenem Wasserstoff und blauem Sauerstoff; „SHO (Hubble)“ ist die klassische Zuordnung, meist mit etwas „Grün entfernen“; die Foraxx-Paletten sind für gestreckte Bilder gedacht und betonen [OIII]-Strukturen. [OIII] ist meist schwächer als Hα – mit „[OIII] verstärken“ ausgleichen. Mit „Stärke“ unter 1 wird die Palette nur angedeutet. Für getrennte Hα-, [OIII]- und [SII]-Aufnahmen NarrowbandCombination verwenden (dieselben Paletten).",
 "tier": 3
 }
 ]

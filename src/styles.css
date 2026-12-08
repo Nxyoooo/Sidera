@@ -266,6 +266,9 @@ table.report td { padding: 4px 8px; border-top: 1px solid rgba(46, 42, 36, 0.7);
 .curve-tools .inp.num { width: 76px; }
 .curve-tools label { font-size: 13px; color: var(--muted); }
 .plot-canvas { width: 100%; height: 150px; display: block; border-radius: var(--r); border: 1px solid var(--line); }
+.pal-swatches { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.pal-sw { display: flex; align-items: center; gap: 6px; font: 11px "Sidera Mono", monospace; color: var(--muted); }
+.pal-chip { width: 22px; height: 14px; border-radius: var(--r); border: 1px solid var(--line); }
 .stf-rows { display: grid; gap: 8px; }
 .stf-row { display: grid; grid-template-columns: 52px repeat(3, 1fr); gap: 6px; align-items: end; }
 .stf-ch { font-family: var(--font-num); font-size: 12px; padding-bottom: 8px; }
@@ -551,7 +554,7 @@ html, body { font: 15px/1.38 var(--font-ui); letter-spacing: 0.005em; font-featu
 html.rotlicht { --bg: #0a0302; --deep: #060100; --panel: #110403; --raise: #170605; --hover: #220806; --line: #3a0e0a; --line-2: #5a150e;
   --ink: #ff5a40; --ink-2: #e2482f; --muted: #ad3a28; --faint: #742419; --accent: #ff3a22; --accent-2: #ff5a40; --accent-ink: #120100;
   --sel: #ff6a4f; --ok: #ff6a4f; --warn: #ff7a52; --err: #ff2d16; }
-html.rotlicht canvas, html.rotlicht img, html.rotlicht .tab-kind, html.rotlicht .iw-kind, html.rotlicht .lang-flag, html.rotlicht .chess-board { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-38deg) brightness(0.8); }
+html.rotlicht canvas, html.rotlicht img, html.rotlicht .tab-kind, html.rotlicht .iw-kind, html.rotlicht .lang-flag, html.rotlicht .chess-board, html.rotlicht .pal-chip { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-38deg) brightness(0.8); }
 html.rotlicht .readout .ch-R, html.rotlicht .readout .ch-G, html.rotlicht .readout .ch-B { color: var(--ink); }
 html.rotlicht .brand svg { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-38deg); }
 .night-btn.on { color: var(--accent); }

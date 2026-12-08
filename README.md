@@ -9,7 +9,10 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
 - Restzeit-Schätzung für jeden Prozess, bei Wartezeiten über 10 s ein **Schachrätsel** (1.552 geprüfte Aufgaben)
 - Sprachen: Deutsch (Quelle), Englisch, Russisch
 - **Info-Knopf „i“** bei jedem Prozess: was er kann, wie er funktioniert, wie man ihn einsetzt, alle Einstellungen
-- **Desktop-Programm** für Windows und macOS (und Linux) mit automatischer Update-Prüfung bei jedem Start
+- **Desktop-Programm** für Windows 10/11 (Installer, x64 und ARM) und macOS (und Linux) mit automatischer Update-Prüfung
+  bei jedem Start – ohne Internet startet es einfach, die Prüfung wird nachgeholt, sobald eine Verbindung besteht
+- **Farbpaletten** (NarrowbandPalette): Hubble (SHO), Hubble Gold/Blau, Foraxx, HOO, HSO, OHS, Echtfarben-Näherung direkt auf
+  ein Farbbild mit Dual-/Tri-Band-Filter oder ein SHO-Bild; dieselben Paletten in NarrowbandCombination für getrennte Aufnahmen
 - **Bearbeitungs-Assistent** (Werkzeuge → Assistent): acht Schritte vom Stapel zum fertigen Bild (Zuschnitt, Hintergrund,
   Farbe, Schärfe, Strecken, Tonkurve, Sterne, Feinschliff) mit Schrittzähler „06 / 08“, Histogramm und Kurve; jeder Schritt
   automatisch oder von Hand. Am Ende **Reel-Export** als Hochformat-Video (1080×1920, MP4/H.264 wo der Browser es kann)
@@ -95,10 +98,17 @@ npm start                 # Programm direkt starten
 npm run dist:win          # Installer bauen (dist:mac / dist:linux), Ausgabe in desktop/release/
 ```
 
+**Windows 10/11:** `Sidera-Setup-x.y.z.exe` installiert wahlweise nur für den angemeldeten Benutzer (ohne Administratorrechte) oder für alle (Ordner wählbar,
+Verknüpfungen auf dem Desktop und im Startmenü); ein Installer enthält x64 und ARM64. Einstellungen und im KI-Labor trainierte
+Modelle bleiben bei Updates und beim Deinstallieren erhalten.
+
 **Updates:** Bei jedem Start fragt Sidera die GitHub-Releases dieses Repos ab (Menü *Hilfe → Nach Updates suchen …* jederzeit).
-Ist eine neuere Version da, kann man sie installieren, später erinnern lassen oder überspringen. Windows und Linux (AppImage)
-laden das Update herunter und installieren es beim Neustart; macOS ersetzt sich nur mit Developer-ID-Signatur selbst –
-sonst öffnet Sidera die Release-Seite zum Herunterladen.
+Die Prüfung läuft im Hintergrund und hält den Start nie auf: ohne Internetverbindung startet Sidera ohne Meldung und prüft,
+sobald eine Verbindung besteht (jede Minute nachsehen); ist der Server nicht erreichbar, still in 15 Minuten erneut, bei langen
+Sitzungen alle sechs Stunden. Ist eine neuere Version da, kann man sie installieren, später erinnern lassen (in dieser Sitzung
+nicht noch einmal) oder überspringen. Windows und Linux (AppImage) laden das Update herunter und installieren es beim Neustart
+oder beim Beenden; macOS ersetzt sich nur mit Developer-ID-Signatur selbst – sonst öffnet Sidera die Release-Seite zum
+Herunterladen. Den Updater prüft `node test/desktop_updater_test.js` (offline, Server weg, Zeitüberschreitung, Update da).
 
 **Neue Version veröffentlichen:**
 
