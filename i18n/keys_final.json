@@ -4516,6 +4516,10 @@
 "tier": 2
 },
 {
+"de": "Sternform messen",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -6529,6 +6533,14 @@
 },
 {
 "de": "Zuerst wird die PSF über das ganze Bildfeld gemessen: Moffat-Anpassungen an Sternen aller Helligkeiten ergeben Halbwertsbreite und Elongation je Feld eines Rasters, gewichtete Momente derselben Sterne in jedem Farbkanal die Unschärfe je Kanal und die genaue Sternlage. Aus den Lageunterschieden zwischen Rot, Blau und Grün wird der Farbquerfehler (Skalierung um die Bildmitte plus Verschiebung) bestimmt und vor der Dekonvolution ausgeglichen. Das U-Net erhält den in Rauscheinheiten normierten Kanal und als zweiten Eingang die Halbwertsbreite je Pixel; es wurde mit echten, scharfen Aufnahmen und simulierten Unschärfen trainiert und schärft in einem Schritt ohne Iteration; im KI-Labor lässt es sich zusätzlich mit simulierten Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration, Nachführfehler, Drizzle 2×) weiter trainieren. Bleiben die Sterne danach gleich gerichtet länglich (Nachführfehler, Wind), wird diese Verzerrung zusätzlich zurückgerechnet: Richardson-Lucy mit einer eindimensionalen Unschärfe entlang der gemessenen Richtung, kachelweise aus dem PSF-Raster, nach unten begrenzt durch den sternlosen Hintergrund, damit keine dunklen Flecken entstehen. Eine Sternmaske trennt Sterne und flächige Strukturen, die getrennt geschärft werden; „Nur korrigieren“ bringt das korrigierte Ergebnis wieder rund auf die gemessene Sterngröße.",
+"tier": 3
+},
+{
+"de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche und kometenförmige Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.",
+"tier": 3
+},
+{
+"de": "Zuerst wird die PSF über das ganze Bildfeld gemessen: Moffat-Anpassungen an Sternen aller Helligkeiten ergeben Halbwertsbreite und Elongation je Feld eines Rasters, gewichtete Momente derselben Sterne in jedem Farbkanal die Unschärfe je Kanal und die genaue Sternlage. In hellen Nebeln wird auf einer Sternebene ohne Nebel gemessen, und nur die kleinste deutliche Größengruppe zählt als Sterne – Nebelknoten und Galaxienkerne verfälschen die PSF so nicht. Aus den Lageunterschieden zwischen Rot, Blau und Grün wird der Farbquerfehler (Skalierung um die Bildmitte plus Verschiebung) bestimmt und vor der Dekonvolution ausgeglichen. Sind die Sterne stark verzogen oder kometenförmig (Nachführsprung, Wind), wird aus hellen, freistehenden Sternen eine Stern-PSF gemittelt (Median der auf den Schwerpunkt ausgerichteten Ausschnitte, je Feld eines 3×3-Rasters); daraus folgt ein Formkern, der einen runden Stern in diese Form überführt, und ein beschleunigter Richardson-Lucy rechnet ihn vor dem Netz zurück. Das Ergebnis wird nachgemessen und verworfen, wenn die Sterne nicht deutlich runder werden oder zu stark schrumpfen. Das U-Net erhält den in Rauscheinheiten normierten Kanal und als zweiten Eingang die Halbwertsbreite je Pixel; es wurde mit echten, scharfen Aufnahmen und simulierten Unschärfen trainiert und schärft in einem Schritt ohne Iteration; im KI-Labor lässt es sich zusätzlich mit simulierten Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration, Nachführfehler, Drizzle 2×) weiter trainieren. Bleiben die Sterne danach gleich gerichtet länglich (Nachführfehler, Wind), wird diese Verzerrung zusätzlich zurückgerechnet: Richardson-Lucy mit einer eindimensionalen Unschärfe entlang der gemessenen Richtung, kachelweise aus dem PSF-Raster, nach unten begrenzt durch den sternlosen Hintergrund, damit keine dunklen Flecken entstehen. Eine Sternmaske trennt Sterne und flächige Strukturen, die getrennt geschärft werden; „Nur korrigieren“ bringt das korrigierte Ergebnis wieder rund auf die gemessene Sterngröße.",
 "tier": 3
 }
 ]

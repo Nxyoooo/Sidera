@@ -80,6 +80,34 @@
   const rnd4 = await aiRoundStars(elImg.ch.slice(0, 3), elImg.w, elImg.h, elF.grid, elF, elM, NOJOB), rImg = elImg.clone(); for (let c = 0; c < 3; c++) rImg.ch[c] = rnd4.chs[c];
   const elR = aiPsfField(rImg, luminanceOf(rImg), {}), elE2 = Math.hypot(elR.e1, elR.e2), low = im => im.ch[1].reduce((n, v) => n + (v < 0.045 ? 1 : 0), 0);
   ok(elE2 < 0.7 * elE && elR.fwhm < elF.fwhm && low(rImg) <= low(elImg) + 20, `Längliche Sterne gerundet: Elongation ${elE.toFixed(2)} → ${elE2.toFixed(2)}, FWHM ${elF.fwhm.toFixed(2)} → ${elR.fwhm.toFixed(2)} px, Pixel unter dem Hintergrund ${low(elImg)} → ${low(rImg)} (${Date.now() - t} ms)`);
+  // 4f) Kometenförmige Sterne (Nachführsprung: helle Spitze, ausklingender Schweif 8 px): gemessene Stern-PSF → Formkern →
+  // beschleunigter Richardson-Lucy; runde Sterne lösen nichts aus
+  t = Date.now();
+  const comet = (() => {
+    rs = 31; const w = 520, h = 400, im = new Img(w, h, 3), ang = -0.44, ca = Math.cos(ang), sa = Math.sin(ang), sg = 2.2 / 2.3548, pts = [];
+    let sw = 0; for (let k = 0; k < 40; k++) { const tt = (k + 0.5) / 40, q = Math.exp(-2.2 * tt); pts.push([8 * tt, q]); sw += q; }
+    for (let c = 0; c < 3; c++) im.ch[c].fill(0.02);
+    for (let s = 0; s < 320; s++) {
+      const x = 14 + rnd() * (w - 34), y = 14 + rnd() * (h - 28), A = 0.03 + 0.4 * rnd() ** 3;
+      for (const [d, q] of pts) { const px = x + d * ca, py = y + d * sa, a = A * q / sw * 8;
+        for (let yy = Math.max(0, Math.floor(py - 5)); yy <= Math.min(h - 1, py + 5); yy++) for (let xx = Math.max(0, Math.floor(px - 5)); xx <= Math.min(w - 1, px + 5); xx++) {
+          const v = a * Math.exp(-((xx - px) ** 2 + (yy - py) ** 2) / (2 * sg * sg)); for (let c = 0; c < 3; c++) im.ch[c][yy * w + xx] += v;
+        } }
+    }
+    for (let c = 0; c < 3; c++) for (let i = 0; i < w * h; i++) im.ch[c][i] = clamp01(im.ch[c][i] + 0.0015 * (rnd() + rnd() + rnd() - 1.5));
+    return im;
+  })();
+  const cL = luminanceOf(comet), cE = aiEmpiricalPSF(cL, comet.w, comet.h);
+  const cS = await aiShapeCorrect(comet, cL, cE, NOJOB), cE2 = aiEmpiricalPSF(cS.L, comet.w, comet.h);
+  const rE = aiEmpiricalPSF(luminanceOf(caImg), caImg.w, caImg.h);
+  ok(cE && aiShapeStrong(cE.glob.st) && cE2 && cE2.glob.st.ratio < cE.glob.st.ratio - 0.25 && cE2.glob.st.off < 0.6 * cE.glob.st.off && rE && !aiShapeStrong(rE.glob.st),
+    `Kometensterne gerundet: Achsenverhältnis ${cE?.glob.st.ratio.toFixed(2)} → ${cE2?.glob.st.ratio.toFixed(2)}, Versatz Spitze–Schwerpunkt ${cE?.glob.st.off.toFixed(2)} → ${cE2?.glob.st.off.toFixed(2)} px; runde Sterne ${rE?.glob.st.ratio.toFixed(2)} (keine Korrektur) (${Date.now() - t} ms)`);
+  // 4g) Sterngröße in hellen Nebeln: 12 Sterne (3,5 px) zwischen 90 Nebelknoten (8–14 px) → die Sterne zählen;
+  // ein gewöhnliches Sternfeld mit Ausreißern bleibt ganz
+  rs = 5; const nebF = [...Array.from({ length: 12 }, () => 3.5 * (0.92 + 0.16 * rnd())), ...Array.from({ length: 90 }, () => 8 + 6 * rnd())];
+  const fldF = [...Array.from({ length: 200 }, () => 2.2 * (0.85 + 0.3 * rnd())), ...Array.from({ length: 15 }, () => 4 + 8 * rnd())];
+  const [nLo, nHi] = aiCompactRange(nebF), [fLo, fHi] = aiCompactRange(fldF), nebM = aiMedian(nebF.filter(v => v >= nLo && v <= nHi)), fldM = aiMedian(fldF.filter(v => v >= fLo && v <= fHi));
+  ok(Math.abs(nebM - 3.5) < 0.3 && Math.abs(fldM - 2.2) < 0.15 && fldF.filter(v => v >= fLo && v <= fHi).length >= 200, `Sterngröße zwischen Nebelknoten: ${nebM.toFixed(2)} px (Soll 3,5), Sternfeld ${fldM.toFixed(2)} px (Soll 2,2)`);
   // 4d) PSFField: neun Bereiche + Mosaik
   const pf = PROCS.PSFField.run(caImg, procDefaults('PSFField'), ctx('f'));
   ok(pf.report.rows.length >= 10 && pf.outputs[0].img.w > 3 * 100 && pf.overlay.stars.length > 50, `PSFField: ${pf.report.rows.length} Zeilen, Mosaik ${pf.outputs[0].img.w}×${pf.outputs[0].img.h}, ${pf.overlay.stars.length} Sterne`);

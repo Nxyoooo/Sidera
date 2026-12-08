@@ -388,6 +388,13 @@ defProc({
 });
 
 // ---------- BlurX ----------
+// Örtlicher Hintergrund für PSF-Messung und Stern-PSF: morphologisches Öffnen entfernt alles, was kleiner als der Kreis ist
+// (Sterne), und behält Nebelstrukturen. Mit dem glatten Hintergrund allein werden in hellen Nebeln Knoten als Sterne gemessen.
+function aiLocalBg(L, w, h, r = 8) { return gaussBlur(morphFilter(morphFilter(L, w, h, false, 'circle', r), w, h, true, 'circle', r), w, h, 1.5); }
+// Sternebene: Bild minus örtlicher Hintergrund (+ kleiner Sockel). Sterne stehen auf flachem Grund, so dass Sternsuche,
+// Größenmessung und Moffat-Fit nicht mehr Nebelpixel mitnehmen. Sättigung wird weiter am Originalbild geprüft.
+function aiStarLayer(L, w, h, r = 8) { const b = aiLocalBg(L, w, h, r), o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) o[i] = L[i] - b[i] + 0.02; return o; }
+const aiUnsat = (L, w, q) => L[Math.round(q.y) * w + Math.round(q.x)] < 0.9;
 function aiStarMask(L, w, h, fwhm) {
   const bg = backgroundMap(L, w, h, 32), noise = Math.max(1e-7, noiseSigma(L, w, h));
   const stars = detectStars(L, w, h, { sensitivity: 3, maxStars: 20000, bg, noise, minFWHM: 0.5, maxFWHM: Math.max(6, fwhm * 4), maxEcc: 0.9, border: 1 });
@@ -404,14 +411,53 @@ function aiStarMask(L, w, h, fwhm) {
 // Misst Sterne aller Helligkeiten mit Moffat-Fits (auch deutlich elliptische, wie bei Koma/Astigmatismus) und liefert die
 // Mediane, ein Raster mit FWHM, Elongation und Winkel je Feld sowie auf Wunsch FWHM und Sternorte je Farbkanal.
 function aiMedian(a) { if (!a.length) return NaN; const b = Float64Array.from(a).sort(); return b[b.length >> 1]; }
+// Größenbereich der eigentlichen Sterne unter den Anpassungen: Nebelknoten, Galaxienkerne und Verschmelzungen sind größer als
+// die Sterne und stellen in hellen Nebeln oft die Mehrheit. Dichte über log2(FWHM), Gipfel ohne deutliches Tal dazwischen
+// werden zusammengelegt; die kleinste Gruppe mit genug Anpassungen (≥ 8 %, ≥ 5, Gipfel ≥ 1,05 px gegen Hotpixel) sind die
+// Sterne – bis zum Tal vor der nächsten Gruppe, höchstens das Dreifache des Gipfels.
+function aiCompactRange(f) {
+  const n = f.length; if (n < 10) return [0, Infinity];
+  const lf = f.map(v => Math.log2(v)), x0 = Math.log2(0.5), st = 0.025, nb = Math.ceil((Math.log2(40) - x0) / st) + 1, bw = 0.15, d = new Float64Array(nb);
+  for (const v of lf) { const c = (v - x0) / st, r = Math.ceil(3 * bw / st); for (let b = Math.max(0, Math.floor(c - r)); b <= Math.min(nb - 1, Math.ceil(c + r)); b++) d[b] += Math.exp(-0.5 * ((x0 + b * st - v) / bw) ** 2); }
+  let pk = []; for (let b = 0; b < nb; b++) if ((b === 0 || d[b] > d[b - 1]) && (b === nb - 1 || d[b] >= d[b + 1]) && d[b] > 0) pk.push(b);
+  const valley = (a, b) => { let m = a; for (let k = a; k <= b; k++) if (d[k] < d[m]) m = k; return m; };
+  for (let merged = true; merged && pk.length > 1;) {
+    merged = false;
+    for (let k = 0; k + 1 < pk.length; k++) {
+      const a = pk[k], b = pk[k + 1], v = valley(a, b);
+      if (d[v] > 0.6 * Math.min(d[a], d[b])) { pk.splice(d[a] >= d[b] ? k + 1 : k, 1); merged = true; break; }
+    }
+  }
+  const need = Math.max(5, 0.08 * n);
+  for (let k = 0; k < pk.length; k++) {
+    const vL = k > 0 ? valley(pk[k - 1], pk[k]) : 0, vR = k + 1 < pk.length ? valley(pk[k], pk[k + 1]) : nb - 1;
+    const a = x0 + vL * st, b = x0 + vR * st, cnt = lf.filter(v => v >= a && v < b).length, fp = 2 ** (x0 + pk[k] * st);
+    if (cnt >= need && (fp >= 1.05 || k === pk.length - 1)) return [Math.max(k > 0 ? 2 ** a : 0, fp / 2), Math.min(k + 1 < pk.length ? 2 ** b : Infinity, 3 * fp)];
+  }
+  return [0, Infinity];
+}
+// Moffat-Anpassungen an bis zu maxN Sterne aller Helligkeiten. Gesucht und gemessen wird auf dem Bild selbst; die Sternebene
+// (ohne Nebel) nur, wenn sie an einer Stichprobe viel kleinere Sterne findet (unter 60 %) – in hellen Nebeln misst man auf dem Bild
+// sonst Nebelknoten – oder das Bild kaum Sterne liefert. In Sternfeldern findet die Ebene zusätzlich viele schwache,
+// ausgedehnte Objekte; dort bleibt die Messung wie bisher auf dem Bild.
+function aiStarFits(L, w, h, maxN, maxEcc) {
+  const src = [L, aiStarLayer(L, w, h)].map(Lm => ({ Lm, st: detectStars(Lm, w, h, { sensitivity: 5, maxStars: 6000, maxEcc }).filter(q => !q.sat && aiUnsat(L, w, q)) }));
+  const fit = (c, n) => { // Anpassungen je Stern zwischengespeichert: die Stichprobe zählt beim vollen Durchgang mit
+    const F = []; c.memo = c.memo || new Map();
+    for (let i = 0, k = Math.max(1, Math.floor(c.st.length / n)); i < c.st.length; i += k) {
+      if (!c.memo.has(i)) c.memo.set(i, fitPSF(c.Lm, w, h, c.st[i], 'moffat'));
+      const r = c.memo.get(i); if (r && r.rmsRel < 0.25 && r.fwhm > 0.6 && r.fwhm < 30) F.push({ r, s: c.st[i] });
+    }
+    return F;
+  };
+  const size = F => { const f = F.map(q => q.r.fwhm), [lo, hi] = aiCompactRange(f), g = f.filter(v => v >= lo && v <= hi); return { m: aiMedian(g), n: g.length }; };
+  const n0 = Math.min(maxN, 120), a = size(fit(src[0], n0)), b = size(fit(src[1], n0)), layer = (a.n < 8 && b.n >= 2 * Math.max(1, a.n)) || (b.n >= 8 && b.m < 0.6 * a.m);
+  return fit(src[layer ? 1 : 0], maxN);
+}
 function aiPsfField(img, L, opt = {}) {
   const w = img.w, h = img.h, maxN = opt.maxN || 400;
-  const st = detectStars(L, w, h, { sensitivity: 5, maxStars: 6000, maxEcc: 0.85 }).filter(q => !q.sat && q.peak < 0.9);
-  const F = [];
-  for (let i = 0, k = Math.max(1, Math.floor(st.length / maxN)); i < st.length; i += k) {
-    const r = fitPSF(L, w, h, st[i], 'moffat');
-    if (r && r.rmsRel < 0.25 && r.fwhm > 0.6 && r.fwhm < 30) { const el = 1 - r.fwhmY / r.fwhmX, a = 2 * r.theta * Math.PI / 180; F.push({ x: r.x, y: r.y, f: r.fwhm, e: r.ecc, th: r.theta, e1: el * Math.cos(a), e2: el * Math.sin(a), s: st[i] }); }
-  }
+  let F = aiStarFits(L, w, h, maxN, 0.85).map(({ r, s }) => { const el = 1 - r.fwhmY / r.fwhmX, a = 2 * r.theta * Math.PI / 180; return { x: r.x, y: r.y, f: r.fwhm, e: r.ecc, th: r.theta, e1: el * Math.cos(a), e2: el * Math.sin(a), s }; });
+  const [cLo, cHi] = aiCompactRange(F.map(q => q.f)); F = F.filter(q => q.f >= cLo && q.f <= cHi);
   // Form als Vektor (Elongation 1 − kleine/große Achse, doppelter Winkel): Median je Komponente – zufällige
   // Rausch-Elongationen heben sich auf, eine echte, gleich gerichtete Verzerrung bleibt
   const res = { n: F.length, fwhm: aiMedian(F.map(q => q.f)), ecc: aiMedian(F.map(q => q.e)), e1: aiMedian(F.map(q => q.e1)) || 0, e2: aiMedian(F.map(q => q.e2)) || 0, fits: F };
@@ -556,6 +602,151 @@ async function aiRoundStars(chs, w, h, G, field, mask, job, iters = 12, pw = 1) 
   }
   return { chs: out, tiles: used };
 }
+// ---------- Gemessene Stern-PSF und Formkorrektur (stark verzogene, kometenförmige Sterne) ----------
+// Statt einer Modellform wird die PSF aus hellen, freistehenden Sternen je Feldbereich gemittelt (Schwerpunkt-zentriert).
+// Daraus folgt ein Korrekturkern K mit PSF ≈ K ⊗ T (T: runde Gauß-PSF mit der Breite quer zur Verzerrung); K wird mit
+// Richardson-Lucy zurückgerechnet. So werden Nachführspuren, Kometenschweife und einseitige Koma rund – ohne Schärfung.
+function aiPatchStats(P, n) {
+  const R = (n - 1) / 2; let pk = 0, pi = 0;
+  for (let i = 0; i < n * n; i++) if (P[i] > pk) { pk = P[i]; pi = i; }
+  let s = 0, mx = 0, my = 0, xx = 0, yy = 0, xy = 0;
+  for (let i = 0; i < n * n; i++) { const v = P[i]; if (v > 0.02 * pk) { s += v; mx += v * (i % n - R); my += v * (Math.floor(i / n) - R); } }
+  mx /= s; my /= s;
+  for (let i = 0; i < n * n; i++) { const v = P[i]; if (v > 0.02 * pk) { const dx = i % n - R - mx, dy = Math.floor(i / n) - R - my; xx += v * dx * dx; yy += v * dy * dy; xy += v * dx * dy; } }
+  xx /= s; yy /= s; xy /= s;
+  const tr = xx + yy, d = Math.sqrt(Math.max(0, tr * tr / 4 - (xx * yy - xy * xy))), l1 = tr / 2 + d, l2 = Math.max(1e-3, tr / 2 - d), th = 0.5 * Math.atan2(2 * xy, xx - yy);
+  // Halbwertsbreite quer zur Hauptachse durch die Spitze (bilinear abgetastet)
+  const px = pi % n, py = Math.floor(pi / n), ux = -Math.sin(th), uy = Math.cos(th);
+  const at = (x, y) => { const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0; if (x0 < 0 || y0 < 0 || x0 >= n - 1 || y0 >= n - 1) return 0; const o = y0 * n + x0; return (1 - fy) * ((1 - fx) * P[o] + fx * P[o + 1]) + fy * ((1 - fx) * P[o + n] + fx * P[o + n + 1]); };
+  let wm = 0; for (const sg of [-1, 1]) { let t = 0; while (t < R && at(px + sg * t * ux, py + sg * t * uy) > 0.5 * pk) t += 0.05; wm += t; }
+  return { pk, l1, l2, th, ratio: Math.sqrt(l1 / l2), off: Math.hypot(px - R - mx, py - R - my), fwMinor: Math.max(0.8, wm) };
+}
+function aiEmpiricalPSF(L, w, h, opt = {}) {
+  const L0 = L, noise = Math.max(1e-7, noiseSigma(L, w, h)); L = aiStarLayer(L, w, h, 12); // Nebel abziehen (Sternebene)
+  const all = detectStars(L, w, h, { sensitivity: 5, maxStars: 6000, bg: new Float32Array(w * h).fill(0.02), noise, maxEcc: 1, minFWHM: 0.7, maxFWHM: 60 }).filter(q => aiUnsat(L0, w, q));
+  const smp = makeSampler('bicubic');
+  const cut = (s, R) => { // Ausschnitt um den Stern: Hintergrund aus einem Ring, Schwerpunkt-zentriert (bilinear), Summe 1
+    const n = 2 * R + 1, xi = Math.round(s.x), yi = Math.round(s.y);
+    if (xi - R - 3 < 0 || yi - R - 3 < 0 || xi + R + 3 >= w || yi + R + 3 >= h) return null;
+    const ring = []; for (let a = 0; a < 24; a++) ring.push(L[Math.round(yi + (R + 2) * Math.sin(a * Math.PI / 12)) * w + Math.round(xi + (R + 2) * Math.cos(a * Math.PI / 12))]);
+    const b = aiMedian(ring); let pk = 0;
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) pk = Math.max(pk, L[(yi + dy) * w + xi + dx] - b);
+    let a = 0, mx = 0, my = 0;
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const v = L[(yi + dy) * w + xi + dx] - b; if (v > 0.1 * pk) { a += v; mx += v * dx; my += v * dy; } }
+    if (!(a > 0)) return null; mx /= a; my /= a;
+    const P = new Float32Array(n * n); let sum = 0;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = smp(L, w, h, xi + mx + x - R, yi + my + y - R) - b; P[y * n + x] = v; sum += v; } // bikubisch: kaum Glättung
+    // auf den Fluss normieren (Summe mit Vorzeichen: das Rauschen hebt sich auf)
+    if (!(sum > 0.3 * a)) return null; for (let i = 0; i < P.length; i++) P[i] /= sum;
+    return P;
+  };
+  // geeignete Sterne: hell, ungesättigt, so groß wie typische Sterne (keine Nebelknoten oder verschmolzenen Paare) und
+  // ohne hellen Nachbarn im Ausschnitt
+  // Kandidaten: deutlich über dem Rauschen, ungesättigt. Die Konzentration (Spitze/Fluss) ist bei allen Sternen gleich
+  // (gleiche PSF), bei Nebelknoten, Haufen und Paaren viel kleiner – Median über alle Kandidaten, nicht nur die hellsten
+  const conc = s => (s.peak - s.bg) / s.flux;
+  const cand = all.filter(s => !s.sat && L0[Math.round(s.y) * w + Math.round(s.x)] < 0.85 && s.flux > 0 && s.peak - s.bg > 15 * noise), cmed = aiMedian(cand.map(conc));
+  const bright = cand.filter(s => conc(s) > 0.5 * cmed && conc(s) < 2 * cmed);
+  const good = (R, fr) => bright.filter(s => !all.some(o => o !== s && o.flux > fr * s.flux && (o.x - s.x) ** 2 + (o.y - s.y) ** 2 < (R + 3) ** 2 && (o.x - s.x) ** 2 + (o.y - s.y) ** 2 > 9));
+  const goodAny = R => { const g = good(R, 0.03); return g.length >= 40 ? g : good(R, 0.1); }; // dichte Felder: schwache Nachbarn zulassen
+  const stackOf = (stars, R) => {
+    const n = 2 * R + 1, Ps = []; for (const s of stars) { const P = cut(s, R); if (P) Ps.push(P); if (Ps.length >= 80) break; }
+    if (Ps.length < 8) return null;
+    const M = new Float32Array(n * n), col = new Float32Array(Ps.length);
+    for (let i = 0; i < n * n; i++) { for (let k = 0; k < Ps.length; k++) col[k] = Ps[k][i]; M[i] = aiMedian(col); }
+    const edge = []; for (let i = 0; i < n; i++) edge.push(M[i], M[(n - 1) * n + i], M[i * n], M[i * n + n - 1]);
+    const b = aiMedian(edge); let sum = 0; for (let i = 0; i < M.length; i++) { M[i] = Math.max(0, M[i] - b); sum += M[i]; }
+    for (let i = 0; i < M.length; i++) M[i] /= sum;
+    return { P: M, n, R, count: Ps.length };
+  };
+  // 1) Ausschnittgröße aus einem ersten Mittel (feste Größe 12 px), dann je nach Ausdehnung der PSF
+  if (bright.length < 12) return null;
+  const s0 = stackOf(goodAny(12), 12); if (!s0 || s0.count < 12) return null;
+  const st0 = aiPatchStats(s0.P, s0.n), R = Math.max(6, Math.min(20, Math.ceil(3 * Math.sqrt(st0.l1)) + 3));
+  const gs = goodAny(R), glob = stackOf(gs, R); if (!glob || glob.count < 12) return null;
+  const cells = [];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+    const cw = w / 3, ch = h / 3, x0 = (i - 0.25) * cw, x1 = (i + 1.25) * cw, y0 = (j - 0.25) * ch, y1 = (j + 1.25) * ch;
+    const loc = stackOf(gs.filter(s => s.x >= x0 && s.x < x1 && s.y >= y0 && s.y < y1), R) || glob;
+    cells.push({ cx: (i + 0.5) * cw, cy: (j + 0.5) * ch, ...loc, st: aiPatchStats(loc.P, loc.n) });
+  }
+  return { R, n: 2 * R + 1, glob: { ...glob, st: aiPatchStats(glob.P, glob.n) }, cells, stars: gs.length };
+}
+// Korrekturkern: PSF ≈ K ⊗ T mit T = runde Gauß-PSF (Breite quer zur Verzerrung); K per Richardson-Lucy auf dem Ausschnitt
+function aiShapeKernel(P, n, st) {
+  const sg = Math.max(0.5, st.fwMinor / 2.3548), r = Math.ceil(3 * sg), T = [];
+  let ts = 0; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const v = Math.exp(-(x * x + y * y) / (2 * sg * sg)); T.push([x, y, v]); ts += v; }
+  for (const q of T) q[2] /= ts;
+  const conv = (a, o, sgn) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let v = 0; for (const [dx, dy, q] of T) { const xx = x - sgn * dx, yy = y - sgn * dy; if (xx >= 0 && yy >= 0 && xx < n && yy < n) v += q * a[yy * n + xx]; } o[y * n + x] = v; } return o; };
+  const K = Float32Array.from(P, v => v + 1e-7), t1 = new Float32Array(n * n), t2 = new Float32Array(n * n);
+  for (let it = 0; it < 60; it++) { conv(K, t1, 1); for (let i = 0; i < t1.length; i++) t1[i] = P[i] / Math.max(1e-9, t1[i]); conv(t1, t2, -1); for (let i = 0; i < K.length; i++) K[i] *= t2[i]; }
+  let mx = 0; for (const v of K) mx = Math.max(mx, v);
+  const R = (n - 1) / 2, taps = []; let sum = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = K[y * n + x]; if (v > 0.02 * mx) { taps.push([x - R, y - R, v]); sum += v; } }
+  for (const q of taps) q[2] /= sum;
+  return taps;
+}
+// Lohnt die Formkorrektur? Deutlich länglich oder deutlich einseitig (Spitze neben dem Schwerpunkt)
+function aiShapeStrong(st) { return st.ratio >= 1.15 || (st.off >= 0.8 && st.ratio >= 1.08); }
+async function aiShapeCorrect(img, L, E, job, iters = 25) {
+  const w = img.w, h = img.h, T = 128, nt = Math.ceil(w / T) * Math.ceil(h / T), out = img.clone();
+  const kern = E.cells.map(c => aiShapeStrong(c.st) ? aiShapeKernel(c.P, c.n, c.st) : [[0, 0, 1]]);
+  // Signalmaske (Sterne jeder Form und helle Nebel), Hintergrund als Untergrenze (morphologisches Öffnen)
+  const bg = backgroundMap(L, w, h, 32), noise = Math.max(1e-7, noiseSigma(L, w, h)), S = gaussBlur(L, w, h, 1.2), mask = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) mask[i] = clamp01((S[i] - bg[i]) / (5 * noise) - 0.6);
+  const rO = Math.max(3, E.R), floor = [];
+  // Untergrenze je Kanal: Öffnen folgt Nebelstrukturen, liegt im Rauschen aber 1–2 σ zu tief – daher mindestens der glatte
+  // Hintergrund (sonst dunkle Kerben neben den Sternen)
+  for (let c = 0; c < img.nc; c++) { const o = morphFilter(morphFilter(img.ch[c], w, h, false, 'circle', rO), w, h, true, 'circle', rO), bc = backgroundMap(img.ch[c], w, h, 32); for (let i = 0; i < o.length; i++) if (bc[i] > o[i]) o[i] = bc[i]; floor.push(o); }
+  // Richardson-Lucy auf leicht geglätteter Luminanz: das Verhältnis neu/alt ist dann glatt und verstärkt kein Pixelrauschen
+  // (sonst helle Rauschpunkte im Umkreis heller Sterne)
+  const Ld = gaussBlur(L, w, h, 0.7);
+  let done = 0, used = 0;
+  for (let ty0 = 0; ty0 < h; ty0 += T) for (let tx0 = 0; tx0 < w; tx0 += T) {
+    await job.step(++done / nt);
+    const tw = Math.min(T, w - tx0), th_ = Math.min(T, h - ty0), cx = tx0 + tw / 2, cy = ty0 + th_ / 2;
+    // Kern bilinear zwischen den Bereichsmitten
+    const gx = clamp(cx / (w / 3) - 0.5, 0, 2), gy = clamp(cy / (h / 3) - 0.5, 0, 2), i0 = Math.min(1, Math.floor(gx)), j0 = Math.min(1, Math.floor(gy)), fx = gx - i0, fy = gy - j0, acc = new Map();
+    for (const [ci, wq] of [[j0 * 3 + i0, (1 - fx) * (1 - fy)], [j0 * 3 + i0 + 1, fx * (1 - fy)], [(j0 + 1) * 3 + i0, (1 - fx) * fy], [(j0 + 1) * 3 + i0 + 1, fx * fy]])
+      if (wq > 1e-4) for (const [dx, dy, v] of kern[ci]) { const k = dx + ',' + dy; acc.set(k, (acc.get(k) || 0) + wq * v); }
+    let K = [...acc].map(([k, v]) => { const [dx, dy] = k.split(',').map(Number); return [dx, dy, v]; }); const kmax = K.reduce((m, q) => Math.max(m, q[2]), 0);
+    K = K.filter(q => q[2] > 0.03 * kmax); // kleine Gewichte weglassen (Geschwindigkeit)
+    if (K.length <= 1) continue;
+    const ks = K.reduce((a, q) => a + q[2], 0); for (const q of K) q[2] /= ks;
+    // Maske entlang des Kerns aufweiten; leere Kacheln überspringen
+    const md = new Float32Array(tw * th_); let mm = 0;
+    for (let y = 0; y < th_; y++) for (let x = 0; x < tw; x++) { let m = 0; for (const q of K) { const v = mask[clamp(ty0 + y + q[1], 0, h - 1) * w + clamp(tx0 + x + q[0], 0, w - 1)]; if (v > m) m = v; } md[y * tw + x] = m; if (m > mm) mm = m; }
+    if (mm < 0.05) continue;
+    used++;
+    const M = E.R + 4, x0 = Math.max(0, tx0 - M), y0 = Math.max(0, ty0 - M), x1 = Math.min(w, tx0 + tw + M), y1 = Math.min(h, ty0 + th_ + M), W = x1 - x0, H = y1 - y0;
+    const Pd = K.reduce((m, q) => Math.max(m, Math.abs(q[0]), Math.abs(q[1])), 0), PW = W + 2 * Pd, PH = H + 2 * Pd, buf = new Float32Array(PW * PH);
+    const offF = Int32Array.from(K, q => -q[1] * PW - q[0]), offA = Int32Array.from(K, q => q[1] * PW + q[0]), kw = Float32Array.from(K, q => q[2]), nk = K.length;
+    const conv = (a, o, off) => { // Faltung (off = −Versatz) bzw. adjungierte Faltung (off = +Versatz)
+      for (let y = 0; y < PH; y++) { const r = clamp(y - Pd, 0, H - 1) * W; for (let x = 0; x < PW; x++) buf[y * PW + x] = a[r + clamp(x - Pd, 0, W - 1)]; }
+      for (let y = 0; y < H; y++) { let b = (y + Pd) * PW + Pd; const r = y * W; for (let x = 0; x < W; x++, b++) { let v = 0; for (let j = 0; j < nk; j++) v += kw[j] * buf[b + off[j]]; o[r + x] = v; } }
+      return o;
+    };
+    const d = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d[y * W + x] = Math.max(1e-6, Ld[(y0 + y) * w + x0 + x]);
+    // Richardson-Lucy mit Biggs-Andrews-Beschleunigung (Extrapolation entlang der letzten Änderung)
+    let u = d.slice(), uPrev = d.slice(), gPrev = null, alpha = 0;
+    const y = new Float32Array(W * H), g = new Float32Array(W * H), t1 = new Float32Array(W * H), t2 = new Float32Array(W * H);
+    for (let it = 0; it < iters; it++) {
+      for (let i = 0; i < y.length; i++) y[i] = Math.max(1e-7, u[i] + alpha * (u[i] - uPrev[i]));
+      conv(y, t1, offF); for (let i = 0; i < t1.length; i++) t1[i] = d[i] / Math.max(1e-7, t1[i]); conv(t1, t2, offA);
+      let num = 0, den = 0;
+      for (let i = 0; i < y.length; i++) { const nx = y[i] * t2[i]; g[i] = nx - y[i]; if (gPrev) { num += g[i] * gPrev[i]; den += gPrev[i] * gPrev[i]; } uPrev[i] = u[i]; u[i] = nx; }
+      alpha = gPrev && den > 0 ? clamp(num / den, 0, 0.9) : 0;
+      gPrev = gPrev || new Float32Array(W * H); gPrev.set(g);
+    }
+    // Luminanz-Korrektur als Verhältnis auf die Kanäle übertragen (Bewegungsunschärfe ist in allen Kanälen gleich)
+    for (let y = 0; y < th_; y++) for (let x = 0; x < tw; x++) {
+      const m = md[y * tw + x]; if (!(m > 0)) continue;
+      const i = (ty0 + y) * w + tx0 + x, k = u[(ty0 + y - y0) * W + tx0 + x - x0] / Math.max(1e-6, Ld[i]);
+      for (let c = 0; c < img.nc; c++) { const C = img.ch[c][i], v = clamp(C * k, Math.min(C, floor[c][i]), 1); out.ch[c][i] = C + m * (v - C); }
+    }
+  }
+  return { img: out, L: luminanceOf(out), tiles: used };
+}
 // Ortsabhängige Gauß-Unschärfe (σ je Pixel): wenige σ-Stufen rechnen und je Pixel linear dazwischen mischen
 function aiVarBlur(src, w, h, sig) {
   let lo = Infinity, hi = 0; for (let i = 0; i < sig.length; i += 7) { lo = Math.min(lo, sig[i]); hi = Math.max(hi, sig[i]); }
@@ -571,7 +762,7 @@ function aiVarBlur(src, w, h, sig) {
 }
 defProc({
   id: 'BlurX', cat: 'ai', short: 'BX',
-  desc: 'KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.',
+  desc: 'KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche und kometenförmige Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.',
   params: [pNum('sharpenStars', 'Sterne schärfen', 0.6, 0, 1, 0.01, { when: p => !p.correctOnly }), pNum('adjustHalos', 'Sternhalos anpassen', 0, -0.5, 0.5, 0.01, { when: p => !p.correctOnly }),
     pNum('sharpenNonstellar', 'Nichtstellare Strukturen schärfen', 0.5, 0, 1, 0.01, { when: p => !p.correctOnly }),
     pBool('correctOnly', 'Nur korrigieren (Bildfehler beheben, nicht schärfen)', false),
@@ -598,6 +789,27 @@ defProc({
         img = t; L = luminanceOf(img);
         ctx.log(`BlurX: Farbquerfehler korrigiert – ${['Rot', 'Blau'].map((n, k) => use[k] ? `${n} bis ${ca[k].max.toFixed(2)} px (Skalierung ${(ca[k].s * 1e4).toFixed(1)}‱)` : null).filter(Boolean).join(', ')}`);
       } else if (ca.some(Boolean)) ctx.log(`BlurX: Farbquerfehler unter 0,12 px – keine Korrektur nötig`);
+    }
+    // 3) Stark verzogene oder kometenförmige Sterne (Nachführfehler, Wind, einseitige Koma): gemessene Stern-PSF je
+    //    Feldbereich, Form zurückrechnen. Abgesichert: nur bei gleich gerichteter Elongation laut Moffat-Messung, Richtung
+    //    der gemittelten PSF muss passen, und das Ergebnis muss nachgemessen runder sein, ohne dass die Sterngröße einbricht.
+    const elong = F => F ? Math.max(Math.hypot(F.e1, F.e2), F.grid && F.n >= 40 ? Math.max(...F.grid.e1.map((v, i) => Math.hypot(v, F.grid.e2[i]))) : 0) : 0;
+    const shapeFix = async (im, Lx, Fx, job, wo) => {
+      if (!Fx || Fx.n < 20 || elong(Fx) < 0.15) return null;
+      const E = aiEmpiricalPSF(Lx, w, h);
+      if (!E || E.glob.count < 20 || !E.cells.some(c => aiShapeStrong(c.st))) return null;
+      const g = E.glob.st, thF = Math.atan2(Fx.e2, Fx.e1) / 2, dd = Math.abs(g.th - thF) % Math.PI, dth = Math.min(dd, Math.PI - dd);
+      if (Math.hypot(Fx.e1, Fx.e2) >= 0.1 && dth > 25 * Math.PI / 180) { ctx.log(`BlurX: Sternform ${wo} nicht eindeutig (Richtung ${(g.th * 180 / Math.PI).toFixed(0)}° gegen ${(thF * 180 / Math.PI).toFixed(0)}°) – keine Formkorrektur`); return null; }
+      const sc = await aiShapeCorrect(im, Lx, E, job), L2 = luminanceOf(sc.img), F2 = aiPsfField(sc.img, L2);
+      // runde Sterne sind so breit wie die kleine Achse vorher (≈ FWHM·√(1 − e)); deutlich darunter = überschärft
+      if (!(F2.n >= 10 && elong(F2) < 0.8 * elong(Fx) && F2.fwhm > 0.75 * Fx.fwhm * Math.sqrt(Math.max(0.2, 1 - elong(Fx))))) { ctx.log(`BlurX: Formkorrektur ${wo} verworfen (Elongation ${elong(Fx).toFixed(2)} → ${F2.n >= 10 ? elong(F2).toFixed(2) : '?'}, FWHM ${Fx.fwhm.toFixed(2)} → ${F2.fwhm ? F2.fwhm.toFixed(2) : '?'} px)`); return null; }
+      ctx.log(`BlurX: Sternform ${wo} aus ${E.glob.count} Sternen gemessen (Achsen ${g.ratio.toFixed(2)}, Spitze ${g.off.toFixed(2)} px neben dem Schwerpunkt) und rund gerechnet – Elongation ${elong(Fx).toFixed(2)} → ${elong(F2).toFixed(2)}`);
+      return { img: sc.img, L: L2, field: F2 };
+    };
+    if (p.autoPSF && p.roundStars && field) {
+      await ctx.job.step(0.015, 'Sternform messen');
+      const r = await shapeFix(img, L, field, ctx.job.sub(0.015, 0.03), 'vor dem Netz');
+      if (r) { img = r.img; L = r.L; field = aiPsfField(img, L, { channels: rgb && p.perChannel && !p.lumOnly }); }
     }
     if (p.autoPSF) {
       if (field && field.n >= 10) { f = field.fwhm; ctx.log(`BlurX: PSF gemessen – FWHM ${f.toFixed(2)} px aus ${field.n} Sternen, gerichtete Elongation ${Math.hypot(field.e1, field.e2).toFixed(2)} bei ${(((Math.atan2(field.e2, field.e1) / 2) * 180 / Math.PI + 180) % 180).toFixed(0)}°`); }
@@ -643,8 +855,7 @@ defProc({
       return D;
     };
     let chans = p.lumOnly && rgb ? [L] : img.ch.slice(0, Math.min(3, img.nc)), j0 = 0.03, mapScale = 1;
-    // Elongation (gleich gerichtet) irgendwo im Feld deutlich? → Sterne entlang der Verzerrung runden
-    const elong = F => F ? Math.max(Math.hypot(F.e1, F.e2), F.grid && F.n >= 40 ? Math.max(...F.grid.e1.map((v, i) => Math.hypot(v, F.grid.e2[i]))) : 0) : 0;
+    // Elongation (gleich gerichtet) irgendwo im Feld deutlich? → Sterne nach dem Netz entlang der Verzerrung runden
     const doRound = p.autoPSF && p.roundStars && field && field.n >= 10 && elong(field) >= 0.06;
     const ratios = chans.length === 3 ? [0, 1, 2].map(chanRatio) : null;
     // Große PSF (z. B. verkleinerte oder unscharfe Aufnahmen): zuerst verkleinert schärfen, wo die PSF im Trainingsbereich liegt,
@@ -837,9 +1048,8 @@ defProc({
 // Sterngröße eines Bildes für das BlurX-Training: Median der Moffat-Anpassungen an bis zu 400 Sterne aller Helligkeiten
 // (nur die hellsten Sterne wären aufgebläht, in Nebeln würden Filamente als Sterne gemessen)
 function aiImageFWHM(L, w, h) {
-  const st = detectStars(L, w, h, { sensitivity: 5, maxStars: 3000, maxEcc: 0.5 }).filter(q => !q.sat), fws = [];
-  for (let i = 0, k = Math.max(1, Math.floor(st.length / 400)); i < st.length; i += k) { const r = fitPSF(L, w, h, st[i], 'moffat'); if (r && r.rmsRel < 0.25 && r.fwhm > 0.6 && r.fwhm < 30) fws.push(r.fwhm); }
-  fws.sort((a, b) => a - b);
+  let fws = aiStarFits(L, w, h, 400, 0.5).map(q => q.r.fwhm);
+  const [cLo, cHi] = aiCompactRange(fws); fws = fws.filter(f => f >= cLo && f <= cHi).sort((a, b) => a - b);
   return { fwhm: fws.length ? fws[fws.length >> 1] : 3, n: fws.length };
 }
 function aiModeOf(p) { return p.net === 'star' ? p.modeStar : p.net === 'blur' ? p.modeBlur : p.modeNoise; }

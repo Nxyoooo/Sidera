@@ -1173,3 +1173,4 @@ Field
 Measuring the PSF across the field
 Round elongated stars (tracking errors, wind)
 Rounding elongated stars
+Measuring star shape

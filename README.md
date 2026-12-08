@@ -27,8 +27,10 @@ erfindet keine Details: Es lernt nur, eine bekannte Unschärfe rückgängig zu m
 | Aufgabe | Umsetzung in Sidera |
 | --- | --- |
 | PSF automatisch aus den Sternen | Moffat-Fits an Sternen aller Helligkeiten, Median über das Feld |
+| PSF in hellen Nebeln | Sternebene ohne Nebel (morphologisches Öffnen), nur die kleinste deutliche Größengruppe zählt als Sterne – Nebelknoten und Galaxienkerne verfälschen die PSF nicht (sonst erfindet die Dekonvolution wurmartige Strukturen) |
 | ortsabhängige PSF (Ecken ≠ Mitte) | Raster der FWHM über das Bildfeld, je Pixel interpoliert als Eingang des Netzes |
 | Koma, Astigmatismus, Bildfeldwölbung, Verkippung | über die ortsabhängige PSF ausgeglichen; Training mit simulierten Bildfehlern (Zernike-Spotdiagramme: Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration) im KI-Labor bzw. mit `tools/train_ai.py --aberr` |
+| stark verzogene oder kometenförmige Sterne (Nachführsprung, Wind) | vor dem Netz: Stern-PSF aus hellen, freistehenden Sternen (Median der auf den Schwerpunkt ausgerichteten Ausschnitte, je Feld eines 3×3-Rasters), daraus ein Formkern (rund → gemessene Form), beschleunigter Richardson-Lucy auf leicht geglätteter Luminanz; nachgemessen und verworfen, wenn die Sterne nicht deutlich runder werden oder zu stark schrumpfen |
 | Nachführfehler, Wind (gleich gerichtet längliche Sterne) | nach dem Netz Richardson-Lucy entlang der gemessenen Richtung, kachelweise aus dem PSF-Raster, nach unten durch den sternlosen Hintergrund begrenzt (keine dunklen Flecken); Option „Längliche Sterne runden“ |
 | Seeing / Unschärfe je Farbkanal, Farblängsfehler | Sternbreite je Kanal gemessen, eigene Bedingung je Kanal |
 | Farbquerfehler | Sternlagen Rot/Blau gegen Grün: Skalierung um die Bildmitte plus Verschiebung, vor der Dekonvolution ausgeglichen |
@@ -46,9 +48,33 @@ heller, freistehender Sterne):
 | Plejaden (Roh-Stack, Nachführfehler) | 2,32 → 1,88 px | 1,43 → 1,33 | 1,29 |
 | Taurus (HQ-Aufnahme) | 1,85 → 1,28 px | 1,21 → 1,19 | 1,07 |
 
-Simulierte Koma + Astigmatismus + Farbquerfehler (Wahrheit 1,87 px / Achsen 1,21): Mitte 3,89 → 1,87 px, Rand 5,15 → 2,00 px,
-Achsen am Rand 1,27 → 1,22, Farbversatz 0,71 → 0,23 px. Grenze: Eine starke simulierte Drift
-(Achsenverhältnis 1,56–1,73) wird zwar kleiner (FWHM 4,6 → 2,0 px), die Sterne bleiben aber länglich.
+Simulierte Koma + Astigmatismus + Farbquerfehler (Wahrheit 1,87 px / Achsen 1,21): Mitte 3,89 → 1,79 px, Rand 5,15 → 2,01 px,
+Achsen am Rand 1,27 → 1,23, Farbversatz 0,71 → 0,25 px.
+
+Lineares Sternfeld (1000×700, Moffat-Sterne, Wahrheit 2,16 px / Achsen 1,02) mit simuliertem Nachführfehler:
+
+| Fehler | vorher | BlurX ohne Stern-PSF | BlurX mit Stern-PSF |
+| --- | --- | --- | --- |
+| Kometenschweif 9 px (heller Kopf, ausklingende Spur) | 3,88 px / Achsen 2,11 | 3,01 px / 1,84 | 1,98 px / 1,20 |
+| gleichmäßige Spur 5 px | 3,62 px / Achsen 1,88 | 2,60 px / 1,83 | 2,00 px / 1,29 |
+
+Nichtstellare Details (HQ-Aufnahme 2×2 gebinnt = Wahrheit, Moffat 3,2 px + Rauschen; gemessen nur außerhalb der Sterne;
+„Detail-Korrelation“ = Hochpass-Korrelation mit der Wahrheit, „Detailstärke“ = Hochpass-Amplitude relativ zur Wahrheit):
+
+| Aufnahme | RMSE vorher → nachher | Detail-Korrelation | Detailstärke |
+| --- | --- | --- | --- |
+| Galaxie NGC 7331, Standard 0,5 | 12,6 → 9,8 ·10⁻³ | 0,68 → 0,79 | 0,40 → 0,69 |
+| Galaxie NGC 7331, 0,75 | 12,6 → 9,6 ·10⁻³ | 0,68 → 0,79 | 0,40 → 0,79 |
+| Pelikan-Nebel (hell, wenige Sterne), Standard 0,5 | 17,7 → 16,3 ·10⁻³ | 0,70 → 0,71 | 0,40 → 0,53 |
+
+Vor der Messung auf der Sternebene wurde im Pelikan-Nebel eine PSF von 25 px gemessen (Nebelknoten statt Sternen); BlurX
+verschlechterte das Bild auf RMSE 37,8·10⁻³ mit erfundenen Strukturen. Für Galaxien und Nebel ist „Nichtstellare Strukturen
+schärfen“ 0,75 einen Versuch wert; der Standard bleibt 0,5, weil die Sterne in echten Aufnahmen damit minimal besser
+bleiben.
+
+Grenze: Auf bereits gestreckten Bildern ist die gemittelte Stern-PSF unzuverlässig. Eine starke simulierte Drift auf einer
+gestreckten Aufnahme (Achsenverhältnis 1,56–1,73) wird zwar kleiner (FWHM 4,6 → 2,0 px), die Formkorrektur wird dort aber
+verworfen, und die Sterne bleiben länglich. BlurX gehört vor das Strecken.
 
 ## Bauen
 
