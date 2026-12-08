@@ -60,6 +60,8 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - name: Web-App bauen
+        env:
+          PYTHONUTF8: '1' # Windows liest Dateien sonst als cp1252
         run: |
           python i18n/build_i18n.py
           python build.py

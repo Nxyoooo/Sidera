@@ -4,9 +4,9 @@ import os
 #  tr/<lang>_t3.txt  – Stufe 3: Einträge getrennt durch eine Zeile "⁂" (mehrzeilig möglich), "=" = wie Deutsch
 import json, re, os, sys, glob
 D = os.path.dirname(os.path.abspath(__file__)) + '/'
-keys = json.load(open(D + 'keys_final.json'))
+keys = json.load(open(D + 'keys_final.json', encoding='utf-8'))
 k12 = [e['de'] for e in keys if e['tier'] in (1, 2)]; k3 = [e['de'] for e in keys if e['tier'] == 3]
-assert k12 == json.load(open(D + 'keys12.json')), 'Schlüsselliste 1+2 hat sich verändert'
+assert k12 == json.load(open(D + 'keys12.json', encoding='utf-8')), 'Schlüsselliste 1+2 hat sich verändert'
 ALL = k12 + k3
 def ph(s): return sorted(re.findall(r'\{\d\}', s))
 def tags(s): return re.findall(r'</?([a-z0-9]+)', s)
