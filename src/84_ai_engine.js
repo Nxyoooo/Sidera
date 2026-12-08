@@ -285,6 +285,7 @@ function nnTrainWorkerMain() {
   const rnd = () => { rngState ^= rngState << 13; rngState ^= rngState >>> 17; rngState ^= rngState << 5; return ((rngState >>> 0) % 1e9) / 1e9; };
   const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const asinhZ = (v, m, s) => Math.asinh((v - m) / (NN.KZ * s));
+  const AI_SHAPE_K = 4; // Skalierung der Formebenen von BlurX (wie aiShapePlanes)
   // Ausschnitt-Hilfen: crops = [{c, h, w, d: [Float32Array je Kanal...]}]
   function sub(cr, x0, y0, P, ch) { const o = new Float32Array(P * P), a = cr.d[ch]; for (let y = 0; y < P; y++) o.set(a.subarray((y0 + y) * cr.w + x0, (y0 + y) * cr.w + x0 + P), y * P); return o; }
   function aug(arrs, P) { // gleiche Drehung/Spiegelung für alle
@@ -333,7 +334,105 @@ function nnTrainWorkerMain() {
     const alpha = f / (2 * Math.sqrt(Math.pow(2, 1 / beta) - 1)), ca = Math.cos(ang), sa = Math.sin(ang); let s = 0;
     for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const u = (x * ca + y * sa) / (1 + e), v = (-x * sa + y * ca) * (1 + e), val = Math.pow(1 + (u * u + v * v) / (alpha * alpha), -beta); k[(y + R) * n + x + R] = val; s += val; }
     for (let i = 0; i < k.length; i++) k[i] /= s;
-    return { k, R, n };
+    return { k, R, n, e, ang };
+  }
+  // Bildfehler-PSF als Spotdiagramm: Strahlablage = Gradient einer Zernike-Wellenfront (Defokus, Astigmatismus, Koma, Trefoil,
+  // sphärische Aberration, sekundärer Astigmatismus; Pupille optional mit Mittenabschattung), dazu Nachführfehler (Drift,
+  // periodischer Fehler, Zittern), gefaltet mit Seeing (Moffat). fk: Ziel-Unschärfe des Kerns, fsrc: PSF der Vorlage.
+  // Liefert den Kern und die effektive FWHM des Gesamtbilds (Fläche über halbem Maximum – entspricht sqrt(fx·fy) der Sternmessung).
+  const ZERN = [
+    [0.35, [(x, y) => 2 * (x * x + y * y) - 1]], // Defokus
+    [0.45, [(x, y) => x * x - y * y, (x, y) => 2 * x * y]], // Astigmatismus
+    [0.5, [(x, y) => (3 * (x * x + y * y) - 2) * x, (x, y) => (3 * (x * x + y * y) - 2) * y]], // Koma
+    [0.2, [(x, y) => x * x * x - 3 * x * y * y, (x, y) => 3 * x * x * y - y * y * y]], // Trefoil
+    [0.2, [(x, y) => { const r = x * x + y * y; return 6 * r * r - 6 * r + 1; }]], // sphärisch
+    [0.1, [(x, y) => (4 * (x * x + y * y) - 3) * (x * x - y * y), (x, y) => (4 * (x * x + y * y) - 3) * 2 * x * y]] // sek. Astigmatismus
+  ];
+  function aberrRays(geo, pm = 0.3) { // Strahlablagen (px), Schwerpunkt 0, RMS-Radius ≈ 0,6·geo (wie eine Gauß-PSF mit FWHM geo)
+    const terms = []; let any = false;
+    for (const [p, fs] of ZERN) if (rnd() < p) { any = true; const a = 0.2 + 0.8 * rnd(); for (const f of fs) terms.push([f, a * gauss()]); }
+    if (!any) for (const f of ZERN[1 + Math.floor(rnd() * 2)][1]) terms.push([f, gauss()]);
+    const eps = rnd() < 0.5 ? 0.2 + 0.25 * rnd() : 0, G = 20, jx = rnd(), jy = rnd(), ax = [], ay = [], e = 1e-3;
+    const W = (x, y) => { let s = 0; for (const [f, c] of terms) s += c * f(x, y); return s; };
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+      const x = -1 + 2 * (i + jx) / G, y = -1 + 2 * (j + jy) / G, r2 = x * x + y * y;
+      if (r2 > 1 || r2 < eps * eps) continue;
+      ax.push((W(x + e, y) - W(x - e, y)) / (2 * e)); ay.push((W(x, y + e) - W(x, y - e)) / (2 * e));
+    }
+    const N = ax.length, norm = a => { let m = 0; for (const v of a) m += v; m /= N; for (let i = 0; i < N; i++) a[i] -= m; };
+    let mx = null, my = null, mode = rnd() < pm ? Math.floor(rnd() * 3) : -1;
+    if (mode >= 0) { // Nachführfehler entlang einer Richtung (Zeitpunkte gleichmäßig, zufällig den Pupillenpunkten zugeordnet)
+      const th = Math.PI * rnd(), ord = Array.from({ length: N }, (_, i) => i), ph = 2 * Math.PI * rnd(); mx = new Array(N); my = new Array(N);
+      for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
+      let wx = 0, wy = 0; const walk = [];
+      if (mode === 2) for (let i = 0; i < N; i++) { wx = 0.97 * wx + gauss(); wy = 0.97 * wy + 0.4 * gauss(); walk.push([wx, wy]); }
+      for (let i = 0; i < N; i++) {
+        const t = (ord[i] + 0.5) / N, u = mode === 0 ? t - 0.5 : mode === 1 ? Math.sin(2 * Math.PI * t + ph) : walk[ord[i]][0], v = mode === 2 ? walk[ord[i]][1] : 0;
+        mx[i] = u * Math.cos(th) - v * Math.sin(th); my[i] = u * Math.sin(th) + v * Math.cos(th);
+      }
+      norm(mx); norm(my);
+    }
+    norm(ax); norm(ay);
+    const rms = (a, b) => { let s = 0; for (let i = 0; i < N; i++) s += a[i] * a[i] + b[i] * b[i]; return Math.sqrt(s / N) || 1; };
+    const ra = rms(ax, ay), wm = mx ? 0.3 + 0.7 * rnd() : 0, wa = Math.sqrt(1 - wm * wm), rm = mx ? rms(mx, my) : 1, sc = 0.6 * geo;
+    const X = new Float32Array(N), Y = new Float32Array(N);
+    for (let i = 0; i < N; i++) { X[i] = sc * (wa * ax[i] / ra + (mx ? wm * mx[i] / rm : 0)); Y[i] = sc * (wa * ay[i] / ra + (mx ? wm * my[i] / rm : 0)); }
+    return { X, Y, N };
+  }
+  function spotKernel(rays, f, beta, R, os = 1, x0 = -R, y0 = -R, nx = 2 * R + 1, ny = 2 * R + 1) { // Strahlen ⊗ Moffat(FWHM f)
+    const alpha = f / (2 * Math.sqrt(Math.pow(2, 1 / beta) - 1)), a2 = alpha * alpha, out = new Float32Array(nx * ny), { X, Y, N } = rays;
+    const r2max = (2 * R + 2) ** 2 * 2, dq = 0.01, lut = new Float32Array(Math.ceil(r2max / dq) + 2);
+    for (let i = 0; i < lut.length; i++) lut[i] = Math.pow(1 + i * dq / a2, -beta);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const px = x0 + i / os, py = y0 + j / os; let s = 0;
+      for (let q = 0; q < N; q++) { const dx = px - X[q], dy = py - Y[q], t = (dx * dx + dy * dy) / dq, k = t | 0; if (k < lut.length - 1) s += lut[k] + (t - k) * (lut[k + 1] - lut[k]); }
+      out[j * nx + i] = s;
+    }
+    return out;
+  }
+  function aberrKernel(fk, fsrc, pm) { // pm: Anteil mit Nachführfehler
+    const fsee = Math.max(0.7, fk * (0.3 + 0.55 * rnd())), geo = Math.sqrt(Math.max(0.3, fk * fk - fsee * fsee)), beta = 2.5 + 3.5 * rnd();
+    const rays = aberrRays(geo, pm); let ext = 0;
+    for (let i = 0; i < rays.N; i++) ext = Math.max(ext, Math.hypot(rays.X[i], rays.Y[i]));
+    const R = Math.max(2, Math.min(24, Math.ceil(ext + 2.4 * fsee) + 1)), n = 2 * R + 1, k = spotKernel(rays, fsee, beta, R);
+    let s = 0; for (let i = 0; i < k.length; i++) s += k[i]; for (let i = 0; i < k.length; i++) k[i] /= s;
+    // effektive FWHM mit Vorlage-PSF: grob auf Pixeln, fein (4×) im Bereich über 30 % des Maximums
+    const fm = Math.sqrt(fsee * fsee + fsrc * fsrc), cg = spotKernel(rays, fm, beta, R); let mx = 0;
+    for (const v of cg) mx = Math.max(mx, v);
+    let bx0 = R, bx1 = -R, by0 = R, by1 = -R;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (cg[j * n + i] >= 0.3 * mx) { bx0 = Math.min(bx0, i - R); bx1 = Math.max(bx1, i - R); by0 = Math.min(by0, j - R); by1 = Math.max(by1, j - R); }
+    const os = 4, fx0 = bx0 - 1, fy0 = by0 - 1, fnx = (bx1 - bx0 + 2) * os + 1, fny = (by1 - by0 + 2) * os + 1, fg = spotKernel(rays, fm, beta, R, os, fx0, fy0, fnx, fny);
+    let fmx = 0, cnt = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; for (const v of fg) fmx = Math.max(fmx, v);
+    for (let j = 0; j < fny; j++) for (let i = 0; i < fnx; i++) if (fg[j * fnx + i] >= 0.5 * fmx) { const x = i / os, y = j / os; cnt++; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; }
+    // Form: Achsenverhältnis q und Richtung th der großen Achse (Momente der Halbwertsfläche)
+    const cxx = sxx / cnt - (sx / cnt) ** 2, cyy = syy / cnt - (sy / cnt) ** 2, cxy = sxy / cnt - (sx / cnt) * (sy / cnt), tr = cxx + cyy, dd = Math.sqrt(Math.max(0, tr * tr / 4 - (cxx * cyy - cxy * cxy)));
+    const q = Math.sqrt(Math.max(1e-6, tr / 2 - dd) / Math.max(1e-6, tr / 2 + dd)), th = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+    return { K: { k, R, n }, feff: 2 * Math.sqrt(cnt / (os * os) / Math.PI), q, th };
+  }
+  // Drizzle 2× simulieren: mehrere gegeneinander versetzte Bilder halber Auflösung, Tropfen der Größe 2·pf (linear, daher
+  // Signal und Rauschen getrennt). Liefert {s, n}: gedrizzeltes Signal und gedrizzeltes Rauschen (Standardabweichung sig).
+  function drizzle2x(a, Q, sig) {
+    const K = 4 + Math.floor(rnd() * 6), pf = 0.7 + 0.3 * rnd(), H = (Q >> 1) + 1, acc = new Float32Array(Q * Q), accN = new Float32Array(Q * Q), wt = new Float32Array(Q * Q);
+    const at = (x, y) => { x = Math.max(0, Math.min(Q - 1.001, x)); y = Math.max(0, Math.min(Q - 1.001, y)); const i = x | 0, j = y | 0, u = x - i, v = y - j, o = j * Q + i; return (1 - v) * ((1 - u) * a[o] + u * a[o + 1]) + v * ((1 - u) * a[o + Q] + u * a[o + Q + 1]); };
+    for (let f = 0; f < K; f++) {
+      const ox = 2 * rnd() - 1, oy = 2 * rnd() - 1;
+      for (let j = 0; j < H; j++) for (let i = 0; i < H; i++) {
+        const cx = 2 * i + ox + 0.5, cy = 2 * j + oy + 0.5; // Mittelpunkt des groben Pixels in feinen Koordinaten
+        const v = 0.25 * (at(cx - 0.5, cy - 0.5) + at(cx + 0.5, cy - 0.5) + at(cx - 0.5, cy + 0.5) + at(cx + 0.5, cy + 0.5)), nz = gauss();
+        for (let y = Math.floor(cy + 0.5 - pf); y <= Math.floor(cy + 0.5 + pf); y++) {
+          if (y < 0 || y >= Q) continue; const oyv = Math.min(y + 1, cy + 0.5 + pf) - Math.max(y, cy + 0.5 - pf); if (oyv <= 0) continue;
+          for (let x = Math.floor(cx + 0.5 - pf); x <= Math.floor(cx + 0.5 + pf); x++) {
+            if (x < 0 || x >= Q) continue; const oxv = Math.min(x + 1, cx + 0.5 + pf) - Math.max(x, cx + 0.5 - pf); if (oxv <= 0) continue;
+            const wv = oxv * oyv, o = y * Q + x; acc[o] += wv * v; accN[o] += wv * nz; wt[o] += wv;
+          }
+        }
+      }
+    }
+    let s2 = 0, nn = 0;
+    for (let o = 0; o < Q * Q; o++) { if (wt[o] > 0.05) { acc[o] /= wt[o]; accN[o] /= wt[o]; s2 += accN[o] ** 2; nn++; } else { acc[o] = a[o]; accN[o] = NaN; } }
+    const sc = sig / Math.sqrt(s2 / Math.max(1, nn) || 1);
+    for (let o = 0; o < Q * Q; o++) accN[o] = Number.isNaN(accN[o]) ? sig * gauss() : accN[o] * sc;
+    return { s: acc, n: accN, pf };
   }
   function convolve(a, w, h, K) { // spiegelnder Rand
     const o = new Float32Array(w * h), { k, R, n } = K, mi = (i, m) => i < 0 ? Math.min(m - 1, -i) : i >= m ? Math.max(0, 2 * m - 2 - i) : i;
@@ -393,13 +492,26 @@ function nnTrainWorkerMain() {
       for (let y = 0; y < Q; y++) for (let x = 0; x < Q; x++) { const o = (ya + 2 * y) * cr.w + xa + 2 * x; sharp[y * Q + x] = 0.25 * (src[o] + src[o + 1] + src[o + cr.w] + src[o + cr.w + 1]); }
       const fsrc = Math.max(0.6, (cr.f || cfg.fwhm) / 2), // cr.f: je Bild gemessene FWHM
         fin = Math.pow(10, Math.log10(Math.max(1.25, fsrc * 1.05)) + rnd() * (Math.log10(7) - Math.log10(Math.max(1.25, fsrc * 1.05)))), fk = Math.sqrt(Math.max(0, fin * fin - fsrc * fsrc));
-      const bl = fk > 0.4 ? convolve(sharp, Q, Q, blurKernel(fk)) : sharp.slice();
+      // Anteil cfg.aberr: Bildfehler-PSF (Koma, Astigmatismus, … , Nachführfehler) statt runder/leicht elliptischer Moffat-PSF
+      // Form der Gesamt-PSF als FWHM entlang großer/kleiner Achse (fu, fv) und Richtung th
+      let feff = fin, bl, fu = fin, fv = fin, th = 0;
+      if (fk > 0.4 && rnd() < (cfg.aberr || 0)) { const ab = aberrKernel(fk, fsrc, cfg.motion ?? 0.3); bl = convolve(sharp, Q, Q, ab.K); feff = ab.feff; fu = feff / Math.sqrt(ab.q); fv = feff * Math.sqrt(ab.q); th = ab.th; }
+      else if (fk > 0.4) { const K = blurKernel(fk); bl = convolve(sharp, Q, Q, K); fu = Math.hypot(fk * (1 + K.e), fsrc); fv = Math.hypot(fk / (1 + K.e), fsrc); th = K.ang; }
+      else bl = sharp.slice();
       const tg = convolve(sharp, Q, Q, (() => { const R = 2, n = 5, k = new Float32Array(25); let t = 0; const sg = 0.9 / 2.3548; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const v = Math.exp(-(x * x + y * y) / (2 * sg * sg)); k[(y + R) * n + x + R] = v; t += v; } for (let i = 0; i < 25; i++) k[i] /= t; return { k, R, n }; })());
-      const sb = s[cc] / 2, sa = Math.max(2.5 * sb, sb * (1 + 6 * rnd())), X = new Float32Array(2 * P * P), Y = new Float32Array(P * P);
+      const sb = s[cc] / 2, sa = Math.max(2.5 * sb, sb * (1 + 6 * rnd())), X = new Float32Array(C * P * P), Y = new Float32Array(P * P);
       const crop = (a, i) => { const y = Math.floor(i / P), x = i % P; return a[(y + 8) * Q + x + 8]; };
       const se = Math.sqrt(sb * sb + sa * sa);
-      const cv = (fin * (0.92 + 0.16 * rnd()) - 3) / 2; // gleiches Rauschen in Eingabe und Ziel: schärfen, nicht entrauschen
-      for (let i = 0; i < P * P; i++) { const nz = sa * gauss(); X[i] = asinhZ(crop(bl, i) + nz, m[cc], se); Y[i] = asinhZ(crop(tg, i) + nz, m[cc], se); X[P * P + i] = cv; }
+      // Anteil cfg.drizzle: Drizzle-2×-Bild (Pixel- und Tropfenkasten erhöhen die effektive FWHM, Rauschen korreliert)
+      let nzf = null;
+      if (rnd() < (cfg.drizzle || 0)) { const dz = drizzle2x(bl, Q, sa), d2 = 5.545 * (1 + dz.pf * dz.pf) / 3; bl = dz.s; nzf = dz.n; feff = Math.sqrt(feff * feff + d2); fu = Math.sqrt(fu * fu + d2); fv = Math.sqrt(fv * fv + d2); }
+      const cv = (Math.min(9, Math.max(1.25, feff * (0.92 + 0.16 * rnd()))) - 3) / 2; // gleiches Rauschen in Eingabe und Ziel: schärfen, nicht entrauschen
+      // Formebenen (bei cin ≥ 4): Elongation 1 − fv/fu als Vektor (cos 2θ, sin 2θ), mit Messrauschen wie bei echten Sternen
+      const el = Math.max(0, Math.min(0.6, (1 - fv / fu) * (1 + 0.15 * gauss()) + 0.02 * gauss())), ta = 2 * (th + 0.08 * gauss()), c2 = AI_SHAPE_K * el * Math.cos(ta), c3 = AI_SHAPE_K * el * Math.sin(ta);
+      for (let i = 0; i < P * P; i++) {
+        const nz = nzf ? crop(nzf, i) : sa * gauss(); X[i] = asinhZ(crop(bl, i) + nz, m[cc], se); Y[i] = asinhZ(crop(tg, i) + nz, m[cc], se); X[P * P + i] = cv;
+        if (C >= 4) { X[2 * P * P + i] = c2; X[3 * P * P + i] = c3; }
+      }
       return { x: X, y: Y };
     }
     throw new Error('Unbekannter Trainingsmodus: ' + mode);

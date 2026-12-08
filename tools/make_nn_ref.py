@@ -75,6 +75,15 @@ def main():
     for net in ('noise', 'star', 'blur'):
         c, h, w = meta[net]['shape']
         x = np.fromfile(os.path.join(REF, net + '_x.bin'), dtype='<f4').astype(np.float64).reshape(c, h, w)
+        cin = W[net]['arch']['cin']
+        if cin != c:  # Architektur hat andere Eingangszahl (z. B. BlurX mit Formebenen): Eingabe anpassen
+            yy, xx = np.mgrid[0:h, 0:w]
+            extra = [0.8 * np.sin(0.11 * xx + 0.07 * yy + k) for k in range(max(0, cin - c))]
+            x = np.concatenate([x[:cin]] + ([np.stack(extra)] if extra else []), axis=0)
+            x.astype('<f4').tofile(os.path.join(REF, net + '_x.bin'))
+            meta[net]['shape'] = [cin, h, w]
+            json.dump(meta, open(os.path.join(REF, 'meta.json'), 'w'))
+            print(f'{net}: Eingabe auf {cin} Kanäle angepasst')
         y = forward(build(W[net]), W[net]['arch'], x)
         y.astype('<f4').tofile(os.path.join(REF, net + '_y.bin'))
         print(f'{net}: Referenz geschrieben ({y.shape[0]}×{h}×{w})')

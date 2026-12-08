@@ -1140,3 +1140,36 @@ Two raw stacks (Orion, Pleiades) and four astrophotos (Abell 85, IC 63, Pleiades
 provided for training Sidera
 Project data
 Five astrophotos (NGC 7331, NGC 6188, Pelican Nebula, Taurus Molecular Cloud 4, NGC 6888)
+Adjust star halos
+Correct only (fix aberrations, no sharpening)
+§44
+PSF for nonstellar (px, 0 = same as stars)
+Spatially varying PSF (aberrations across the field)
+PSF per colour channel (longitudinal CA, seeing)
+Correct lateral chromatic aberration
+Aberrations
+Panel size (px, 0 = automatic)
+Create mosaic
+FWHM (px)
+Elongation
+Angle
+top left
+top
+top right
+left
+Centre
+right
+bottom left
+bottom
+bottom right
+Overall
+Corners: difference (tilt)
+Corners vs. centre (field curvature)
+FWHM per channel R / G / B (relative)
+Lateral CA red / blue (corner, px)
+Too few measurable stars
+§45
+Field
+Measuring the PSF across the field
+Round elongated stars (tracking errors, wind)
+Rounding elongated stars

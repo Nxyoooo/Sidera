@@ -102,7 +102,11 @@
     const fs_ = banks.map(b => b.list[0].f).filter(Boolean).sort((a, b) => a - b);
     fwhm = A.fwhm && A.fwhm !== 'auto' ? +A.fwhm : fs_.length ? fs_[fs_.length >> 1] : 3; // Median für die Metadaten
   }
-  const cfg = { mode, cin: info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, seed: (+(A.seed || 20261203)) | 1 };
+  // BlurX: Anteil der Proben mit Bildfehler-PSF (Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler) und mit Drizzle 2×
+  const aberr = mode === 'blur' ? Math.max(0, Math.min(1, +(A.aberr ?? 0.5))) : 0, drizzle = mode === 'blur' ? Math.max(0, Math.min(1, +(A.drizzle ?? 0.1))) : 0;
+  if (mode === 'blur') log(`BlurX: ${Math.round(aberr * 100)} % der Proben mit Bildfehlern, ${Math.round(drizzle * 100)} % als Drizzle 2× (--aberr/--drizzle)`);
+  const motion = Math.max(0, Math.min(1, +(A.motion ?? 0.3)));
+  const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, aberr, drizzle, motion, seed: (+(A.seed || 20261203)) | 1 };
 
   // ---------- Trainings-Worker im selben Prozess ----------
   const self = { postMessage: m => self._on && self._on(m) };
@@ -110,11 +114,14 @@
   new Function('self', 'nnCore', '(' + src + ')();')(self, nnCore);
 
   // feste Validierungsproben (gleicher Zufall für vorher/nachher)
-  self.__seed(424242);
-  const vs = []; for (let i = 0, tries = 0; vs.length < +(A.valSamples || 48) && tries < 500; tries++) { const s = self.__sample(cfg, val, P); if (s) vs.push(s); }
-  function evaluate(flat) {
+  const valSet = c => { self.__seed(424242); const o = []; for (let i = 0, tries = 0; o.length < +(A.valSamples || 48) && tries < 500; tries++) { const s = self.__sample(c, val, P); if (s) o.push(s); } return o; };
+  const vs = valSet(cfg);
+  // BlurX: zusätzlich getrennt nach runder PSF und Bildfehler-PSF (zeigt, ob die bisherige Aufgabe schlechter wird)
+  const vparts = mode === 'blur' && (aberr > 0 || drizzle > 0) ? [['nur runde PSF', valSet({ ...cfg, aberr: 0, drizzle: 0 })], ['nur Bildfehler', valSet({ ...cfg, aberr: 1, drizzle: 0 })], ['nur Drizzle', valSet({ ...cfg, aberr: 0, drizzle: 1 })]] : [];
+  const logParts = flat => vparts.forEach(([n, set]) => { const v = evaluate(flat, set); log(`  ${n}: L1 ${v.l1_out.toFixed(4)} (ohne Netz ${v.l1_in.toFixed(4)})`); });
+  function evaluate(flat, set = vs) {
     const M = NN.build(base.spec, flat); let l1 = 0, l2 = 0, i1 = 0, i2 = 0, n = 0;
-    for (const s of vs) {
+    for (const s of set) {
       const Y = NN.toPlanar(NN.forward(M, NN.fromPlanar(s.x, cfg.cin, P, P)));
       for (let i = 0; i < Y.length; i++) { const d = Y[i] - s.y[i], d0 = s.x[i] - s.y[i]; l1 += Math.abs(d); l2 += d * d; i1 += Math.abs(d0); i2 += d0 * d0; n++; }
     }
@@ -122,6 +129,7 @@
   }
   const v0 = evaluate(base.flat);
   log(`Validierung vorher (${baseLabel}): L1 ${v0.l1_out.toFixed(4)}, MSE ${v0.mse_out.toFixed(4)}  (ohne Netz: L1 ${v0.l1_in.toFixed(4)})`);
+  logParts(base.flat);
 
   log(`Training ${info.title} · ${md.label} · ${steps} Schritte × ${batch} × ${P}² px · Lernrate ${lr}`);
   const t0 = Date.now();
@@ -137,10 +145,11 @@
   });
   const v1 = evaluate(res.flat), better = v1.l1_out < v0.l1_out;
   log(`Validierung nachher: L1 ${v1.l1_out.toFixed(4)}, MSE ${v1.mse_out.toFixed(4)} → ${better ? 'besser' : 'nicht besser'} (${(100 * (v1.l1_out / v0.l1_out - 1)).toFixed(1)} %)`);
+  logParts(res.flat);
 
   // ---------- Ergebnis speichern ----------
   const meta = { net, mode, modeLabel: md.label, steps: (base.meta.steps || 0) + steps, round: (base.meta.round || 2) + 1, date: new Date().toISOString().slice(0, 10),
-    data: A.name || path.basename(path.resolve(A.data)), images: banks.length, val: v1, valBefore: v0, fwhm: mode === 'blur' ? fwhm : undefined };
+    data: A.name || path.basename(path.resolve(A.data)), images: banks.length, val: v1, valBefore: v0, fwhm: mode === 'blur' ? fwhm : undefined, aberr: mode === 'blur' ? aberr : undefined, drizzle: mode === 'blur' ? drizzle : undefined };
   const out = A.out || path.join(ROOT, 'test', 'out', `${info.file}-trainiert.json`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify({ format: 'sidera-unet-1', net, arch: base.spec.arch, layers: base.spec.layers, dtype: 'f32', weights: NN.encodeFlat(res.flat, 'f32'), meta }));

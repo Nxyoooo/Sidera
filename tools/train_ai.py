@@ -17,6 +17,9 @@ Optionen:
   --steps N --batch N --patch 48|64|96|128 --lr X   Trainingsumfang (Standard 1000 / 4 / 64 / 0.0002)
   --crops N                 Ausschnitte je Bild (Standard 24)   --limit N   höchstens N Bilder
   --fwhm X|auto             BlurX: PSF-Halbwertsbreite der Aufnahmen in px (Standard auto: je Bild gemessen)
+  --aberr X                 BlurX: Anteil der Proben mit Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler; Standard 0.5)
+  --drizzle X               BlurX: Anteil der Proben als Drizzle-2×-Bild (Standard 0.1)
+  --motion X                BlurX: Anteil der Bildfehler-Proben mit Nachführfehler (Standard 0.3)
   --init DATEI              Startgewichte aus einer exportierten Modelldatei statt Werksmodell
   --out DATEI               Ergebnis (Standard test/out/sidera-<netz>-trainiert.json, im KI-Labor importierbar)
   --write                   Werksgewichte in src/87_ai_weights.js ersetzen, wenn die Validierung besser ist (--force: immer)

@@ -45,6 +45,44 @@
   const bx = await PROCS.BlurX.run(soft, Object.assign(procDefaults('BlurX'), { sharpenStars: 1, sharpenNonstellar: 1 }), ctx('b'));
   const Lb = luminanceOf(bx), f1 = psfSummary(Lb, soft.w, soft.h, detectStars(Lb, soft.w, soft.h, { sensitivity: 8, maxStars: 300, maxEcc: 0.6 }), 40, 'moffat').fwhm;
   ok(f1 < 0.85 * f0, `BlurX verkleinert die PSF: FWHM ${f0.toFixed(2)} → ${f1.toFixed(2)} px (${Date.now() - t} ms)`);
+  // 4b) Bildfehler-Messung: Sternfeld mit Farbquerfehler (Rot +10‱, Blau −12‱ um die Mitte) und unschärferem Blau
+  t = Date.now();
+  let rs = 99; const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return ((rs >>> 0) % 1e9) / 1e9; };
+  const starField = (w, h, n, sc, fwx, fwy, ang, seed) => { // elliptische Gauß-Sterne je Kanal (fwx/fwy je Kanal), Skalierung sc je Kanal
+    rs = seed; const im = new Img(w, h, 3), cx = (w - 1) / 2, cy = (h - 1) / 2, ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let c = 0; c < 3; c++) im.ch[c].fill(0.05);
+    for (let s = 0; s < n; s++) {
+      const x = 12 + rnd() * (w - 24), y = 12 + rnd() * (h - 24), A = 0.03 + 0.5 * rnd() ** 3;
+      for (let c = 0; c < 3; c++) {
+        const xs = x + sc[c] * (x - cx), ys = y + sc[c] * (y - cy), sx = fwx[c] / 2.3548, sy = fwy[c] / 2.3548, C = im.ch[c];
+        for (let yy = Math.max(0, Math.floor(ys - 10)); yy <= Math.min(h - 1, ys + 10); yy++) for (let xx = Math.max(0, Math.floor(xs - 10)); xx <= Math.min(w - 1, xs + 10); xx++) {
+          const u = (xx - xs) * ca + (yy - ys) * sa, v = -(xx - xs) * sa + (yy - ys) * ca; C[yy * w + xx] += A * Math.exp(-u * u / (2 * sx * sx) - v * v / (2 * sy * sy));
+        }
+      }
+    }
+    for (let c = 0; c < 3; c++) for (let i = 0; i < w * h; i++) im.ch[c][i] = clamp01(im.ch[c][i] + 0.002 * (rnd() + rnd() + rnd() - 1.5));
+    return im;
+  };
+  const caImg = starField(900, 640, 450, [0.001, 0, -0.0012], [2.4, 2.3, 3.0], [2.4, 2.3, 3.0], 0, 99), W9 = caImg.w, H9 = caImg.h;
+  const fld = aiPsfField(caImg, luminanceOf(caImg), { channels: true }), lca = aiLateralCA(fld.pairs, W9, H9), rc = Math.hypot(W9 - 1, H9 - 1) / 2;
+  ok(fld.chan && fld.chan[2].ratio > 1.12 && Math.abs(fld.chan[0].ratio - 1) < 0.08, `Unschärfe je Kanal erkannt: R ${fld.chan[0].ratio.toFixed(2)} · G ${fld.chan[1].ratio.toFixed(2)} · B ${fld.chan[2].ratio.toFixed(2)}`);
+  ok(Math.abs(lca[0].s - 0.001) < 1.5e-4 && Math.abs(lca[1].s + 0.0012) < 1.5e-4, `Farbquerfehler gemessen: Rot ${(lca[0].s * 1e4).toFixed(1)}‱ (10), Blau ${(lca[1].s * 1e4).toFixed(1)}‱ (−12) – Ecke ${(lca[0].s * rc).toFixed(2)} / ${(lca[1].s * rc).toFixed(2)} px`);
+  const fixed = caImg.clone(); fixed.ch[0] = aiApplyCA(caImg.ch[0], W9, H9, lca[0]); fixed.ch[2] = aiApplyCA(caImg.ch[2], W9, H9, lca[1]);
+  const lca2 = aiLateralCA(aiPsfField(fixed, luminanceOf(fixed), { channels: true }).pairs, W9, H9);
+  ok(lca2[0].max < 0.1 && lca2[1].max < 0.1, `Farbquerfehler ausgeglichen: Rest in den Ecken ${lca2[0].max.toFixed(3)} / ${lca2[1].max.toFixed(3)} px (${Date.now() - t} ms)`);
+  // 4c) Form der PSF: Sterne 3,4 × 2,0 px, große Achse bei 30° → gerichtete Elongation ≈ 0,41 bei 30°
+  const elImg = starField(700, 500, 260, [0, 0, 0], [3.4, 3.4, 3.4], [2.0, 2.0, 2.0], Math.PI / 6, 7), elF = aiPsfField(elImg, luminanceOf(elImg), {});
+  const elA = ((Math.atan2(elF.e2, elF.e1) / 2) * 180 / Math.PI + 180) % 180, elE = Math.hypot(elF.e1, elF.e2);
+  ok(Math.abs(elA - 30) < 5 && Math.abs(elE - 0.41) < 0.1, `Gerichtete Elongation gemessen: ${elE.toFixed(2)} bei ${elA.toFixed(0)}° (Soll 0,41 bei 30°)`);
+  // 4e) Längliche Sterne runden: Richardson-Lucy entlang der gemessenen Richtung, ohne dunkle Flecken unter dem Hintergrund
+  t = Date.now();
+  const elL = luminanceOf(elImg), { mask: elM } = aiStarMask(elL, elImg.w, elImg.h, elF.fwhm);
+  const rnd4 = await aiRoundStars(elImg.ch.slice(0, 3), elImg.w, elImg.h, elF.grid, elF, elM, NOJOB), rImg = elImg.clone(); for (let c = 0; c < 3; c++) rImg.ch[c] = rnd4.chs[c];
+  const elR = aiPsfField(rImg, luminanceOf(rImg), {}), elE2 = Math.hypot(elR.e1, elR.e2), low = im => im.ch[1].reduce((n, v) => n + (v < 0.045 ? 1 : 0), 0);
+  ok(elE2 < 0.7 * elE && elR.fwhm < elF.fwhm && low(rImg) <= low(elImg) + 20, `Längliche Sterne gerundet: Elongation ${elE.toFixed(2)} → ${elE2.toFixed(2)}, FWHM ${elF.fwhm.toFixed(2)} → ${elR.fwhm.toFixed(2)} px, Pixel unter dem Hintergrund ${low(elImg)} → ${low(rImg)} (${Date.now() - t} ms)`);
+  // 4d) PSFField: neun Bereiche + Mosaik
+  const pf = PROCS.PSFField.run(caImg, procDefaults('PSFField'), ctx('f'));
+  ok(pf.report.rows.length >= 10 && pf.outputs[0].img.w > 3 * 100 && pf.overlay.stars.length > 50, `PSFField: ${pf.report.rows.length} Zeilen, Mosaik ${pf.outputs[0].img.w}×${pf.outputs[0].img.h}, ${pf.overlay.stars.length} Sterne`);
   // 5) Training im Kern (ohne Worker): Verlust sinkt bei festem Ausschnitt
   const rec = aiFactory('noise'), M = NN.build(rec.spec, rec.flat), st = {}, P = 32;
   const xs = new Float32Array(3 * P * P), ys = new Float32Array(3 * P * P);

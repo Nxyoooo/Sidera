@@ -19,6 +19,37 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   (Fira Sans Condensed, IBM Plex Mono, Spectral – OFL, siehe `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R)
   schont die Dunkeladaption am Teleskop
 
+## BlurX – Dekonvolution und Bildfehler-Korrektur
+
+BlurX ist ein eigenes Netz von Sidera (kein RC-Astro-Produkt). Das Netz arbeitet in einem Durchlauf ohne Iteration und
+erfindet keine Details: Es lernt nur, eine bekannte Unschärfe rückgängig zu machen.
+
+| Aufgabe | Umsetzung in Sidera |
+| --- | --- |
+| PSF automatisch aus den Sternen | Moffat-Fits an Sternen aller Helligkeiten, Median über das Feld |
+| ortsabhängige PSF (Ecken ≠ Mitte) | Raster der FWHM über das Bildfeld, je Pixel interpoliert als Eingang des Netzes |
+| Koma, Astigmatismus, Bildfeldwölbung, Verkippung | über die ortsabhängige PSF ausgeglichen; Training mit simulierten Bildfehlern (Zernike-Spotdiagramme: Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration) im KI-Labor bzw. mit `tools/train_ai.py --aberr` |
+| Nachführfehler, Wind (gleich gerichtet längliche Sterne) | nach dem Netz Richardson-Lucy entlang der gemessenen Richtung, kachelweise aus dem PSF-Raster, nach unten durch den sternlosen Hintergrund begrenzt (keine dunklen Flecken); Option „Längliche Sterne runden“ |
+| Seeing / Unschärfe je Farbkanal, Farblängsfehler | Sternbreite je Kanal gemessen, eigene Bedingung je Kanal |
+| Farbquerfehler | Sternlagen Rot/Blau gegen Grün: Skalierung um die Bildmitte plus Verschiebung, vor der Dekonvolution ausgeglichen |
+| Drizzle 2× | Drizzle-Simulation (versetzte Teilbilder, Tropfengröße, korreliertes Rauschen) für das Training (`--drizzle`) |
+| Sterne und Flächen getrennt | Sternmaske; „Sterne schärfen“, „Nichtstellare Strukturen schärfen“, eigene PSF für Nichtstellares, Sternhalos anpassen |
+| nur korrigieren, nicht schärfen | „Nur korrigieren“ bringt das korrigierte Ergebnis wieder rund auf die gemessene Sterngröße |
+| Analyse | **PSFField**: FWHM, Elongation und Ausrichtung in neun Bereichen, Verkippung, Bildfeldwölbung, Farbfehler, 3×3-Mosaik |
+
+Messwerte (Ausschnitte 960×720, Werkseinstellungen; FWHM aus dem Radialprofil, Achsenverhältnis aus gewichteten Momenten
+heller, freistehender Sterne):
+
+| Aufnahme | FWHM vorher → nachher | Achsenverhältnis vorher → nachher | nur korrigieren: Achsen |
+| --- | --- | --- | --- |
+| Orion (Roh-Stack, Nachführfehler) | 2,13 → 1,85 px | 1,46 → 1,38 | 1,28 |
+| Plejaden (Roh-Stack, Nachführfehler) | 2,32 → 1,88 px | 1,43 → 1,33 | 1,29 |
+| Taurus (HQ-Aufnahme) | 1,85 → 1,28 px | 1,21 → 1,19 | 1,07 |
+
+Simulierte Koma + Astigmatismus + Farbquerfehler (Wahrheit 1,87 px / Achsen 1,21): Mitte 3,89 → 1,87 px, Rand 5,15 → 2,00 px,
+Achsen am Rand 1,27 → 1,22, Farbversatz 0,71 → 0,23 px. Grenze: Eine starke simulierte Drift
+(Achsenverhältnis 1,56–1,73) wird zwar kleiner (FWHM 4,6 → 2,0 px), die Sterne bleiben aber länglich.
+
 ## Bauen
 
 ```bash
@@ -66,6 +97,7 @@ zur Validierung zurückgehalten; das Ergebnis ist eine Modelldatei, die im KI-La
 python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000            # NoiseX aus verrauschten Einzelbildern
 python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/   # StarX aus Bildpaaren
 python3 tools/train_ai.py --net blur --data stacks/ --steps 4000 --write             # BlurX; Sterngröße je Bild gemessen, --write ersetzt die Werksgewichte, wenn die Validierung besser ist
+python3 tools/train_ai.py --net blur --data stacks/ --aberr 0.5 --drizzle 0.1        # BlurX mit Anteil simulierter Bildfehler bzw. Drizzle-Bilder (Standard)
 python3 tools/train_ai.py --install modell.json                                       # Modelldatei als Werksgewichte übernehmen
 python3 tools/train_ai.py --help                                                     # alle Optionen
 python3 tools/make_nn_ref.py                                                         # danach: NumPy-Referenzen für den Paritätstest neu erzeugen

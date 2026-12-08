@@ -4392,6 +4392,130 @@
 "tier": 2
 },
 {
+"de": "Sternhalos anpassen",
+"tier": 2
+},
+{
+"de": "Nur korrigieren (Bildfehler beheben, nicht schärfen)",
+"tier": 2
+},
+{
+"de": "PSF für Nichtstellares (px, 0 = wie Sterne)",
+"tier": 2
+},
+{
+"de": "PSF ortsabhängig (Bildfehler über das Feld)",
+"tier": 2
+},
+{
+"de": "PSF je Farbkanal (Farblängsfehler, Seeing)",
+"tier": 2
+},
+{
+"de": "Farbquerfehler korrigieren",
+"tier": 2
+},
+{
+"de": "Bildfehler",
+"tier": 2
+},
+{
+"de": "Kachelgröße (px, 0 = automatisch)",
+"tier": 2
+},
+{
+"de": "Mosaik erzeugen",
+"tier": 2
+},
+{
+"de": "FWHM (px)",
+"tier": 2
+},
+{
+"de": "Elongation",
+"tier": 2
+},
+{
+"de": "Winkel",
+"tier": 2
+},
+{
+"de": "oben links",
+"tier": 2
+},
+{
+"de": "oben",
+"tier": 2
+},
+{
+"de": "oben rechts",
+"tier": 2
+},
+{
+"de": "links",
+"tier": 2
+},
+{
+"de": "Mitte",
+"tier": 2
+},
+{
+"de": "rechts",
+"tier": 2
+},
+{
+"de": "unten links",
+"tier": 2
+},
+{
+"de": "unten",
+"tier": 2
+},
+{
+"de": "unten rechts",
+"tier": 2
+},
+{
+"de": "Gesamt",
+"tier": 2
+},
+{
+"de": "Ecken: Unterschied (Verkippung)",
+"tier": 2
+},
+{
+"de": "Ecken gegenüber Mitte (Bildfeldwölbung)",
+"tier": 2
+},
+{
+"de": "FWHM je Kanal R / G / B (relativ)",
+"tier": 2
+},
+{
+"de": "Farbquerfehler Rot / Blau (Ecke, px)",
+"tier": 2
+},
+{
+"de": "Zu wenige messbare Sterne",
+"tier": 2
+},
+{
+"de": "Feld",
+"tier": 2
+},
+{
+"de": "PSF über das Bildfeld messen",
+"tier": 2
+},
+{
+"de": "Längliche Sterne runden (Nachführfehler, Wind)",
+"tier": 2
+},
+{
+"de": "Längliche Sterne runden",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -6373,6 +6497,38 @@
 },
 {
 "de": "Auf dem gestreckten Bild, gegen Ende der Bearbeitung. Verkleinern um 0,4–0,6 lässt das Sternfeld natürlich wirken; höhere Werte heben den Nebel stärker hervor. Abschwächen dämpft zusätzlich helle Sterne. Mit „Sternbild zusätzlich ausgeben“ erhältst du die verkleinerten Sterne als eigenes Bild.",
+"tier": 3
+},
+{
+"de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und korrigiert Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler, Farbquer- und Farblängsfehler sowie Drizzle-Artefakte in einem Schritt; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Bildfehlern, im KI-Labor auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.",
+"tier": 3
+},
+{
+"de": "Misst die Sterne über das ganze Bildfeld (Moffat-Fits) und vergleicht Ecken, Ränder und Mitte: FWHM, Elongation und Ausrichtung je Bereich, Farbquerfehler und Unschärfe je Farbkanal. Erzeugt ein 3×3-Mosaik der neun Bereiche zum Vergleichen.",
+"tier": 3
+},
+{
+"de": "Zuerst wird die PSF über das ganze Bildfeld gemessen: Moffat-Anpassungen an Sternen aller Helligkeiten ergeben Halbwertsbreite und Elongation je Feld eines Rasters, gewichtete Momente derselben Sterne in jedem Farbkanal die Unschärfe je Kanal und die genaue Sternlage. Aus den Lageunterschieden zwischen Rot, Blau und Grün wird der Farbquerfehler (Skalierung um die Bildmitte plus Verschiebung) bestimmt und vor der Dekonvolution ausgeglichen. Das U-Net erhält den in Rauscheinheiten normierten Kanal und als zweiten Eingang die Halbwertsbreite je Pixel; es wurde mit runden PSFs und mit simulierten Bildfehlern trainiert (Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration, Nachführfehler, Drizzle 2×) und korrigiert die Sternform ohne Iteration in einem Schritt. Eine Sternmaske trennt Sterne und flächige Strukturen, die getrennt geschärft werden; „Nur korrigieren“ bringt das korrigierte Ergebnis wieder rund auf die gemessene Sterngröße.",
+"tier": 3
+},
+{
+"de": "Als erster Schritt nach Gradientenentfernung, auf linearen Daten und vor NoiseX und dem Strecken. Sterne schärfen verkleinert aufgeblähte Sterne, nichtstellare Strukturen schärfen holt Details aus Nebeln und Galaxien; Sternhalos anpassen dunkelt Höfe um helle Sterne ab (negativ) oder hebt sie an. Bei Koma in den Ecken, verkippter Kamera oder Nachführfehlern die ortsabhängige PSF eingeschaltet lassen. „Nur korrigieren“ eignet sich, wenn nur die Sternform repariert werden soll, etwa vor StarX oder für Mosaike. Mit PSFField lässt sich vorher prüfen, wo das Bildfeld Probleme hat. Der Trainingsbereich liegt bei 1,25–9 px FWHM; größere PSFs werden zuerst verkleinert bearbeitet.",
+"tier": 3
+},
+{
+"de": "Sterne werden im ganzen Bild gefunden und mit elliptischen Moffat-Profilen angepasst. Für neun Bereiche (vier Ecken, vier Ränder, Mitte) werden Median der Halbwertsbreite, Elongation und die mittlere Ausrichtung der Sternachsen bestimmt; je Farbkanal werden Sternbreite und Sternlage über gewichtete Momente gemessen. Daraus folgen Verkippung (Unterschied der Ecken), Bildfeldwölbung (Ecken gegenüber Mitte), Farbquerfehler und Unschärfe je Kanal. Ein 3×3-Mosaik setzt die neun Bereiche nebeneinander.",
+"tier": 3
+},
+{
+"de": "Vor der Bearbeitung, um Optik und Aufnahme zu beurteilen: unterschiedlich große Ecken deuten auf eine verkippte Kamera, große Ecken gegenüber der Mitte auf Bildfeldwölbung oder einen falschen Abstand zum Korrektor, überall gleich ausgerichtete längliche Sterne auf Nachführfehler, zur Mitte hin ausgerichtete auf Koma. BlurX gleicht diese Fehler mit ortsabhängiger PSF aus; ein zweites Mosaik danach zeigt den Erfolg.",
+"tier": 3
+},
+{
+"de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.",
+"tier": 3
+},
+{
+"de": "Zuerst wird die PSF über das ganze Bildfeld gemessen: Moffat-Anpassungen an Sternen aller Helligkeiten ergeben Halbwertsbreite und Elongation je Feld eines Rasters, gewichtete Momente derselben Sterne in jedem Farbkanal die Unschärfe je Kanal und die genaue Sternlage. Aus den Lageunterschieden zwischen Rot, Blau und Grün wird der Farbquerfehler (Skalierung um die Bildmitte plus Verschiebung) bestimmt und vor der Dekonvolution ausgeglichen. Das U-Net erhält den in Rauscheinheiten normierten Kanal und als zweiten Eingang die Halbwertsbreite je Pixel; es wurde mit echten, scharfen Aufnahmen und simulierten Unschärfen trainiert und schärft in einem Schritt ohne Iteration; im KI-Labor lässt es sich zusätzlich mit simulierten Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration, Nachführfehler, Drizzle 2×) weiter trainieren. Bleiben die Sterne danach gleich gerichtet länglich (Nachführfehler, Wind), wird diese Verzerrung zusätzlich zurückgerechnet: Richardson-Lucy mit einer eindimensionalen Unschärfe entlang der gemessenen Richtung, kachelweise aus dem PSF-Raster, nach unten begrenzt durch den sternlosen Hintergrund, damit keine dunklen Flecken entstehen. Eine Sternmaske trennt Sterne und flächige Strukturen, die getrennt geschärft werden; „Nur korrigieren“ bringt das korrigierte Ergebnis wieder rund auf die gemessene Sterngröße.",
 "tier": 3
 }
 ]
