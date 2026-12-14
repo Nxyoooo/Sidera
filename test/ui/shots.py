@@ -1,13 +1,16 @@
 import asyncio
 from playwright.async_api import async_playwright
 import os
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from pwlaunch import launch
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUTDIR = os.path.join(ROOT, 'test', 'out'); os.makedirs(OUTDIR, exist_ok=True)
 VIDEO = os.path.join(OUTDIR, 'jupiter_test.ser')
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1280, 'height': 800})
+        b = await launch(p); pg = await b.new_page(viewport={'width': 1280, 'height': 800})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto('file://' + os.path.join(ROOT, 'dist', 'index.html'))
         await pg.wait_for_function('() => typeof App !== "undefined" && App.ready', timeout=60000)

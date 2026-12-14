@@ -13,14 +13,36 @@
   const log = (...a) => console.log(...a);
   const die = m => { console.error('Fehler: ' + m); process.exit(1); };
 
-  // --install DATEI: ein schon trainiertes Modell (Export aus KI-Labor oder --out) als Werksmodell übernehmen
+  // Versionen: jedes übernommene Modell wird eine neue Werksversion models/<netz>-v<N>.json (float16), eingetragen in
+  // models/manifest.json (Größe, SHA-256) – von dort laden installierte Programme sie beim Start. Die neueste Version
+  // jedes Netzes wird zusätzlich in src/87_ai_weights.js eingebettet (sofort verfügbar, auch offline).
+  const MODELS = path.join(ROOT, 'models'), MIN_APP = '1.1.0';
+  const modelFiles = () => fs.existsSync(MODELS) ? fs.readdirSync(MODELS).filter(f => /^(noise|star|blur)-v\d+\.json$/.test(f)) : [];
+  const writeManifest = () => {
+    const crypto = require('crypto');
+    const models = modelFiles().map(f => {
+      const buf = fs.readFileSync(path.join(MODELS, f)), d = JSON.parse(buf.toString('utf8')), m = d.meta || {};
+      if (d.format !== 'sidera-unet-1' || !AI_NETS[d.net] || !Number.isInteger(m.version) || f !== `${d.net}-v${m.version}.json`) die('Ungültige Modelldatei ' + f);
+      return { net: d.net, version: m.version, file: f, bytes: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex'), date: m.date || '', minApp: m.minApp || MIN_APP, notes: m.notes || '' };
+    }).sort((a, b) => (a.net === b.net ? a.version - b.version : Object.keys(AI_NETS).indexOf(a.net) - Object.keys(AI_NETS).indexOf(b.net)));
+    fs.writeFileSync(path.join(MODELS, 'manifest.json'), JSON.stringify({ format: 'sidera-models-1', updated: new Date().toISOString().slice(0, 10), models }, null, 1) + '\n');
+    log(`models/manifest.json: ${models.length} Versionen (${Object.keys(AI_NETS).map(k => AI_NETS[k].title + ' ' + models.filter(m => m.net === k).map(m => m.version).join('/')).join(', ')})`);
+  };
   const installWeights = (net0, spec, flat, meta) => {
+    fs.mkdirSync(MODELS, { recursive: true });
+    const n = Math.max(0, ...modelFiles().filter(f => f.startsWith(net0 + '-v')).map(f => +f.match(/-v(\d+)\.json$/)[1])) + 1;
+    const notes = A.notesEn || A.notesRu ? { de: A.notes || '', en: A.notesEn || A.notes || '', ru: A.notesRu || A.notesEn || A.notes || '' } : A.notes || meta.notes || '';
+    const m = Object.assign({}, meta, { version: n, minApp: MIN_APP, notes });
+    const d = { format: 'sidera-unet-1', net: net0, arch: spec.arch, layers: spec.layers, dtype: 'f16', weights: NN.encodeFlat(flat, 'f16'), meta: m };
+    fs.writeFileSync(path.join(MODELS, `${net0}-v${n}.json`), JSON.stringify(d));
     const wf = path.join(ROOT, 'src', '87_ai_weights.js'), txt = fs.readFileSync(wf, 'utf8'), i = txt.indexOf('{'), W = JSON.parse(txt.slice(i, txt.lastIndexOf('}') + 1));
-    W[net0] = { format: 'sidera-unet-1', arch: spec.arch, layers: spec.layers, weights: NN.encodeFlat(flat, 'f16'), meta };
+    W[net0] = { format: 'sidera-unet-1', arch: spec.arch, layers: spec.layers, weights: d.weights, meta: m };
     const head = '// Automatisch erzeugt: Gewichte der Sidera-KI-Netze (float16, Base64). Weitertrainiert mit tools/train_ai.py\n';
     fs.writeFileSync(wf, head + 'const AI_WEIGHTS = ' + JSON.stringify(W) + ';\n');
-    log('Werksgewichte für ' + AI_NETS[net0].title + ' in src/87_ai_weights.js ersetzt – jetzt python3 build.py ausführen.');
+    writeManifest();
+    log(`${AI_NETS[net0].title} ${n}: models/${net0}-v${n}.json angelegt und in src/87_ai_weights.js eingebettet – jetzt python3 build.py, python3 tools/make_nn_ref.py und die KI-Tests ausführen.`);
   };
+  if (A.manifest) { writeManifest(); return; }
   if (A.install) {
     const d = JSON.parse(fs.readFileSync(A.install, 'utf8')), n0 = d.net || (d.meta && d.meta.net);
     if (d.format !== 'sidera-unet-1' || !AI_NETS[n0]) die('--install ist keine Sidera-Modelldatei');
@@ -106,7 +128,10 @@
   const aberr = mode === 'blur' ? Math.max(0, Math.min(1, +(A.aberr ?? 0.5))) : 0, drizzle = mode === 'blur' ? Math.max(0, Math.min(1, +(A.drizzle ?? 0.1))) : 0;
   if (mode === 'blur') log(`BlurX: ${Math.round(aberr * 100)} % der Proben mit Bildfehlern, ${Math.round(drizzle * 100)} % als Drizzle 2× (--aberr/--drizzle)`);
   const motion = Math.max(0, Math.min(1, +(A.motion ?? 0.3)));
-  const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, aberr, drizzle, motion, seed: (+(A.seed || 20261203)) | 1 };
+  // StarX: Anteil der Proben mit kompakten Galaxien im Hintergrund (sollen stehen bleiben)
+  const galaxies = mode === 'synthstars' ? Math.max(0, Math.min(1, +(A.galaxies ?? 0.3))) : 0;
+  if (mode === 'synthstars') log(`StarX: ${Math.round(galaxies * 100)} % der Proben mit kompakten Galaxien, die erhalten bleiben sollen (--galaxies)`);
+  const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, aberr, drizzle, motion, galaxies, seed: (+(A.seed || 20261203)) | 1 };
 
   // ---------- Trainings-Worker im selben Prozess ----------
   const self = { postMessage: m => self._on && self._on(m) };
@@ -117,7 +142,8 @@
   const valSet = c => { self.__seed(424242); const o = []; for (let i = 0, tries = 0; o.length < +(A.valSamples || 48) && tries < 500; tries++) { const s = self.__sample(c, val, P); if (s) o.push(s); } return o; };
   const vs = valSet(cfg);
   // BlurX: zusätzlich getrennt nach runder PSF und Bildfehler-PSF (zeigt, ob die bisherige Aufgabe schlechter wird)
-  const vparts = mode === 'blur' && (aberr > 0 || drizzle > 0) ? [['nur runde PSF', valSet({ ...cfg, aberr: 0, drizzle: 0 })], ['nur Bildfehler', valSet({ ...cfg, aberr: 1, drizzle: 0 })], ['nur Drizzle', valSet({ ...cfg, aberr: 0, drizzle: 1 })]] : [];
+  const vparts = mode === 'blur' && (aberr > 0 || drizzle > 0) ? [['nur runde PSF', valSet({ ...cfg, aberr: 0, drizzle: 0 })], ['nur Bildfehler', valSet({ ...cfg, aberr: 1, drizzle: 0 })], ['nur Drizzle', valSet({ ...cfg, aberr: 0, drizzle: 1 })]]
+    : mode === 'synthstars' && galaxies > 0 ? [['ohne Galaxien', valSet({ ...cfg, galaxies: 0 })], ['mit Galaxien', valSet({ ...cfg, galaxies: 1 })]] : [];
   const logParts = flat => vparts.forEach(([n, set]) => { const v = evaluate(flat, set); log(`  ${n}: L1 ${v.l1_out.toFixed(4)} (ohne Netz ${v.l1_in.toFixed(4)})`); });
   function evaluate(flat, set = vs) {
     const M = NN.build(base.spec, flat); let l1 = 0, l2 = 0, i1 = 0, i2 = 0, n = 0;
@@ -149,7 +175,7 @@
 
   // ---------- Ergebnis speichern ----------
   const meta = { net, mode, modeLabel: md.label, steps: (base.meta.steps || 0) + steps, round: (base.meta.round || 2) + 1, date: new Date().toISOString().slice(0, 10),
-    data: A.name || path.basename(path.resolve(A.data)), images: banks.length, val: v1, valBefore: v0, fwhm: mode === 'blur' ? fwhm : undefined, aberr: mode === 'blur' ? aberr : undefined, drizzle: mode === 'blur' ? drizzle : undefined };
+    data: A.name || path.basename(path.resolve(A.data)), images: banks.length, val: v1, valBefore: v0, fwhm: mode === 'blur' ? fwhm : undefined, aberr: mode === 'blur' ? aberr : undefined, drizzle: mode === 'blur' ? drizzle : undefined, galaxies: mode === 'synthstars' ? galaxies : undefined };
   const out = A.out || path.join(ROOT, 'test', 'out', `${info.file}-trainiert.json`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify({ format: 'sidera-unet-1', net, arch: base.spec.arch, layers: base.spec.layers, dtype: 'f32', weights: NN.encodeFlat(res.flat, 'f32'), meta }));

@@ -1,0 +1,2 @@
+# Modelldateien byte-genau halten (SHA-256 in models/manifest.json)
+models/*-v*.json -text

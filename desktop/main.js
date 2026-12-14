@@ -20,7 +20,7 @@ protocol.registerSchemesAsPrivileged([{
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
-let win = null;
+let win = null, splash = null, splashT0 = 0, revealed = false, startMax = false;
 
 // ---------- Fenstergröße merken ----------
 const winStateFile = () => path.join(app.getPath('userData'), 'window.json');
@@ -67,6 +67,35 @@ function buildMenu() {
   ]));
 }
 
+// ---------- Startbanner ----------
+// Eigenes kleines Fenster, das sofort erscheint, während das Hauptfenster (unsichtbar) die Web-App lädt.
+// Die Web-App meldet ihre Ladeschritte über die Brücke (preload.js → 'sidera:startup'); ist sie fertig,
+// erscheint das Hauptfenster und der Banner schließt (frühestens nach 1,5 s, spätestens 15 s nach dem Laden).
+function createSplash() {
+  splash = new BrowserWindow({
+    width: 640, height: 360, useContentSize: true, frame: false, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
+    show: false, center: true, backgroundColor: '#090807', title: 'Sidera', icon: path.join(__dirname, 'build', 'icon.png'),
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
+  });
+  splash.once('ready-to-show', () => { if (splash && !revealed) { splash.show(); splashT0 = Date.now(); } });
+  splash.on('closed', () => { splash = null; });
+  splash.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  splash.webContents.on('will-navigate', e => e.preventDefault());
+  splash.loadURL('sidera://app/splash.html?standalone=1&v=' + encodeURIComponent(app.getVersion())).catch(() => revealMain());
+}
+function splashCall(fn, ...args) {
+  if (!splash || splash.isDestroyed()) return;
+  splash.webContents.executeJavaScript(`window.sideraSplash && sideraSplash.${fn}(${args.map(a => JSON.stringify(a ?? null)).join(',')})`).catch(() => { /* Banner schon zu */ });
+}
+function revealMain() {
+  if (revealed) return; revealed = true;
+  const wait = splashT0 ? Math.max(0, 1500 - (Date.now() - splashT0)) : 0;
+  setTimeout(() => {
+    if (win && !win.isDestroyed()) { if (startMax) win.maximize(); win.show(); win.focus(); }
+    if (splash && !splash.isDestroyed()) splash.close();
+  }, wait);
+}
+
 function createWindow() {
   const st = loadWinState();
   win = new BrowserWindow({
@@ -75,8 +104,10 @@ function createWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
   });
-  if (st.maximized) win.maximize();
-  win.once('ready-to-show', () => win.show());
+  startMax = !!st.maximized; // maximize() würde das Fenster sofort zeigen – erst nach dem Startbanner
+  // Falls die Web-App ihr „fertig“ nicht meldet (z. B. Fehler beim Start): spätestens 15 s nach dem Laden zeigen
+  win.once('ready-to-show', () => { if (!splash) revealMain(); else setTimeout(revealMain, 15e3); });
+  win.webContents.once('did-fail-load', () => revealMain());
   win.on('close', saveWinState);
   win.on('closed', () => { win = null; });
 
@@ -106,8 +137,15 @@ app.whenReady().then(() => {
   updater.init({ getWindow: () => win, getLang: uiLang });
   ipcMain.handle('sidera:version', () => app.getVersion());
   ipcMain.handle('sidera:check-updates', () => updater.check({ manual: true }));
+  ipcMain.on('sidera:startup', (e, m) => {
+    if (!m || typeof m !== 'object') return;
+    if (typeof m.models === 'string') splashCall('models', m.models.slice(0, 120));
+    if (typeof m.text === 'string' || typeof m.frac === 'number') splashCall('status', typeof m.text === 'string' ? m.text.slice(0, 160) : null, typeof m.frac === 'number' ? m.frac : null);
+    if (m.ready) revealMain();
+  });
+  createSplash();
   createWindow();
-  app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+  app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) { revealed = false; createWindow(); revealMain(); } });
 }).catch(e => { dialog.showErrorBox('Sidera', String(e && e.stack || e)); app.quit(); });
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });

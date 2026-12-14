@@ -1,6 +1,9 @@
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 import os
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from pwlaunch import launch
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUTDIR = os.path.join(ROOT, 'test', 'out'); os.makedirs(OUTDIR, exist_ok=True)
 VIDEO = os.path.join(OUTDIR, 'jupiter_test.ser')
@@ -8,7 +11,7 @@ VIDEO = os.path.join(OUTDIR, 'jupiter_test.ser')
 MOBILE = '--mobile' in sys.argv; LANG = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else 'de'
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await launch(p)
         ctx = await b.new_context(viewport={'width': 390, 'height': 844} if MOBILE else {'width': 1300, 'height': 860}, device_scale_factor=2 if MOBILE else 1, is_mobile=MOBILE, has_touch=MOBILE)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)

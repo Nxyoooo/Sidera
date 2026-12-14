@@ -8,8 +8,6 @@ const AI_NETS = {
   blur: { title: 'BlurX', proc: 'BlurX', cin: 2, cout: 1, file: 'sidera-blurx' }
 };
 const AI_SHAPE_K = 4; // Skalierung der Formebenen von BlurX (Elongation × cos/sin 2θ), wie im Trainings-Worker
-const AI_MODEL_OPTS = [['auto', 'Eigenes, falls trainiert – sonst Werksmodell'], ['werk', 'Werksmodell (vortrainiert)']];
-const AI = { factory: {}, custom: {}, customLoaded: false, listeners: new Set(), ver: 0 };
 const AI_DATA_CREDITS = [
   ['2MASS J/H/K, Milchstraßenfeld', 'Two Micron All Sky Survey – UMass, IPAC/Caltech, NASA, NSF', 'aplpy-examples', 'NoiseX, StarX, BlurX'],
   ['RCW 79: Spitzer IRAC 3,6/4,5/8,0 µm und MIPS 24 µm', 'NASA/JPL-Caltech', 'glue-example-data', 'NoiseX, StarX, BlurX'],
@@ -24,10 +22,22 @@ const AI_DATA_CREDITS = [
   ['Hubble Deep Field', 'NASA/ESA, R. Williams (STScI)', 'scikit-image', 'NoiseX, StarX, BlurX'],
   ['M81 (Hubble/Spitzer/GALEX)', 'NASA/JPL-Caltech/ESA/CfA', 'astropy-data', 'NoiseX, StarX, BlurX'],
   ['Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
-  ['Fünf Astrofotos (NGC 7331, NGC 6188, Pelikannebel, Taurus-Molekülwolke 4, NGC 6888)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX']
+  ['Fünf Astrofotos (NGC 7331, NGC 6188, Pelikannebel, Taurus-Molekülwolke 4, NGC 6888)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
+  ['Vier Astrofotos (Andromeda mit M32/M110, California-Nebel, Plejaden, Running-Man-Nebel)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX']
 ];
 
-// ---------- Modellspeicher (IndexedDB, pro Browser) ----------
+// ---------- Modellspeicher mit Versionen ----------
+// Jede Trainingsrunde ergibt eine neue Version statt die alte zu ersetzen:
+//   Werksversionen (werk:N) – die neueste ist eingebettet, ältere und neuere lädt Sidera beim Start aus dem
+//     Ordner models/ des GitHub-Repos (models/manifest.json) und legt sie in IndexedDB ab;
+//   eigene Versionen (eigen:N) – jedes Training im KI-Labor und jeder Import legt eine neue an.
+// Welche Version die Prozesse benutzen, steht je Netz in den Einstellungen („neu“ = immer die neueste Werksversion).
+const AI_MODELS_URL = 'https://raw.githubusercontent.com/Nxyoooo/Sidera/HEAD/models/';
+const AI_MODEL_OPTS = [['auto', 'Aktive Version (im KI-Labor gewählt)'], ['werk', 'Neueste Werksversion']]; // feste Einträge vor der Versionsliste
+const AI = { vers: {}, embedded: false, loaded: null, listeners: new Set(), ver: 0, manifest: null,
+  sync: { state: 'idle', at: 0, added: [], failed: [], error: '', promise: null } };
+for (const k of Object.keys(AI_NETS)) AI.vers[k] = new Map();
+
 let _aiDb;
 function aiDB() {
   if (_aiDb !== undefined) return Promise.resolve(_aiDb);
@@ -49,41 +59,262 @@ async function aiDbOp(mode, fn) {
     catch (e) { res(undefined); }
   });
 }
-async function aiLoadCustom() {
-  if (AI.customLoaded) return;
-  AI.customLoaded = true;
-  for (const k of Object.keys(AI_NETS)) {
-    const r = await aiDbOp('readonly', st => st.get(k));
-    if (r && r.flat && r.spec) AI.custom[k] = { spec: r.spec, flat: r.flat instanceof Float32Array ? r.flat : new Float32Array(r.flat), meta: r.meta || {}, source: 'eigen', key: k + ':eigen:' + (r.meta && r.meta.saved || 0) };
+// Einstellungen (aktive Version je Netz, automatischer Download, Adresse der Modellliste) – in Node ohne Speicher
+function aiPrefs() {
+  try { const v = typeof localStorage !== 'undefined' && localStorage.getItem('sidera.aiVersions'); const p = v ? JSON.parse(v) : {}; return { active: {}, auto: true, ...p }; }
+  catch (e) { return { active: {}, auto: true }; }
+}
+function aiSetPrefs(fn) { const p = aiPrefs(); fn(p); try { if (typeof localStorage !== 'undefined') localStorage.setItem('sidera.aiVersions', JSON.stringify(p)); } catch (e) { /* */ } return p; }
+function aiNotify(ev) { for (const f of AI.listeners) try { f(ev); } catch (e) { /* */ } }
+function aiToday() { return new Date().toISOString().slice(0, 10); }
+
+function aiMakeRec(net, kind, n, spec, flat, meta, src, d) {
+  const id = kind + ':' + n;
+  return { net, id, kind, n, spec, flat: flat || null, d: d || null, meta: Object.assign({}, meta, { version: n }), src, source: kind, key: net + ':' + id };
+}
+function aiFlat(rec) { if (!rec.flat) rec.flat = NN.decodeFlat(rec.d); return rec.flat; }
+// Eingebettete Werksversionen (die jeweils neueste beim Bauen) – sofort verfügbar, auch offline
+function aiInitEmbedded() {
+  if (AI.embedded || typeof AI_WEIGHTS === 'undefined') return; // 87_ai_weights.js wird nach diesem Teil geladen
+  AI.embedded = true;
+  for (const net of Object.keys(AI_NETS)) {
+    const d = AI_WEIGHTS[net]; if (!d) continue;
+    const n = (d.meta && d.meta.version) || 1;
+    AI.vers[net].set('werk:' + n, aiMakeRec(net, 'werk', n, { arch: d.arch, layers: d.layers }, null, d.meta || {}, 'eingebettet', d));
   }
 }
-async function aiSaveCustom(net, spec, flat, meta) {
-  meta = Object.assign({}, meta, { saved: Date.now() });
-  AI.custom[net] = { spec, flat, meta, source: 'eigen', key: net + ':eigen:' + meta.saved };
-  const ok = await aiDbOp('readwrite', st => st.put({ spec, flat, meta }, net));
-  AI.ver++; aiNotify({ type: 'model', net });
-  return ok !== undefined;
+// Gespeicherte Versionen aus IndexedDB laden; ein eigenes Modell aus älteren Sidera-Versionen (Schlüssel = Netzname)
+// wird zur eigenen Version 1 und bleibt aktiv
+function aiLoadVersions() {
+  aiInitEmbedded();
+  if (AI.loaded) return AI.loaded;
+  return (AI.loaded = (async () => {
+    const keys = await aiDbOp('readonly', st => st.getAllKeys()) || [];
+    for (const key of keys) {
+      const r = await aiDbOp('readonly', st => st.get(key));
+      if (!r || !r.flat || !r.spec) continue;
+      const flat = r.flat instanceof Float32Array ? r.flat : new Float32Array(r.flat);
+      if (AI_NETS[key]) { // altes Format: ein eigenes Modell je Netz
+        if ([...AI.vers[key].values()].some(v => v.kind === 'eigen')) continue;
+        const rec = aiMakeRec(key, 'eigen', 1, r.spec, flat, r.meta || {}, r.meta && r.meta.imported ? 'import' : 'training');
+        AI.vers[key].set(rec.id, rec);
+        await aiDbOp('readwrite', st => st.put({ net: key, kind: 'eigen', n: 1, spec: r.spec, flat, meta: rec.meta, src: rec.src }, key + '|eigen:1'));
+        await aiDbOp('readwrite', st => st.delete(key));
+        if (!aiPrefs().active[key]) aiSetPrefs(p => { p.active[key] = 'eigen:1'; });
+        continue;
+      }
+      const m = /^(\w+)\|(werk|eigen):(\d+)$/.exec(key); if (!m || !AI_NETS[m[1]]) continue;
+      const [, net, kind, ns] = m, n = +ns;
+      if (AI.vers[net].has(kind + ':' + n)) continue; // eingebettete Version hat Vorrang
+      AI.vers[net].set(kind + ':' + n, aiMakeRec(net, kind, n, r.spec, flat, r.meta || {}, r.src || (kind === 'werk' ? 'heruntergeladen' : 'training')));
+    }
+    AI.ver++;
+  })());
 }
-async function aiDeleteCustom(net) { delete AI.custom[net]; await aiDbOp('readwrite', st => st.delete(net)); AI.ver++; aiNotify({ type: 'model', net }); }
+async function aiStoreRec(rec) {
+  AI.vers[rec.net].set(rec.id, rec); AI.ver++;
+  return (await aiDbOp('readwrite', st => st.put({ net: rec.net, kind: rec.kind, n: rec.n, spec: rec.spec, flat: aiFlat(rec), meta: rec.meta, src: rec.src }, rec.net + '|' + rec.id))) !== undefined;
+}
+// Versionen eines Netzes: Werksversionen (neueste zuerst), dann eigene (neueste zuerst)
+function aiVersions(net) {
+  aiInitEmbedded();
+  return [...AI.vers[net].values()].sort((a, b) => (a.kind === b.kind ? b.n - a.n : a.kind === 'werk' ? -1 : 1));
+}
+function aiNewest(net, kind = 'werk') { let b = null; for (const r of AI.vers[net].values()) if (r.kind === kind && (!b || r.n > b.n)) b = r; return b; }
+function aiActiveId(net) { const a = aiPrefs().active[net]; return a && (a === 'neu' || AI.vers[net].has(a)) ? a : 'neu'; }
+function aiSetActive(net, id) { aiSetPrefs(p => { p.active[net] = id; }); AI.ver++; aiNotify({ type: 'model', net }); }
+// Neueste Werksversion (synchron; für Tests, Werkzeuge und „Startgewichte: Werksmodell“)
 function aiFactory(net) {
-  if (AI.factory[net]) return AI.factory[net];
-  const d = typeof AI_WEIGHTS !== 'undefined' ? AI_WEIGHTS[net] : null;
-  if (!d) throw new Error('Kein Werksmodell für ' + AI_NETS[net].title + ' eingebettet');
-  const spec = { arch: d.arch, layers: d.layers };
-  return (AI.factory[net] = { spec, flat: NN.decodeFlat(d), meta: d.meta || {}, source: 'werk', key: net + ':werk' });
+  aiInitEmbedded();
+  const rec = aiNewest(net, 'werk');
+  if (!rec) throw new Error(t('Kein Werksmodell für {0} eingebettet', AI_NETS[net].title));
+  aiFlat(rec); return rec;
 }
+// which: 'auto' (aktive Version), 'werk' (neueste Werksversion) oder eine feste Version ('werk:3', 'eigen:1')
 async function aiGetModel(net, which = 'auto') {
-  await aiLoadCustom();
-  if (which !== 'werk' && AI.custom[net]) return AI.custom[net];
-  return aiFactory(net);
+  await aiLoadVersions();
+  const id = !which || which === 'auto' ? aiActiveId(net) : which;
+  let rec = id === 'neu' || id === 'werk' ? aiNewest(net, 'werk') : AI.vers[net].get(id) || null;
+  if (!rec && /^werk:\d+$/.test(id)) { // ältere Werksversionen werden erst geladen, wenn sie jemand wählt
+    try { rec = await aiDownloadVersion(net, +id.slice(5)); }
+    catch (e) { throw new Error(t('{0} {1} konnte nicht geladen werden: {2}', AI_NETS[net].title, id.slice(5), e.message)); }
+  }
+  if (!rec) throw new Error(t('{0}: Version „{1}“ ist nicht vorhanden – im Dialog eine andere KI-Version wählen.', AI_NETS[net].title, id));
+  aiFlat(rec); return rec;
 }
-function aiNotify(ev) { for (const f of AI.listeners) try { f(ev); } catch (e) { /* */ } }
+async function aiSaveCustom(net, spec, flat, meta, src = 'training') {
+  await aiLoadVersions();
+  const last = aiNewest(net, 'eigen'), rec = aiMakeRec(net, 'eigen', last ? last.n + 1 : 1, spec, flat, Object.assign({}, meta, { saved: Date.now() }), src);
+  const ok = await aiStoreRec(rec);
+  aiSetActive(net, rec.id);
+  return { ok, rec };
+}
+async function aiDeleteVersion(net, id) {
+  const rec = AI.vers[net].get(id); if (!rec || rec.src === 'eingebettet') return false;
+  AI.vers[net].delete(id); await aiDbOp('readwrite', st => st.delete(net + '|' + id));
+  if (aiPrefs().active[net] === id) aiSetPrefs(p => { p.active[net] = 'neu'; });
+  AI.ver++; aiNotify({ type: 'model', net }); return true;
+}
+function aiVersionName(rec) {
+  if (!rec) return '–';
+  return rec.kind === 'werk' ? `${AI_NETS[rec.net].title} ${rec.n}` : `${AI_NETS[rec.net].title} · ${t('eigenes Training')} ${rec.n}`;
+}
+// Versionshinweis in der Sprache der Oberfläche ({de, en, ru} oder ein deutscher Text aus älteren Dateien)
+function aiNotes(n) {
+  if (!n) return '';
+  if (typeof n === 'string') return n;
+  const l = typeof I18N !== 'undefined' && I18N.lang || 'de';
+  return String(n[l] || n.en || n.de || '');
+}
 function aiModelLabel(rec) {
   if (!rec) return '–';
   const m = rec.meta || {};
-  if (rec.source === 'eigen') return `${t('Eigenes Modell')} – ${m.steps || '?'} ${t('Schritte im KI-Labor')} (${m.modeLabel ? t(m.modeLabel) : m.mode || ''}${m.views ? ', ' + m.views : ''})${m.date ? ', ' + m.date : ''}`;
+  if (rec.kind === 'eigen') return `${aiVersionName(rec)} – ${m.steps || '?'} ${t('Schritte im KI-Labor')} (${m.modeLabel ? t(m.modeLabel) : m.mode || ''}${m.views ? ', ' + m.views : ''})${m.date ? ', ' + m.date : ''}`;
   const v = m.val && m.val.mse_in > 0 ? `, ${t('Validierungsfehler')} −${Math.round(100 * (1 - m.val.mse_out / m.val.mse_in))} %` : '';
-  return `${t('Werksmodell – vortrainiert auf echten Astrofotos')} (${m.steps || '?'} ${t('Schritte')}${v}${m.date ? ', ' + m.date : ''})`;
+  return `${aiVersionName(rec)} – ${t('Werksmodell – vortrainiert auf echten Astrofotos')} (${m.steps || '?'} ${t('Schritte')}${v}${m.date ? ', ' + m.date : ''})`;
+}
+// Auswahlliste „KI-Version“ der Prozesse: aktive/neueste Version, dann jede Werksversion (auch noch nicht geladene aus der
+// Modellliste – sie wird beim Anwenden geladen) und die eigenen Versionen
+function aiModelOpts(net) {
+  const o = AI_MODEL_OPTS.map(([k, l]) => [k, t(l)]), all = aiVersions(net), werk = all.filter(r => r.kind === 'werk').map(r => [r.n, r.id, `${aiVersionName(r)}${r.meta.date ? ' · ' + r.meta.date : ''}`]);
+  if (AI.manifest) for (const e of AI.manifest) if (e.net === net && !AI.vers[net].has('werk:' + e.version)) werk.push([e.version, 'werk:' + e.version, `${AI_NETS[net].title} ${e.version}${e.date ? ' · ' + e.date : ''} · ${t('wird beim Anwenden geladen')}`]);
+  werk.sort((a, b) => b[0] - a[0]);
+  for (const [, id, l] of werk) o.push([id, l]);
+  for (const r of all) if (r.kind === 'eigen') o.push([r.id, aiVersionName(r) + (r.meta.date ? ' · ' + r.meta.date : '')]);
+  return o;
+}
+function pModel(net) { // Parameter mit Liste, die sich bei neuen Versionen aktualisiert
+  const q = pSel('model', 'KI-Version', 'auto', []); q.dyn = true;
+  Object.defineProperty(q, 'opts', { get: () => aiModelOpts(net), enumerable: true });
+  return q;
+}
+
+// ---------- Neue Werksversionen beim Start laden ----------
+function aiModelsBase() {
+  try { const q = typeof location !== 'undefined' && new URLSearchParams(location.search).get('models'); if (q) return q.endsWith('/') ? q : q + '/'; } catch (e) { /* */ }
+  const u = aiPrefs().url; return u ? (u.endsWith('/') ? u : u + '/') : AI_MODELS_URL;
+}
+function aiVerCmp(a, b) { const p = s => String(s || '0').split('.').map(x => parseInt(x, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; }
+async function aiFetch(url, ms, kind) {
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = setTimeout(() => ac && ac.abort(), ms);
+  try {
+    const r = await fetch(url, { cache: 'no-cache', signal: ac ? ac.signal : undefined });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return kind === 'json' ? await r.json() : new Uint8Array(await r.arrayBuffer());
+  } catch (e) { throw new Error(e && e.name === 'AbortError' ? t('Zeitüberschreitung') : (e && e.message) || String(e)); }
+  finally { clearTimeout(tm); }
+}
+// SHA-256 (Web Crypto, sonst eigene Umsetzung – z. B. auf http:// ohne sicheren Kontext)
+async function aiSha256Hex(bytes) {
+  try { if (typeof crypto !== 'undefined' && crypto.subtle) return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (e) { /* Ersatz unten */ }
+  return aiSha256Js(bytes);
+}
+function aiSha256Js(bytes) {
+  const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const n = bytes.length, total = Math.ceil((n + 9) / 64) * 64, m = new Uint8Array(total); m.set(bytes); m[n] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(total - 8, Math.floor(n / 0x20000000)); dv.setUint32(total - 4, (n << 3) >>> 0);
+  const W = new Uint32Array(64), r = (x, s) => (x >>> s) | (x << (32 - s));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + 4 * i);
+    for (let i = 16; i < 64; i++) { const a = W[i - 15], b = W[i - 2]; W[i] = (W[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + W[i - 7] + (r(b, 17) ^ r(b, 19) ^ (b >>> 10))) >>> 0; }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) >>> 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  return [...H].map(x => x.toString(16).padStart(8, '0')).join('');
+}
+// Eintrag der Modellliste prüfen: bekanntes Netz, gültige Version und Datei, passende Sidera-Version
+function aiManifestOk(e) {
+  return e && AI_NETS[e.net] && Number.isInteger(e.version) && e.version > 0 && typeof e.file === 'string' && /^[\w.-]+\.json$/.test(e.file)
+    && typeof e.sha256 === 'string' && /^[0-9a-f]{64}$/i.test(e.sha256) && aiVerCmp(e.minApp, typeof APP_VERSION !== 'undefined' ? APP_VERSION : '0') <= 0;
+}
+async function aiDownloadEntry(e) {
+  const bytes = await aiFetch(aiModelsBase() + e.file, 90e3, 'bin');
+  if (e.bytes && bytes.length !== e.bytes) throw new Error(t('Dateigröße stimmt nicht'));
+  if ((await aiSha256Hex(bytes)) !== e.sha256.toLowerCase()) throw new Error(t('Prüfsumme stimmt nicht'));
+  const d = JSON.parse(new TextDecoder().decode(bytes)), info = AI_NETS[e.net];
+  if (d.format !== 'sidera-unet-1' || (d.net || (d.meta && d.meta.net)) !== e.net) throw new Error(t('Keine Sidera-KI-Modelldatei'));
+  if (!d.arch || d.arch.cin !== info.cin || d.arch.cout !== info.cout) throw new Error(t('Architektur passt nicht zu {0}', info.title));
+  const flat = NN.decodeFlat(d), spec = { arch: d.arch, layers: d.layers };
+  NN.build(spec, flat); // wirft, wenn Gewichtszahl und Schichten nicht zusammenpassen
+  for (let i = 0; i < flat.length; i++) if (!Number.isFinite(flat[i])) throw new Error(t('Ungültige Gewichte'));
+  const rec = aiMakeRec(e.net, 'werk', e.version, spec, flat, Object.assign({}, d.meta, { downloaded: aiToday(), notes: e.notes || (d.meta && d.meta.notes) }), 'heruntergeladen');
+  await aiStoreRec(rec);
+  aiNotify({ type: 'model', net: e.net, rec });
+  return rec;
+}
+async function aiDownloadVersion(net, n) {
+  let e = AI.manifest && AI.manifest.find(x => x.net === net && x.version === n);
+  if (!e) { await aiSyncModels({ download: false }); e = AI.manifest && AI.manifest.find(x => x.net === net && x.version === n); }
+  if (!e) throw new Error(t('{0} {1} ist nicht in der Modellliste', AI_NETS[net].title, n));
+  return aiDownloadEntry(e);
+}
+// Modellliste abrufen und fehlende Werksversionen laden (neueste zuerst). Ohne Internet: still beenden und
+// nachholen, sobald der Browser wieder online ist. Ergebnis in AI.sync, Ereignis 'sync' an die Oberfläche.
+function aiSyncModels(o = {}) {
+  if (AI.sync.promise) return AI.sync.promise;
+  const S = AI.sync;
+  const run = async () => {
+    await aiLoadVersions();
+    S.added = []; S.failed = []; S.error = '';
+    if (typeof fetch !== 'function') { S.state = 'off'; return S; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { S.state = 'offline'; aiRetryWhenOnline(); return S; }
+    S.state = 'busy'; aiNotify({ type: 'sync', state: 'busy' });
+    let man;
+    try { man = await aiFetch(aiModelsBase() + 'manifest.json', o.timeout || 10e3, 'json'); }
+    catch (e) { S.state = 'error'; S.error = e.message; aiRetryWhenOnline(); return S; }
+    if (!man || man.format !== 'sidera-models-1' || !Array.isArray(man.models)) { S.state = 'error'; S.error = t('Modellliste ungültig'); return S; }
+    AI.manifest = man.models.filter(aiManifestOk);
+    S.at = Date.now();
+    if (o.download !== false) { // nur Versionen, die neuer sind als die vorhandenen; ältere erst, wenn jemand sie wählt
+      const newest = {}; for (const k of Object.keys(AI_NETS)) { const r = aiNewest(k, 'werk'); newest[k] = r ? r.n : 0; }
+      const missing = AI.manifest.filter(e => !AI.vers[e.net].has('werk:' + e.version) && (o.all || e.version > newest[e.net])).sort((a, b) => b.version - a.version);
+      for (const e of missing) {
+        if (o.onStatus) o.onStatus(t('Lade {0} {1} …', AI_NETS[e.net].title, e.version));
+        try { S.added.push(await aiDownloadEntry(e)); } catch (err) { S.failed.push({ net: e.net, version: e.version, error: err.message }); }
+      }
+    }
+    S.state = S.failed.length ? 'partial' : 'ok';
+    return S;
+  };
+  S.promise = run().catch(e => { S.state = 'error'; S.error = e.message || String(e); return S; })
+    .finally(() => { S.promise = null; aiNotify({ type: 'sync', state: S.state }); });
+  return S.promise;
+}
+// Beim Start: gespeicherte Versionen laden und (wenn erlaubt und online) neue Werksversionen holen.
+// Wartet höchstens maxWait ms (für den Startbanner); der Download läuft danach im Hintergrund weiter.
+async function aiStartupSync(onStatus, maxWait = 2500) {
+  await aiLoadVersions();
+  if (!aiPrefs().auto) return 'aus';
+  const before = {}; for (const k of Object.keys(AI_NETS)) { const r = aiNewest(k, 'werk'); before[k] = r ? r.n : 0; }
+  const p = aiSyncModels({ onStatus }).then(S => {
+    for (const r of S.added) {
+      if (r.n <= before[r.net]) continue; // ältere Versionen still nachladen
+      toast(aiActiveId(r.net) === 'neu' ? t('Neue KI-Version {0} geladen – wird ab jetzt verwendet.', aiVersionName(r)) : t('Neue KI-Version {0} geladen – im KI-Labor auswählbar.', aiVersionName(r)), 'ok', 6000);
+      log(t('KI: neue Werksversion {0} heruntergeladen ({1})', aiVersionName(r), r.meta.date || ''), 'ok');
+    }
+    for (const f of S.failed) log(t('KI: {0} {1} nicht geladen – {2}', AI_NETS[f.net].title, f.version, f.error), 'warn');
+    if (S.state === 'error') log(t('KI: Modellliste nicht erreichbar ({0}) – es werden die vorhandenen Versionen benutzt.', S.error));
+    return S.state;
+  });
+  return Promise.race([p, new Promise(r => setTimeout(() => r('läuft'), maxWait))]);
+}
+// Kurzzeile der aktiven Versionen (Startbanner, „Über Sidera“): „NoiseX 4 · StarX 2 · BlurX 3“, eigene mit „E“
+function aiModelsLine() {
+  return Object.keys(AI_NETS).map(k => {
+    const id = aiActiveId(k), r = id === 'neu' ? aiNewest(k, 'werk') : AI.vers[k].get(id);
+    return r ? `${AI_NETS[k].title} ${r.kind === 'eigen' ? 'E' : ''}${r.n}` : '';
+  }).filter(Boolean).join(' · ');
+}
+let _aiOnlineHook = false;
+function aiRetryWhenOnline() {
+  if (_aiOnlineHook || typeof window === 'undefined' || !window.addEventListener) return;
+  _aiOnlineHook = true;
+  window.addEventListener('online', () => { _aiOnlineHook = false; if (aiPrefs().auto) aiSyncModels(); }, { once: true });
 }
 
 // ---------- Inferenz: Worker-Pool, Kacheln, Normierung ----------
@@ -254,7 +485,7 @@ defProc({
   desc: 'KI-Rauschreduzierung mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Vortrainiert auf echten Astrofotos (2MASS, Spitzer, WISE, DSS-Platten, Hubble, CCD-Aufnahmen) mit echtem Kamerarauschen und simulierten Rauschmodellen; im KI-Labor mit eigenen Aufnahmen weiter trainierbar. Für lineare und gestreckte Bilder. Die Stärke lässt sich für feine und grobe Strukturen getrennt einstellen.',
   params: [pNum('amountHF', 'Stärke – feine Strukturen', 0.9, 0, 1, 0.01), pNum('amountLF', 'Stärke – grobe Strukturen', 0.6, 0, 1, 0.01),
     pNum('scale', 'Grenze fein/grob (px)', 3, 0.5, 20, 0.1, { log: true }), pNum('detail', 'Details der Objekte schützen', 0.9, 0, 1, 0.01),
-    pBool('protect', 'Helle Strukturen (Sterne, Kerne) schützen', true), pSel('model', 'Modell', 'auto', AI_MODEL_OPTS)],
+    pBool('protect', 'Helle Strukturen (Sterne, Kerne) schützen', true), pModel('noise')],
   async run(img, p, ctx) {
     const { res, rec, st } = await aiApply3('noise', img, p, ctx.job.sub(0, 0.92), 'NoiseX');
     aiNoteModel(ctx, rec, 'NoiseX');
@@ -296,7 +527,7 @@ defProc({
   desc: 'KI-Sternentfernung mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Trainiert auf echten Hintergründen (Nebel, Galaxien) mit echten Sternprofilen aus 2MASS, Spitzer, WISE und DSS sowie simulierten Sternen; im KI-Labor mit eigenen Bildpaaren weiter trainierbar. Ersetzt das Bild durch die sternlose Version und kann ein Nur-Sterne-Bild erzeugen.',
   params: [pBool('stars', 'Nur-Sterne-Bild erzeugen', true), pSel('starsMode', 'Sternbild berechnen per', 'auto', [['auto', 'Automatisch (gestreckt → Unscreen)'], ['subtract', 'Subtraktion (linear)'], ['unscreen', 'Unscreen (für Screen-Rekombination)']], { when: p => p.stars }),
     pBool('bigStars', 'Große Sterne gründlicher entfernen (2. Durchgang)', true),
-    pBool('repair', 'Dunkle Reste heller Sterne auffüllen', true), pBool('noiseFill', 'Rauschen in entfernten Bereichen ergänzen', true), pSel('model', 'Modell', 'auto', AI_MODEL_OPTS)],
+    pBool('repair', 'Dunkle Reste heller Sterne auffüllen', true), pBool('noiseFill', 'Rauschen in entfernten Bereichen ergänzen', true), pModel('star')],
   async run(img, p, ctx) {
     const big = p.bigStars && Math.min(img.w, img.h) >= 192;
     const { res, rec, st } = await aiApply3('star', img, p, ctx.job.sub(0, big ? 0.72 : 0.9), 'StarX');
@@ -367,7 +598,7 @@ defProc({
 defProc({
   id: 'StarReduction', cat: 'ai', short: 'Stern−',
   desc: 'Sterne verkleinern in einem Schritt: StarX trennt Sterne und Nebel, die Sterne werden geschrumpft (Halos stärker als Kerne) und leicht abgeschwächt und per Screen wieder eingemischt. Der Nebel selbst bleibt unverändert. Für gestreckte Bilder.',
-  params: [pNum('amount', 'Verkleinern', 0.5, 0, 1, 0.01), pNum('dim', 'Abschwächen', 0.15, 0, 0.9, 0.01), pBool('stars', 'Sternbild zusätzlich ausgeben', false), pSel('model', 'Modell', 'auto', AI_MODEL_OPTS)],
+  params: [pNum('amount', 'Verkleinern', 0.5, 0, 1, 0.01), pNum('dim', 'Abschwächen', 0.15, 0, 0.9, 0.01), pBool('stars', 'Sternbild zusätzlich ausgeben', false), pModel('star')],
   summary: p => `Verkleinern ${p.amount.toFixed(2)} · Abschwächen ${p.dim.toFixed(2)}`,
   async run(img, p, ctx) {
     const sx = await PROCS.StarX.run(img, { ...procDefaults('StarX'), stars: false, model: p.model }, { ...ctx, job: ctx.job.sub(0, 0.85) });
@@ -772,7 +1003,7 @@ defProc({
     pBool('perChannel', 'PSF je Farbkanal (Farblängsfehler, Seeing)', true, { g: 'Bildfehler', when: p => p.autoPSF && !p.lumOnly }),
     pBool('lateralCA', 'Farbquerfehler korrigieren', true, { g: 'Bildfehler' }),
     pBool('roundStars', 'Längliche Sterne runden (Nachführfehler, Wind)', true, { g: 'Bildfehler', when: p => p.autoPSF }),
-    pBool('lumOnly', 'Nur Luminanz (schneller, farbneutral)', false), pSel('model', 'Modell', 'auto', AI_MODEL_OPTS)],
+    pBool('lumOnly', 'Nur Luminanz (schneller, farbneutral)', false), pModel('blur')],
   async run(img, p, ctx) {
     const w = img.w, h = img.h, rgb = img.nc >= 3;
     let L = luminanceOf(img), f = p.fwhm, field = null;
@@ -976,7 +1207,7 @@ const aiModeOpts = net => Object.entries(AI_MODES).filter(([, m]) => m.net === n
 let _aiTrainer = null;
 defProc({
   id: 'KILabor', cat: 'ai', short: 'KI', kind: 'global', widget: 'ailab',
-  desc: 'Trainiert NoiseX, StarX oder BlurX mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Das Ergebnis wird in diesem Browser gespeichert und automatisch verwendet; Export/Import als JSON. Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.',
+  desc: 'Trainiert NoiseX, StarX oder BlurX mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.',
   params: [pSel('net', 'Netz', 'noise', [['noise', 'NoiseX – Rauschen'], ['star', 'StarX – Sterne'], ['blur', 'BlurX – Schärfe']], { g: 'Netz & Daten' }),
     pSel('modeNoise', 'Trainingsdaten', 'ne2ne', aiModeOpts('noise'), { g: 'Netz & Daten', when: p => p.net === 'noise' }),
     pSel('modeStar', 'Trainingsdaten', 'pair', aiModeOpts('star'), { g: 'Netz & Daten', when: p => p.net === 'star' }),
@@ -993,7 +1224,7 @@ defProc({
     if (md.needT) { B = ctx.getView(p.tgt); if (!A.img.sameSize(B.img) || A.img.nc !== B.img.nc) throw new Error('Bild und Ziel müssen gleich groß sein und gleich viele Kanäle haben'); if (A.id === B.id) throw new Error('Bild und Ziel müssen verschiedene Bilder sein'); }
     const P = +p.patch, img0 = A.img, w = img0.w, h = img0.h, need = md.crop(P);
     if (w < need || h < need) throw new Error(`Bild zu klein für ${P}-px-Ausschnitte (mindestens ${need}×${need} px)`);
-    const base = p.init === 'werk' ? aiFactory(net) : await aiGetModel(net, 'auto');
+    const base = await aiGetModel(net, p.init === 'werk' ? 'werk' : 'auto');
     let fwhm = 3;
     if (mode === 'blur') {
       const r = aiImageFWHM(luminanceOf(img0), w, h);
@@ -1008,7 +1239,7 @@ defProc({
       const x0 = Math.floor(rnd() * (w - CS + 1)), y0 = Math.floor(rnd() * (h - CS + 1)), cut = im => Array.from({ length: C }, (_, c) => { const o = new Float32Array(CS * CS), s = im.ch[c]; for (let y = 0; y < CS; y++) o.set(s.subarray((y0 + y) * w + x0, (y0 + y) * w + x0 + CS), y * CS); return o; });
       bank.push({ c: C, w: CS, h: CS, d: cut(img0), t: B ? cut(B.img) : null, m: stats.map(s => s.m), s: stats.map(s => s.sq || s.s) }); // 8-Bit: Untergrenze für σ
     }
-    const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch: p.batch, steps: p.steps, lr: p.lr, loss: md.loss, fwhm, aberr: mode === 'blur' ? 0.5 : 0, drizzle: mode === 'blur' ? 0.1 : 0, seed: (Date.now() & 0x7fffffff) | 1 };
+    const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch: p.batch, steps: p.steps, lr: p.lr, loss: md.loss, fwhm, aberr: mode === 'blur' ? 0.5 : 0, drizzle: mode === 'blur' ? 0.1 : 0, galaxies: mode === 'synthstars' ? 0.3 : 0, seed: (Date.now() & 0x7fffffff) | 1 };
     ctx.log(`KI-Labor: ${info.title} · ${md.label} · ${nCrops} Ausschnitte à ${CS}² px · ${p.steps} Schritte × ${p.batch} × ${P}² px · Start: ${aiModelLabel(base)}`);
     const src = nnCore.toString() + '\n' + nnTrainWorkerMain.toString() + '\nnnTrainWorkerMain();';
     let worker;
@@ -1036,12 +1267,12 @@ defProc({
     }).finally(() => { worker.terminate(); _aiTrainer = null; });
     const steps = result.steps || 0, dur = (now() - t0) / 1000;
     if (!steps) { aiNotify({ type: 'end', net }); throw new Error('Training beendet, bevor ein Schritt abgeschlossen war'); }
-    const prevSteps = base.source === 'eigen' ? (base.meta.steps || 0) : 0;
-    const meta = { net, mode, modeLabel: md.label, steps: prevSteps + steps, views: [A.id, B && B.id].filter(Boolean).join(' + '), date: new Date().toISOString().slice(0, 10),
-      base: base.source === 'eigen' ? 'eigenes Modell' : 'Werksmodell', loss: lastAvg, fwhm: mode === 'blur' ? fwhm : undefined };
-    const saved = await aiSaveCustom(net, base.spec, result.flat || last, meta);
+    const prevSteps = base.kind === 'eigen' ? (base.meta.steps || 0) : 0;
+    const meta = { net, mode, modeLabel: md.label, steps: prevSteps + steps, views: [A.id, B && B.id].filter(Boolean).join(' + '), date: aiToday(),
+      base: aiVersionName(base), loss: lastAvg, fwhm: mode === 'blur' ? fwhm : undefined };
+    const { ok: saved, rec: nrec } = await aiSaveCustom(net, base.spec, result.flat || last, meta);
     aiNotify({ type: 'end', net, hist });
-    ctx.log(`KI-Labor: ${steps} Schritte in ${fmtDur(dur)} · Verlust ${first !== null ? first.toFixed(4) : '–'} → ${lastAvg !== null ? lastAvg.toFixed(4) : '–'}${stopped ? ' (vorzeitig gestoppt)' : ''} · ${saved ? 'in diesem Browser gespeichert – ' + info.title + ' verwendet jetzt das eigene Modell' : 'nur für diese Sitzung aktiv (Browserspeicher nicht verfügbar)'}`, 'ok');
+    ctx.log(`KI-Labor: ${steps} Schritte in ${fmtDur(dur)} · Verlust ${first !== null ? first.toFixed(4) : '–'} → ${lastAvg !== null ? lastAvg.toFixed(4) : '–'}${stopped ? ' (vorzeitig gestoppt)' : ''} · ${t('neue Version „{0}“ angelegt und aktiv', aiVersionName(nrec))}${saved ? '' : ' (' + t('nur für diese Sitzung – Browserspeicher nicht verfügbar') + ')'}`, 'ok');
     return { report: { title: 'KI-Labor – ' + info.title, columns: ['Modus', 'Schritte', 'Verlust Anfang', 'Verlust Ende', 'Dauer'], rows: [[md.label, String(steps), first !== null ? first.toFixed(4) : '–', lastAvg !== null ? lastAvg.toFixed(4) : '–', fmtDur(dur)]] } };
   }
 });
@@ -1054,20 +1285,20 @@ function aiImageFWHM(L, w, h) {
 }
 function aiModeOf(p) { return p.net === 'star' ? p.modeStar : p.net === 'blur' ? p.modeBlur : p.modeNoise; }
 function fmtDur(s) { s = Math.round(s); return s < 90 ? s + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h'; }
-async function aiExportModel(net) {
-  const rec = await aiGetModel(net, 'auto'), info = AI_NETS[net];
-  const d = { format: 'sidera-unet-1', net, arch: rec.spec.arch, layers: rec.spec.layers, dtype: rec.source === 'eigen' ? 'f32' : 'f16', weights: NN.encodeFlat(rec.flat, rec.source === 'eigen' ? 'f32' : 'f16'), meta: Object.assign({}, rec.meta, { exported: new Date().toISOString(), source: rec.source }) };
-  await saveBlob(`${info.file}-${rec.source === 'eigen' ? 'eigen' : 'werk'}.json`, new Blob([JSON.stringify(d)], { type: 'application/json' }));
+async function aiExportModel(net, id = 'auto') {
+  const rec = await aiGetModel(net, id), info = AI_NETS[net], dt = rec.kind === 'eigen' ? 'f32' : 'f16';
+  const d = { format: 'sidera-unet-1', net, arch: rec.spec.arch, layers: rec.spec.layers, dtype: dt, weights: NN.encodeFlat(rec.flat, dt), meta: Object.assign({}, rec.meta, { exported: new Date().toISOString(), source: rec.kind }) };
+  await saveBlob(`${info.file}-${rec.kind}-${rec.n}.json`, new Blob([JSON.stringify(d)], { type: 'application/json' }));
 }
 async function aiImportModel(file) {
   const d = JSON.parse(await file.text());
   if (d.format !== 'sidera-unet-1') throw new Error('Keine Sidera-KI-Modelldatei');
   const net = d.net || (d.meta && d.meta.net); if (!AI_NETS[net]) throw new Error('Unbekanntes Netz in der Datei');
   const ref = aiFactory(net).spec;
-  if (JSON.stringify(ref.layers) !== JSON.stringify(d.layers)) throw new Error('Architektur passt nicht zu ' + AI_NETS[net].title);
+  if (JSON.stringify(ref.layers) !== JSON.stringify(d.layers)) throw new Error(t('Architektur passt nicht zu {0}', AI_NETS[net].title));
   const flat = NN.decodeFlat(d); NN.build({ arch: d.arch, layers: d.layers }, flat);
-  await aiSaveCustom(net, { arch: d.arch, layers: d.layers }, flat, Object.assign({}, d.meta, { imported: new Date().toISOString().slice(0, 10) }));
-  return net;
+  const { rec } = await aiSaveCustom(net, { arch: d.arch, layers: d.layers }, flat, Object.assign({}, d.meta, { imported: aiToday() }), 'import');
+  return { net, rec };
 }
 function aiCreditsBody() {
   const rows = AI_DATA_CREDITS.map(r => el('tr', {}, ...r.map(c => el('td', { text: c }))));

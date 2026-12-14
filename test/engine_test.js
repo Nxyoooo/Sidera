@@ -94,7 +94,11 @@
   console.log('Prozesse (Standardparameter)');
   const small = synthScene({ w: 360, h: 260, seed: 5 }).img;
   const mono = toGray(small);
-  const views = new Map([['T', { id: 'T', img: small, fits: sc.fits, meta: {} }], ['M', { id: 'M', img: mono, fits: [], meta: {} }]]);
+  // zweites Bild für Prozesse mit mehreren Eingaben (HDR, Mosaik, Stapeln …): dasselbe Feld um (3, 2) px verschoben, eigenes Rauschen
+  const small2 = new Img(small.w, small.h, small.nc); let rs = 99; const rn = () => { rs = (rs * 1103515245 + 12345) >>> 0; return rs / 4294967296 - 0.5; };
+  for (let c = 0; c < small.nc; c++) for (let y = 0; y < small.h; y++) for (let x = 0; x < small.w; x++)
+    small2.ch[c][y * small.w + x] = Math.max(0, small.ch[c][Math.max(0, y - 2) * small.w + Math.max(0, x - 3)] + 0.002 * rn());
+  const views = new Map([['T', { id: 'T', img: small, fits: sc.fits, meta: {} }], ['T2', { id: 'T2', img: small2, fits: [], meta: {} }], ['M', { id: 'M', img: mono, fits: [], meta: {} }]]);
   const mkCtx = (vid, img) => ({
     job: NOJOB, log: () => {}, viewId: vid, view: { id: vid, meta: {}, fits: sc.fits, preview: { x: 20, y: 20, w: 80, h: 60 } },
     getView: id => { const v = views.get(id); if (!v) throw new Error('Bild nicht gefunden: ' + id); return v; },
@@ -105,15 +109,28 @@
     LinearFit: { reference: 'T' }, LRGBCombination: { lum: 'M' }, ChannelCombination: { ch0: 'M', ch1: 'M', ch2: 'M' },
     NarrowbandCombination: { ha: 'M', oiii: 'M', sii: 'M' }, ImageCalibration: { targets: ['T'] }, SubframeSelector: { targets: ['T', 'M'] },
     StarAlignment: { reference: 'T', targets: ['T'] }, ImageIntegration: { targets: ['T', 'T'] }, Crop: { x: 10, y: 10, width: 300, height: 200, angle: 3 },
-    TGVDenoise: { iterations: 30 }, Deconvolution: { iterations: 5 }
+    TGVDenoise: { iterations: 30 }, Deconvolution: { iterations: 5 },
+    InverseFourierTransform: { mag: 'T_DFT_mag', phase: 'T_DFT_phase' }, Divide: { operand: 'T2' }, MergeCFA: { c0: 'M', c1: 'M', c2: 'M', c3: 'M' }, DefectMap: { map: 'M' },
+    GradientHDRComposition: { targets: ['T', 'T2'] }, GradientMergeMosaic: { targets: ['T', 'T2'] }, HDRComposition: { targets: ['T', 'T2'] },
+    DynamicAlignment: { reference: 'T', target: 'T2', refPts: '50,50 300,60 180,200', tgtPts: '53,52 303,62 183,202' },
+    LocalNormalization: { reference: 'T', targets: ['T2'], scale: 128 }, DrizzleIntegration: { reference: 'T', targets: ['T', 'T2'] },
+    FastIntegration: { reference: 'T', targets: ['T', 'T2'] }, CometAlignment: { targets: ['T', 'T2'], x0: 100, y0: 100, x1: 104, y1: 102 }
   };
-  const skip = new Set(['BatchPreprocessing']);
+  { // FourierTransform → InverseFourierTransform ergibt wieder das Bild (Betrag/Phase als Ansichten mit Metadaten)
+    const ft = await PROCS.FourierTransform.run(small, procDefaults('FourierTransform'), mkCtx('T', small));
+    for (const o of ft.outputs) views.set(o.id, { id: o.id, img: o.img, fits: [], meta: o.meta });
+    const back = (await PROCS.InverseFourierTransform.run(null, { ...procDefaults('InverseFourierTransform'), mag: 'T_DFT_mag', phase: 'T_DFT_phase' }, mkCtx('T', null))).outputs[0].img;
+    let md = 0; for (let c = 0; c < 3; c++) for (let i = 0; i < small.n; i++) md = Math.max(md, Math.abs(back.ch[c][i] - small.ch[c][i]));
+    ok(back.w === small.w && back.h === small.h && md < 5e-3, `Fourier hin und zurück: größte Abweichung ${md.toExponential(1)}`);
+  }
+  // Annotation zeichnet Text (Canvas fehlt in Node), Planeten-Prozesse brauchen ein Video – beides prüfen die Browser-Tests
+  const skip = new Set(['BatchPreprocessing', 'Annotation', 'PlanetaryStacking', 'PlanetaryExport']);
   for (const id of Object.keys(PROCS)) {
     if (skip.has(id)) continue;
     const d = PROCS[id], p = procDefaults(id);
     if (d.init) d.init(p, small);
     Object.assign(p, special[id] || {});
-    const input = d.kind === 'global' ? null : (id === 'Debayer' ? mono : small);
+    const input = d.kind === 'global' ? null : (id === 'Debayer' || id === 'SplitCFA' ? mono : small);
     if (id === 'Debayer') p.pattern = 'RGGB';
     const tt = Date.now();
     try {
@@ -121,7 +138,7 @@
       const outImg = r instanceof Img ? r : r && r.img;
       const outs = r && r.outputs ? r.outputs : [];
       const bad = (outImg && hasNaN(outImg)) || outs.some(o => hasNaN(o.img));
-      ok(!bad && (outImg || outs.length || (r && r.report)), `${id} (${Date.now() - tt} ms)` + (outImg ? ` → ${outImg.w}×${outImg.h}×${outImg.nc}` : '') + (outs.length ? ` → ${outs.map(o => o.id).join(', ')}` : ''));
+      ok(!bad && (outImg || outs.length || (r && (r.report || r.rename || r.fits))), `${id} (${Date.now() - tt} ms)` + (outImg ? ` → ${outImg.w}×${outImg.h}×${outImg.nc}` : '') + (outs.length ? ` → ${outs.map(o => o.id).join(', ')}` : ''));
     } catch (e) { fails++; console.log('  ✗ ' + id + ': ' + e.stack); }
   }
   console.log('Batch-Vorverarbeitung (Demo-Session)');

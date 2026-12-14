@@ -424,11 +424,11 @@ defProc({
     for (let c = 0; c < img.nc; c++) {
       const re = padMirror(img.ch[c], w, h, W, H), im = new Float64Array(W * H);
       await fft2(re, im, W, H, false, ctx.job.sub(c / img.nc, (c + 1) / img.nc));
-      let mx = 0; for (let i = 0; i < re.length; i++) mx = Math.max(mx, Math.hypot(re[i], im[i]));
+      let mx = 0; for (let i = 0; i < re.length; i++) mx = Math.max(mx, hypot2(re[i], im[i]));
       const lm = Math.log1p(mx); lmax.push(lm);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const i = y * W + x, o = p.centered ? ((y + H / 2) % H) * W + ((x + W / 2) % W) : i;
-        mag.ch[c][o] = Math.log1p(Math.hypot(re[i], im[i])) / (lm || 1); ph.ch[c][o] = (Math.atan2(im[i], re[i]) + Math.PI) / (2 * Math.PI);
+        mag.ch[c][o] = Math.log1p(hypot2(re[i], im[i])) / (lm || 1); ph.ch[c][o] = (Math.atan2(im[i], re[i]) + Math.PI) / (2 * Math.PI);
       }
     }
     const meta = { dft: { w, h, W, H, lmax, centered: !!p.centered } };
@@ -497,7 +497,7 @@ defProc({
     for (let c = 0; c < img.nc; c++) {
       const s = img.ch[c], d = out.ch[c], g = new Float32Array(s.length);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const dx = x - p.cx, dy = y - p.cy, r = Math.hypot(dx, dy), th = Math.atan2(dy, dx), r2 = Math.max(0, r - p.dr);
+        const dx = x - p.cx, dy = y - p.cy, r = hypot2(dx, dy), th = Math.atan2(dy, dx), r2 = Math.max(0, r - p.dr);
         let v1 = smp(s, w, h, p.cx + r2 * Math.cos(th + a), p.cy + r2 * Math.sin(th + a)), v2 = smp(s, w, h, p.cx + r2 * Math.cos(th - a), p.cy + r2 * Math.sin(th - a));
         const i = y * w + x; if (v1 !== v1) v1 = s[i]; if (v2 !== v2) v2 = s[i];
         g[i] = 2 * s[i] - v1 - v2;

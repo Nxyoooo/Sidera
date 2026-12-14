@@ -4,7 +4,11 @@ src = root / 'src'
 order = ['10_core.js','20_io.js','30_stars.js','40_stack.js','50_synth.js','60_pixelmath.js','70_proc_base.js','71_proc_intensity_color.js','72_proc_bg_noise.js','73_proc_mask_geo_pre.js', '74_proc_extra.js', '75_proc_extra2.js', '75t_proc_tone.js', '76_video.js', '76p_planetary.js', '77_chess.js', '78_chess_puzzles.js','79_i18n.js','80_ui_core.js','81_ui_shell.js','81w_ui_windows.js','82_ui_dialogs.js', '82p_ui_points.js', '82v_ui_video.js','83_ui_tools.js','84_ai_engine.js','85_ai_procs.js','85h_proc_help.js','86_ai_ui.js', '86c_chess_ui.js', '86t_ui_assistant.js','87_ai_weights.js','88_i18n_data.js']
 js = '\n'.join((src / f).read_text(encoding='utf-8') for f in order)
 assert '</script' not in js.lower(), 'script end tag inside JS'
-css = (src / 'styles.css').read_text(encoding='utf-8')
+css = (src / 'styles.css').read_text(encoding='utf-8') + '\n' + (src / 'splash.css').read_text(encoding='utf-8')
+# Startbanner: läuft als eigenes kleines Skript ganz am Anfang des <body> (erscheint, bevor das Hauptskript geladen ist)
+app_version = re.search(r"const APP_VERSION = '([^']+)'", js).group(1)
+splash_js = (src / 'splash.js').read_text(encoding='utf-8').replace('__APP_VERSION__', app_version)
+assert '</script' not in splash_js.lower()
 # Eingebettete Schriften (SIL OFL, siehe src/fonts/OFL.txt): Dateiname familie-subset-gewicht-stil.woff2
 import base64
 FAMILIES = {'fira-sans-condensed': 'Sidera Sans', 'ibm-plex-mono': 'Sidera Mono', 'spectral': 'Sidera Serif'}
@@ -17,7 +21,16 @@ for f in sorted((src / 'fonts').glob('*.woff2')):
     data = base64.b64encode(f.read_bytes()).decode()
     faces.append(f"@font-face{{font-family:'{fam}';font-style:{m.group(4)};font-weight:{m.group(3)};font-display:swap;src:url(data:font/woff2;base64,{data}) format('woff2');unicode-range:{RANGES[m.group(2)]}}}")
 css = '\n'.join(faces) + '\n' + css
-html = (src / 'template.html').read_text(encoding='utf-8').replace('/*__CSS__*/', css).replace('/*__JS__*/', js)
+html = (src / 'template.html').read_text(encoding='utf-8').replace('/*__CSS__*/', css).replace('/*__SPLASH__*/', splash_js).replace('/*__JS__*/', js)
 out = root / 'dist' / 'index.html'
 out.write_text(html, encoding='utf-8')
+# Eigenes Startfenster des Desktop-Programms (desktop/main.js): nur Farben, zwei Schriften und der Banner
+tokens = css[css.index(':root {'):css.index('}', css.index(':root {')) + 1]
+i0 = css.index('html.rotlicht {'); night = css[i0:css.index('}', i0) + 1] + '\nhtml.rotlicht canvas { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-38deg) brightness(0.8); }'
+small = [f for f in faces if ("'Sidera Serif';font-style:normal;font-weight:400" in f or "'Sidera Mono';font-style:normal;font-weight:400" in f or "'Sidera Sans';font-style:normal;font-weight:400" in f)]
+splash_css = (src / 'splash.css').read_text(encoding='utf-8')
+splash_html = ('<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="color-scheme" content="dark">\n<title>Sidera</title>\n<style>\n'
+               + '\n'.join(small) + '\n' + tokens + '\n' + night + '\nhtml, body { margin: 0; background: var(--deep); overflow: hidden; }\n' + splash_css
+               + '\n</style>\n</head>\n<body>\n<script>\n' + splash_js + '\n</script>\n</body>\n</html>\n')
+(root / 'dist' / 'splash.html').write_text(splash_html, encoding='utf-8')
 print('geschrieben', out, len(html)//1024, 'KB,', js.count('\n'), 'JS-Zeilen')

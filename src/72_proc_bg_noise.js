@@ -164,34 +164,57 @@ defProc({
   run: (img, p, ctx) => applyTarget(img, p.target, (ch, c, job) => mltChannel(ch, img.w, img.h, p, job), ctx.job)
 });
 function tgvCore(f, w, h, lam, a1, a0, iters) {
+  // Primal-duales TGV²-Verfahren (Chambolle–Pock). Innenpixel laufen ohne Randabfragen, Randpixel über dieselben Formeln mit Nullen.
   const n = w * h, u = f.slice(), ub = f.slice(), w1 = new Float32Array(n), w2 = new Float32Array(n), wb1 = new Float32Array(n), wb2 = new Float32Array(n);
   const p1 = new Float32Array(n), p2 = new Float32Array(n), q11 = new Float32Array(n), q22 = new Float32Array(n), q12 = new Float32Array(n);
-  const tau = 1 / Math.sqrt(12), sig = 1 / Math.sqrt(12);
+  const tau = 1 / Math.sqrt(12), sig = 1 / Math.sqrt(12), lamA = typeof lam === 'number' ? null : lam, lamC = typeof lam === 'number' ? lam : 0, a1q = a1 * a1, a0q = a0 * a0;
+  // u-Schritt: (u + τ·div p + τλf)/(1 + τλ) = (u + τ·div p)·ka + kb – Faktoren einmal vorab
+  const ka = new Float32Array(n), kb = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const l = lamA ? lamA[i] : lamC, k = 1 / (1 + tau * l); ka[i] = k; kb[i] = tau * l * f[i] * k; }
+  const dual = (i, lx, ly) => {
+    const gx = (lx ? ub[i + 1] - ub[i] : 0) - wb1[i], gy = (ly ? ub[i + w] - ub[i] : 0) - wb2[i];
+    let a = p1[i] + sig * gx, b = p2[i] + sig * gy; const nr = Math.sqrt(a * a + b * b) / a1; if (nr > 1) { a /= nr; b /= nr; } p1[i] = a; p2[i] = b;
+    const e11 = lx ? wb1[i + 1] - wb1[i] : 0, e22 = ly ? wb2[i + w] - wb2[i] : 0, e12 = 0.5 * ((ly ? wb1[i + w] - wb1[i] : 0) + (lx ? wb2[i + 1] - wb2[i] : 0));
+    let c = q11[i] + sig * e11, d = q22[i] + sig * e22, e = q12[i] + sig * e12; const nq = Math.sqrt(c * c + d * d + 2 * e * e) / a0; if (nq > 1) { c /= nq; d /= nq; e /= nq; }
+    q11[i] = c; q22[i] = d; q12[i] = e;
+  };
+  const primal = (i, lx, ly, fx, fy) => {
+    const div = (lx ? p1[i] : 0) - (fx ? p1[i - 1] : 0) + (ly ? p2[i] : 0) - (fy ? p2[i - w] : 0);
+    const uo = u[i], un = (uo + tau * div) * ka[i] + kb[i];
+    u[i] = un; ub[i] = 2 * un - uo;
+    const d1 = (lx ? q11[i] : 0) - (fx ? q11[i - 1] : 0) + (ly ? q12[i] : 0) - (fy ? q12[i - w] : 0);
+    const d2 = (lx ? q12[i] : 0) - (fx ? q12[i - 1] : 0) + (ly ? q22[i] : 0) - (fy ? q22[i - w] : 0);
+    const w1o = w1[i], w1n = w1o + tau * (p1[i] + d1); w1[i] = w1n; wb1[i] = 2 * w1n - w1o;
+    const w2o = w2[i], w2n = w2o + tau * (p2[i] + d2); w2[i] = w2n; wb2[i] = 2 * w2n - w2o;
+  };
   for (let it = 0; it < iters; it++) {
-    for (let y = 0; y < h; y++) {
-      const o = y * w, ly = y < h - 1;
-      for (let x = 0; x < w; x++) {
-        const i = o + x, lx = x < w - 1;
-        const gx = (lx ? ub[i + 1] - ub[i] : 0) - wb1[i], gy = (ly ? ub[i + w] - ub[i] : 0) - wb2[i];
-        let a = p1[i] + sig * gx, b = p2[i] + sig * gy; const nr = Math.sqrt(a * a + b * b) / a1; if (nr > 1) { a /= nr; b /= nr; } p1[i] = a; p2[i] = b;
-        const e11 = lx ? wb1[i + 1] - wb1[i] : 0, e22 = ly ? wb2[i + w] - wb2[i] : 0, e12 = 0.5 * ((ly ? wb1[i + w] - wb1[i] : 0) + (lx ? wb2[i + 1] - wb2[i] : 0));
-        let c = q11[i] + sig * e11, d = q22[i] + sig * e22, e = q12[i] + sig * e12; const nq = Math.sqrt(c * c + d * d + 2 * e * e) / a0; if (nq > 1) { c /= nq; d /= nq; e /= nq; }
-        q11[i] = c; q22[i] = d; q12[i] = e;
+    for (let y = 0; y < h - 1; y++) {
+      const o = y * w, e = o + w - 1;
+      for (let i = o; i < e; i++) {
+        const u0 = ub[i], v1 = wb1[i], v2 = wb2[i];
+        let a = p1[i] + sig * (ub[i + 1] - u0 - v1), b = p2[i] + sig * (ub[i + w] - u0 - v2); const s1 = a * a + b * b; if (s1 > a1q) { const k = a1 / Math.sqrt(s1); a *= k; b *= k; } p1[i] = a; p2[i] = b;
+        let c = q11[i] + sig * (wb1[i + 1] - v1), d = q22[i] + sig * (wb2[i + w] - v2), g = q12[i] + sig * (0.5 * ((wb1[i + w] - v1) + (wb2[i + 1] - v2)));
+        const s2 = c * c + d * d + 2 * g * g; if (s2 > a0q) { const k = a0 / Math.sqrt(s2); c *= k; d *= k; g *= k; }
+        q11[i] = c; q22[i] = d; q12[i] = g;
       }
+      dual(e, false, true);
     }
-    for (let y = 0; y < h; y++) {
-      const o = y * w, ly = y < h - 1, fy = y > 0;
-      for (let x = 0; x < w; x++) {
-        const i = o + x, lx = x < w - 1, fx = x > 0;
-        const div = (lx ? p1[i] : 0) - (fx ? p1[i - 1] : 0) + (ly ? p2[i] : 0) - (fy ? p2[i - w] : 0);
-        const l = typeof lam === 'number' ? lam : lam[i], uo = u[i], un = (uo + tau * div + tau * l * f[i]) / (1 + tau * l);
+    for (let x = 0, o = (h - 1) * w; x < w; x++) dual(o + x, x < w - 1, false);
+    for (let x = 0; x < w; x++) primal(x, x < w - 1, h > 1, x > 0, false);
+    for (let y = 1; y < h - 1; y++) {
+      const o = y * w, e = o + w - 1;
+      primal(o, w > 1, true, false, true);
+      for (let i = o + 1; i < e; i++) {
+        const div = p1[i] - p1[i - 1] + p2[i] - p2[i - w];
+        const uo = u[i], un = (uo + tau * div) * ka[i] + kb[i];
         u[i] = un; ub[i] = 2 * un - uo;
-        const d1 = (lx ? q11[i] : 0) - (fx ? q11[i - 1] : 0) + (ly ? q12[i] : 0) - (fy ? q12[i - w] : 0);
-        const d2 = (lx ? q12[i] : 0) - (fx ? q12[i - 1] : 0) + (ly ? q22[i] : 0) - (fy ? q22[i - w] : 0);
+        const d1 = q11[i] - q11[i - 1] + q12[i] - q12[i - w], d2 = q12[i] - q12[i - 1] + q22[i] - q22[i - w];
         const w1o = w1[i], w1n = w1o + tau * (p1[i] + d1); w1[i] = w1n; wb1[i] = 2 * w1n - w1o;
         const w2o = w2[i], w2n = w2o + tau * (p2[i] + d2); w2[i] = w2n; wb2[i] = 2 * w2n - w2o;
       }
+      if (e > o) primal(e, false, true, true, true);
     }
+    if (h > 1) for (let x = 0, o = (h - 1) * w; x < w; x++) primal(o + x, x < w - 1, false, x > 0, true);
   }
   return u;
 }

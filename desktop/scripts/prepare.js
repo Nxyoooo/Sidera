@@ -1,4 +1,4 @@
-// Kopiert die gebaute Web-App (dist/index.html) in desktop/app/ und prüft,
+// Kopiert die gebaute Web-App (dist/index.html, dist/splash.html) in desktop/app/ und prüft,
 // dass die Versionsnummer der Web-App (APP_VERSION) zur Desktop-Version passt.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..');
@@ -13,4 +13,8 @@ if (m[1] !== pkg.version) {
 const out = path.join(__dirname, '..', 'app');
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
-console.log('Web-App', m[1], 'nach desktop/app/ kopiert (' + Math.round(html.length / 1024) + ' KB)');
+// Startbanner-Fenster (von build.py erzeugt)
+const splash = path.join(root, 'dist', 'splash.html');
+if (!fs.existsSync(splash)) { console.error('dist/splash.html fehlt – python3 build.py ausführen'); process.exit(1); }
+fs.copyFileSync(splash, path.join(out, 'splash.html'));
+console.log('Web-App', m[1], 'nach desktop/app/ kopiert (' + Math.round(html.length / 1024) + ' KB, mit Startbanner)');

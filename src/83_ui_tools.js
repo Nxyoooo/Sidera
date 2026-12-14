@@ -390,16 +390,26 @@ const ABOUT_HTML = `<div class="prose"><p><b>Sidera {0}</b> – Astro-Bildbearbe
 <p class="muted">Algorithmen: à-trous-Wavelets (B3-Spline), Thin-Plate-Splines, Total Generalized Variation, Richardson-Lucy, Levenberg-Marquardt-PSF-Fits, Dreiecks-Asterismen-Registrierung, Winsorized-Sigma- und Linear-Fit-Rejection, CLAHE, Generalized Hyperbolic Stretch, U-Net-Netze (Inferenz und Adam-Training im Web-Worker).</p></div>`;
 function openAbout() {
   const body = el('div', { 'data-noi18n': '' }); body.innerHTML = tHtml(ABOUT_HTML).replace('{0}', APP_VERSION).replace('{1}', Object.keys(PROCS).length);
-  openModal({ title: 'Über Sidera', body });
+  if (window.sideraSplash) { // derselbe Banner wie beim Start, auf die Breite des Fensters skaliert
+    const c = window.sideraSplash.card({ version: APP_VERSION, frac: 1 }), box = el('div', { class: 'about-banner' }, c);
+    c.querySelector('.splash-models').textContent = aiModelsLine();
+    body.prepend(box);
+    requestAnimationFrame(() => { const s = Math.min(1, (box.parentElement ? box.parentElement.clientWidth : 640) / 640); c.style.transform = s < 1 ? `scale(${s.toFixed(3)})` : ''; box.style.width = 640 * s + 'px'; box.style.height = 360 * s + 'px'; });
+  }
+  openModal({ title: 'Über Sidera', body, wide: true });
 }
 function openSettings() {
   const s = App.settings;
   const a = el('input', { type: 'checkbox', id: 'setAuto', checked: s.autoSTF });
   const r = el('select', { class: 'inp', id: 'setRead' }, el('option', { value: 'norm', text: 'Normiert 0…1' }), el('option', { value: '16', text: '16 Bit 0…65535' }), el('option', { value: '8', text: '8 Bit 0…255' })); r.value = s.readout;
   const h = el('input', { type: 'number', class: 'inp num', id: 'setHist', min: 0, max: 8000, step: 50, value: s.historyMB });
+  const sb = el('input', { type: 'checkbox', id: 'setSplash', checked: s.splash !== false });
+  const ad = el('input', { type: 'checkbox', id: 'setAiDl', checked: aiPrefs().auto !== false });
   openModal({ title: 'Einstellungen', body: el('div', { class: 'form' }, el('label', { class: 'prm-bool', for: 'setAuto' }, a, el('span', { text: 'Neue Bilder automatisch mit Auto-STF anzeigen' })),
-    el('div', { class: 'field' }, el('label', { for: 'setRead', text: 'Pixelwert-Anzeige' }), r), el('div', { class: 'field' }, el('label', { for: 'setHist', text: 'Verlaufsspeicher in MB (0 = automatisch)' }), h)),
-    actions: [{ label: 'Abbrechen' }, { label: 'Speichern', primary: true, onClick: () => { s.autoSTF = a.checked; s.readout = r.value; s.historyMB = Math.max(0, +h.value || 0); store.set('settings', s); enforceHistoryBudget(); refreshPanels(); } }] });
+    el('div', { class: 'field' }, el('label', { for: 'setRead', text: 'Pixelwert-Anzeige' }), r), el('div', { class: 'field' }, el('label', { for: 'setHist', text: 'Verlaufsspeicher in MB (0 = automatisch)' }), h),
+    el('label', { class: 'prm-bool', for: 'setSplash' }, sb, el('span', { text: 'Startbanner beim Programmstart zeigen' })),
+    el('label', { class: 'prm-bool', for: 'setAiDl' }, ad, el('span', { text: 'Neue KI-Versionen beim Start automatisch laden' }))),
+    actions: [{ label: 'Abbrechen' }, { label: 'Speichern', primary: true, onClick: () => { s.autoSTF = a.checked; s.readout = r.value; s.historyMB = Math.max(0, +h.value || 0); s.splash = sb.checked; store.set('settings', s); aiSetPrefs(p => { p.auto = ad.checked; }); enforceHistoryBudget(); refreshPanels(); } }] });
 }
 
 // ---------- Testbild ----------
@@ -470,7 +480,11 @@ function initKeys() {
   });
 }
 async function init() {
+  // Startbanner (src/splash.js): Ladeschritte anzeigen; im Desktop-Programm gehen sie an dessen Startfenster
+  const sp = window.sideraSplash || { shown: false, status() {}, models() {}, done() {} };
+  const step = async (txt, f) => { sp.status(txt, f); if (sp.shown) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); };
   i18nStart();
+  await step(t('Oberfläche wird aufgebaut …'), 0.2);
   initWorkspace();
   buildMenubar(); buildViewbar(); renderExplorer(); setSideTab('history'); renderIcons(); initKeys();
   $('#procSearch').addEventListener('input', renderExplorer);
@@ -499,9 +513,18 @@ async function init() {
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { keepInside(); render(); }).observe($('#canvasWrap'));
   window.addEventListener('resize', () => updateOcclusion());
   try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(ns => { App.dl = ns || null; }).catch(() => { App.dl = null; }); } catch (e) { App.dl = null; }
-  log(t('{0} {1} bereit – {2} Prozesse. Alle Berechnungen laufen lokal im Browser.', APP_NAME, APP_VERSION, Object.keys(PROCS).length), 'ok');
   if (typeof renderTabs === 'function') renderTabs();
+  await step(t('{0} Prozesse geladen', Object.keys(PROCS).length), 0.55);
+  // KI-Versionen: gespeicherte laden, neue Werksversionen aus dem Netz holen (ohne Internet sofort weiter).
+  // In automatisierten Tests nur mit ?models=… (keine Netzzugriffe nebenbei).
+  if (!navigator.webdriver || /[?&]models=/.test(location.search)) {
+    await step(t('Suche nach neuen KI-Versionen …'), 0.7);
+    try { await aiStartupSync(txt => sp.status(txt, 0.82), sp.shown || window.SideraDesktop ? 2500 : 0); } catch (e) { /* ohne Download weiter */ }
+  } else await aiLoadVersions();
+  sp.models(aiModelsLine());
+  log(t('{0} {1} bereit – {2} Prozesse. Alle Berechnungen laufen lokal im Browser.', APP_NAME, APP_VERSION, Object.keys(PROCS).length), 'ok');
   App.ready = true;
-  if (!store.get('welcomed', false)) { store.set('welcomed', true); setTimeout(() => toast('Willkommen! „Leitfaden“ oben rechts zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.', 'info', 7000), 600); }
+  sp.status(t('Bereit'), 1); sp.done();
+  if (!store.get('welcomed', false)) { store.set('welcomed', true); setTimeout(() => toast('Willkommen! „Leitfaden“ oben rechts zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.', 'info', 7000), sp.shown ? 2200 : 600); }
 }
 window.addEventListener('DOMContentLoaded', () => { init().catch(e => { console.error(e); log('Startfehler: ' + e.message, 'err'); }); });

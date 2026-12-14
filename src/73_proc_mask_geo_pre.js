@@ -83,7 +83,7 @@ defProc({
     const K = p.maxR + 6, side = 2 * (K + 1) + 1, vbuf = new Float32Array(side * side), kbuf = new Int32Array(side * side), cnt = new Int32Array(K + 2), off = new Int32Array(K + 3), pr = new Float32Array(K + 1);
     const profile = (Ls, cx, cy) => { // azimutales Median-Profil in 1-px-Ringen
       const R = K + 1, xi = Math.round(cx), yi = Math.round(cy); let m = 0; cnt.fill(0);
-      for (let dy = -R; dy <= R; dy++) { const y = yi + dy; if (y < 0 || y >= h) continue; for (let dx = -R; dx <= R; dx++) { const x = xi + dx; if (x < 0 || x >= w) continue; const k = Math.floor(Math.hypot(x - cx, y - cy)); if (k > K) continue; kbuf[m] = k; vbuf[m] = Ls[y * w + x]; cnt[k]++; m++; } }
+      for (let dy = -R; dy <= R; dy++) { const y = yi + dy; if (y < 0 || y >= h) continue; for (let dx = -R; dx <= R; dx++) { const x = xi + dx; if (x < 0 || x >= w) continue; const ex = x - cx, ey = y - cy, k = Math.floor(Math.sqrt(ex * ex + ey * ey)); if (k > K) continue; kbuf[m] = k; vbuf[m] = Ls[y * w + x]; cnt[k]++; m++; } }
       off[0] = 0; for (let k = 0; k <= K; k++) off[k + 1] = off[k] + cnt[k];
       const pos = off.slice(), sorted = new Float32Array(m);
       for (let i = 0; i < m; i++) sorted[pos[kbuf[i]]++] = vbuf[i];

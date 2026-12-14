@@ -4,6 +4,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Browser-Test der Zusatzprozesse: Dialoge öffnen, mit Standardwerten ausführen, Punkte-Widget antippen
 import asyncio, json, sys
 from playwright.async_api import async_playwright
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '.'))
+from pwlaunch import launch
 URL = 'file://' + os.path.join(ROOT, 'dist', 'index.html')
 NEW = ['AutoHistogram','AdaptiveStretch','ExponentialTransformation','DigitalDevelopment','MultiscaleAdaptiveStretch','SampleFormatConversion','ACDNR','ATrousWaveletTransform',
        'MultiscaleMedianTransform','GREYCstoration','NoiseGenerator','SimplexNoise','FourierTransform','InverseFourierTransform','RestorationFilter','LarsonSekanina','GradientCorrection',
@@ -11,7 +14,7 @@ NEW = ['AutoHistogram','AdaptiveStretch','ExponentialTransformation','DigitalDev
        'DefectMap','Superbias','LocalNormalization','DrizzleIntegration','FastIntegration','CometAlignment','Annotation','CloneStamp','NewImage','NoOperation','ImageIdentifier','FITSHeader']
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1400, 'height': 900})
+        b = await launch(p); pg = await b.new_page(viewport={'width': 1400, 'height': 900})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL)
         await pg.wait_for_function('() => typeof App !== "undefined" && App.ready', timeout=60000)

@@ -1,6 +1,8 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
 import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pwlaunch import launch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -11,7 +13,7 @@ OUT = os.path.join(ROOT, 'test', 'out') + '/'
 async def main(mobile=False):
     tag = '_m' if mobile else ''
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=['--no-sandbox'])
+        b = await launch(p)
         ctx = await b.new_context(viewport={'width': 390, 'height': 844} if mobile else {'width': 1440, 'height': 900}, has_touch=mobile, is_mobile=mobile)
         page = await ctx.new_page()
         errs = []

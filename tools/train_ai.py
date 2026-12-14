@@ -20,11 +20,18 @@ Optionen:
   --aberr X                 BlurX: Anteil der Proben mit Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler; Standard 0.5)
   --drizzle X               BlurX: Anteil der Proben als Drizzle-2×-Bild (Standard 0.1)
   --motion X                BlurX: Anteil der Bildfehler-Proben mit Nachführfehler (Standard 0.3)
+  --galaxies X              StarX (synthstars): Anteil der Proben mit kompakten Galaxien, die erhalten bleiben sollen (Standard 0.3)
   --init DATEI              Startgewichte aus einer exportierten Modelldatei statt Werksmodell
   --out DATEI               Ergebnis (Standard test/out/sidera-<netz>-trainiert.json, im KI-Labor importierbar)
   --write                   Werksgewichte in src/87_ai_weights.js ersetzen, wenn die Validierung besser ist (--force: immer)
   --name TEXT               Name des Datensatzes für die Metadaten
-  --install DATEI           ein bereits trainiertes Modell (JSON aus --out oder KI-Labor-Export) als Werksmodell übernehmen
+  --install DATEI           ein bereits trainiertes Modell (JSON aus --out oder KI-Labor-Export) als NEUE Werksversion übernehmen:
+                            schreibt models/<netz>-v<N>.json, trägt sie in models/manifest.json ein (installierte Programme laden
+                            sie beim Start) und bettet sie in src/87_ai_weights.js ein; ältere Versionen bleiben wählbar
+  --notes TEXT              Beschreibung der neuen Version (für --install/--write)
+  --notes-en TEXT, --notes-ru TEXT
+                            dieselbe Beschreibung auf Englisch/Russisch (Tooltip im KI-Labor in der jeweiligen Sprache)
+  --manifest                models/manifest.json aus den Dateien in models/ neu schreiben (Größe, SHA-256)
 """
 import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,7 +41,7 @@ while i < len(av):
     a = av[i]
     if not a.startswith('--'): sys.exit('Unerwartetes Argument: ' + a)
     k = re.sub(r'-(\w)', lambda m: m.group(1).upper(), a[2:])
-    if k in ('write', 'force'): args[k] = True; i += 1; continue
+    if k in ('write', 'force', 'manifest'): args[k] = True; i += 1; continue
     if i + 1 >= len(av): sys.exit('Wert fehlt für ' + a)
     args[k] = av[i + 1]; i += 2
 for k in ('data', 'targets', 'init', 'out', 'install'):
@@ -44,7 +51,11 @@ ai = {'84_ai_engine.js', '85_ai_procs.js', '87_ai_weights.js'}
 src = '\n'.join(open(os.path.join(ROOT, 'src', f), encoding='utf-8').read() for f in order if f[:2] < '80' or f in ai)
 main = open(os.path.join(ROOT, 'tools', 'train_ai_main.js'), encoding='utf-8').read()
 os.makedirs(os.path.join(ROOT, 'test', 'out'), exist_ok=True)
-out = os.path.join(ROOT, 'test', 'out', '_train_bundle.js')
+out = os.path.join(ROOT, 'test', 'out', '_train_bundle_%d.js' % os.getpid())  # je Lauf eigene Datei: mehrere Trainings gleichzeitig
 open(out, 'w', encoding='utf-8').write(src + '\n' + main)
 env = {**os.environ, 'SIDERA_ROOT': ROOT, 'SIDERA_ARGS': json.dumps(args)}
-sys.exit(subprocess.call(['node', '--max-old-space-size=8192', out], cwd=ROOT, env=env))
+try: rc = subprocess.call(['node', '--max-old-space-size=8192', out], cwd=ROOT, env=env)
+finally:
+    try: os.remove(out)
+    except OSError: pass
+sys.exit(rc)

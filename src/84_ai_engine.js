@@ -327,6 +327,30 @@ function nnTrainWorkerMain() {
         for (let c = 0; c < C; c++) out[c][y * P + x] += val * col[Math.min(c, 2)];
       }
     }
+    out.f0 = f0;
+    return out;
+  }
+  // Kompakte Galaxien (elliptisches Sérsic-Profil, Kern deutlich breiter als die Sterne, ohne Spikes) gehören zum Hintergrund:
+  // StarX soll sie stehen lassen (z. B. M32 und M110 neben M31 oder kleine Hintergrundgalaxien). f0: FWHM der Sterne der Probe.
+  function synthGalaxies(P, C, sig, mono, f0) {
+    const out = Array.from({ length: C }, () => new Float32Array(P * P)), m = rnd() < 0.3 ? 2 : 1;
+    for (let g = 0; g < m; g++) {
+      const n = 0.6 + 3.4 * rnd(), bn = 2 * n - 1 / 3 + 0.009876 / n, q = 0.35 + 0.65 * rnd(), th = Math.PI * rnd(), ct = Math.cos(th), sn = Math.sin(th);
+      // Halbwertsradius des Kerns 2,5–5,5 Stern-FWHM: deutlich ausgedehnter als ein Stern – auch als ein gesättigter heller Stern
+      // (dessen Kern auf ~2 FWHM Radius abgeschnitten ist); sonst lernt das Netz, helle kompakte Sterne stehen zu lassen
+      const core = Math.max(3, f0 * (2.5 + 3 * rnd())), re = core * (1.5 + 6 * rnd());
+      const prof = (r, rc) => Math.exp(-bn * (Math.pow(Math.hypot(r, rc) / re, 1 / n) - Math.pow(rc / re, 1 / n)));
+      let lo = 0, hi = 4 * core; // Kernglättung rc: Profil fällt bei r = core auf die Hälfte
+      for (let it = 0; it < 30; it++) { const rc = 0.5 * (lo + hi); if (prof(core, rc) < 0.5) lo = rc; else hi = rc; }
+      const rc = 0.5 * (lo + hi), A = Math.min(0.6, sig * Math.pow(10, 0.9 + 2.4 * rnd())), cx = P * (0.1 + 0.8 * rnd()), cy = P * (0.1 + 0.8 * rnd());
+      let R = core; while (R < 1.5 * P && A * prof(R, rc) > 0.25 * sig) R *= 1.15;
+      const col = mono ? [1, 1, 1] : rnd() < 0.7 ? [1, 0.8 + 0.15 * rnd(), 0.5 + 0.35 * rnd()] : [0.75 + 0.2 * rnd(), 0.9, 1];
+      for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.min(P - 1, Math.ceil(cy + R)); y++) for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(P - 1, Math.ceil(cx + R)); x++) {
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy, u = dx * ct + dy * sn, v = (-dx * sn + dy * ct) / q, r = Math.hypot(u, v); if (r > R) continue;
+        const val = A * prof(r, rc) * Math.min(1, (R - r) / (0.15 * R + 1));
+        for (let c = 0; c < C; c++) out[c][y * P + x] += val * col[Math.min(c, 2)];
+      }
+    }
     return out;
   }
   function blurKernel(f) {
@@ -480,8 +504,8 @@ function nnTrainWorkerMain() {
           for (let i = 0; i < P * P; i++) { const v = a[c][i], nz = mono ? n0[i] : gauss(); X[c * P * P + i] = asinhZ(v + sa * nz, m[cc], se); Y[c * P * P + i] = asinhZ(v, m[cc], se); }
         }
       } else {
-        const st = moffatStars(P, C, Math.max(...s), mono);
-        for (let c = 0; c < C; c++) { const cc = mono ? 0 : c; for (let i = 0; i < P * P; i++) { const v = a[c][i]; X[c * P * P + i] = asinhZ(Math.min(1, v + st[c][i] + s[cc] * gauss() * Math.sqrt(Math.max(0, st[c][i]) / (30 * s[cc]))), m[cc], s[cc]); Y[c * P * P + i] = asinhZ(v, m[cc], s[cc]); } }
+        const st = moffatStars(P, C, Math.max(...s), mono), gal = cfg.galaxies && rnd() < cfg.galaxies ? synthGalaxies(P, C, Math.max(...s), mono, st.f0) : null;
+        for (let c = 0; c < C; c++) { const cc = mono ? 0 : c; for (let i = 0; i < P * P; i++) { const v = gal ? Math.min(1, a[c][i] + gal[c][i]) : a[c][i]; X[c * P * P + i] = asinhZ(Math.min(1, v + st[c][i] + s[cc] * gauss() * Math.sqrt(Math.max(0, st[c][i]) / (30 * s[cc]))), m[cc], s[cc]); Y[c * P * P + i] = asinhZ(v, m[cc], s[cc]); } }
       }
       return { x: X, y: Y };
     }

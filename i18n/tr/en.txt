@@ -1191,3 +1191,70 @@ Boost [OIII]
 Remove green (SCNR)
 Keep image brightness
 Palette colours
+AI version
+AI versions
+Active version (chosen in AI Lab)
+§46
+Latest factory version
+Always the latest factory version
+the latest factory version
+currently {0}
+own training
+built in
+trained in AI Lab
+Error {0} % vs. previous version
+{0} images
+not available
+not loaded yet
+Load
+=
+Delete version
+Save this version as a JSON file
+Delete this own version from this browser
+“{0}” will be deleted from this browser. Export it first if you want to keep it.
+{0} deleted
+{0}: now active: {1}
+{0} imported and active
+{0} loaded
+Check for new versions
+Fetch the model list from GitHub and load new factory versions
+The chosen version applies to all processes set to “Active version”
+Load a Sidera model file (.json) as a new own version
+§47
+Automatically load new AI versions at startup
+All AI versions are up to date.
+Last checked: {0}
+newly loaded: {0}
+Newly loaded: {0}
+Not loaded: {0}
+Model list unreachable: {0}
+Invalid model list
+Offline – new AI versions will be loaded as soon as there is an internet connection.
+No internet connection – Sidera will look for new AI versions again at the next start.
+AI: model list unreachable ({0}) – the available versions are used.
+AI: new factory version {0} downloaded ({1})
+AI: {0} {1} not loaded – {2}
+New AI version {0} loaded – selectable in AI Lab.
+New AI version {0} loaded – used from now on.
+Loading {0} {1} …
+{0} {1} is not in the model list
+{0}: version “{1}” is not available – choose another AI version in the dialog.
+No factory model embedded for {0}
+Architecture does not match {0}
+File size does not match
+Checksum does not match
+Invalid weights
+Timeout
+new version “{0}” created and active
+§48
+for this session only – browser storage not available
+Show start banner when the program starts
+Building the interface …
+{0} processes loaded
+Looking for new AI versions …
+Ready
+{0} {1} could not be loaded: {2}
+loaded when applied
+downloaded
+imported
+Four astrophotos (Andromeda with M32/M110, California Nebula, Pleiades, Running Man Nebula)

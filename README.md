@@ -3,7 +3,9 @@
 Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einzige HTML-Datei** ohne Server und ohne Abhängigkeiten zur Laufzeit. Läuft am Desktop und am Handy.
 
 - über 120 Prozesse (Kalibrierung, Stacking, Hintergrund, Rauschen, Strecken, Farbe, Geometrie, PixelMath, Masken …)
-- eigene neuronale Netze: **BlurX**, **NoiseX**, **StarX** plus KI-Labor zum Weitertrainieren
+- eigene neuronale Netze: **BlurX**, **NoiseX**, **StarX** plus KI-Labor zum Weitertrainieren; jedes Nachtraining ergibt eine
+  **neue Version**, die man im Prozess und im KI-Labor auswählen kann – neue Versionen lädt Sidera beim Start automatisch
+- **Startbanner** beim Öffnen (Web und Desktop) mit Version und Ladestand; abschaltbar in den Einstellungen oder mit `?nosplash`
 - **Planeten**: SER/AVI/MP4/WebM/Bildfolgen, Stacking mit Ausrichtungspunkten (wie AutoStakkert), PIPP-Export, Wavelets (wie RegiStax), RGB-Ausrichtung
 - Fenster-Arbeitsfläche mit Prozess-Icons, Verlauf, Skripte, Batch
 - Restzeit-Schätzung für jeden Prozess, bei Wartezeiten über 10 s ein **Schachrätsel** (1.552 geprüfte Aufgaben)
@@ -127,6 +129,27 @@ und veröffentlicht sie als Release – ab dann bieten alle installierten Progra
 die im Workflow genannten Secrets hinterlegen (ohne Signatur: Windows zeigt beim Installieren eine SmartScreen-Warnung,
 macOS braucht beim ersten Start Rechtsklick → *Öffnen*).
 
+## KI-Versionen
+
+Jedes Netz (NoiseX, StarX, BlurX) hat nummerierte **Werksversionen** in `models/` (`<netz>-v<N>.json`, float16) und
+eine Liste `models/manifest.json` (Format `sidera-models-1`: Netz, Version, Datum, Größe, SHA-256, Beschreibung auf
+Deutsch/Englisch/Russisch). Die neueste Werksversion ist zusätzlich in `src/87_ai_weights.js` eingebettet, damit Sidera
+ohne Internet vollständig funktioniert.
+
+- **Beim Start** liest Sidera das Manifest (`https://raw.githubusercontent.com/Nxyoooo/Sidera/HEAD/models/`, mit `?models=<URL>`
+  überschreibbar) und lädt nur Versionen, die **neuer** sind als die vorhandenen, im Hintergrund herunter. Jede Datei wird
+  über Größe, SHA-256, Format und den Aufbau des Netzes geprüft und dann in IndexedDB gespeichert; ohne Internet startet Sidera
+  einfach mit dem, was da ist, und holt es später nach. Abschaltbar im KI-Labor (*Neue KI-Versionen beim Start automatisch laden*).
+- **Auswahl:** Jeder KI-Prozess hat ein Feld *KI-Version*: *Aktive Version* (im KI-Labor gewählt, sonst die neueste),
+  *Neueste Werksversion* oder eine bestimmte Werks- bzw. eigene Version. Ältere Werksversionen stehen ebenfalls in der Liste und werden erst geladen, wenn man sie anwendet oder im
+  KI-Labor auf *Laden* klickt.
+- **Eigene Versionen:** Was im KI-Labor trainiert oder importiert wird, wird *eigenes Training N* und lässt sich exportieren
+  und löschen; Werksversionen bleiben unverändert.
+- **Neue Werksversion veröffentlichen:** `python3 tools/train_ai.py --install modell.json --notes "…" --notes-en "…" --notes-ru "…"`
+  legt `models/<netz>-v<N+1>.json` an, trägt sie ins Manifest ein und bettet sie ein. Danach `python3 tools/make_nn_ref.py`,
+  `python3 build.py` und die KI-Tests; nach dem Push laden installierte Programme sie beim nächsten Start.
+  `--manifest` schreibt das Manifest aus den Dateien in `models/` neu.
+
 ## KI-Netze mit eigenen Datensätzen trainieren
 
 Neben dem KI-Labor im Programm gibt es ein Kommandozeilen-Werkzeug, das NoiseX, StarX oder BlurX mit allen Bildern
@@ -138,7 +161,8 @@ python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000     
 python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/   # StarX aus Bildpaaren
 python3 tools/train_ai.py --net blur --data stacks/ --steps 4000 --write             # BlurX; Sterngröße je Bild gemessen, --write ersetzt die Werksgewichte, wenn die Validierung besser ist
 python3 tools/train_ai.py --net blur --data stacks/ --aberr 0.5 --drizzle 0.1        # BlurX mit Anteil simulierter Bildfehler bzw. Drizzle-Bilder (Standard)
-python3 tools/train_ai.py --install modell.json                                       # Modelldatei als Werksgewichte übernehmen
+python3 tools/train_ai.py --net star --mode synthstars --data starless/ --galaxies 0.3  # StarX mit künstlichen Sternen; 30 % der Proben mit kompakten Galaxien, die erhalten bleiben
+python3 tools/train_ai.py --install modell.json                                       # Modelldatei als neue Werksversion übernehmen (models/ + Manifest + eingebettet)
 python3 tools/train_ai.py --help                                                     # alle Optionen
 python3 tools/make_nn_ref.py                                                         # danach: NumPy-Referenzen für den Paritätstest neu erzeugen
 ```
@@ -154,6 +178,9 @@ Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_
 
 ```bash
 tools/run_all_tests.sh                          # alles (Browser-Tests brauchen: pip install playwright && playwright install chromium)
+python3 tools/run_node_test.py ai_versions_test.js --ai   # KI-Versionen: Manifest, Download, Prüfsummen, Auswahl
+python3 test/ui/ai_versions_ui.py               # Startbanner, Auto-Download, Versionsauswahl, Sprachen im Browser
+node test/desktop_splash_test.js                # Startfenster des Desktop-Programms (Electron simuliert)
 python3 tools/run_node_test.py planet_test.js   # einzelner Node-Test gegen die Quellen
 ```
 
@@ -165,6 +192,8 @@ python3 tools/run_node_test.py planet_test.js   # einzelner Node-Test gegen die 
 | `src/79_i18n.js` | Übersetzung (deutsche Texte sind die Schlüssel, MutationObserver übersetzt das DOM) |
 | `src/80–86*.js` | Oberfläche |
 | `src/84–87_ai*.js` | KI-Engine, KI-Prozesse, Gewichte |
+| `models/` | alle Werksversionen der KI-Netze und `manifest.json` (Quelle für den Download beim Start) |
+| `src/splash.js` | Startbanner (läuft vor allem anderen; im Desktop-Programm als eigenes Fenster `splash.html`) |
 | `src/88_i18n_data.js` | generiert aus `i18n/` |
 | `src/template.html`, `src/styles.css` | Gerüst und Gestaltung |
 | `build.py` | Reihenfolge der Quelldateien und Zusammenbau |

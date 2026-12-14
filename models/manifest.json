@@ -1,0 +1,118 @@
+{
+ "format": "sidera-models-1",
+ "updated": "2026-12-14",
+ "models": [
+  {
+   "net": "noise",
+   "version": 1,
+   "file": "noise-v1.json",
+   "bytes": 914982,
+   "sha256": "2a09f4c4f14f7db381d17a4626ade1d452590ba75193366f1ffefe0e24cfed39",
+   "date": "2026-11-24",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Erstes Werksmodell: öffentliche Astro-Datensätze (2MASS, Spitzer, WISE, DSS, Hubble, CCD-Aufnahmen) mit echtem und simuliertem Rauschen",
+    "en": "First factory model: public astronomy datasets (2MASS, Spitzer, WISE, DSS, Hubble, CCD images) with real and simulated noise",
+    "ru": "Первая заводская модель: открытые астрономические наборы данных (2MASS, Spitzer, WISE, DSS, Hubble, снимки ПЗС) с реальным и смоделированным шумом"
+   }
+  },
+  {
+   "net": "noise",
+   "version": 2,
+   "file": "noise-v2.json",
+   "bytes": 915064,
+   "sha256": "e8eff36ceb691aa5630c8d4e99c06f4f9c83624b195cc557ce0afd8e14a04c8e",
+   "date": "2026-12-07",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Nachtrainiert mit zwei Roh-Stacks und vier HQ-Astrofotos; Verlust gewichtet Objektstrukturen stärker",
+    "en": "Retrained with two raw stacks and four high-quality astrophotos; the loss weights object structures more strongly",
+    "ru": "Дообучена на двух сырых стеках и четырёх качественных астрофото; функция потерь сильнее учитывает структуры объектов"
+   }
+  },
+  {
+   "net": "noise",
+   "version": 3,
+   "file": "noise-v3.json",
+   "bytes": 915038,
+   "sha256": "9d28d1fab21dfb820c9ad8e0c387a04146226670ab08c63b15d0e68278f5dfb7",
+   "date": "2026-12-08",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Nachtrainiert mit elf Bildern (zwei Roh-Stacks, neun HQ-Astrofotos) und linearen Testfeldern",
+    "en": "Retrained with eleven images (two raw stacks, nine high-quality astrophotos) and linear test fields",
+    "ru": "Дообучена на одиннадцати изображениях (два сырых стека, девять качественных астрофото) и линейных тестовых полях"
+   }
+  },
+  {
+   "net": "noise",
+   "version": 4,
+   "file": "noise-v4.json",
+   "bytes": 915222,
+   "sha256": "ab3e4881b526004f5f09ec71354078d4d65e98e0ecdccb8e19555bcdbbc27a5c",
+   "date": "2026-12-14",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Nachtrainiert mit 15 Aufnahmen (zwei Roh-Stacks, 13 HQ-Astrofotos, neu u. a. Andromeda, California, Plejaden, Running Man) und linearen Testfeldern",
+    "en": "Retrained with 15 images (two raw stacks, 13 high-quality astrophotos, new ones include Andromeda, California, Pleiades, Running Man) and linear test fields",
+    "ru": "Дообучена на 15 снимках (два сырых стека, 13 качественных астрофото, среди новых – Андромеда, Калифорния, Плеяды, Бегущий человек) и линейных тестовых полях"
+   }
+  },
+  {
+   "net": "star",
+   "version": 1,
+   "file": "star-v1.json",
+   "bytes": 914860,
+   "sha256": "db1e601a2a422434660d60187efc308e254cf09cfec914beabeb2652eee826da",
+   "date": "2026-11-24",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Erstes Werksmodell: Sternentfernung mit simulierten Sternen, Spikes, Halos und Reflexringen",
+    "en": "First factory model: star removal trained with simulated stars, spikes, halos and reflection rings",
+    "ru": "Первая заводская модель: удаление звёзд, обученное на смоделированных звёздах, лучах, гало и бликовых кольцах"
+   }
+  },
+  {
+   "net": "blur",
+   "version": 1,
+   "file": "blur-v1.json",
+   "bytes": 913754,
+   "sha256": "b0e78d3de8a94a32f7380af466e5a2c75a132c5c2db85ba06fda60e99b2443f3",
+   "date": "2026-11-24",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Erstes Werksmodell: Schärfung mit simulierten PSFs (Seeing, Fokus, Nachführung, Astigmatismus, Koma)",
+    "en": "First factory model: sharpening trained with simulated PSFs (seeing, focus, tracking, astigmatism, coma)",
+    "ru": "Первая заводская модель: повышение резкости, обученное на смоделированных PSF (сиинг, фокус, гидирование, астигматизм, кома)"
+   }
+  },
+  {
+   "net": "blur",
+   "version": 2,
+   "file": "blur-v2.json",
+   "bytes": 913721,
+   "sha256": "99beaa6db701ad0a190d0ee0b755cc3932b640c807fcefb8a8f62ea99b290f16",
+   "date": "2026-12-07",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Nachtrainiert mit eigenen Stacks und Beispielbildern (selbstüberwacht)",
+    "en": "Retrained with own stacks and sample images (self-supervised)",
+    "ru": "Дообучена на собственных стеках и примерах изображений (самообучение)"
+   }
+  },
+  {
+   "net": "blur",
+   "version": 3,
+   "file": "blur-v3.json",
+   "bytes": 914741,
+   "sha256": "0fe6f446043332b4f88a9b1f4c182d5db0ab0045658ba93590065d1378dafc7b",
+   "date": "2026-12-14",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Nachtrainiert mit 14 Aufnahmen (Orion-Roh-Stack und 13 HQ-Astrofotos, neu u. a. Andromeda, California, Plejaden, Running Man), mit simulierten Bildfehlern und Drizzle: bessere Validierung (Drizzle −12 %), runde Sterne ohne dunkle Ringe auch bei sehr unscharfen Bildern; schärft etwas zurückhaltender als Version 2",
+    "en": "Retrained on 14 images (Orion raw stack and 13 high-quality astrophotos, new ones include Andromeda, California, Pleiades, Running Man) with simulated optical aberrations and drizzle: better validation (drizzle −12 %), round stars without dark rings even on very blurry images; sharpens a little more conservatively than version 2",
+    "ru": "Дообучена на 14 снимках (сырой стек Ориона и 13 качественных астрофото, в том числе новые: Андромеда, Калифорния, Плеяды, Бегущий человек) с моделируемыми аберрациями и дриззлом: лучше на проверке (дриззл −12 %), круглые звёзды без тёмных колец даже на очень размытых снимках; повышает резкость немного сдержаннее, чем версия 2"
+   }
+  }
+ ]
+}

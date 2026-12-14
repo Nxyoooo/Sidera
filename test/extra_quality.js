@@ -6,7 +6,7 @@
   const rng = makeGauss(mulberry32(3)), noisy = clean.clone(); for (const c of noisy.ch) for (let i = 0; i < c.length; i++) c[i] = clamp01(c[i] + rng() * 0.03);
   const err = (a, b) => { let s = 0; for (let c = 0; c < a.nc; c++) for (let i = 0; i < a.n; i++) s += (a.ch[c][i] - b.ch[c][i]) ** 2; return Math.sqrt(s / a.n / a.nc); };
   console.log('Rauschen: Fehler zum sauberen Bild vorher', err(noisy, clean).toFixed(4));
-  for (const [id, p] of [['ACDNR', { sigmaL: 1.5, amount: 1, lumMask: false, edge: 4 }], ['GREYCstoration', { target: 'rgb' }], ['MultiscaleMedianTransform', { target: 'rgb' }], ['ATrousWaveletTransform', { target: 'rgb' }], ['TGVDenoise', {}], ['MultiscaleLinearTransform', {}]]) {
+  for (const [id, p] of [['ACDNR', { sigmaL: 1.5, amount: 1, lumMask: false, edge: 4 }], ['GREYCstoration', { target: 'rgb' }], ['MultiscaleMedianTransform', { target: 'rgb' }], ['ATrousWaveletTransform', { target: 'rgb' }], ['TGVDenoise', { target: 'rgb' }], ['MultiscaleLinearTransform', { target: 'rgb' }]]) {
     const r = await run(id, p, noisy); console.log(' ', id.padEnd(28), 'Fehler', err(r, clean).toFixed(4));
   }
   console.log('Streckungen (linear, Median vorher', medianOf(luminanceOf(sc)).toFixed(4) + '):');

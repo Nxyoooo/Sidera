@@ -2,6 +2,9 @@
 # Rotlicht-Modus und Reel-Aufnahme (Hochformat-Video)
 import asyncio, json, os
 from playwright.async_api import async_playwright
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from pwlaunch import launch
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'test', 'out'); os.makedirs(OUT, exist_ok=True)
 
@@ -12,7 +15,7 @@ JS_GERMAN = '''() => { const bad = new Set(), card = document.querySelector('#as
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
+        b = await launch(p); pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         await pg.goto('file://' + os.path.join(ROOT, 'dist', 'index.html'))

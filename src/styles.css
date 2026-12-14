@@ -336,6 +336,7 @@ table.report td { padding: 4px 8px; border-top: 1px solid rgba(46, 42, 36, 0.7);
 .toast { padding: 10px 14px; border-radius: var(--r); background: var(--raise); border: 1px solid var(--line-2); box-shadow: var(--drop); font-size: 14px; transition: opacity .35s, transform .35s; }
 .toast.ok { border-color: rgba(95, 208, 138, 0.55); }
 .toast.err { border-color: rgba(255, 107, 107, 0.6); color: #ffd2d2; }
+.toast.warn { border-color: var(--warn); }
 .toast.out { opacity: 0; transform: translateY(8px); }
 .bottomnav { display: none; }
 .drawer-back { display: none; }
@@ -383,6 +384,21 @@ table.report td { padding: 4px 8px; border-top: 1px solid rgba(46, 42, 36, 0.7);
 .ai-chart { width: 100%; height: 76px; display: block; background: var(--raise); border: 1px solid var(--line); border-radius: var(--r); }
 .ai-cap { margin: 4px 0 8px; }
 .ai-btns { margin-bottom: 4px; }
+/* KI-Versionen im KI-Labor */
+.ai-vers-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 6px 0 4px; font-size: 12.5px; color: var(--ink-2); }
+.ai-vers-head small { font-size: 11px; text-align: right; }
+.ai-vers { display: grid; gap: 1px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--deep); padding: 3px; margin-bottom: 8px; }
+.ai-ver { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: var(--r); }
+.ai-ver:hover { background: var(--raise); }
+.ai-ver.on { box-shadow: inset 2px 0 0 var(--sel); background: var(--raise); }
+.ai-ver.off { opacity: 0.7; }
+.ai-ver label { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; cursor: pointer; flex-wrap: wrap; }
+.ai-ver input { accent-color: var(--accent); align-self: center; }
+.ai-ver-name { font-family: var(--font-num); font-size: 12.5px; color: var(--ink); }
+.ai-ver small { color: var(--muted); font-size: 11px; }
+.ai-ver-act { display: flex; gap: 4px; flex-shrink: 0; }
+.ai-auto { margin: 2px 0 4px; }
+.ai-sync { min-height: 1.2em; }
 
 /* Arbeitsfläche mit Bildfenstern und Symbolen */
 .ws { position: absolute; inset: 0; overflow: hidden; }

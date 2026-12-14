@@ -177,7 +177,7 @@ async function phaseCorrShift(refL, L, w, h) {
   };
   const [ar, ai] = prep(refL), [br, bi] = prep(L);
   await fft2(ar, ai, W, H, false); await fft2(br, bi, W, H, false);
-  for (let i = 0; i < W * H; i++) { const r = br[i] * ar[i] + bi[i] * ai[i], q = bi[i] * ar[i] - br[i] * ai[i], m = Math.hypot(r, q) + 1e-12; br[i] = r / m; bi[i] = q / m; }
+  for (let i = 0; i < W * H; i++) { const r = br[i] * ar[i] + bi[i] * ai[i], q = bi[i] * ar[i] - br[i] * ai[i], m = hypot2(r, q) + 1e-12; br[i] = r / m; bi[i] = q / m; }
   await fft2(br, bi, W, H, true);
   let best = -Infinity, bx = 0, by = 0;
   for (let i = 0; i < W * H; i++) if (br[i] > best) { best = br[i]; bx = i % W; by = (i / W) | 0; }
@@ -387,7 +387,7 @@ defProc({
   run(img, p) {
     const out = img.clone(), w = img.w, h = img.h, R = p.radius, smp = makeSampler('bilinear'), dx = p.sx - p.x, dy = p.sy - p.y;
     for (let y = Math.max(0, Math.floor(p.y - R)); y <= Math.min(h - 1, Math.ceil(p.y + R)); y++) for (let x = Math.max(0, Math.floor(p.x - R)); x <= Math.min(w - 1, Math.ceil(p.x + R)); x++) {
-      const r = Math.hypot(x - p.x, y - p.y); if (r > R) continue;
+      const r = hypot2(x - p.x, y - p.y); if (r > R) continue;
       const e = 1 - p.soft, a = (r <= R * e ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (r - R * e) / Math.max(1e-6, R - R * e))) * p.opacity, i = y * w + x;
       for (let c = 0; c < img.nc; c++) { const v = smp(img.ch[c], w, h, x + dx, y + dy); if (v === v) out.ch[c][i] = img.ch[c][i] * (1 - a) + v * a; }
     }

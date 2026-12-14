@@ -7,6 +7,7 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - Syntaxprüfung: das `<script>` aus `dist/index.html` mit `node --check` prüfen.
 - Node-Tests: `python3 tools/run_node_test.py <datei>` (`--ai` für KI-Tests). Alle: `tools/run_all_tests.sh`.
 - UI-Tests unter `test/ui/` brauchen `test/out/jupiter_test.ser` → `python3 tools/run_node_test.py make_test_video.js`.
+- Browser-Tests starten Chromium über `test/pwlaunch.py` (`from pwlaunch import launch`), nicht direkt.
 
 ## Architektur
 - Eine HTML-Datei ohne Laufzeit-Abhängigkeiten; Dateien in `src/` werden in der Reihenfolge aus `build.py` verkettet (globaler Scope, keine Module). Neue Dateien in `build.py` eintragen.
@@ -41,4 +42,11 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 
 ## Assistent & KI-Gewichte
 - Schritte in `ASSIST_STEPS` (`src/86t_ui_assistant.js`): `t`, `s`, `why` sind Übersetzungsschlüssel.
-- Neue Gewichte: `python3 tools/train_ai.py --install <json>`, dann `python3 tools/make_nn_ref.py` und KI-Tests; Ergebnis immer auch visuell prüfen.
+- Neue Gewichte: `python3 tools/train_ai.py --install <json> --notes … --notes-en … --notes-ru …` legt eine neue Werksversion
+  `models/<netz>-v<N>.json` an, trägt sie in `models/manifest.json` ein und bettet sie in `src/87_ai_weights.js` ein; dann
+  `python3 tools/make_nn_ref.py` und KI-Tests; Ergebnis immer auch visuell prüfen. Bestehende Dateien in `models/` nie ändern
+  (Prüfsummen im Manifest; installierte Programme laden beim Start nur Versionen, die neuer sind als ihre eigenen).
+- Versionslogik testen: `python3 tools/run_node_test.py ai_versions_test.js --ai` und `python3 test/ui/ai_versions_ui.py`
+  (Startbanner, Auto-Download über einen lokalen Server, Auswahl, Sprachen). Startfenster des Desktop-Programms: `node test/desktop_splash_test.js`.
+- Trainingsdaten: nur die Roh-Stacks und die vom Nutzer bereitgestellten HQ-Bilder; Vorher/Nachher-Beispiele anderer Programme
+  nur zum Vergleichen, nie zum Trainieren. Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`).

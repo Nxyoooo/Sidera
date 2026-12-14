@@ -54,7 +54,7 @@ defProc({
         let A = lab.A[i], B = lab.B[i];
         if (la) A = lutEval(la, clamp01(0.5 + A / 2)) * 2 - 1;
         if (lb) B = lutEval(lb, clamp01(0.5 + B / 2)) * 2 - 1;
-        if (lc) { const cc = Math.hypot(A, B), c2 = lutEval(lc, clamp01(cc / 1.5)) * 1.5, f = cc > 1e-9 ? c2 / cc : 0; A *= f; B *= f; }
+        if (lc) { const cc = hypot2(A, B), c2 = lutEval(lc, clamp01(cc / 1.5)) * 1.5, f = cc > 1e-9 ? c2 / cc : 0; A *= f; B *= f; }
         lab.A[i] = A; lab.B[i] = B;
       }
       out = labToRgbInto(lab.L, lab.A, lab.B, out.blank());
@@ -250,7 +250,7 @@ function starPhotometry(img, stars, maxN = 300) {
     const ap = [];
     for (let dy = -R; dy <= R && ok; dy++) for (let dx = -R; dx <= R; dx++) {
       const x = Math.round(s.x) + dx, y = Math.round(s.y) + dy; if (x < 0 || y < 0 || x >= w || y >= h) { ok = false; break; }
-      const d = Math.hypot(x - s.x, y - s.y), i = y * w + x;
+      const d = hypot2(x - s.x, y - s.y), i = y * w + x;
       if (d <= r) ap.push(i); else if (d >= r1 && d <= r2) for (let c = 0; c < 3; c++) ring[c].push(img.ch[c][i]);
     }
     if (!ok || ring[0].length < 8) continue;
@@ -345,7 +345,7 @@ defProc({
       for (let i = 0; i < n; i++) {
         chs[0][i] = lab.L[i];
         if (p.space === 'Lab') { chs[1][i] = clamp01(0.5 + lab.A[i] / 2); chs[2][i] = clamp01(0.5 + lab.B[i] / 2); }
-        else { chs[1][i] = clamp01(Math.hypot(lab.A[i], lab.B[i]) / 1.5); chs[2][i] = ((Math.atan2(lab.B[i], lab.A[i]) / (2 * Math.PI)) + 1) % 1; }
+        else { chs[1][i] = clamp01(hypot2(lab.A[i], lab.B[i]) / 1.5); chs[2][i] = ((Math.atan2(lab.B[i], lab.A[i]) / (2 * Math.PI)) + 1) % 1; }
       }
     } else for (let i = 0; i < n; i++) { const q = p.space === 'HSV' ? rgbToHSV(r[i], g[i], b[i]) : rgbToHSI(r[i], g[i], b[i]); chs[0][i] = q[0]; chs[1][i] = q[1]; chs[2][i] = q[2]; }
     const names = CS_NAMES[p.space], outputs = [];
@@ -388,7 +388,7 @@ defProc({
     if (p.lum) { const Lm = ctx.getImg(p.lum); if (!img.sameSize(Lm)) throw new Error('Luminanzbild hat eine andere Größe'); lab.L.set(Lm.ch[0]); }
     if (p.lightness !== 0.5) for (let i = 0; i < n; i++) lab.L[i] = mtf(p.lightness, lab.L[i]);
     if (p.chromaNR) { const s = Math.pow(2, p.nrLayers - 1) * 0.8; lab.A = gaussBlur(lab.A, img.w, img.h, s); lab.B = gaussBlur(lab.B, img.w, img.h, s); }
-    if (p.saturation !== 0.5) for (let i = 0; i < n; i++) { const c = Math.hypot(lab.A[i], lab.B[i]); if (c > 1e-9) { const f = mtf(p.saturation, clamp01(c / 1.5)) * 1.5 / c; lab.A[i] *= f; lab.B[i] *= f; } }
+    if (p.saturation !== 0.5) for (let i = 0; i < n; i++) { const c = hypot2(lab.A[i], lab.B[i]); if (c > 1e-9) { const f = mtf(p.saturation, clamp01(c / 1.5)) * 1.5 / c; lab.A[i] *= f; lab.B[i] *= f; } }
     return labToRgbInto(lab.L, lab.A, lab.B, img.blank());
   }
 });

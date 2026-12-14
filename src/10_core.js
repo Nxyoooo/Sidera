@@ -6,7 +6,7 @@
 // =====================================================================
 
 const APP_NAME = 'Sidera';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -179,6 +179,9 @@ function toRGB(img) {
   return new Img(img.w, img.h, 3, [img.ch[0].slice(), img.ch[0].slice(), img.ch[0].slice()]);
 }
 
+// Betrag von (x, y) – in Pixelschleifen ~9× schneller als Math.hypot (Werte hier weit weg von Über-/Unterlauf)
+function hypot2(x, y) { return Math.sqrt(x * x + y * y); }
+
 // ---------- Statistik ----------
 function minMaxOf(a) {
   let mn = Infinity, mx = -Infinity;
@@ -192,6 +195,12 @@ function kthSmallest(a, k, mn, mx) {
   if (mn === undefined) { const m = minMaxOf(a); mn = m[0]; mx = m[1]; }
   if (!(mx > mn)) return mn;
   k = clamp(k | 0, 0, n - 1);
+  if (n <= 4096) { // kleine Mengen (z. B. Hintergrundkacheln): sortieren ist schneller als ein 64-k-Histogramm, Ergebnis identisch
+    const buf = new Float32Array(n); let m = 0;
+    for (let i = 0; i < n; i++) { const v = a[i]; if (v >= mn && v <= mx) buf[m++] = v; }
+    const s = buf.subarray(0, m); s.sort();
+    return k < m ? s[k] : mx;
+  }
   const B = 65536, hist = new Uint32Array(B), sc = (B - 1) / (mx - mn);
   for (let i = 0; i < n; i++) { const v = a[i]; if (v >= mn && v <= mx) hist[((v - mn) * sc) | 0]++; }
   let cum = 0, b = 0;
@@ -210,6 +219,12 @@ function madOf(a, m) {
   let mx = 0;
   for (let i = 0; i < n; i++) { const d = Math.abs(a[i] - m); if (d > mx) mx = d; }
   if (!(mx > 0)) return 0;
+  if (n <= 4096) { // kleine Mengen direkt sortieren (wie kthSmallest)
+    const buf = new Float32Array(n); let j = 0;
+    for (let i = 0; i < n; i++) { const d = Math.abs(a[i] - m); if (d <= mx) buf[j++] = d; }
+    const s = buf.subarray(0, j); s.sort(); const k = (n - 1) >> 1;
+    return k < j ? s[k] || 0 : 0;
+  }
   const k = (n - 1) >> 1, B = 65536, hist = new Uint32Array(B), sc = (B - 1) / mx;
   for (let i = 0; i < n; i++) { const d = Math.abs(a[i] - m); if (d <= mx) hist[(d * sc) | 0]++; }
   let cum = 0, b = 0;
@@ -316,10 +331,31 @@ const RGBWS_GAMMA = 2.2;
 const M_RGB2XYZ = [0.4124564, 0.3575761, 0.1804375, 0.2126729, 0.7151522, 0.0721750, 0.0193339, 0.1191920, 0.9503041];
 const M_XYZ2RGB = [3.2404542, -1.5371385, -0.4985314, -0.9692660, 1.8760108, 0.0415560, 0.0556434, -0.2040259, 1.0572252];
 const WHITE_X = 0.95047, WHITE_Z = 1.08883;
-const labF = t => (t > 0.008856451679 ? Math.cbrt(t) : 7.787037037 * t + 0.137931034);
+// Potenzen und Kubikwurzel über Tabellen mit linearer Interpolation (65 536 Stützstellen, Fehler < 1e-7): Math.pow/cbrt je
+// Pixel waren der größte Teil der Rechenzeit von SCNR, „Helligkeit erhalten“, LRGB usw. Außerhalb von [0, 1] (und bei unlin
+// sehr nah an 0, wo die Kurve zu steil ist) wird exakt gerechnet. Tabellen entstehen beim ersten Gebrauch.
+const _LUT_N = 65536, _UNLIN_A = 1 / 256, _CBRT_A = 0.008856451679;
+let _lutLin = null, _lutUnlin = null, _lutCbrt = null;
+const _mkLut = (f, a, b) => { const t = new Float64Array(_LUT_N + 2); for (let i = 0; i <= _LUT_N; i++) t[i] = f(a + (b - a) * i / _LUT_N); t[_LUT_N + 1] = t[_LUT_N]; return t; };
+const labF = t => {
+  if (!(t > _CBRT_A)) return 7.787037037 * t + 0.137931034;
+  if (t >= 1) return Math.cbrt(t);
+  const T = _lutCbrt || (_lutCbrt = _mkLut(Math.cbrt, _CBRT_A, 1)), x = (t - _CBRT_A) * (_LUT_N / (1 - _CBRT_A)), i = x | 0;
+  return T[i] + (x - i) * (T[i + 1] - T[i]);
+};
 const labFi = f => { const f3 = f * f * f; return f3 > 0.008856451679 ? f3 : (f - 0.137931034) / 7.787037037; };
-const lin = v => (v > 0 ? Math.pow(v, RGBWS_GAMMA) : 0);
-const unlin = v => (v > 0 ? Math.pow(v, 1 / RGBWS_GAMMA) : 0);
+const lin = v => {
+  if (!(v > 0)) return 0;
+  if (v >= 1) return Math.pow(v, RGBWS_GAMMA);
+  const T = _lutLin || (_lutLin = _mkLut(x => Math.pow(x, RGBWS_GAMMA), 0, 1)), x = v * _LUT_N, i = x | 0;
+  return T[i] + (x - i) * (T[i + 1] - T[i]);
+};
+const unlin = v => {
+  if (!(v > 0)) return 0;
+  if (v < _UNLIN_A || v >= 1) return Math.pow(v, 1 / RGBWS_GAMMA);
+  const T = _lutUnlin || (_lutUnlin = _mkLut(x => Math.pow(x, 1 / RGBWS_GAMMA), _UNLIN_A, 1)), x = (v - _UNLIN_A) * (_LUT_N / (1 - _UNLIN_A)), i = x | 0;
+  return T[i] + (x - i) * (T[i + 1] - T[i]);
+};
 
 // L in [0,1], a/b ~ [-1,1] (= a*/100, b*/100)
 function rgbToLab(img) {
@@ -419,20 +455,38 @@ function gaussKernel(sigma) {
   return k;
 }
 function convolveSep(src, w, h, kx, ky = kx) {
+  // Trennbare Faltung mit Spiegelrand. Symmetrische Kerne (Gauß usw.) nutzen k[r-j] = k[r+j] und sparen die Hälfte der Multiplikationen.
   const rx = kx.length >> 1, ry = ky.length >> 1, nkx = kx.length, nky = ky.length;
+  const sym = k => { for (let j = 0; j < k.length >> 1; j++) if (k[j] !== k[k.length - 1 - j]) return false; return (k.length & 1) === 1; };
+  const sx = sym(kx), sy = sym(ky);
   const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
   const row = new Float32Array(w + 2 * rx);
   for (let y = 0; y < h; y++) {
     const o = y * w;
     for (let x = -rx; x < w + rx; x++) row[x + rx] = src[o + (x >= 0 && x < w ? x : mirrorIdx(x, w))];
-    for (let x = 0; x < w; x++) { let s = 0; for (let k = 0; k < nkx; k++) s += kx[k] * row[x + k]; tmp[o + x] = s; }
+    if (sx) {
+      const c = kx[rx];
+      for (let x = 0; x < w; x++) { const m = x + rx; let s = c * row[m]; for (let j = 1; j <= rx; j++) s += kx[rx + j] * (row[m - j] + row[m + j]); tmp[o + x] = s; }
+    } else for (let x = 0; x < w; x++) { let s = 0; for (let k = 0; k < nkx; k++) s += kx[k] * row[x + k]; tmp[o + x] = s; }
   }
+  const acc = new Float64Array(w);
   for (let y = 0; y < h; y++) {
     const o = y * w;
-    for (let k = 0; k < nky; k++) {
-      const yy = mirrorIdx(y + k - ry, h) * w, kv = ky[k];
-      for (let x = 0; x < w; x++) out[o + x] += kv * tmp[yy + x];
+    if (sy) {
+      const c = ky[ry], yc = y * w;
+      for (let x = 0; x < w; x++) acc[x] = c * tmp[yc + x];
+      for (let j = 1; j <= ry; j++) {
+        const ya = mirrorIdx(y - j, h) * w, yb = mirrorIdx(y + j, h) * w, kv = ky[ry + j];
+        for (let x = 0; x < w; x++) acc[x] += kv * (tmp[ya + x] + tmp[yb + x]);
+      }
+    } else {
+      acc.fill(0);
+      for (let k = 0; k < nky; k++) {
+        const yy = mirrorIdx(y + k - ry, h) * w, kv = ky[k];
+        for (let x = 0; x < w; x++) acc[x] += kv * tmp[yy + x];
+      }
     }
+    for (let x = 0; x < w; x++) out[o + x] = acc[x];
   }
   return out;
 }

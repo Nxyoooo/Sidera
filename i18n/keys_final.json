@@ -4588,6 +4588,262 @@
 "tier": 2
 },
 {
+"de": "KI-Version",
+"tier": 2
+},
+{
+"de": "KI-Versionen",
+"tier": 2
+},
+{
+"de": "Aktive Version (im KI-Labor gewählt)",
+"tier": 2
+},
+{
+"de": "Neueste Werksversion",
+"tier": 2
+},
+{
+"de": "Immer die neueste Werksversion",
+"tier": 2
+},
+{
+"de": "die neueste Werksversion",
+"tier": 2
+},
+{
+"de": "zurzeit {0}",
+"tier": 2
+},
+{
+"de": "eigenes Training",
+"tier": 2
+},
+{
+"de": "im Programm",
+"tier": 2
+},
+{
+"de": "im KI-Labor trainiert",
+"tier": 2
+},
+{
+"de": "Fehler {0} % ggü. Vorversion",
+"tier": 2
+},
+{
+"de": "{0} Bilder",
+"tier": 2
+},
+{
+"de": "nicht vorhanden",
+"tier": 2
+},
+{
+"de": "noch nicht geladen",
+"tier": 2
+},
+{
+"de": "Laden",
+"tier": 2
+},
+{
+"de": "Export",
+"tier": 2
+},
+{
+"de": "Version löschen",
+"tier": 2
+},
+{
+"de": "Diese Version als JSON-Datei speichern",
+"tier": 2
+},
+{
+"de": "Diese eigene Version aus diesem Browser löschen",
+"tier": 2
+},
+{
+"de": "„{0}“ wird aus diesem Browser gelöscht. Vorher exportieren, falls du sie behalten willst.",
+"tier": 2
+},
+{
+"de": "{0} gelöscht",
+"tier": 2
+},
+{
+"de": "{0}: aktiv ist jetzt {1}",
+"tier": 2
+},
+{
+"de": "{0} importiert und aktiv",
+"tier": 2
+},
+{
+"de": "{0} geladen",
+"tier": 2
+},
+{
+"de": "Nach neuen Versionen suchen",
+"tier": 2
+},
+{
+"de": "Modellliste auf GitHub abrufen und neue Werksversionen laden",
+"tier": 2
+},
+{
+"de": "Gewählte Version gilt für alle Prozesse mit „Aktive Version“",
+"tier": 2
+},
+{
+"de": "Sidera-Modelldatei (.json) als neue eigene Version laden",
+"tier": 2
+},
+{
+"de": "Neue KI-Versionen beim Start automatisch laden",
+"tier": 2
+},
+{
+"de": "Alle KI-Versionen sind aktuell.",
+"tier": 2
+},
+{
+"de": "Zuletzt geprüft: {0}",
+"tier": 2
+},
+{
+"de": "neu geladen: {0}",
+"tier": 2
+},
+{
+"de": "Neu geladen: {0}",
+"tier": 2
+},
+{
+"de": "Nicht geladen: {0}",
+"tier": 2
+},
+{
+"de": "Modellliste nicht erreichbar: {0}",
+"tier": 2
+},
+{
+"de": "Modellliste ungültig",
+"tier": 2
+},
+{
+"de": "Offline – neue KI-Versionen werden geladen, sobald eine Internetverbindung besteht.",
+"tier": 2
+},
+{
+"de": "Keine Internetverbindung – Sidera sucht beim nächsten Start wieder nach neuen KI-Versionen.",
+"tier": 2
+},
+{
+"de": "KI: Modellliste nicht erreichbar ({0}) – es werden die vorhandenen Versionen benutzt.",
+"tier": 2
+},
+{
+"de": "KI: neue Werksversion {0} heruntergeladen ({1})",
+"tier": 2
+},
+{
+"de": "KI: {0} {1} nicht geladen – {2}",
+"tier": 2
+},
+{
+"de": "Neue KI-Version {0} geladen – im KI-Labor auswählbar.",
+"tier": 2
+},
+{
+"de": "Neue KI-Version {0} geladen – wird ab jetzt verwendet.",
+"tier": 2
+},
+{
+"de": "Lade {0} {1} …",
+"tier": 2
+},
+{
+"de": "{0} {1} ist nicht in der Modellliste",
+"tier": 2
+},
+{
+"de": "{0}: Version „{1}“ ist nicht vorhanden – im Dialog eine andere KI-Version wählen.",
+"tier": 2
+},
+{
+"de": "Kein Werksmodell für {0} eingebettet",
+"tier": 2
+},
+{
+"de": "Architektur passt nicht zu {0}",
+"tier": 2
+},
+{
+"de": "Dateigröße stimmt nicht",
+"tier": 2
+},
+{
+"de": "Prüfsumme stimmt nicht",
+"tier": 2
+},
+{
+"de": "Ungültige Gewichte",
+"tier": 2
+},
+{
+"de": "Zeitüberschreitung",
+"tier": 2
+},
+{
+"de": "neue Version „{0}“ angelegt und aktiv",
+"tier": 2
+},
+{
+"de": "nur für diese Sitzung – Browserspeicher nicht verfügbar",
+"tier": 2
+},
+{
+"de": "Startbanner beim Programmstart zeigen",
+"tier": 2
+},
+{
+"de": "Oberfläche wird aufgebaut …",
+"tier": 2
+},
+{
+"de": "{0} Prozesse geladen",
+"tier": 2
+},
+{
+"de": "Suche nach neuen KI-Versionen …",
+"tier": 2
+},
+{
+"de": "Bereit",
+"tier": 2
+},
+{
+"de": "{0} {1} konnte nicht geladen werden: {2}",
+"tier": 2
+},
+{
+"de": "wird beim Anwenden geladen",
+"tier": 2
+},
+{
+"de": "heruntergeladen",
+"tier": 2
+},
+{
+"de": "importiert",
+"tier": 2
+},
+{
+"de": "Vier Astrofotos (Andromeda mit M32/M110, California-Nebel, Plejaden, Running-Man-Nebel)",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -6625,6 +6881,10 @@
 },
 {
 "de": "Auf ein gestrecktes Farbbild anwenden, z. B. eine Aufnahme mit Dual-Band-Filter (Hα + [OIII]) an einer Farbkamera. „Hubble Gold/Blau“ ergibt den bekannten Look mit goldenem Wasserstoff und blauem Sauerstoff; „SHO (Hubble)“ ist die klassische Zuordnung, meist mit etwas „Grün entfernen“; die Foraxx-Paletten sind für gestreckte Bilder gedacht und betonen [OIII]-Strukturen. [OIII] ist meist schwächer als Hα – mit „[OIII] verstärken“ ausgleichen. Mit „Stärke“ unter 1 wird die Palette nur angedeutet. Für getrennte Hα-, [OIII]- und [SII]-Aufnahmen NarrowbandCombination verwenden (dieselben Paletten).",
+"tier": 3
+},
+{
+"de": "Trainiert NoiseX, StarX oder BlurX mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.",
 "tier": 3
 }
 ]

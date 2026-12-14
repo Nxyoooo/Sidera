@@ -96,9 +96,17 @@ class ProcDialog {
       return { el: el('label', { class: 'prm prm-bool', for: id }, cb, el('span', { text: q.l })), set: v => { cb.checked = !!v; } };
     }
     if (q.t === 'select') {
-      const s = el('select', { id, class: 'inp' }, ...q.opts.map(([v, l]) => el('option', { value: v, text: l })));
+      const s = el('select', { id, class: 'inp' });
+      // q.dyn: Liste kann sich zur Laufzeit ändern (z. B. neue KI-Versionen) – unbekannter Wert bleibt als Eintrag sichtbar
+      const fill = () => {
+        const cur = this.params[q.k], opts = q.opts; s.innerHTML = '';
+        for (const [v, l] of opts) s.append(el('option', { value: v, text: l }));
+        if (cur !== undefined && !opts.some(o => o[0] === cur)) s.append(el('option', { value: cur, text: cur + ' – ' + t('nicht vorhanden') }));
+        if (cur !== undefined) s.value = cur;
+      };
+      fill();
       s.addEventListener('change', () => this.change(q.k, s.value));
-      return { el: el('div', { class: 'prm prm-sel' }, el('label', { for: id, text: q.l }), s), set: v => { s.value = v; } };
+      return { el: el('div', { class: 'prm prm-sel' }, el('label', { for: id, text: q.l }), s), set: v => { if (q.dyn) fill(); s.value = v; }, refresh: q.dyn ? fill : undefined };
     }
     if (q.t === 'view') {
       const s = el('select', { id, class: 'inp' });

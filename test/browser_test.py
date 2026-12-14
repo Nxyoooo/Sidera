@@ -1,6 +1,8 @@
 import asyncio, json, sys, time
 from playwright.async_api import async_playwright
 import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pwlaunch import launch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -9,7 +11,7 @@ OUT = os.path.join(ROOT, 'test', 'out') + '/'
 
 async def main(quick=False):
     async with async_playwright() as p:
-        browser = await p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=['--no-sandbox'])
+        browser = await launch(p)
         errors = []
         page = await browser.new_page(viewport={'width': 1440, 'height': 900})
         page.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type in ('error',) else None)
