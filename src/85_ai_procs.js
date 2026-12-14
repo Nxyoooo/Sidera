@@ -365,7 +365,7 @@ function aiBrightStarDiscs(L, w, h, noise, maxR = 64, removed = null, starless =
   const P = new Float32Array(K + 1), Q = new Float32Array(K + 1);
   const profile = (src, cx, cy, out) => { // azimutales Median-Profil in 1-px-Ringen
     const R = K + 1, xi = Math.round(cx), yi = Math.round(cy); let m = 0; cnt.fill(0);
-    for (let dy = -R; dy <= R; dy++) { const y = yi + dy; if (y < 0 || y >= h) continue; for (let dx = -R; dx <= R; dx++) { const x = xi + dx; if (x < 0 || x >= w) continue; const k = Math.floor(Math.hypot(x - cx, y - cy)); if (k > K) continue; kbuf[m] = k; vbuf[m] = src[y * w + x]; cnt[k]++; m++; } }
+    for (let dy = -R; dy <= R; dy++) { const y = yi + dy; if (y < 0 || y >= h) continue; for (let dx = -R; dx <= R; dx++) { const x = xi + dx; if (x < 0 || x >= w) continue; const k = Math.floor(hypot2(x - cx, y - cy)); if (k > K) continue; kbuf[m] = k; vbuf[m] = src[y * w + x]; cnt[k]++; m++; } }
     off[0] = 0; for (let k = 0; k <= K; k++) off[k + 1] = off[k] + cnt[k];
     const pos = off.slice(), sorted = new Float32Array(m);
     for (let i = 0; i < m; i++) sorted[pos[kbuf[i]]++] = vbuf[i];
@@ -382,7 +382,7 @@ function aiBrightStarDiscs(L, w, h, noise, maxR = 64, removed = null, starless =
     if (starless) { profile(starless, s.x, s.y, Q); if (Q[Math.min(K, 2 * kh + 1)] - Q[K] > 0.3 * amp) continue; } // Stern auf heller Fläche
     const r = Math.min(maxR, Math.max(2 * k10, Math.min(1.5 * k3, 5 * k10 + 4)) + 3), R = Math.ceil(r); // langsamer 3-%-Abfall = Nebel, kein Halo
     for (let y = Math.max(0, Math.floor(s.y - R)); y <= Math.min(h - 1, Math.ceil(s.y + R)); y++) for (let x = Math.max(0, Math.floor(s.x - R)); x <= Math.min(w - 1, Math.ceil(s.x + R)); x++) {
-      const v = clamp01((r - Math.hypot(x - s.x, y - s.y)) / 3); if (v > mask[y * w + x]) mask[y * w + x] = v;
+      const v = clamp01((r - hypot2(x - s.x, y - s.y)) / 3); if (v > mask[y * w + x]) mask[y * w + x] = v;
     }
     count++;
   }
@@ -633,7 +633,7 @@ function aiStarMask(L, w, h, fwhm) {
   for (const s of stars) {
     const r = Math.min(60, (s.fwhm || fwhm) * (1.2 + 0.25 * Math.log1p(Math.max(0, s.snr || 0) / 10)) + 1.5), R = Math.ceil(r + 2);
     for (let y = Math.max(0, Math.floor(s.y - R)); y <= Math.min(h - 1, Math.ceil(s.y + R)); y++) for (let x = Math.max(0, Math.floor(s.x - R)); x <= Math.min(w - 1, Math.ceil(s.x + R)); x++) {
-      const d = Math.hypot(x - s.x, y - s.y), v = clamp01((r + 1 - d) / 2); if (v > m[y * w + x]) m[y * w + x] = v;
+      const d = hypot2(x - s.x, y - s.y), v = clamp01((r + 1 - d) / 2); if (v > m[y * w + x]) m[y * w + x] = v;
     }
   }
   return { mask: gaussBlur(m, w, h, 1), count: stars.length };
@@ -1239,7 +1239,7 @@ defProc({
       const x0 = Math.floor(rnd() * (w - CS + 1)), y0 = Math.floor(rnd() * (h - CS + 1)), cut = im => Array.from({ length: C }, (_, c) => { const o = new Float32Array(CS * CS), s = im.ch[c]; for (let y = 0; y < CS; y++) o.set(s.subarray((y0 + y) * w + x0, (y0 + y) * w + x0 + CS), y * CS); return o; });
       bank.push({ c: C, w: CS, h: CS, d: cut(img0), t: B ? cut(B.img) : null, m: stats.map(s => s.m), s: stats.map(s => s.sq || s.s) }); // 8-Bit: Untergrenze für σ
     }
-    const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch: p.batch, steps: p.steps, lr: p.lr, loss: md.loss, fwhm, aberr: mode === 'blur' ? 0.5 : 0, drizzle: mode === 'blur' ? 0.1 : 0, galaxies: mode === 'synthstars' ? 0.3 : 0, seed: (Date.now() & 0x7fffffff) | 1 };
+    const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch: p.batch, steps: p.steps, lr: p.lr, loss: md.loss, fwhm, aberr: mode === 'blur' ? 0.5 : 0, drizzle: mode === 'blur' ? 0.1 : 0, galaxies: 0 /* simulierte Galaxien verschlechtern bisher die Entfernung echter Sterne – nur über tools/train_ai.py --galaxies */, seed: (Date.now() & 0x7fffffff) | 1 };
     ctx.log(`KI-Labor: ${info.title} · ${md.label} · ${nCrops} Ausschnitte à ${CS}² px · ${p.steps} Schritte × ${p.batch} × ${P}² px · Start: ${aiModelLabel(base)}`);
     const src = nnCore.toString() + '\n' + nnTrainWorkerMain.toString() + '\nnnTrainWorkerMain();';
     let worker;

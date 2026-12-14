@@ -161,7 +161,7 @@ python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000     
 python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/   # StarX aus Bildpaaren
 python3 tools/train_ai.py --net blur --data stacks/ --steps 4000 --write             # BlurX; Sterngröße je Bild gemessen, --write ersetzt die Werksgewichte, wenn die Validierung besser ist
 python3 tools/train_ai.py --net blur --data stacks/ --aberr 0.5 --drizzle 0.1        # BlurX mit Anteil simulierter Bildfehler bzw. Drizzle-Bilder (Standard)
-python3 tools/train_ai.py --net star --mode synthstars --data starless/ --galaxies 0.3  # StarX mit künstlichen Sternen; 30 % der Proben mit kompakten Galaxien, die erhalten bleiben
+python3 tools/train_ai.py --net star --mode synthstars --data starless/                 # StarX: sternlose Bilder + künstliche Sterne (--galaxies X: experimentell, Anteil mit Galaxien)
 python3 tools/train_ai.py --install modell.json                                       # Modelldatei als neue Werksversion übernehmen (models/ + Manifest + eingebettet)
 python3 tools/train_ai.py --help                                                     # alle Optionen
 python3 tools/make_nn_ref.py                                                         # danach: NumPy-Referenzen für den Paritätstest neu erzeugen
@@ -170,7 +170,8 @@ python3 tools/make_nn_ref.py                                                    
 Bilder mit 8 Bit (PNG/JPEG) haben eine Quantisierungsstufe von 1/255; die Normierung setzt deshalb eine Untergrenze für
 das Rauschen, damit flache Bereiche nicht als „rauschfrei“ gelten. Neue Gewichte immer gegen die Werksgewichte prüfen
 (`python3 tools/run_node_test.py ai_engine_test.js --ai`) und das Ergebnis auch ansehen – eine bessere Validierungszahl
-allein reicht nicht.
+allein reicht nicht. Besonders bei StarX im Modus `synthstars`: Die Validierung misst simulierte Sterne; ob echte Sterne
+weiterhin vollständig verschwinden, zeigt nur ein Vergleich an echten, nicht trainierten Aufnahmen.
 
 Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`) eintragen.
 

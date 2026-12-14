@@ -58,7 +58,7 @@ async def main(mobile=False):
             const t0 = performance.now(), nerr = App.logs.filter(l => l.level === 'err').length;
             const r = await runProcess('KILabor', d.params);
             const errs = App.logs.filter(l => l.level === 'err').slice(nerr).map(l => l.msg);
-            out.push({ net, mode: aiModeOf(d.params), ok: !!r && !errs.length, ms: Math.round(performance.now() - t0), err: errs.join(' | '), hist: d.state.hist.length, custom: !!AI.custom[net], status: d.state.status.textContent.slice(0, 90) });
+            out.push({ net, mode: aiModeOf(d.params), ok: !!r && !errs.length, ms: Math.round(performance.now() - t0), err: errs.join(' | '), hist: d.state.hist.length, custom: !!aiNewest(net, 'eigen'), status: d.state.status.textContent.slice(0, 90) });
           }
           return out;
         }''')
@@ -80,9 +80,10 @@ async def main(mobile=False):
         path = OUT + 'export_test.json'
         await d.save_as(path)
         # Import derselben Datei (Dateiauswahl simulieren)
-        imp = await page.evaluate(r'''async (txt) => { const f = new File([txt], 'x.json', { type: 'application/json' }); const net = await aiImportModel(f); return { net, src: AI.custom[net].source }; }''', open(path).read())
+        imp = await page.evaluate(r'''async (txt) => { const f = new File([txt], 'x.json', { type: 'application/json' }); const { net, rec } = await aiImportModel(f); return { net, id: rec.id, src: rec.source, eigene: aiVersions(net).filter(r => r.kind === 'eigen').length }; }''', open(path, encoding='utf-8').read())
         print('  Import:', imp)
-        rst = await page.evaluate(r'''async () => { await aiDeleteCustom('noise'); await aiDeleteCustom('star'); await aiDeleteCustom('blur'); return (await aiGetModel('noise', 'auto')).source; }''')
+        # eigene Versionen löschen → wieder die Werksversion
+        rst = await page.evaluate(r'''async () => { for (const net of ['noise', 'star', 'blur']) for (const r of aiVersions(net)) if (r.kind === 'eigen') await aiDeleteVersion(net, r.id); return (await aiGetModel('noise', 'auto')).source; }''')
         print('  nach Zurücksetzen:', rst)
         # Halbstapel in ImageIntegration
         hs = await page.evaluate(r'''async () => {
@@ -95,7 +96,11 @@ async def main(mobile=False):
         print('  Halbstapel:', hs)
         print('Fehler:', errors if errors else 'keine')
         await browser.close()
-        return not errors and all(r['ok'] for r in res) and all(r['ok'] for r in tr)
+        checks = [('eigenes Modell nach Neuladen aktiv', per['source'] == 'eigen'), ('Import legt eigene Version an', imp['src'] == 'eigen' and imp['eigene'] >= 2),
+                  ('nach Löschen wieder Werksversion', rst == 'werk')]
+        for name, good in checks: print(('  ✓ ' if good else '  ✗ ') + name)
+        return not errors and all(r['ok'] for r in res) and all(r['ok'] for r in tr) and all(g for _, g in checks)
 
 ok = asyncio.run(main('--mobile' in sys.argv))
 print('ERGEBNIS:', 'OK' if ok else 'FEHLER')
+sys.exit(0 if ok else 1)

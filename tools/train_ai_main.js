@@ -129,8 +129,10 @@
   if (mode === 'blur') log(`BlurX: ${Math.round(aberr * 100)} % der Proben mit Bildfehlern, ${Math.round(drizzle * 100)} % als Drizzle 2× (--aberr/--drizzle)`);
   const motion = Math.max(0, Math.min(1, +(A.motion ?? 0.3)));
   // StarX: Anteil der Proben mit kompakten Galaxien im Hintergrund (sollen stehen bleiben)
-  const galaxies = mode === 'synthstars' ? Math.max(0, Math.min(1, +(A.galaxies ?? 0.3))) : 0;
-  if (mode === 'synthstars') log(`StarX: ${Math.round(galaxies * 100)} % der Proben mit kompakten Galaxien, die erhalten bleiben sollen (--galaxies)`);
+  // Simulierte Galaxien: StarX lernt, kompakte Galaxien (M32/M110) stehen zu lassen – bisher auf Kosten echter Sterne
+  // (mehr Reste auf nicht trainierten Bildern), daher Standard 0 und nur zum Experimentieren
+  const galaxies = mode === 'synthstars' ? Math.max(0, Math.min(1, +(A.galaxies ?? 0))) : 0;
+  if (mode === 'synthstars' && galaxies > 0) log(`StarX: ${Math.round(galaxies * 100)} % der Proben mit kompakten Galaxien, die erhalten bleiben sollen (--galaxies)`);
   const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, aberr, drizzle, motion, galaxies, seed: (+(A.seed || 20261203)) | 1 };
 
   // ---------- Trainings-Worker im selben Prozess ----------

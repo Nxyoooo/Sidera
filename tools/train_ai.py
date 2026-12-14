@@ -20,7 +20,8 @@ Optionen:
   --aberr X                 BlurX: Anteil der Proben mit Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler; Standard 0.5)
   --drizzle X               BlurX: Anteil der Proben als Drizzle-2×-Bild (Standard 0.1)
   --motion X                BlurX: Anteil der Bildfehler-Proben mit Nachführfehler (Standard 0.3)
-  --galaxies X              StarX (synthstars): Anteil der Proben mit kompakten Galaxien, die erhalten bleiben sollen (Standard 0.3)
+  --galaxies X              StarX (synthstars): Anteil der Proben mit kompakten Galaxien, die erhalten bleiben sollen
+                            (Standard 0, experimentell: bisher bleiben dafür mehr echte Sterne stehen – an echten Aufnahmen prüfen)
   --init DATEI              Startgewichte aus einer exportierten Modelldatei statt Werksmodell
   --out DATEI               Ergebnis (Standard test/out/sidera-<netz>-trainiert.json, im KI-Labor importierbar)
   --write                   Werksgewichte in src/87_ai_weights.js ersetzen, wenn die Validierung besser ist (--force: immer)
