@@ -4844,6 +4844,326 @@
 "tier": 2
 },
 {
+"de": "Grundeinstellungen",
+"tier": 2
+},
+{
+"de": "Profil",
+"tier": 2
+},
+{
+"de": "Lebendig",
+"tier": 2
+},
+{
+"de": "Neutral",
+"tier": 2
+},
+{
+"de": "Monochrom",
+"tier": 2
+},
+{
+"de": "Temperatur",
+"tier": 2
+},
+{
+"de": "Tönung",
+"tier": 2
+},
+{
+"de": "Belichtung",
+"tier": 2
+},
+{
+"de": "Lichter",
+"tier": 2
+},
+{
+"de": "Tiefen",
+"tier": 2
+},
+{
+"de": "Struktur",
+"tier": 2
+},
+{
+"de": "Klarheit",
+"tier": 2
+},
+{
+"de": "Dunst entfernen",
+"tier": 2
+},
+{
+"de": "Dynamik",
+"tier": 2
+},
+{
+"de": "Gradationskurve",
+"tier": 2
+},
+{
+"de": "Helle Töne",
+"tier": 2
+},
+{
+"de": "Dunkle Töne",
+"tier": 2
+},
+{
+"de": "Grenze Tiefen",
+"tier": 2
+},
+{
+"de": "Grenze Mitte",
+"tier": 2
+},
+{
+"de": "Grenze Lichter",
+"tier": 2
+},
+{
+"de": "Details",
+"tier": 2
+},
+{
+"de": "Schärfen",
+"tier": 2
+},
+{
+"de": "Radius",
+"tier": 2
+},
+{
+"de": "Maskieren",
+"tier": 2
+},
+{
+"de": "Rauschreduzierung (Luminanz)",
+"tier": 2
+},
+{
+"de": "Luminanzdetails",
+"tier": 2
+},
+{
+"de": "Luminanzkontrast",
+"tier": 2
+},
+{
+"de": "Farbrauschreduzierung",
+"tier": 2
+},
+{
+"de": "Farbdetails",
+"tier": 2
+},
+{
+"de": "Farbglättung",
+"tier": 2
+},
+{
+"de": "Farbmischer",
+"tier": 2
+},
+{
+"de": "Anpassen",
+"tier": 2
+},
+{
+"de": "Farbton",
+"tier": 2
+},
+{
+"de": "Orange",
+"tier": 2
+},
+{
+"de": "Aquamarin",
+"tier": 2
+},
+{
+"de": "Lila",
+"tier": 2
+},
+{
+"de": "Magenta",
+"tier": 2
+},
+{
+"de": "Color-Grading",
+"tier": 2
+},
+{
+"de": "Global",
+"tier": 2
+},
+{
+"de": "Überblendung",
+"tier": 2
+},
+{
+"de": "Abgleich",
+"tier": 2
+},
+{
+"de": "Optik",
+"tier": 2
+},
+{
+"de": "Chromatische Aberration entfernen",
+"tier": 2
+},
+{
+"de": "Lila Farbsäume entfernen",
+"tier": 2
+},
+{
+"de": "Grüne Farbsäume entfernen",
+"tier": 2
+},
+{
+"de": "Objektiv-Vignettierung",
+"tier": 2
+},
+{
+"de": "Effekte",
+"tier": 2
+},
+{
+"de": "Körnung",
+"tier": 2
+},
+{
+"de": "Körnungsgröße",
+"tier": 2
+},
+{
+"de": "Unregelmäßigkeit",
+"tier": 2
+},
+{
+"de": "Vignettierung",
+"tier": 2
+},
+{
+"de": "Stil",
+"tier": 2
+},
+{
+"de": "Lichterpriorität",
+"tier": 2
+},
+{
+"de": "Farbpriorität",
+"tier": 2
+},
+{
+"de": "Farbüberlagerung",
+"tier": 2
+},
+{
+"de": "Rundheit",
+"tier": 2
+},
+{
+"de": "Weiche Kante",
+"tier": 2
+},
+{
+"de": "Kalibrierung",
+"tier": 2
+},
+{
+"de": "Tiefen-Tönung",
+"tier": 2
+},
+{
+"de": "Rot: Farbton",
+"tier": 2
+},
+{
+"de": "Rot: Sättigung",
+"tier": 2
+},
+{
+"de": "Grün: Farbton",
+"tier": 2
+},
+{
+"de": "Grün: Sättigung",
+"tier": 2
+},
+{
+"de": "Blau: Farbton",
+"tier": 2
+},
+{
+"de": "Blau: Sättigung",
+"tier": 2
+},
+{
+"de": "Raw-Entwicklung",
+"tier": 2
+},
+{
+"de": "Schwarz, Weiß, Lichter und Tiefen aus dem Histogramm des aktiven Bildes setzen",
+"tier": 2
+},
+{
+"de": "Grundeinstellungen zurücksetzen",
+"tier": 2
+},
+{
+"de": "Grundeinstellungen unverändert",
+"tier": 2
+},
+{
+"de": "Punktkurve",
+"tier": 2
+},
+{
+"de": "{0}: ungültige Bildgröße",
+"tier": 2
+},
+{
+"de": "{0}: Bild zu groß ({1} × {2} Pixel)",
+"tier": 2
+},
+{
+"de": "XISF: ungültige Kanalzahl",
+"tier": 2
+},
+{
+"de": "TIFF: ungültige Kachel- oder Streifengröße",
+"tier": 2
+},
+{
+"de": "Entpackte Daten größer als im Dateikopf angegeben – Datei beschädigt?",
+"tier": 2
+},
+{
+"de": "PNG-Daten unvollständig (Datei abgeschnitten?)",
+"tier": 2
+},
+{
+"de": "TIFF: ungültige Kanalzahl",
+"tier": 2
+},
+{
+"de": "TIFF-Daten unvollständig (Datei abgeschnitten?)",
+"tier": 2
+},
+{
+"de": "Komprimierte Daten beschädigt – Datei defekt?",
+"tier": 2
+},
+{
+"de": "Fünf Astrofotos (M42, M78, Weihnachtsbaum-Haufen NGC 2264, IC 1805, LBN 746)",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -6885,6 +7205,18 @@
 },
 {
 "de": "Trainiert NoiseX, StarX oder BlurX mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.",
+"tier": 3
+},
+{
+"de": "Bildentwicklung mit den Reglern eines Raw-Konverters (angelehnt an den Camera-Raw-Filter, kein Adobe-Produkt): Weißabgleich, Belichtung, Kontrast, Lichter, Tiefen, Weiß, Schwarz, Struktur, Klarheit, Dunst entfernen, Dynamik und Sättigung; dazu Gradationskurve, Details, Farbmischer, Color-Grading, Optik, Effekte und Kalibrierung. Für gestreckte Bilder.",
+"tier": 3
+},
+{
+"de": "Die Werte werden in lineares Licht umgerechnet; dort wirken Objektiv-Vignettierung, Kalibrierung der Primärfarben, Weißabgleich (Temperatur und Tönung als Kanalverstärkung, Helligkeit bleibt gleich) und Belichtung. „Dunst entfernen“ schätzt nach dem Dunkelkanal-Verfahren den Schleier und rechnet ihn heraus. Lichter und Tiefen wirken lokal: eine kantenerhaltende Glättung (Guided Filter) liefert die Umgebungshelligkeit, daraus ergibt sich je Pixel ein Belichtungsfaktor, so dass helle und dunkle Bereiche getrennt angepasst werden, ohne Halos und ohne Farbverschiebung. Klarheit verstärkt den lokalen Kontrast der Mitteltöne in mittlerer Größe, Struktur nur feine bis mittlere Details. Weiß, Schwarz, Kontrast, die parametrische Kurve und die Punktkurve bilden eine Tonkurve, die farbtontreu angewendet wird (größter und kleinster Kanal über die Kurve, der mittlere anteilig). Dynamik, Sättigung, Farbmischer (acht Farbbereiche), Farbsäume und Color-Grading arbeiten im OKLab-Farbraum. Rauschreduzierung (Wavelets für die Helligkeit, Glättung der Farbanteile), Schärfen mit Halo-Dämpfung und Kantenmaske, Vignettierung und Körnung runden das ab. Bei Standardwerten bleibt das Bild exakt unverändert.",
+"tier": 3
+},
+{
+"de": "Für die letzte Entwicklung eines gestreckten Bildes, ähnlich wie man es aus Raw-Konvertern kennt. Typisch für Astrofotos: Schwarz etwas absenken, Weiß leicht anheben, Lichter zurücknehmen (Sternkerne und helle Nebelkerne), Klarheit 10–30 für Nebelstrukturen, Dynamik statt Sättigung für natürlichere Farben, im Farbmischer einzelne Farben (z. B. Blau für [OIII], Rot für Hα) gezielt anpassen. „Dunst entfernen“ dunkelt den Himmel ab und hebt den Kontrast – sparsam verwenden, sonst wird der Hintergrund schwarz abgeschnitten. „Automatisch“ setzt Schwarz, Weiß, Lichter und Tiefen aus dem Histogramm. Mit der Echtzeitvorschau sieht man jede Änderung sofort; Schärfen und Körnung erst in der Vorschau-Region bei 100 % beurteilen.",
 "tier": 3
 }
 ]

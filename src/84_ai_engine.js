@@ -276,6 +276,44 @@ function nnCore() {
 }
 const NN = nnCore();
 
+// Echte Sterne für das StarX-Training: kleine Ausschnitte um erkannte Sterne. Örtlicher Hintergrund = Median eines Rings,
+// Größe und Gewicht aus dem radialen Median-Profil des Sterns (robust gegen Nebel und Nachbarsterne), Rand weich ausgeblendet.
+// Ausschnitte mit unruhigem Ring (Nebelkanten) werden verworfen. Gibt bis zu max Ausschnitte mit verteilter Helligkeit zurück.
+function aiStarStamps(img, max = 400) {
+  const w = img.w, h = img.h, C = Math.min(3, img.nc), L = luminanceOf(img), sig = Math.max(1e-5, noiseSigma(L, w, h)), RM = 44;
+  const list = detectStars(L, w, h, { sensitivity: 6, maxStars: 8000, noise: sig, minFWHM: 0.8, maxFWHM: 30, maxEcc: 0.85, border: RM + 4 });
+  const ringStats = (cx, cy, r0, r1, ch) => { const v = []; for (let y = -r1; y <= r1; y++) for (let x = -r1; x <= r1; x++) { const r = Math.sqrt(x * x + y * y); if (r >= r0 && r <= r1) v.push(ch[(cy + y) * w + cx + x]); } const a = Float32Array.from(v), m = medianOf(a); return { m, s: 1.4826 * madOf(a, m) }; };
+  const profile = (cx, cy, bg, R) => { const bins = Array.from({ length: R + 1 }, () => []); for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const r = Math.round(Math.sqrt(x * x + y * y)); if (r <= R) bins[r].push(L[(cy + y) * w + cx + x] - bg); } return bins.map(b => b.length ? medianOf(Float32Array.from(b)) : 0); };
+  const out = [];
+  for (const s of list) {
+    const A = Math.max(0, s.peak - s.bg); if (A < 8 * sig) continue;
+    const cx = Math.round(s.x), cy = Math.round(s.y);
+    if (cx - RM - 4 < 0 || cy - RM - 4 < 0 || cx + RM + 4 >= w || cy + RM + 4 >= h) continue;
+    // 1. Schätzung mit weitem Ring, dann Radius aus dem Profil, dann Ring direkt außerhalb des Sterns
+    let rg = ringStats(cx, cy, RM, RM + 3, L), pr = profile(cx, cy, rg.m, RM), lim = Math.max(1.5 * Math.max(rg.s, sig), 0.01 * A);
+    let R = 4; while (R < RM && pr[R] > lim) R++;
+    R = Math.min(RM, R + 2);
+    rg = ringStats(cx, cy, R, R + 3, L);
+    const rs = Math.max(rg.s, sig);
+    if (rs > Math.max(3 * sig, 0.04 * A)) continue; // Ring liegt auf Nebelstruktur oder anderen Sternen
+    pr = profile(cx, cy, rg.m, R);
+    if (!(pr[0] > 6 * rs)) continue;
+    const bg = []; for (let c = 0; c < C; c++) bg.push(ringStats(cx, cy, R, R + 3, img.ch[c]).m);
+    const D = 2 * R + 1, d = Array.from({ length: C }, () => new Float32Array(D * D)), lum = new Float32Array(D * D);
+    for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+      const r = Math.sqrt(x * x + y * y); if (r > R) continue;
+      const k = (y + R) * D + x + R, i = (cy + y) * w + cx + x, ri = Math.min(R, Math.round(r));
+      const tp = r < 0.7 * R ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (r - 0.7 * R) / (0.3 * R)), ws = tp * clamp01((pr[ri] - 0.5 * rs) / (1.5 * rs));
+      let l = 0; for (let c = 0; c < C; c++) { const v = Math.max(0, (img.ch[c][i] - bg[c]) * ws); d[c][k] = v; l += (C === 1 ? 1 : LUMW[c]) * v; }
+      lum[k] = l;
+    }
+    out.push({ r: R, d, lum, a: A });
+  }
+  if (out.length <= max) return out;
+  out.sort((p, q) => p.a - q.a);
+  return Array.from({ length: max }, (_, k) => out[Math.floor(k * out.length / max)]);
+}
+
 // =====================================================================
 //  Trainingsdaten im Worker (aus Ausschnitten, die der Hauptthread schickt)
 // =====================================================================
@@ -328,6 +366,24 @@ function nnTrainWorkerMain() {
       }
     }
     out.f0 = f0;
+    return out;
+  }
+  // Echte Sterne (aus Aufnahmen ausgeschnitten, siehe aiStarStamps) zufällig gedreht/gespiegelt und leicht skaliert einsetzen
+  function realStars(P, C, stamps, mono) {
+    const out = Array.from({ length: C }, () => new Float32Array(P * P)), n = 1 + Math.floor(Math.pow(10, 0.2 + 1.5 * rnd()) * (P / 128) ** 2);
+    for (let k = 0; k < n; k++) {
+      const sp = stamps[Math.floor(rnd() * stamps.length)], R = sp.r, D = 2 * R + 1, cx = Math.floor(rnd() * P), cy = Math.floor(rnd() * P), g = 0.7 + 0.6 * rnd(), rot = Math.floor(rnd() * 4), fl = rnd() < 0.5;
+      for (let y = -R; y <= R; y++) {
+        const py = cy + y; if (py < 0 || py >= P) continue;
+        for (let x = -R; x <= R; x++) {
+          const px = cx + x; if (px < 0 || px >= P) continue;
+          let sx = fl ? -x : x, sy = y; for (let r = 0; r < rot; r++) { const t = sx; sx = -sy; sy = t; }
+          const si = (sy + R) * D + sx + R;
+          for (let c = 0; c < C; c++) out[c][py * P + px] += g * (mono ? sp.lum[si] : sp.d[Math.min(c, sp.d.length - 1)][si]);
+        }
+      }
+    }
+    out.f0 = 2.5;
     return out;
   }
   // Kompakte Galaxien (elliptisches Sérsic-Profil, Kern deutlich breiter als die Sterne, ohne Spikes) gehören zum Hintergrund:
@@ -504,7 +560,13 @@ function nnTrainWorkerMain() {
           for (let i = 0; i < P * P; i++) { const v = a[c][i], nz = mono ? n0[i] : gauss(); X[c * P * P + i] = asinhZ(v + sa * nz, m[cc], se); Y[c * P * P + i] = asinhZ(v, m[cc], se); }
         }
       } else {
-        const st = moffatStars(P, C, Math.max(...s), mono), gal = cfg.galaxies && rnd() < cfg.galaxies ? synthGalaxies(P, C, Math.max(...s), mono, st.f0) : null;
+        let st = moffatStars(P, C, Math.max(...s), mono);
+        if (cfg.stamps && cfg.stamps.length && rnd() < (cfg.realStars ?? 0.6)) { // echte Sternprofile, teils zusammen mit simulierten
+          const rs = realStars(P, C, cfg.stamps, mono);
+          if (rnd() < 0.3) for (let c = 0; c < C; c++) for (let i = 0; i < P * P; i++) rs[c][i] += st[c][i];
+          st = rs;
+        }
+        const gal = cfg.galaxies && rnd() < cfg.galaxies ? synthGalaxies(P, C, Math.max(...s), mono, st.f0) : null;
         for (let c = 0; c < C; c++) { const cc = mono ? 0 : c; for (let i = 0; i < P * P; i++) { const v = gal ? Math.min(1, a[c][i] + gal[c][i]) : a[c][i]; X[c * P * P + i] = asinhZ(Math.min(1, v + st[c][i] + s[cc] * gauss() * Math.sqrt(Math.max(0, st[c][i]) / (30 * s[cc]))), m[cc], s[cc]); Y[c * P * P + i] = asinhZ(v, m[cc], s[cc]); } }
       }
       return { x: X, y: Y };

@@ -13,6 +13,9 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - Eine HTML-Datei ohne Laufzeit-Abhängigkeiten; Dateien in `src/` werden in der Reihenfolge aus `build.py` verkettet (globaler Scope, keine Module). Neue Dateien in `build.py` eintragen.
 - Dateien mit Präfix < 80 dürfen kein DOM benutzen (werden in Node getestet).
 - `Img(w, h, nc, ch)`: Float32-Kanäle, Werte 0…1. Prozesse über `defProc({ id, cat, kind, params, run, widget, realtime })`, Parameter mit `pNum/pInt/pBool/pSel/pView/pViews/pText/pHid`. Widgets in `WIDGETS.<name>`.
+- Datei-Leser: Bildgröße mit `checkImageDims` und Datenlänge prüfen, bevor `new Img` Speicher reserviert; `inflateBytes(u8, fmt, maxOut)`
+  immer mit Obergrenze. Test: `python3 tools/run_node_test.py io_security_test.js`.
+- Parameter aus Dateien/Skripten laufen durch `procParamsMerged` (Typprüfung gegen das Schema); `PROCS` hat keinen Prototyp.
 - Lange Prozesse rufen `await job.step(f, msg)` auf → Fortschritt, Restzeit (`EtaEstimator` in `10_core.js`) und Abbruch.
 
 ## Übersetzung (wichtig)
@@ -30,6 +33,8 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - Version nur über `node desktop/scripts/version.js x.y.z` ändern (hält `APP_VERSION` und `desktop/package.json` gleich). Release = Tag `vx.y.z` pushen oder Workflow „Desktop-App“ manuell mit `release: true` starten (legt Release + Tag selbst an; Hinweise in `desktop/release-notes.md`).
 - Updater testen: `SIDERA_UPDATE_URL=http://…/` zeigt auf einen Ordner mit `latest-*.yml` (generic provider).
 - Updater-Logik (offline, Zeitlimit, Wiederholung) ohne Electron prüfen: `node test/desktop_updater_test.js`.
+- Content-Security-Policy (`CSP` in `desktop/main.js`) nur zusammen mit `python3 test/ui/csp_ui.py` ändern (liest die Richtlinie
+  aus `main.js` und prüft die App damit: Worker, Export, Echtzeit). Berechtigungen: nur `clipboard-sanitized-write`.
 - Python-Build-Skripte immer mit `encoding='utf-8'` lesen/schreiben – der Windows-Runner nutzt sonst cp1252.
 
 ## Schachrätsel
@@ -51,4 +56,5 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - Trainingsdaten: nur die Roh-Stacks und die vom Nutzer bereitgestellten HQ-Bilder; Vorher/Nachher-Beispiele anderer Programme
   nur zum Vergleichen, nie zum Trainieren. Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`).
 - StarX `synthstars`: bessere Validierung ≠ bessere Sternentfernung (simulierte statt echter Sterne). Vor `--install` an echten,
-  nicht trainierten Ausschnitten Sternreste gegen die Vorversion messen; `--galaxies` hat das bisher verschlechtert.
+  nicht trainierten Ausschnitten Sternreste gegen die Vorversion messen; `--galaxies`, echte Sternstempel (`--stars`) und
+  bereinigte sternlose Hintergründe haben das bisher verschlechtert (StarX 1 bleibt Werksstand).

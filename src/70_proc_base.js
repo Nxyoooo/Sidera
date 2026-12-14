@@ -2,7 +2,7 @@
 //  Prozess-Registry, Parameter-Helfer, gemeinsame Bausteine
 // =====================================================================
 
-const PROCS = {};
+const PROCS = Object.create(null); // ohne Prototyp: Namen wie „constructor“ aus importierten Icons/Skripten sind keine Prozesse
 const PROC_CATS = [
   ['preproc', 'Vorverarbeitung'], ['planetary', 'Planeten (Video)'], ['background', 'Hintergrund'], ['color', 'Farbe & Kanäle'], ['intensity', 'Intensität & Stretch'],
   ['noise', 'Rauschreduzierung'], ['sharpen', 'Schärfen & Faltung'], ['mask', 'Sterne & Masken'], ['geometry', 'Geometrie'],
@@ -15,7 +15,24 @@ function procDefaults(id) {
   for (const q of d.params) if (q.k) p[q.k] = deepClone(q.def);
   return p;
 }
-function procParamsMerged(id, p) { return Object.assign(procDefaults(id), deepClone(p || {})); }
+const BAD_PARAM_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+// Standardwerte + übergebene Parameter. Werte aus Dateien/Skripten werden gegen das Schema geprüft:
+// falscher Typ → Standardwert (Zahl als Text wird umgewandelt), gefährliche Schlüssel werden ignoriert.
+function procParamsMerged(id, p) {
+  const d = procDefaults(id), src = deepClone(p || {});
+  if (src && typeof src === 'object' && !Array.isArray(src)) for (const k of Object.keys(src)) if (!BAD_PARAM_KEYS.has(k)) d[k] = src[k];
+  for (const q of PROCS[id].params) {
+    if (!q.k) continue;
+    const v = d[q.k];
+    if (q.t === 'num' || q.t === 'int') {
+      if (typeof v === 'number' && Number.isFinite(v)) continue;
+      const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+      d[q.k] = Number.isFinite(n) ? n : deepClone(q.def);
+    } else if (q.t === 'bool' && typeof v !== 'boolean') d[q.k] = deepClone(q.def);
+    else if ((q.t === 'text' || q.t === 'expr') && typeof v !== 'string') d[q.k] = deepClone(q.def);
+  }
+  return d;
+}
 
 // Kurzschreibweisen für Parameter-Schemas
 const pNum = (k, l, def, min, max, step, x = {}) => ({ k, t: 'num', l, def, min, max, step, ...x });

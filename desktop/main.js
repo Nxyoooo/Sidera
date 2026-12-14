@@ -4,7 +4,7 @@
 //  der Ursprung über Updates hinweg gleich und Einstellungen sowie im
 //  KI-Labor trainierte Modelle (localStorage/IndexedDB) bleiben erhalten.
 // =====================================================================
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, dialog, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -34,16 +34,35 @@ function saveWinState() {
 }
 
 // ---------- Dateien der Web-App ausliefern ----------
+// Content-Security-Policy für die Seiten der App: Skripte nur aus der App selbst (eingebettet) und Web-Worker aus blob:,
+// keine fremden Skripte, Frames, Formulare oder Plug-ins; Netzzugriffe der Seite nur per HTTPS (KI-Modelle)
+const CSP = ["default-src 'none'", "script-src 'self' 'unsafe-inline' blob:", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:", "font-src 'self' data:", "media-src 'self' data: blob:", "connect-src 'self' data: blob: https:",
+  "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'", "frame-ancestors 'none'"].join('; ');
 function serveApp() {
-  protocol.handle('sidera', req => {
-    const u = new URL(req.url);
-    let p = decodeURIComponent(u.pathname);
+  protocol.handle('sidera', async req => {
+    let u, p;
+    try { u = new URL(req.url); p = decodeURIComponent(u.pathname); } catch (e) { return new Response('Ungültige Adresse', { status: 400 }); }
     if (p === '/' || p === '') p = '/index.html';
     const file = path.normalize(path.join(APP_DIR, p));
     if (u.host !== 'app' || !file.startsWith(APP_DIR + path.sep)) return new Response('Nicht gefunden', { status: 404 });
-    return net.fetch(pathToFileURL(file).toString());
+    const res = await net.fetch(pathToFileURL(file).toString());
+    if (!/\.html?$/i.test(file)) return res;
+    const h = new Headers(res.headers); h.set('Content-Security-Policy', CSP); h.set('X-Content-Type-Options', 'nosniff');
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   });
 }
+// Berechtigungen: Die App braucht nur das Schreiben in die Zwischenablage – Kamera, Mikrofon, Standort, Benachrichtigungen usw. ablehnen
+const ALLOWED_PERMISSIONS = new Set(['clipboard-sanitized-write']);
+function lockPermissions() {
+  const ses = session.defaultSession;
+  ses.setPermissionRequestHandler((wc, perm, cb) => cb(ALLOWED_PERMISSIONS.has(perm)));
+  ses.setPermissionCheckHandler((wc, perm) => ALLOWED_PERMISSIONS.has(perm));
+}
+// Keine eingebetteten <webview>-Elemente und keine weiteren Fenster aus beliebigen Inhalten
+app.on('web-contents-created', (e, wc) => {
+  wc.on('will-attach-webview', ev => ev.preventDefault());
+});
 
 // ---------- Sprache der Oberfläche (für die Update-Dialoge) ----------
 async function uiLang() {
@@ -132,6 +151,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  lockPermissions();
   serveApp();
   buildMenu();
   updater.init({ getWindow: () => win, getLang: uiLang });

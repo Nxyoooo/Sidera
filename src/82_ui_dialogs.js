@@ -223,7 +223,8 @@ class ProcDialog {
   async computeRT() {
     const v = activeView(); if (!v || !this.rt) return;
     const px = proxyOf(v), def = this.def;
-    let r = await def.run.call(def, px, deepClone(this.params), makeCtx(v, NOJOB));
+    const rctx = makeCtx(v, NOJOB); rctx.proxyK = v.disp.proxyK || 1; // Verkleinerungsfaktor: Radien in Pixeln passend skalieren
+    let r = await def.run.call(def, px, deepClone(this.params), rctx);
     if (r instanceof Img) r = { img: r };
     if (!r || !r.img) return;
     let out = r.img;
@@ -435,7 +436,7 @@ const CURVE_CHANNELS = [['K', 'RGB/K'], ['R', 'R'], ['G', 'G'], ['B', 'B'], ['L'
 WIDGETS.curves = {
   mount(d, box) {
     d.state.ch = 'K'; d.state.sel = null;
-    d.state.seg = el('div', { class: 'seg wrap' }, ...CURVE_CHANNELS.map(([c, l]) => el('button', { class: 'seg-btn', 'data-ch': c, text: l, onclick: () => { d.state.ch = c; d.state.sel = null; this.sync(d); } })));
+    d.state.seg = el('div', { class: 'seg wrap' }, ...(d.def.curveChannels || CURVE_CHANNELS).map(([c, l]) => el('button', { class: 'seg-btn', 'data-ch': c, text: l, onclick: () => { d.state.ch = c; d.state.sel = null; this.sync(d); } })));
     d.state.cv = el('canvas', { class: 'curve-canvas', 'aria-label': 'Kurveneditor' });
     const px = el('input', { type: 'number', class: 'inp num', id: 'cv_x', step: 0.001, min: 0, max: 1, inputmode: 'decimal' }), py = el('input', { type: 'number', class: 'inp num', id: 'cv_y', step: 0.001, min: 0, max: 1, inputmode: 'decimal' });
     const setSel = () => { const pts = this.pts(d), i = d.state.sel; if (i === null || !pts[i]) return; let x = clamp(parseFloat(px.value) || 0, 0, 1), y = clamp(parseFloat(py.value) || 0, 0, 1); if (i === 0) x = 0; if (i === pts.length - 1 && pts[i][0] === 1) x = 1; pts[i] = [x, y]; this.commit(d); };
@@ -469,6 +470,10 @@ WIDGETS.curves = {
     ctx.fillStyle = '#090807'; ctx.fillRect(0, 0, W, H); drawGrid(ctx, W, H);
     const h = d.state.h && d.state.h[ch]; if (h) drawHistBars(ctx, h, W, H, 'rgba(154,145,127,0.28)', true);
     ctx.strokeStyle = 'rgba(154,145,127,0.35)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, 0); ctx.stroke(); ctx.setLineDash([]);
+    if (d.def.curveBase && ch === 'K') { // Grundkurve aus den übrigen Reglern (Kontrast, Weiß/Schwarz, parametrische Kurve)
+      let fb = null; try { fb = d.def.curveBase(d.params); } catch (e) { fb = null; }
+      if (fb) { ctx.strokeStyle = 'rgba(214,196,151,0.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i <= 256; i++) { const x = i / 256, y = clamp01(fb(x)); if (i) ctx.lineTo(x * W, H - y * H); else ctx.moveTo(x * W, H - y * H); } ctx.stroke(); }
+    }
     const pts = this.pts(d), lut = curveLUT(pts, d.params.interp);
     ctx.strokeStyle = CH_COLORS[ch] || '#ece6d9'; ctx.lineWidth = 2; ctx.beginPath();
     for (let i = 0; i <= 256; i++) { const x = i / 256, y = lutEval(lut, x); if (i) ctx.lineTo(x * W, H - y * H); else ctx.moveTo(x * W, H - y * H); }
@@ -495,6 +500,28 @@ WIDGETS.curves = {
     });
     cv.addEventListener('pointerup', () => { drag = null; });
   }
+};
+
+// ---------- Widget: Raw-Entwicklung (Automatisch + Kurvenfenster RGB/R/G/B mit Grundkurve) ----------
+const RAW_BASIC_KEYS = ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'texture', 'clarity', 'dehaze', 'vibrance', 'saturation', 'temp', 'tint'];
+WIDGETS.rawdev = {
+  mount(d, box) {
+    const auto = el('button', { class: 'btn ghost xs', text: 'Automatisch', title: 'Schwarz, Weiß, Lichter und Tiefen aus dem Histogramm des aktiven Bildes setzen', onclick: () => {
+      const v = activeView(); if (!v) return toast('Kein Bild aktiv');
+      Object.assign(d.params, rawAutoTone(proxyOf(v))); d.syncControls(); this.sync(d); d.scheduleRT();
+    } });
+    const reset = el('button', { class: 'btn ghost xs', text: 'Grundeinstellungen zurücksetzen', onclick: () => {
+      const def = procDefaults(d.proc); for (const k of RAW_BASIC_KEYS) d.params[k] = def[k]; d.syncControls(); this.sync(d); d.scheduleRT();
+    } });
+    // Punktkurve eingeklappt, damit die Regler ohne Scrollen sichtbar sind
+    const det = el('details', { class: 'prm-group raw-curve' }, el('summary', { text: 'Punktkurve' }));
+    det.addEventListener('toggle', () => { if (det.open) WIDGETS.curves.draw(d); });
+    box.append(el('div', { class: 'row gap-s wrap curve-tools' }, auto, reset), det);
+    WIDGETS.curves.mount(d, det);
+  },
+  viewChanged(d) { WIDGETS.curves.viewChanged(d); },
+  sync(d) { WIDGETS.curves.sync(d); },
+  update(d, k) { WIDGETS.curves.update(d, k); }
 };
 
 // ---------- Widget: Transferkurve (Arcsinh, GHS) ----------

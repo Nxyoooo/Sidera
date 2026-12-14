@@ -260,7 +260,8 @@ function runScript(code, out) {
     const m = e.data;
     if (m.type === 'log') { out(m.text, m.level); log('[Skript] ' + m.text, m.level); }
     else if (m.type === 'done') { out(`■ Fertig (${((now() - t0) / 1000).toFixed(2)} s)`, 'ok'); stopScript(true); }
-    else if (m.type === 'error') { const ln = /<anonymous>:(\d+)|blob:[^:]+:[^:]+:(\d+)/.exec(m.stack || ''); const line = ln ? (+(ln[1] || ln[2]) - pre) : null; out('✗ ' + m.text + (line > 0 ? ` (Zeile ${line})` : ''), 'err'); log('[Skript] ' + m.text, 'err'); stopScript(true); }
+    // Zeilennummer: letzte „:Zeile:Spalte“ der Blob-Adresse (nicht den Port des Servers)
+    else if (m.type === 'error') { const ln = /(?:<anonymous>|blob:[^\s)]*?):(\d+):\d+/.exec(m.stack || ''); const line = ln ? (+ln[1] - pre) : null; out('✗ ' + m.text + (line > 0 ? ` (Zeile ${line})` : ''), 'err'); log('[Skript] ' + m.text, 'err'); stopScript(true); }
     else if (m.type === 'call') {
       const w = _worker;
       try {

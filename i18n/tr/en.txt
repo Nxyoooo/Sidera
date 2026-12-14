@@ -1258,3 +1258,86 @@ loaded when applied
 downloaded
 imported
 Four astrophotos (Andromeda with M32/M110, California Nebula, Pleiades, Running Man Nebula)
+Basic
+Profile
+Vivid
+=
+Monochrome
+Temperature
+Tint
+Exposure
+Highlights
+Shadows
+Texture
+Clarity
+Dehaze
+Vibrance
+§49
+Tone curve
+Lights
+Darks
+Shadows split
+Midtones split
+Highlights split
+Detail
+Sharpening
+=
+Masking
+Noise reduction (luminance)
+Luminance detail
+Luminance contrast
+Color noise reduction
+Color detail
+Color smoothness
+Color mixer
+Adjust
+Hue
+=
+Aqua
+Purple
+=
+Color grading
+=
+§50
+Blending
+Balance
+Optics
+Remove chromatic aberration
+Remove purple fringing
+Remove green fringing
+Lens vignetting
+Effects
+Grain
+Grain size
+Roughness
+Vignette
+Style
+Highlight priority
+Color priority
+Paint overlay
+Roundness
+Feather
+Calibration
+Shadows tint
+Red primary: hue
+Red primary: saturation
+Green primary: hue
+Green primary: saturation
+Blue primary: hue
+§51
+Blue primary: saturation
+Raw development
+Set blacks, whites, highlights and shadows from the histogram of the active image
+Reset basic settings
+Basic settings unchanged
+Point curve
+{0}: invalid image size
+{0}: image too large ({1} × {2} pixels)
+XISF: invalid number of channels
+TIFF: invalid tile or strip size
+Decompressed data larger than stated in the file header – file damaged?
+PNG data incomplete (file truncated?)
+TIFF: invalid number of channels
+TIFF data incomplete (file truncated?)
+Compressed data damaged – file corrupt?
+Five astrophotos (M42, M78, Christmas Tree Cluster NGC 2264, IC 1805, LBN 746)

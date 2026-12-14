@@ -23,7 +23,8 @@ const AI_DATA_CREDITS = [
   ['M81 (Hubble/Spitzer/GALEX)', 'NASA/JPL-Caltech/ESA/CfA', 'astropy-data', 'NoiseX, StarX, BlurX'],
   ['Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
   ['Fünf Astrofotos (NGC 7331, NGC 6188, Pelikannebel, Taurus-Molekülwolke 4, NGC 6888)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
-  ['Vier Astrofotos (Andromeda mit M32/M110, California-Nebel, Plejaden, Running-Man-Nebel)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX']
+  ['Vier Astrofotos (Andromeda mit M32/M110, California-Nebel, Plejaden, Running-Man-Nebel)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
+  ['Fünf Astrofotos (M42, M78, Weihnachtsbaum-Haufen NGC 2264, IC 1805, LBN 746)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX']
 ];
 
 // ---------- Modellspeicher mit Versionen ----------

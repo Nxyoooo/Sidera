@@ -133,7 +133,19 @@
   // (mehr Reste auf nicht trainierten Bildern), daher Standard 0 und nur zum Experimentieren
   const galaxies = mode === 'synthstars' ? Math.max(0, Math.min(1, +(A.galaxies ?? 0))) : 0;
   if (mode === 'synthstars' && galaxies > 0) log(`StarX: ${Math.round(galaxies * 100)} % der Proben mit kompakten Galaxien, die erhalten bleiben sollen (--galaxies)`);
-  const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, aberr, drizzle, motion, galaxies, seed: (+(A.seed || 20261203)) | 1 };
+  // StarX: echte Sterne aus Aufnahmen MIT Sternen (--stars <Ordner>); Anteil der Proben mit echten Sternen: --realstars (Standard 0,6)
+  let stamps = null; const realStars = Math.max(0, Math.min(1, +(A.realstars ?? 0.6)));
+  if (mode === 'synthstars' && A.stars) {
+    if (!fs.existsSync(A.stars)) die('Ordner nicht gefunden: ' + A.stars);
+    stamps = [];
+    for (const f of walk(A.stars).sort()) {
+      try { const img = await load(f), st = aiStarStamps(img, +(A.stamps || 400)); stamps.push(...st); log(`  Sterne aus ${path.relative(A.stars, f)}: ${st.length}`); }
+      catch (e) { log(`  übersprungen (${e.message}): ${path.relative(A.stars, f)}`); }
+    }
+    if (!stamps.length) die('Keine echten Sterne gefunden in ' + A.stars);
+    log(`StarX: ${stamps.length} echte Sterne, ${Math.round(realStars * 100)} % der Proben mit echten Sternen (--stars/--realstars)`);
+  }
+  const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, aberr, drizzle, motion, galaxies, stamps, realStars, seed: (+(A.seed || 20261203)) | 1 };
 
   // ---------- Trainings-Worker im selben Prozess ----------
   const self = { postMessage: m => self._on && self._on(m) };

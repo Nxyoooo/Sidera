@@ -22,6 +22,9 @@ Optionen:
   --motion X                BlurX: Anteil der Bildfehler-Proben mit Nachführfehler (Standard 0.3)
   --galaxies X              StarX (synthstars): Anteil der Proben mit kompakten Galaxien, die erhalten bleiben sollen
                             (Standard 0, experimentell: bisher bleiben dafür mehr echte Sterne stehen – an echten Aufnahmen prüfen)
+  --stars DIR               StarX (synthstars): Ordner mit Aufnahmen MIT Sternen; daraus werden echte Sterne ausgeschnitten und
+                            zusätzlich zu den simulierten auf die sternlosen Bilder gesetzt (Bilder, an denen später geprüft wird, nicht verwenden)
+  --realstars X             Anteil der Proben mit echten Sternen (Standard 0.6)   --stamps N   höchstens N Sterne je Bild (Standard 400)
   --init DATEI              Startgewichte aus einer exportierten Modelldatei statt Werksmodell
   --out DATEI               Ergebnis (Standard test/out/sidera-<netz>-trainiert.json, im KI-Labor importierbar)
   --write                   Werksgewichte in src/87_ai_weights.js ersetzen, wenn die Validierung besser ist (--force: immer)
@@ -45,7 +48,7 @@ while i < len(av):
     if k in ('write', 'force', 'manifest'): args[k] = True; i += 1; continue
     if i + 1 >= len(av): sys.exit('Wert fehlt für ' + a)
     args[k] = av[i + 1]; i += 2
-for k in ('data', 'targets', 'init', 'out', 'install'):
+for k in ('data', 'targets', 'stars', 'init', 'out', 'install'):
     if k in args: args[k] = os.path.abspath(os.path.expanduser(args[k]))
 order = re.findall(r"'(\d\d\w*_[\w]+\.js)'", open(os.path.join(ROOT, 'build.py'), encoding='utf-8').read())
 ai = {'84_ai_engine.js', '85_ai_procs.js', '87_ai_weights.js'}

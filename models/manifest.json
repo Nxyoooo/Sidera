@@ -59,6 +59,20 @@
    }
   },
   {
+   "net": "noise",
+   "version": 5,
+   "file": "noise-v5.json",
+   "bytes": 915171,
+   "sha256": "c2753306a74424c1c231fd9be8cc89b34392ac07bc19a0d902fc59c370b754d9",
+   "date": "2026-12-14",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Nachtrainiert mit fünf weiteren Aufnahmen (M42, M78, Weihnachtsbaum-Haufen, IC 1805, LBN 746): etwas sauberere Glättung in schwachen Nebelbereichen.",
+    "en": "Retrained with five more images (M42, M78, Christmas Tree Cluster, IC 1805, LBN 746): slightly cleaner smoothing in faint nebula areas.",
+    "ru": "Дообучено на пяти новых снимках (M42, M78, скопление «Рождественская ёлка», IC 1805, LBN 746): немного более чистое сглаживание в слабых областях туманностей."
+   }
+  },
+  {
    "net": "star",
    "version": 1,
    "file": "star-v1.json",
@@ -112,6 +126,20 @@
     "de": "Nachtrainiert mit 14 Aufnahmen (Orion-Roh-Stack und 13 HQ-Astrofotos, neu u. a. Andromeda, California, Plejaden, Running Man), mit simulierten Bildfehlern und Drizzle: bessere Validierung (Drizzle −12 %), runde Sterne ohne dunkle Ringe auch bei sehr unscharfen Bildern; schärft etwas zurückhaltender als Version 2",
     "en": "Retrained on 14 images (Orion raw stack and 13 high-quality astrophotos, new ones include Andromeda, California, Pleiades, Running Man) with simulated optical aberrations and drizzle: better validation (drizzle −12 %), round stars without dark rings even on very blurry images; sharpens a little more conservatively than version 2",
     "ru": "Дообучена на 14 снимках (сырой стек Ориона и 13 качественных астрофото, в том числе новые: Андромеда, Калифорния, Плеяды, Бегущий человек) с моделируемыми аберрациями и дриззлом: лучше на проверке (дриззл −12 %), круглые звёзды без тёмных колец даже на очень размытых снимках; повышает резкость немного сдержаннее, чем версия 2"
+   }
+  },
+  {
+   "net": "blur",
+   "version": 4,
+   "file": "blur-v4.json",
+   "bytes": 914117,
+   "sha256": "51d5a0c89a5bca5be9600362a4853289f29fc46537cb64c5a467320295739959",
+   "date": "2026-12-14",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Nachtrainiert mit fünf weiteren Aufnahmen (M42, M78, Weihnachtsbaum-Haufen, IC 1805, LBN 746): etwas engere Sterne und ruhigerer Nebel bei starker Unschärfe.",
+    "en": "Retrained with five more images (M42, M78, Christmas Tree Cluster, IC 1805, LBN 746): slightly tighter stars and calmer nebulosity with strong blur.",
+    "ru": "Дообучено на пяти новых снимках (M42, M78, скопление «Рождественская ёлка», IC 1805, LBN 746): немного более компактные звёзды и более спокойная туманность при сильном размытии."
    }
   }
  ]

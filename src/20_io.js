@@ -6,10 +6,30 @@ const te = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
 const td = typeof TextDecoder !== 'undefined' ? new TextDecoder() : null;
 function asciiOf(u8, off, len) { let s = ''; for (let i = 0; i < len; i++) s += String.fromCharCode(u8[off + i]); return s; }
 
-async function inflateBytes(u8, format = 'deflate') {
+// maxOut > 0: Abbruch, sobald die entpackten Daten größer werden (Schutz vor „Zip-Bomben“ in manipulierten Dateien)
+async function inflateBytes(u8, format = 'deflate', maxOut = 0) {
   if (typeof DecompressionStream === 'undefined') throw new Error('Dekompression wird von diesem Browser nicht unterstützt');
   const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream(format));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const rd = stream.getReader(), parts = []; let n = 0;
+  for (;;) {
+    let r;
+    // Der Dekoder meldet beschädigte Daten als TypeError ohne verständlichen Text → eigene Meldung
+    try { r = await rd.read(); } catch (e) { throw new Error('Komprimierte Daten beschädigt – Datei defekt?'); }
+    if (r.done) break;
+    n += r.value.length;
+    if (maxOut > 0 && n > maxOut) { try { await rd.cancel(); } catch (e) { /* egal */ } throw new Error('Entpackte Daten größer als im Dateikopf angegeben – Datei beschädigt?'); }
+    parts.push(r.value);
+  }
+  if (parts.length === 1 && parts[0].byteOffset === 0 && parts[0].byteLength === parts[0].buffer.byteLength) return parts[0];
+  const out = new Uint8Array(n); let o = 0; for (const q of parts) { out.set(q, o); o += q.length; }
+  return out;
+}
+// Bildgröße aus einem Dateikopf prüfen, bevor Speicher reserviert wird (manipulierte oder beschädigte Dateien)
+const MAX_IMG_SIDE = 100000, MAX_IMG_PIXELS = 6e8;
+function checkImageDims(w, h, fmt) {
+  const tr = (k, ...a) => (typeof t === 'function' ? t(k, ...a) : k.replace(/\{(\d)\}/g, (_, i) => a[i]));
+  if (!(Number.isInteger(w) && Number.isInteger(h) && w > 0 && h > 0)) throw new Error(tr('{0}: ungültige Bildgröße', fmt));
+  if (w > MAX_IMG_SIDE || h > MAX_IMG_SIDE || w * h > MAX_IMG_PIXELS) throw new Error(tr('{0}: Bild zu groß ({1} × {2} Pixel)', fmt, w, h));
 }
 async function deflateBytes(u8, format = 'deflate') {
   if (typeof CompressionStream === 'undefined') throw new Error('Kompression wird von diesem Browser nicht unterstützt');
@@ -99,7 +119,8 @@ function bayerShift(pat, dx, dy) { if (dx & 1) pat = bayerFlipCols(pat); if (dy 
 function decodeFitsData(u8, off, K, cards) {
   const bitpix = K.BITPIX | 0, w = K.NAXIS1 | 0, h = K.NAXIS2 | 0, n3 = (K.NAXIS | 0) >= 3 ? (K.NAXIS3 | 0) : 1;
   const nc = n3 >= 3 ? 3 : 1, bpp = Math.abs(bitpix) / 8, np = w * h;
-  if (!w || !h) throw new Error('FITS: ungültige Bildgröße');
+  checkImageDims(w, h, 'FITS');
+  if (![8, 16, 32, 64, -32, -64].includes(bitpix)) throw new Error('FITS: BITPIX ' + bitpix + ' wird nicht unterstützt');
   if (off + np * bpp * nc > u8.length) throw new Error('FITS-Daten unvollständig (Datei abgeschnitten?)');
   const bzero = +K.BZERO || 0, bscale = K.BSCALE === undefined ? 1 : +K.BSCALE;
   const img = new Img(w, h, nc), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), info = { format: 'FITS', bitpix, note: null };
@@ -151,6 +172,7 @@ function parseFITS(buf) {
     let size = 0;
     if (naxis > 0) { size = Math.abs(K.BITPIX | 0) / 8; for (let i = 1; i <= naxis; i++) size *= (K['NAXIS' + i] | 0); }
     size = (size + (K.PCOUNT | 0)) * ((K.GCOUNT | 0) || 1);
+    if (!(size > 0 && Number.isFinite(size))) size = 0; // negative/ungültige Angaben dürfen nicht rückwärts springen (Endlosschleife)
     off = dataStart + Math.ceil(size / 2880) * 2880;
   }
   throw new Error('Keine Bilddaten in der FITS-Datei gefunden');
@@ -234,6 +256,8 @@ async function parseXISF(buf) {
   const geo = (at.geometry || '').split(':').map(Number);
   const w = geo[0], h = geo[1], nch = geo.length > 2 ? geo[geo.length - 1] : 1;
   if (!w || !h) throw new Error('XISF: ungültige Geometrie');
+  checkImageDims(w, h, 'XISF');
+  if (!(Number.isInteger(nch) && nch > 0 && nch <= 64)) throw new Error('XISF: ungültige Kanalzahl');
   const fmtS = at.sampleFormat || 'UInt16', storage = at.pixelStorage || 'Planar';
   const bps = { UInt8: 1, UInt16: 2, UInt32: 4, Float32: 4, Float64: 8 }[fmtS];
   if (!bps) throw new Error('XISF: Sample-Format ' + fmtS + ' wird nicht unterstützt');
@@ -252,13 +276,14 @@ async function parseXISF(buf) {
   if (at.compression) {
     const cp = at.compression.split(':'), codec = cp[0];
     if (codec !== 'zlib' && codec !== 'zlib+sh') throw new Error('XISF-Kompression „' + codec + '“ wird nicht unterstützt (nur zlib). Bitte unkomprimiert oder mit zlib speichern.');
-    bytes = await inflateBytes(bytes, 'deflate');
+    bytes = await inflateBytes(bytes, 'deflate', w * h * nch * (bps || 8) + 4096);
     if (codec.endsWith('+sh')) {
-      const isz = +cp[2] || bps, n = Math.floor(bytes.length / isz), out = new Uint8Array(bytes.length);
+      const isz = Math.min(16, Math.max(1, Math.floor(+cp[2]) || bps)), n = Math.floor(bytes.length / isz), out = new Uint8Array(bytes.length);
       for (let j = 0; j < isz; j++) for (let i = 0; i < n; i++) out[i * isz + j] = bytes[j * n + i];
       out.set(bytes.subarray(n * isz), n * isz); bytes = out;
     }
   }
+  if (bytes.length < w * h * nch * bps) throw new Error('XISF-Datenblock zu kurz');
   const np = w * h, nc = nch >= 3 ? 3 : 1, img = new Img(w, h, nc);
   const bdv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const rd = { UInt8: o => bytes[o], UInt16: o => bdv.getUint16(o, true), UInt32: o => bdv.getUint32(o, true), Float32: o => bdv.getFloat32(o, true), Float64: o => bdv.getFloat64(o, true) }[fmtS];
@@ -349,11 +374,13 @@ async function parseTIFF(buf) {
   const g16 = o => dv.getUint16(o, le), g32 = o => dv.getUint32(o, le);
   if (g16(2) === 43) throw new Error('BigTIFF wird nicht unterstützt');
   if (g16(2) !== 42) throw new Error('Keine gültige TIFF-Datei');
-  const ifd = g32(4), n = g16(ifd), tags = {};
+  const ifd = g32(4); if (ifd + 2 > u8.length) throw new Error('Keine gültige TIFF-Datei');
+  const n = Math.min(g16(ifd), Math.floor((u8.length - ifd - 2) / 12)), tags = {};
   const TS = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 16: 8 };
   for (let i = 0; i < n; i++) {
     const e = ifd + 2 + i * 12, tag = g16(e), type = g16(e + 2), count = g32(e + 4);
     const sz = (TS[type] || 1) * count, vo = sz <= 4 ? e + 8 : g32(e + 8), vals = [];
+    if (!TS[type] || vo + sz > u8.length) continue; // Eintrag zeigt aus der Datei heraus (beschädigt/manipuliert) → überspringen
     for (let k = 0; k < count; k++) {
       switch (type) {
         case 1: case 2: case 7: vals.push(u8[vo + k]); break;
@@ -374,8 +401,14 @@ async function parseTIFF(buf) {
   if (![8, 16, 32].includes(bps)) throw new Error('TIFF: ' + bps + ' Bit pro Sample wird nicht unterstützt');
   if (photo === 3) throw new Error('TIFF mit Farbpalette wird nicht unterstützt');
   if (pred === 3) throw new Error('TIFF: Gleitkomma-Prädiktor wird nicht unterstützt');
+  checkImageDims(W, H, 'TIFF');
+  if (!(Number.isInteger(spp) && spp >= 1 && spp <= 16)) throw new Error('TIFF: ungültige Kanalzahl');
+  // Datenmenge plausibel? Verhindert, dass eine winzige Datei riesige Bildpuffer anfordert (Kompression höchstens ~4000:1)
+  const maxRatio = comp === 1 ? 2 : comp === 32773 ? 130 : 4200;
+  if (u8.length * maxRatio < W * H * spp * (bps / 8)) throw new Error('TIFF-Daten unvollständig (Datei abgeschnitten?)');
   const tiled = tags[322] !== undefined;
   const tw = tiled ? T(322) : W, th = tiled ? T(323) : Math.min(H, T(278, H));
+  if (!(tw > 0 && th > 0 && tw <= 65536 && th <= 65536 && tw * th <= 2 ** 26 * (tiled ? 1 : 16))) throw new Error('TIFF: ungültige Kachel- oder Streifengröße');
   const offsets = tiled ? tags[324] : tags[273], counts = tiled ? tags[325] : tags[279];
   if (!offsets) throw new Error('TIFF: keine Bilddaten');
   const spc = planar === 1 ? spp : 1, bytesPS = bps / 8, nc = spp >= 3 ? 3 : 1;
@@ -390,7 +423,7 @@ async function parseTIFF(buf) {
     const expected = cw * rows * spc * bytesPS;
     let data = u8.subarray(offsets[ci], offsets[ci] + (counts ? counts[ci] : expected));
     if (comp === 5) data = lzwDecode(data, expected);
-    else if (comp === 8 || comp === 32946) data = await inflateBytes(data, 'deflate');
+    else if (comp === 8 || comp === 32946) data = await inflateBytes(data, 'deflate', expected + 4096);
     else if (comp === 32773) data = packBitsDecode(data, expected);
     else if (comp !== 1) throw new Error('TIFF-Kompression ' + comp + ' wird nicht unterstützt (unterstützt: keine, LZW, Deflate, PackBits)');
     const ddv = new DataView(data.buffer, data.byteOffset, data.byteLength), ns = cw * rows * spc;
@@ -480,10 +513,12 @@ async function parsePNG(buf) {
     off += 12 + len;
   }
   if (inter !== 0 || ctype === 3 || depth < 8) return null; // Browser-Dekoder übernimmt
-  const chans = { 0: 1, 2: 3, 4: 2, 6: 4 }[ctype]; if (!chans) return null;
+  const chans = { 0: 1, 2: 3, 4: 2, 6: 4 }[ctype]; if (!chans || (depth !== 8 && depth !== 16)) return null;
+  checkImageDims(W, H, 'PNG');
   const total = idat.reduce((s, d) => s + d.length, 0), comp = new Uint8Array(total); let p = 0; for (const d of idat) { comp.set(d, p); p += d.length; }
-  const raw = await inflateBytes(comp, 'deflate');
   const bpp = chans * depth / 8, stride = W * bpp, cur = new Uint8Array(stride), prev = new Uint8Array(stride);
+  const raw = await inflateBytes(comp, 'deflate', (stride + 1) * H + 4096);
+  if (raw.length < (stride + 1) * H) throw new Error('PNG-Daten unvollständig (Datei abgeschnitten?)');
   const nc = chans >= 3 ? 3 : 1, img = new Img(W, H, nc), sc = depth === 16 ? 1 / 65535 : 1 / 255;
   for (let y = 0; y < H; y++) {
     const o = y * (stride + 1), ft = raw[o];

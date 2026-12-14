@@ -59,7 +59,8 @@ function freshElectron(userData) {
     shell: { openExternal: async () => {} },
     Menu: { setApplicationMenu() {}, buildFromTemplate: t => t },
     ipcMain: { handle() {}, on: (ch, f) => { ipc[ch] = f; } },
-    dialog: { showErrorBox() {}, showMessageBox: async () => ({ response: 1 }) }
+    dialog: { showErrorBox() {}, showMessageBox: async () => ({ response: 1 }) },
+    session: { defaultSession: { setPermissionRequestHandler(f) { E._permReq = f; }, setPermissionCheckHandler(f) { E._permCheck = f; } } }
   };
   require.cache.electron = { id: 'electron', filename: 'electron', loaded: true, exports: E };
 }
@@ -85,6 +86,11 @@ const ok = (c, m) => { if (!c) fails++; console.log((c ? '  ✓ ' : '  ✗ ') + 
   // 1) normaler Start: Banner zuerst, Hauptfenster unsichtbar; Ladeschritte gehen an den Banner; „fertig“ → nach 1,5 s umschalten
   let { splash, main } = await start();
   ok(wins.indexOf(splash) === 0 && splash.o.show === false && main.o.show === false, 'Banner-Fenster wird vor dem Hauptfenster angelegt, beide zunächst unsichtbar');
+  // Berechtigungen: nur Schreiben in die Zwischenablage, alles andere (Kamera, Mikrofon, Standort …) abgelehnt
+  const perm = p => new Promise(r => E._permReq(null, p, r));
+  ok(E._permReq && E._permCheck && await perm('clipboard-sanitized-write') === true && await perm('media') === false && await perm('geolocation') === false
+     && await perm('notifications') === false && E._permCheck(null, 'media') === false, 'Berechtigungen gesperrt (nur Zwischenablage erlaubt)');
+  { const wc = new FakeWC(); appEv['web-contents-created']({}, wc); let prevented = false; wc.emit('will-attach-webview', { preventDefault: () => { prevented = true; } }); ok(prevented, '<webview> wird blockiert'); }
   ok(/^sidera:\/\/app\/splash\.html\?standalone=1&v=1\.1\.0$/.test(splash.url), 'Banner lädt splash.html mit Programmversion: ' + splash.url);
   splash.emit('ready-to-show');
   ok(splash.shown && !main.shown, 'Banner erscheint sofort, Hauptfenster bleibt verborgen');

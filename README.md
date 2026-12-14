@@ -20,6 +20,11 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   automatisch oder von Hand. Am Ende **Reel-Export** als Hochformat-Video (1080×1920, MP4/H.264 wo der Browser es kann)
 - **Tonkurve** (ToneCurve): Kontrastkurve gezielt auf den Nebel mit geschütztem Himmel und Sternen plus Feinschärfung 0–3,
   Histogramm und Kurve übereinander, Drehpunkt per Ziehen; **StarReduction**: Sterne in einem Schritt verkleinern
+- **Raw-Entwicklung** (RawDevelop): angelehnt an den Camera-Raw-Filter (kein Adobe-Produkt) – Weißabgleich, Belichtung,
+  Kontrast, Lichter/Tiefen/Weiß/Schwarz, Klarheit, Struktur, Dunst entfernen, Dynamik/Sättigung, parametrische und
+  Punktkurve (RGB/R/G/B), Schärfen mit Kantenmaske, Rauschreduzierung, Farbmischer (8 Farben), Color-Grading (Tiefen,
+  Mitteltöne, Lichter, global), Objektivkorrektur (Farbquerfehler, Farbsäume, Vignette), Effekte (Vignette, Körnung),
+  Kalibrierung und Profile; „Automatisch“ setzt Schwarz/Weiß/Lichter/Tiefen nach dem Histogramm, Echtzeitvorschau
 - Gestaltung „Sternwarte“: warmes Schwarz, Papierschrift, ein roter Akzent, Skalenstriche; eingebettete Schriften
   (Fira Sans Condensed, IBM Plex Mono, Spectral – OFL, siehe `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R)
   schont die Dunkeladaption am Teleskop
@@ -162,6 +167,7 @@ python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternl
 python3 tools/train_ai.py --net blur --data stacks/ --steps 4000 --write             # BlurX; Sterngröße je Bild gemessen, --write ersetzt die Werksgewichte, wenn die Validierung besser ist
 python3 tools/train_ai.py --net blur --data stacks/ --aberr 0.5 --drizzle 0.1        # BlurX mit Anteil simulierter Bildfehler bzw. Drizzle-Bilder (Standard)
 python3 tools/train_ai.py --net star --mode synthstars --data starless/                 # StarX: sternlose Bilder + künstliche Sterne (--galaxies X: experimentell, Anteil mit Galaxien)
+python3 tools/train_ai.py --net star --mode synthstars --data starless/ --stars fotos/  # zusätzlich echte Sterne: Sternstempel aus den Aufnahmen in fotos/ (--realstars 0.6 Anteil, --stamps 400 je Bild)
 python3 tools/train_ai.py --install modell.json                                       # Modelldatei als neue Werksversion übernehmen (models/ + Manifest + eingebettet)
 python3 tools/train_ai.py --help                                                     # alle Optionen
 python3 tools/make_nn_ref.py                                                         # danach: NumPy-Referenzen für den Paritätstest neu erzeugen
@@ -171,9 +177,20 @@ Bilder mit 8 Bit (PNG/JPEG) haben eine Quantisierungsstufe von 1/255; die Normie
 das Rauschen, damit flache Bereiche nicht als „rauschfrei“ gelten. Neue Gewichte immer gegen die Werksgewichte prüfen
 (`python3 tools/run_node_test.py ai_engine_test.js --ai`) und das Ergebnis auch ansehen – eine bessere Validierungszahl
 allein reicht nicht. Besonders bei StarX im Modus `synthstars`: Die Validierung misst simulierte Sterne; ob echte Sterne
-weiterhin vollständig verschwinden, zeigt nur ein Vergleich an echten, nicht trainierten Aufnahmen.
+weiterhin vollständig verschwinden, zeigt nur ein Vergleich an echten, nicht trainierten Aufnahmen. Sternlose Hintergründe,
+die selbst mit StarX erzeugt wurden, enthalten schwache Sternreste – das Netz lernt sonst, solche Reste stehen zu lassen
+(mit echten Sternstempeln verstärkt sich das).
 
 Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`) eintragen.
+
+## Sicherheit
+
+- Datei-Leser (FITS, XISF, TIFF, PNG, SER) prüfen Bildgröße (höchstens 100 000 Pixel je Seite, 600 Mio. Pixel) und Datenlänge,
+  bevor Speicher reserviert wird; komprimierte Daten werden nur bis zur im Dateikopf angegebenen Größe entpackt.
+- Skripte laufen in einem Web-Worker mit fester Befehlsliste; PixelMath wertet Ausdrücke ohne `eval` aus.
+- Desktop-Programm: Seiten ohne Node-Zugriff (`contextIsolation`, `sandbox`), Content-Security-Policy für die App-Seiten,
+  keine fremden Seiten im Programmfenster (Links öffnen im Browser), Kamera/Mikrofon/Standort/Benachrichtigungen gesperrt.
+- KI-Versionen werden vor dem Laden über Größe und SHA-256 aus dem Manifest geprüft.
 
 ## Testen
 
@@ -183,6 +200,9 @@ python3 tools/run_node_test.py ai_versions_test.js --ai   # KI-Versionen: Manife
 python3 test/ui/ai_versions_ui.py               # Startbanner, Auto-Download, Versionsauswahl, Sprachen im Browser
 node test/desktop_splash_test.js                # Startfenster des Desktop-Programms (Electron simuliert)
 python3 tools/run_node_test.py planet_test.js   # einzelner Node-Test gegen die Quellen
+python3 tools/run_node_test.py io_security_test.js   # Datei-Leser gegen manipulierte/beschädigte Dateien (Größen, Entpack-Bomben, Fuzzing)
+python3 test/ui/csp_ui.py                       # App mit der Content-Security-Policy des Desktop-Programms (Worker, Export, Vorschau)
+python3 test/ui/raw_ui.py                       # Raw-Entwicklung in der Oberfläche
 ```
 
 ## Aufbau
@@ -204,5 +224,6 @@ python3 tools/run_node_test.py planet_test.js   # einzelner Node-Test gegen die 
 | `.github/workflows/desktop.yml` | baut und veröffentlicht die Installer bei einem Versions-Tag oder manuellem Release-Start |
 | `tools/` | Testrunner, Schach-Perft, Rätselgenerator und -prüfer, KI-Training (`train_ai.py`), NumPy-Referenz (`make_nn_ref.py`) |
 | `src/75t_proc_tone.js`, `src/86t_ui_assistant.js` | Tonkurve; Bearbeitungs-Assistent und Reel-Export |
+| `src/75r_proc_raw.js` | Raw-Entwicklung (RawDevelop) |
 | `src/fonts/` | eingebettete Schriften (woff2, werden von `build.py` als base64 eingebaut) |
 | `test/` | Node-Tests (`*.js`), Browser-Tests (`*.py`, `ui/`), Ausgaben in `test/out/` |
