@@ -11,7 +11,7 @@ splash_js = (src / 'splash.js').read_text(encoding='utf-8').replace('__APP_VERSI
 assert '</script' not in splash_js.lower()
 # Eingebettete Schriften (SIL OFL, siehe src/fonts/OFL.txt): Dateiname familie-subset-gewicht-stil.woff2
 import base64
-FAMILIES = {'fira-sans-condensed': 'Sidera Sans', 'ibm-plex-mono': 'Sidera Mono', 'spectral': 'Sidera Serif'}
+FAMILIES = {'inter': 'Sidera Sans', 'ibm-plex-mono': 'Sidera Mono', 'spectral': 'Sidera Serif'}
 RANGES = {'latin': 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD',
           'cyrillic': 'U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116'}
 faces = []
@@ -26,10 +26,11 @@ out = root / 'dist' / 'index.html'
 out.write_text(html, encoding='utf-8')
 # Eigenes Startfenster des Desktop-Programms (desktop/main.js): nur Farben, zwei Schriften und der Banner
 tokens = css[css.index(':root {'):css.index('}', css.index(':root {')) + 1]
+i0 = css.index('html.theme-dark,'); tokens += '\n' + css[i0:css.index('}', i0) + 1]  # Startfenster immer dunkel
 i0 = css.index('html.rotlicht {'); night = css[i0:css.index('}', i0) + 1] + '\nhtml.rotlicht canvas { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-38deg) brightness(0.8); }'
 small = [f for f in faces if ("'Sidera Serif';font-style:normal;font-weight:400" in f or "'Sidera Mono';font-style:normal;font-weight:400" in f or "'Sidera Sans';font-style:normal;font-weight:400" in f)]
 splash_css = (src / 'splash.css').read_text(encoding='utf-8')
-splash_html = ('<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="color-scheme" content="dark">\n<title>Sidera</title>\n<style>\n'
+splash_html = ('<!DOCTYPE html>\n<html lang="de" class="theme-dark">\n<head>\n<meta charset="utf-8">\n<meta name="color-scheme" content="dark">\n<title>Sidera</title>\n<style>\n'
                + '\n'.join(small) + '\n' + tokens + '\n' + night + '\nhtml, body { margin: 0; background: var(--deep); overflow: hidden; }\n' + splash_css
                + '\n</style>\n</head>\n<body>\n<script>\n' + splash_js + '\n</script>\n</body>\n</html>\n')
 (root / 'dist' / 'splash.html').write_text(splash_html, encoding='utf-8')

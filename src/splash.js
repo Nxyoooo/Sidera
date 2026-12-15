@@ -11,6 +11,9 @@
   var lang = get('lang', 'de');
   var SUB = { de: 'Astro-Werkbank', en: 'Astro Workbench', ru: 'Астро-верстак' }, VER = { de: 'Version', en: 'Version', ru: 'Версия' };
   if (get('rotlicht', false)) D.documentElement.classList.add('rotlicht'); // Nachtsicht schonen, schon vor dem ersten Bild
+  // Erscheinungsbild (Einstellungen): hell, dunkel oder wie das System – vor dem ersten Bild setzen, damit nichts aufblitzt
+  var theme = (get('settings', {}) || {}).theme;
+  try { if (theme === 'dark' || (theme !== 'light' && W.matchMedia && W.matchMedia('(prefers-color-scheme: dark)').matches)) D.documentElement.classList.add('theme-dark'); } catch (e) { /* */ }
   var VERSION = '__APP_VERSION__';
   var LOGO = '<svg class="splash-logo" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8.4" fill="none" stroke="var(--ink)" stroke-width="0.9"/><path d="M13 1.8v2.6M13 21.6v2.6M1.8 13h2.6M21.6 13h2.6" stroke="var(--muted)" stroke-width="0.8"/><circle cx="9.8" cy="16" r=".7" fill="var(--ink)"/><circle cx="15.8" cy="10.3" r="2.2" fill="var(--accent)"/></svg>';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -20,8 +23,8 @@
     var dpr = Math.min(2, W.devicePixelRatio || 1), w = 640, h = 360;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     var g = cv.getContext('2d'); if (!g) return; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var cs = getComputedStyle(D.documentElement), tok = function (k, d) { return (cs.getPropertyValue(k) || '').trim() || d; };
-    var bg = tok('--deep', '#090807'), line = tok('--line', '#2e2a24'), line2 = tok('--line-2', '#474036'), ink = tok('--ink', '#ece6d9'), ink2 = tok('--ink-2', '#cdc5b5'), sel = tok('--sel', '#d6c497'), acc = tok('--accent', '#e9573a');
+    var cs = getComputedStyle(cv), tok = function (k, d) { return (cs.getPropertyValue(k) || '').trim() || d; }; // Farben der (immer dunklen) Banner-Karte
+    var bg = tok('--deep', '#1b1a19'), line = tok('--line', '#3a3935'), line2 = tok('--line-2', '#4e4d48'), ink = tok('--ink', '#f5f4ef'), ink2 = tok('--ink-2', '#cdcbc1'), sel = tok('--sel', '#6aa8ec'), acc = tok('--accent', '#d97757');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     // Koordinatennetz einer Himmelskarte: Deklinationskreise und Stundenlinien um einen Pol unterhalb des Bildes
     var px = w * 0.72, py = h * 2.35;

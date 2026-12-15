@@ -7,11 +7,10 @@
 
 // ---------- Histogramm + Kurve (gemeinsam für Widget, Assistent und Reel) ----------
 // o: { before, after: Float64Array-Histogramme, curve: Funktion oder Float32Array(257), pivot, reveal (0…1, Kurve teilweise),
-//      mix (0…1 Überblendung vorher→nachher), font (Skalierung), colors }
+//      mix (0…1 Überblendung vorher→nachher), scale, colors (feste Farben, z. B. fürs Reel; sonst aus dem Thema) }
 function drawScope(ctx, x0, y0, W, H, o = {}) {
-  const s = o.scale || 1, cs = getComputedStyle(document.documentElement);
-  const col = k => (cs.getPropertyValue(k) || '').trim();
-  const C = { deep: o.deep || col('--deep') || '#090807', line: col('--line') || '#2e2a24', line2: col('--line-2') || '#474036', ink: col('--ink') || '#ece6d9', muted: col('--muted') || '#9a917f', accent: col('--accent') || '#e9573a', sel: col('--sel') || '#d6c497' };
+  const s = o.scale || 1, P = o.colors ? null : chartPal();
+  const C = o.colors || { deep: P.bg, line: P.grid, line2: P.line2, ink: P.ink, accent: P.accent, sel: P.sel, area: P.dark ? 'rgba(160,158,150,0.30)' : 'rgba(31,30,29,0.11)' };
   ctx.save(); ctx.translate(x0, y0);
   ctx.fillStyle = C.deep; ctx.fillRect(0, 0, W, H);
   // Raster mit Skalenstrichen wie auf einem Messinstrument
@@ -27,7 +26,7 @@ function drawScope(ctx, x0, y0, W, H, o = {}) {
     if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5 * s; ctx.stroke(); }
   };
   const mix = o.mix === undefined ? 1 : o.mix;
-  if (o.before) { ctx.globalAlpha = o.after ? 1 - 0.55 * mix : 1; area(o.before, 'rgba(154,145,127,0.30)'); ctx.globalAlpha = 1; }
+  if (o.before) { ctx.globalAlpha = o.after ? 1 - 0.55 * mix : 1; area(o.before, C.area); ctx.globalAlpha = 1; }
   if (o.after) { ctx.globalAlpha = mix; area(o.after, null, C.ink); ctx.globalAlpha = 1; }
   // Diagonale = keine Änderung
   ctx.strokeStyle = C.line2; ctx.setLineDash([3 * s, 4 * s]); ctx.lineWidth = 1 * s; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, 0); ctx.stroke(); ctx.setLineDash([]);
@@ -211,7 +210,7 @@ function renderAssistant() {
     el('p', { class: 'as-sub', text: stepSub(st, rec && rec.params) }),
     cv,
     el('p', { class: 'as-why', text: st.why }),
-    rec ? el('p', { class: 'as-state' + (rec.skipped ? ' skip' : ''), text: rec.skipped ? 'Übersprungen' : t('Erledigt mit {0}', (rec.procs || []).join(', ')) }) : null,
+    rec ? el('p', { class: 'as-state' + (rec.skipped ? ' skip' : ''), text: rec.skipped ? 'Übersprungen' : t('Erledigt mit {0}', (rec.procs || []).join(', ')) }) : '', // DOM-append würde null als Text „null“ einfügen
     el('div', { class: 'as-acts' },
       el('button', { class: 'btn primary sm', text: a.busy ? 'Läuft …' : 'Automatisch', disabled: a.busy || !v, onclick: () => assistRun(a.step) }),
       el('button', { class: 'btn sm', text: 'Einstellen …', title: t('Öffnet {0} – nach „Anwenden“ mit „Weiter“ fortfahren', st.procs[0]), disabled: a.busy || !v, onclick: () => { a.entry = a.entry || v.hist[v.hIndex]; openProcess(st.procs[0]); } }),
@@ -271,7 +270,7 @@ async function reelScenes(o) {
   for (const x of recs) { x.b = await bmp(x.r.before); x.a = await bmp(x.r.after); }
   const last = recs.length ? recs[recs.length - 1].a : null, first = recs.length ? recs[0].b || recs[0].a : null;
   const S = o.sec, INTRO = 2.4, OUTRO = 2.8, total = INTRO + recs.length * S + OUTRO;
-  const C = { bg: '#0d0c0a', deep: '#090807', ink: '#ece6d9', muted: '#9a917f', faint: '#6a6255', line: '#2e2a24', line2: '#474036', accent: '#e9573a', sel: '#d6c497' };
+  const C = { bg: '#1f1e1d', deep: '#141413', ink: '#f5f4ef', muted: '#a09e96', faint: '#75736c', line: '#3a3935', line2: '#4e4d48', accent: '#d97757', sel: '#6aa8ec', area: 'rgba(160,158,150,0.30)' }; // Reel immer dunkel
   const W = 1080, H = 1920, M = 72, N = ASSIST_STEPS.length, pad = n => String(n).padStart(2, '0');
   const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
   const cover = (ctx, im, x, y, w, h, zoom = 1) => { if (!im) return; const k = Math.max(w / im.width, h / im.height) * zoom, sw = w / k, sh = h / k; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); };
@@ -318,11 +317,11 @@ async function reelScenes(o) {
       if (wipe > 0) { ctx.fillStyle = C.accent; ctx.fillRect(wx - 2, by, 4, bh); } }
     ctx.restore();
     ctx.strokeStyle = C.line2; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
-    const tag = (s, right) => { ctx.font = '500 22px "Sidera Mono", monospace'; const tw = ctx.measureText(s).width + 24, tx = right ? bx + bw - tw - 16 : bx + 16; ctx.fillStyle = 'rgba(9,8,7,0.78)'; ctx.fillRect(tx, by + 16, tw, 40); ctx.fillStyle = C.ink; ctx.fillText(s, tx + 12, by + 44); };
+    const tag = (s, right) => { ctx.font = '500 22px "Sidera Mono", monospace'; const tw = ctx.measureText(s).width + 24, tx = right ? bx + bw - tw - 16 : bx + 16; ctx.fillStyle = 'rgba(20,20,19,0.78)'; ctx.fillRect(tx, by + 16, tw, 40); ctx.fillStyle = C.ink; ctx.fillText(s, tx + 12, by + 44); };
     if (x.b) { if (wipe < 0.98) tag(i18nLookup('VORHER'), true); if (wipe > 0.02) tag(i18nLookup('NACHHER'), false); }
     // Histogramm + Kurve
     drawScope(ctx, M, 1350, W - 2 * M, 400, { before: x.r.before && x.r.before.hist, after: x.r.after.hist, mix: wipe, curve: x.r.curve || null, reveal: x.r.curve ? wipe : 1, pivot: x.r.pivot, scale: 2,
-      deep: C.deep });
+      colors: C });
     ctx.fillStyle = C.faint; ctx.font = '400 22px "Sidera Mono", monospace'; ctx.fillText((x.r.procs || []).join(' · ').slice(0, 64), M, 1800);
     ruler(ctx, 1860);
     ctx.globalAlpha = 1;

@@ -15,4 +15,4 @@ echo "== ai_versions_test.js"; python3 tools/run_node_test.py ai_versions_test.j
 python3 tools/run_node_test.py make_test_video.js
 for t in test/browser_test.py test/extra_browser_test.py test/ws_test.py test/ai_browser_test.py; do echo "== $t"; python3 "$t"; done
 python3 test/i18n_test.py en ru de
-for t in test/ui/langbug.py test/ui/planet_ui.py test/ui/chess_ui.py test/ui/scan_new.py test/ui/assist_ui.py test/ui/palette_ui.py test/ui/ai_versions_ui.py test/ui/raw_ui.py test/ui/csp_ui.py test/ui/capture_ui.py test/ui/capture_tab_ui.py test/ui/capture_drivers_ui.py; do echo "== $t"; python3 "$t"; done
+for t in test/ui/langbug.py test/ui/planet_ui.py test/ui/chess_ui.py test/ui/scan_new.py test/ui/assist_ui.py test/ui/palette_ui.py test/ui/ai_versions_ui.py test/ui/raw_ui.py test/ui/csp_ui.py test/ui/capture_ui.py test/ui/capture_tab_ui.py test/ui/theme_ui.py test/ui/capture_drivers_ui.py; do echo "== $t"; python3 "$t"; done

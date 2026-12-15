@@ -1545,3 +1545,7 @@ Processing
 Processing: open images and edit them with processes
 Capture: control camera, focuser, filter wheel and mount
 Capture (camera, focus, mount)
+Appearance
+=
+Light
+Dark

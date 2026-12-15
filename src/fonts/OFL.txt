@@ -1,5 +1,5 @@
 Die Schriften in diesem Ordner stehen unter der SIL Open Font License 1.1 (OFL).
-Fira Sans Condensed – Copyright 2012–2015 The Mozilla Foundation, Telefonica S.A., Carrois Apostrophe
+Inter – Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 IBM Plex Mono – Copyright 2017 IBM Corp.
 Spectral – Copyright 2017 The Spectral Project Authors (Production Type)
 Quelle: Fontsource-Pakete (npm), unverändert.

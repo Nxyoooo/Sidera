@@ -33,7 +33,7 @@ WIDGETS.points = {
     render(); return true;
   },
   overlay(d, ctx, g, v) {
-    const P = d.def.points || [], Ls = d.def.pointLists || [], col = '#e9573a';
+    const P = d.def.points || [], Ls = d.def.pointLists || [], col = '#d97757';
     const mark = (x, y, label, r, k = 0) => {
       const X = g.ox + (x + 0.5) * g.z, Y = g.oy + (y + 0.5) * g.z, R = r ? Math.max(4, r * g.z) : 9;
       ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X, Y, R, 0, 2 * Math.PI); ctx.stroke();

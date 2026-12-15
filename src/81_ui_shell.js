@@ -8,7 +8,7 @@ const ICO = {
   zin: '<circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5l4.5 4.5M8.5 6v5M6 8.5h5"/>',
   zout: '<circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5l4.5 4.5M6 8.5h5"/>',
   stf: '<path d="M3 17h14"/><path d="M3 16c4 0 4-11 14-12"/>',
-  stfu: '<path d="M3 17h14"/><path d="M3 16c4 0 4-11 14-12" stroke="#ff8a7a"/><path d="M3 16c5 0 5-8 14-9" stroke="#8fe39b"/><path d="M3 16c6 0 6-5 14-6" stroke="#8ab8ff"/>',
+  stfu: '<path d="M3 17h14"/><path d="M3 16c4 0 4-11 14-12" style="stroke:var(--ch-r)"/><path d="M3 16c5 0 5-8 14-9" style="stroke:var(--ch-g)"/><path d="M3 16c6 0 6-5 14-6" style="stroke:var(--ch-b)"/>',
   stfoff: '<path d="M3 17h14"/><path d="M3 16L17 3"/><path d="M14 14l4 4M18 14l-4 4"/>',
   mask: '<rect x="3" y="3" width="14" height="14" rx="2.5"/><circle cx="10" cy="10" r="3.6"/>',
   rect: '<rect x="3.5" y="4.5" width="13" height="11" rx="1" stroke-dasharray="2.6 2"/>',
@@ -164,7 +164,7 @@ function openDropdown(btn, items, sub = false) {
   for (const it of items) {
     if (it === '-') { dd.append(el('div', { class: 'sep' })); continue; }
     const on = it.check && it.check();
-    const b = el('button', { class: 'dd-item' + (it.sub ? ' has-sub' : '') + (on ? ' checked' : ''), role: it.check ? 'menuitemradio' : 'menuitem', 'aria-checked': it.check ? String(!!on) : null, 'data-noi18n': it.noI18n ? '' : null }, el('span', { text: it.check ? (on ? '✓ ' : '\u2003') : '' }), it.flag ? flagEl(it.flag) : null, el('span', { text: it.label }), it.key ? el('kbd', { text: it.key }) : null, it.sub ? el('span', { class: 'chev', text: '›' }) : null);
+    const b = el('button', { class: 'dd-item' + (it.sub ? ' has-sub' : '') + (on ? ' checked' : ''), role: it.check ? 'menuitemradio' : 'menuitem', 'aria-checked': it.check ? String(!!on) : null, 'data-noi18n': it.noI18n ? '' : null }, el('span', { class: 'dd-chk', text: it.check ? (on ? '✓' : '\u2003') : '' }), it.flag ? flagEl(it.flag) : null, el('span', { class: 'dd-label', text: it.label }), it.key ? el('kbd', { text: it.key }) : null, it.sub ? el('span', { class: 'chev', text: '›' }) : null);
     if (it.sub) {
       const openSub = () => { $$('.dropdown.sub').forEach(d => d.remove()); openDropdown(b, it.sub, true); };
       b.addEventListener('mouseenter', openSub); b.addEventListener('click', e => { e.stopPropagation(); openSub(); });
@@ -411,7 +411,7 @@ function renderInfo() {
   box.append(el('h4', { text: 'Histogramm (logarithmisch)' }), hc);
   drawHistogram(hc, proxyOf(v), { log: true });
   const sb = el('div', { class: 'stat-out' });
-  box.append(el('div', { class: 'row gap' }, el('button', { class: 'btn ghost sm', text: 'Statistik berechnen', onclick: () => openProcess('Statistics') }), el('button', { class: 'btn ghost sm', text: 'FITS-Header bearbeiten', onclick: () => openFitsEditor(v) })), sb);
+  box.append(el('div', { class: 'row gap-s wrap' }, el('button', { class: 'btn ghost sm', text: 'Statistik berechnen', onclick: () => openProcess('Statistics') }), el('button', { class: 'btn ghost sm', text: 'FITS-Header bearbeiten', onclick: () => openFitsEditor(v) })), sb);
   box.append(el('h4', { text: `${t('FITS-Schlüsselwörter')} (${v.fits.length})` }));
   const ft = el('table', { class: 'fits-table' });
   for (const c of v.fits.slice(0, 200)) ft.append(el('tr', {}, el('td', { class: 'fk', text: c.k }), el('td', { class: 'fv', text: c.v === null ? '' : String(c.v) }), el('td', { class: 'fc', text: c.c || '' })));
@@ -434,15 +434,48 @@ function openFitsEditor(v) {
   } });
   openModal({ title: 'FITS-Header · ' + v.id, wide: true, body: el('div', {}, list, el('div', { class: 'fe-add' }, k, val, com, add)), actions: [{ label: 'Fertig', primary: true, onClick: () => renderInfo() }] });
 }
+// ---------- Erscheinungsbild: 'system' (Standard) | 'light' | 'dark' → Klasse theme-dark an <html> ----------
+// splash.js setzt die Klasse schon vor dem ersten Bild; hier nur Wechsel (Einstellungen, System) und neu zeichnen.
+const THEME_MQ = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+  const pref = App.settings.theme || 'system', dark = pref === 'dark' || (pref === 'system' && !!(THEME_MQ && THEME_MQ.matches));
+  const root = document.documentElement, was = root.classList.contains('theme-dark');
+  root.classList.toggle('theme-dark', dark);
+  if (was !== dark) redrawCharts();
+}
+if (THEME_MQ) { const f = () => applyTheme(); if (THEME_MQ.addEventListener) THEME_MQ.addEventListener('change', f); else if (THEME_MQ.addListener) THEME_MQ.addListener(f); }
+// Diagramme zeichnen mit den aktuellen Farben – nach einem Wechsel von Thema oder Rotlicht neu zeichnen
+function redrawCharts() {
+  try { refreshPanels(); } catch (e) { /* noch nicht aufgebaut */ }
+  if (App.dialogs) for (const d of App.dialogs.values()) { try { if (d.widget && d.state) { if (d.widget.draw) d.widget.draw(d); if (d.widget.drawGraph) d.widget.drawGraph(d); } } catch (e) { /* Widget ohne Diagramm */ } }
+  try { if (typeof renderAssistant === 'function' && App.assist && $('#assist') && !$('#assist').hidden) renderAssistant(); } catch (e) { /* */ }
+  try { if (CAP.afUi && CAP.afUi.last) capDrawVCurve(...CAP.afUi.last); } catch (e) { /* Aufnahme nicht geöffnet */ }
+}
+// Farben für Histogramme, Kurven und Plots aus den Tokens: hell → dunkle Kanalfarben, 'multiply'; dunkel/Rotlicht → helle Farben, 'lighter'
+function chartPal() {
+  const cs = getComputedStyle(document.documentElement), v = (k, d) => (cs.getPropertyValue(k) || '').trim() || d;
+  const dark = v('--chart-mode', 'dark') !== 'light';
+  return {
+    dark, blend: dark ? 'lighter' : 'multiply',
+    bg: v('--chart-bg', '#1b1a19'), grid: v('--grid', 'rgba(128,128,128,0.15)'), ink: v('--ink', '#f5f4ef'), muted: v('--muted', '#a09e96'),
+    faint: v('--faint', '#75736c'), line2: v('--line-2', '#4e4d48'), raise: v('--raise', '#30302e'), accent: v('--accent', '#d97757'), sel: v('--sel', '#6aa8ec'),
+    rgb: dark ? ['rgba(255,110,100,0.75)', 'rgba(110,225,140,0.7)', 'rgba(110,160,255,0.75)'] : ['rgba(220,70,55,0.5)', 'rgba(40,165,85,0.45)', 'rgba(55,105,225,0.5)'],
+    mono: dark ? 'rgba(236,233,224,0.78)' : 'rgba(31,30,29,0.42)',
+    area: a => (dark ? 'rgba(236,233,224,' : 'rgba(31,30,29,') + a + ')', // neutrale Fläche (Histogramm hinter Kurven)
+    dim: dark ? 'rgba(0,0,0,0.45)' : 'rgba(31,30,29,0.10)',
+    ch: dark ? { K: '#ece9e0', R: '#ff7a6b', G: '#7ee39a', B: '#7fb0ff', L: '#e8e2c8', a: '#f39ad0', b: '#f2d36b', c: '#c9a6ff', H: '#ffb15c', S: '#68d8e8' }
+      : { K: '#1f1e1d', R: '#d03a2c', G: '#25934c', B: '#2d66cc', L: '#5c574b', a: '#c03d8c', b: '#b07d00', c: '#7650c9', H: '#cc6a12', S: '#12899b' }
+  };
+}
 function drawHistogram(cv, img, o = {}) {
-  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, bins = Math.min(512, W);
-  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#090807'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(154,145,127,0.18)'; ctx.lineWidth = 1;
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, bins = Math.min(512, W), P = chartPal();
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
   for (let i = 1; i < 4; i++) { const x = Math.round(W * i / 4) + 0.5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  const cols = img.nc >= 3 ? ['rgba(255,110,100,0.75)', 'rgba(110,225,140,0.7)', 'rgba(110,160,255,0.75)'] : ['rgba(236,230,217,0.8)'];
+  const cols = img.nc >= 3 ? P.rgb : [P.mono];
   const hs = img.ch.slice(0, cols.length).map(c => { const h = new Float64Array(bins); const st = Math.max(1, Math.floor(c.length / 1.5e6)); for (let i = 0; i < c.length; i += st) h[Math.min(bins - 1, Math.max(0, Math.floor(c[i] * bins)))]++; return h; });
   let mx = 0; for (const h of hs) for (let i = 1; i < bins - 1; i++) mx = Math.max(mx, o.log ? Math.log1p(h[i]) : h[i]);
-  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalCompositeOperation = P.blend;
   hs.forEach((h, c) => {
     ctx.fillStyle = cols[c]; ctx.beginPath(); ctx.moveTo(0, H);
     for (let i = 0; i < bins; i++) { const v = o.log ? Math.log1p(h[i]) : h[i]; ctx.lineTo(i / bins * W, H - Math.min(1, v / (mx || 1)) * (H - 4)); }

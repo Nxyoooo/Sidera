@@ -98,7 +98,7 @@ WIDGETS.video = {
       const an = src.analysis, W = p.crop > 0 ? p.crop : Math.ceil(((an && an.diam || det.diam) * 1.45 + 24) / 16) * 16;
       c.strokeStyle = det.partial ? '#ff6b6b' : '#9cc27f'; c.beginPath(); c.arc(det.cx * sc, det.cy * sc, det.diam / 2 * sc, 0, 2 * Math.PI); c.stroke();
       const x0 = Math.round(det.cx - W / 2), y0 = Math.round(det.cy - W / 2);
-      c.strokeStyle = '#e9573a'; c.setLineDash([5, 4]); c.strokeRect(x0 * sc, y0 * sc, W * sc, W * sc); c.setLineDash([]);
+      c.strokeStyle = '#d97757'; c.setLineDash([5, 4]); c.strokeRect(x0 * sc, y0 * sc, W * sc, W * sc); c.setLineDash([]);
       if (p.useAP) this.drawAPs(c, img, L, x0, y0, Math.min(W, img.w), Math.min(W, img.h), sc, p);
     } else if (p.useAP) this.drawAPs(c, img, L, 0, 0, img.w, img.h, sc, p);
   },
@@ -119,12 +119,13 @@ WIDGETS.video = {
     const q = an.order.map(i => an.recs.find(r => r.i === i).q), qm = q[0] || 1, n = q.length;
     const keep = Math.max(1, Math.min(n, d.params.keepN > 0 ? d.params.keepN : Math.round(n * d.params.keep / 100)));
     const L = 34, B = 22, T = 10, Rr = 8, gw = W - L - Rr, gh = H - T - B;
-    c.fillStyle = 'rgba(233,87,58,0.14)'; c.fillRect(L, T, gw * keep / Math.max(1, n), gh);
-    c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1; for (let k = 0; k <= 4; k++) { const y = T + gh * k / 4; c.beginPath(); c.moveTo(L, y); c.lineTo(L + gw, y); c.stroke(); }
-    c.strokeStyle = '#e9573a'; c.lineWidth = 2; c.beginPath();
+    const P = chartPal();
+    c.fillStyle = P.accent; c.globalAlpha = 0.14; c.fillRect(L, T, gw * keep / Math.max(1, n), gh); c.globalAlpha = 1;
+    c.strokeStyle = P.grid; c.lineWidth = 1; for (let k = 0; k <= 4; k++) { const y = T + gh * k / 4; c.beginPath(); c.moveTo(L, y); c.lineTo(L + gw, y); c.stroke(); }
+    c.strokeStyle = P.accent; c.lineWidth = 2; c.beginPath();
     for (let k = 0; k < n; k++) { const x = L + gw * (n > 1 ? k / (n - 1) : 0), y = T + gh * (1 - q[k] / qm); k ? c.lineTo(x, y) : c.moveTo(x, y); }
     c.stroke();
-    c.fillStyle = '#a89f8f'; c.font = '20px system-ui, sans-serif'; c.fillText('100 %', 0, T + 14); c.fillText('0', 14, T + gh);
+    c.fillStyle = P.muted; c.font = '20px "Sidera Sans", system-ui, sans-serif'; c.fillText('100 %', 0, T + 14); c.fillText('0', 14, T + gh);
     c.fillText(t('Frames nach Qualität sortiert'), L, H - 2);
     const rej = an.recs.length - n;
     st.gInfo.textContent = t('{0} von {1} Frames brauchbar · {2} werden gestapelt (markiert){3}', n, an.recs.length, keep, rej ? ' · ' + t('{0} verworfen (Wolken/angeschnitten)', rej) : '');

@@ -34,9 +34,10 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   Filterwechsel/alle N Bilder, Dithern über die Pulsführung der Montierung, Flat-Belichtung automatisch auf 50 %)
   mit FITS-Kopf (Bildart, Belichtung, Gain, Temperatur, Filter, Fokus, Koordinaten, Pixelgröße, Brennweite, Bayer-Muster)
   direkt in einen Ordner – passend für BatchPreprocessing („Offene Bilder zuordnen“ liest IMAGETYP)
-- Gestaltung „Sternwarte“: warmes Schwarz, Papierschrift, ein roter Akzent, Skalenstriche; eingebettete Schriften
-  (Fira Sans Condensed, IBM Plex Mono, Spectral – OFL, siehe `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R)
-  schont die Dunkeladaption am Teleskop
+- Ruhige, helle Oberfläche im Stil moderner Desktop-Programme (warmes Papierweiß, abgerundete Flächen, feine Linien,
+  ein orangefarbener Akzent) und ein passendes dunkles Thema – Einstellungen → Erscheinungsbild: System, Hell oder
+  Dunkel; Bildfenster bleiben innen dunkel. Eingebettete Schriften (Inter, IBM Plex Mono, Spectral – OFL, siehe
+  `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R) schont die Dunkeladaption am Teleskop
 
 ## Acies – Dekonvolution und Bildfehler-Korrektur
 

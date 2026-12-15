@@ -409,11 +409,18 @@ function openSettings() {
   const h = el('input', { type: 'number', class: 'inp num', id: 'setHist', min: 0, max: 8000, step: 50, value: s.historyMB });
   const sb = el('input', { type: 'checkbox', id: 'setSplash', checked: s.splash !== false });
   const ad = el('input', { type: 'checkbox', id: 'setAiDl', checked: aiPrefs().auto !== false });
-  openModal({ title: 'Einstellungen', body: el('div', { class: 'form' }, el('label', { class: 'prm-bool', for: 'setAuto' }, a, el('span', { text: 'Neue Bilder automatisch mit Auto-STF anzeigen' })),
+  // Erscheinungsbild: System (Standard), Hell oder Dunkel – wirkt sofort, Abbrechen nimmt es zurück
+  const th0 = s.theme || 'system', th = el('div', { class: 'seg', id: 'setTheme', role: 'radiogroup', 'aria-label': 'Erscheinungsbild' });
+  const pickTheme = v => { s.theme = v; applyTheme(); th.querySelectorAll('.seg-btn').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); };
+  for (const [v, lab] of [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']]) th.append(el('button', { type: 'button', class: 'seg-btn', role: 'radio', 'data-v': v, text: lab, onclick: () => pickTheme(v) }));
+  pickTheme(th0);
+  let saved = false;
+  openModal({ title: 'Einstellungen', onClose: () => { if (!saved) { s.theme = th0; applyTheme(); } }, body: el('div', { class: 'form' }, el('div', { class: 'field' }, el('label', { text: 'Erscheinungsbild' }), th),
+    el('label', { class: 'prm-bool', for: 'setAuto' }, a, el('span', { text: 'Neue Bilder automatisch mit Auto-STF anzeigen' })),
     el('div', { class: 'field' }, el('label', { for: 'setRead', text: 'Pixelwert-Anzeige' }), r), el('div', { class: 'field' }, el('label', { for: 'setHist', text: 'Verlaufsspeicher in MB (0 = automatisch)' }), h),
     el('label', { class: 'prm-bool', for: 'setSplash' }, sb, el('span', { text: 'Startbanner beim Programmstart zeigen' })),
     el('label', { class: 'prm-bool', for: 'setAiDl' }, ad, el('span', { text: 'Neue KI-Versionen beim Start automatisch laden' }))),
-    actions: [{ label: 'Abbrechen' }, { label: 'Speichern', primary: true, onClick: () => { s.autoSTF = a.checked; s.readout = r.value; s.historyMB = Math.max(0, +h.value || 0); s.splash = sb.checked; store.set('settings', s); aiSetPrefs(p => { p.auto = ad.checked; }); enforceHistoryBudget(); refreshPanels(); } }] });
+    actions: [{ label: 'Abbrechen' }, { label: 'Speichern', primary: true, onClick: () => { saved = true; s.autoSTF = a.checked; s.readout = r.value; s.historyMB = Math.max(0, +h.value || 0); s.splash = sb.checked; store.set('settings', s); aiSetPrefs(p => { p.auto = ad.checked; }); enforceHistoryBudget(); refreshPanels(); } }] });
 }
 
 // ---------- Testbild ----------
@@ -466,6 +473,7 @@ const ACTIONS = {
 function setNightMode(on) {
   document.documentElement.classList.toggle('rotlicht', !!on); store.set('rotlicht', !!on);
   const b = $('#qNight'); if (b) { b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  redrawCharts(); // Diagrammfarben hängen am Rotlicht
 }
 function doAction(a) { const f = ACTIONS[a]; if (f) f(); else toast(t('Aktion nicht verfügbar:') + ' ' + a); }
 
@@ -488,7 +496,7 @@ async function init() {
   // Startbanner (src/splash.js): Ladeschritte anzeigen; im Desktop-Programm gehen sie an dessen Startfenster
   const sp = window.sideraSplash || { shown: false, status() {}, models() {}, done() {} };
   const step = async (txt, f) => { sp.status(txt, f); if (sp.shown) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); };
-  i18nStart();
+  i18nStart(); applyTheme();
   await step(t('Oberfläche wird aufgebaut …'), 0.2);
   initWorkspace();
   buildMenubar(); buildViewbar(); renderExplorer(); setSideTab('history'); renderIcons(); initKeys();

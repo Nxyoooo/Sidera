@@ -474,6 +474,7 @@ async function capAutofocus(o) {
 }
 function capDrawVCurve(pts, fit) {
   const cv = CAP.afUi && CAP.afUi.cv; if (!cv) return;
+  CAP.afUi.last = [pts, fit]; // für redrawCharts (Thema/Rotlicht gewechselt)
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, cs = getComputedStyle(document.documentElement);
   const ink = cs.getPropertyValue('--ink').trim() || '#ddd', mut = cs.getPropertyValue('--muted').trim() || '#888', acc = cs.getPropertyValue('--accent').trim() || '#c33', sel = cs.getPropertyValue('--sel').trim() || '#c9b47a';
   g.clearRect(0, 0, W, H); g.strokeStyle = mut; g.globalAlpha = 0.4; g.strokeRect(0.5, 0.5, W - 1, H - 1); g.globalAlpha = 1;

@@ -62,9 +62,16 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - `tools/gen_puzzles.js <seed> <minuten>` erzeugt Kandidaten, `tools/pack_puzzles.js <dateien…>` prüft sie unabhängig und schreibt `src/78_chess_puzzles.js`. Engine-Änderungen mit `node tools/perft.js` prüfen.
 
 ## Gestaltung
-- Farben/Schriften nur über die Tokens in `:root` (`src/styles.css`): `--bg`, `--panel`, `--ink`, `--muted`, `--accent` (einziger Signalton), `--sel` (Messing), `--r` (2px). Canvas-Schriften: `"Sidera Sans"`, `"Sidera Mono"`, `"Sidera Serif"`.
+- Farben/Schriften nur über die Tokens in `:root` (`src/styles.css`): `--bg`, `--panel`, `--raise`, `--field`, `--ink`, `--muted`,
+  `--accent` (einziger Signalton, Ton-Orange), `--sel` (Blau: Auswahl/Fokus), `--r` (8px), `--r-lg`, `--r-xl`, `--img-bg` (Bildfenster
+  innen, immer dunkel). Keine festen Farben in CSS – Tönungen mit `color-mix(in srgb, var(--accent) 10%, transparent)`.
+  Canvas-Schriften: `"Sidera Sans"` (Inter), `"Sidera Mono"`, `"Sidera Serif"`.
+- Drei Themen: hell = `:root` (Standard), dunkel = Klasse `theme-dark`, Rotlicht = Klasse `rotlicht` (übersteuert beide, steht
+  zuletzt). Neue Tokens in allen drei Blöcken setzen. Einstellung `App.settings.theme` (`system`/`light`/`dark`), angewendet in
+  `src/splash.js` (vor dem ersten Bild) und `applyTheme` (`81_ui_shell.js`). Startbanner ist immer dunkel.
+- Diagramme (Canvas) holen Farben über `chartPal()` (`81_ui_shell.js`: Hintergrund, Raster, Kanalfarben, `blend`) und werden
+  nach Thema-/Rotlicht-Wechsel über `redrawCharts()` neu gezeichnet (Widgets mit `draw(d)`). Test: `python3 test/ui/theme_ui.py`.
 - Schriften liegen als woff2 in `src/fonts/` (`<paket>-<latin|cyrillic>-<gewicht>-<normal|italic>.woff2`), `build.py` bettet sie ein.
-- Rotlicht-Modus = Klasse `rotlicht` an `<html>`; neue Farben dort mitprüfen.
 - Kopfzeile: `fitTopbar` (`81_ui_shell.js`) verdichtet sie stufenweise (`.topbar.fit1…7`), damit nichts abgeschnitten wird;
   neue Knöpfe dort einplanen und mit `test/ui/capture_tab_ui.py` (alle Breiten und Sprachen) prüfen.
 
