@@ -32,6 +32,7 @@
       "main.js",
       "preload.js",
       "updater.js",
+      "alpaca_bridge.js",
       "app/**/*",
       "build/icon.png",
       "package.json"

@@ -37,6 +37,15 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   aus `main.js` und prüft die App damit: Worker, Export, Echtzeit). Berechtigungen: nur `clipboard-sanitized-write`.
 - Python-Build-Skripte immer mit `encoding='utf-8'` lesen/schreiben – der Windows-Runner nutzt sonst cp1252.
 
+## Aufnahme (Alpaca)
+- Kern ohne DOM in `src/76c_capture.js` (Alpaca-Client mit austauschbarem Transport, ImageBytes, HFR, Autofokus, Sequenzen,
+  Live-Stacking), Fenster in `src/86a_ui_capture.js`. Gerätenamen und Log mit `data-noi18n` (nicht übersetzen).
+- Ohne Geräte testen: `node tools/alpaca_sim.js` (Port 11111); Tests: `python3 tools/run_node_test.py capture_test.js`,
+  `node test/desktop_alpaca_test.js`, `python3 test/ui/capture_ui.py`.
+- Desktop-Brücke `desktop/alpaca_bridge.js`: nur lokale IPs (nach DNS-Auflösung), nur Alpaca-Pfade, GET/PUT; IPC prüft den
+  Absender (`sidera:`). Gespeichert wird nur mit geprüftem Dateinamen im gewählten Ordner (`sidera:capture-write`).
+- ASIAIR/StellarMate haben keine offene Steuer-API – nicht als „unterstützt“ bezeichnen.
+
 ## Schachrätsel
 - `tools/gen_puzzles.js <seed> <minuten>` erzeugt Kandidaten, `tools/pack_puzzles.js <dateien…>` prüft sie unabhängig und schreibt `src/78_chess_puzzles.js`. Engine-Änderungen mit `node tools/perft.js` prüfen.
 

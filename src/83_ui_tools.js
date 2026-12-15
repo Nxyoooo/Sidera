@@ -456,6 +456,7 @@ const ACTIONS = {
   winTile: () => arrangeWindows('tile'), winCascade: () => arrangeWindows('cascade'), winMinAll: () => arrangeWindows('minimize'), winRestoreAll: () => arrangeWindows('restore'),
   winMax: () => { const v = activeView(); if (v) toggleMaxWindow(v); }, winList: openWindowList,
   assistant: () => openAssistant(),
+  capture: () => openCapture(),
   night: () => setNightMode(!document.documentElement.classList.contains('rotlicht'))
 };
 // Rotlicht-Modus: ganze Oberfläche und Bilder in Rot (schont die Dunkeladaption am Teleskop)

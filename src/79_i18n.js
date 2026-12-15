@@ -101,6 +101,7 @@ function setLanguage(code) {
   closeMenus(); buildMenubar(); buildViewbar(); renderExplorer(); renderTabs(); refreshPanels();
   i18nTree(document.body);
   if (typeof refreshDialogsForView === 'function') refreshDialogsForView();
+  if (typeof capOnLanguage === 'function') capOnLanguage();
   // Widgets mit per t() erzeugten Texten neu aufbauen (z. B. Modellstatus im KI-Labor)
   if (typeof App !== 'undefined' && App.dialogs) for (const d of App.dialogs.values()) if (d.widget && d.widget.sync) { try { d.widget.sync(d); } catch (e) { /* */ } }
   render();

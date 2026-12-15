@@ -1341,3 +1341,131 @@ TIFF: invalid number of channels
 TIFF data incomplete (file truncated?)
 Compressed data damaged – file corrupt?
 Five astrophotos (M42, M78, Christmas Tree Cluster NGC 2264, IC 1805, LBN 746)
++ Row
+Cancelled
+Alpaca server address
+Alpaca server
+Count
+Capture
+Capture (camera, focus, mount) …
+A capture is already running
+Frame {0} of {1}: {2} {3} s
+§52
+Autofocus
+Autofocus every … frames (0 = never)
+Autofocus on filter change
+Autofocus failed: {0} – back to {1}
+Start autofocus
+Autofocus: {0} points around {1}
+Exposure (s)
+Best focus {0} (HFR {1}, R² {2})
+Image data incomplete
+Image format not supported (type {0}, rank {1})
+Image size does not match the stack
+=
+Binning not set: {0}
+Live stack while capturing
+=
+Declination
+The server reports no devices.
+The sequence is empty
+Unpark
+Move
+Alternate filters (R, G, B, R, G, B …)
+=
+Filter wheel
+Focus
+Focus is at the edge – second pass around {0}
+§53
+Focus {0}: HFR {1}
+Focuser
+Go to
+Device error {0}
+Devices
+Get devices
+Saved: {0}
+Disconnected
+=
+HFR {0} px · {1} stars
+Altitude {0}°
+Search network
+Camera
+No Alpaca server found.
+No focuser connected
+No camera connected
+No mount connected
+No V-curve – increase the step size or start closer to focus
+No matching stars
+Invalid coordinates (RA 0–24 h, Dec −90…+90°)
+Curve cannot be determined
+Cooling
+Cooling on
+Cooling off
+Live view
+§54
+Live view started
+Live stacking (align and average frames)
+Live stack cleared
+Points
+Mount
+Mount unparked
+Mount parked
+Mount is parked – unpark first
+Tracking
+Tracking on
+Tracking off
+Not connected
+Choose folder …
+Park
+=
+=
+Right ascension
+Step size
+Slew
+Slewing to {0} {1}
+Slew
+Sequence
+Sequence done: {0} frames
+Start sequence
+Sequence: {0} frames
+§55
+Clear stack
+Stack: {0} frames
+Stop
+Searching …
+Disconnect
+Unknown device type: {0}
+Invalid response from the device
+Invalid number of planes
+Invalid device address: {0}
+Invalid device list
+The V-curve appears during autofocus
+Connect
+Gain
+Move manually
+Which devices work?
+Tool
+Remove row
+Timeout – device does not respond
+Timeout: {0}
+Target reached
+Too few points
+Too few stars in the first frame
+State
+on
+turning …
+§56
+tracking
+parked
+not stacked: {0}
+not chosen – frames stay open as windows
+slewing …
+sidereal
+stopped
+e.g. M42
+{0} frames · about {1}
+{0} devices found
+{0} devices connected
+{0} connected
+=
+– none –

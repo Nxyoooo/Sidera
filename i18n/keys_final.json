@@ -5164,6 +5164,498 @@
 "tier": 2
 },
 {
+"de": "+ Zeile",
+"tier": 2
+},
+{
+"de": "Abgebrochen",
+"tier": 2
+},
+{
+"de": "Adresse des Alpaca-Servers",
+"tier": 2
+},
+{
+"de": "Alpaca-Server",
+"tier": 2
+},
+{
+"de": "Anzahl",
+"tier": 2
+},
+{
+"de": "Aufnahme",
+"tier": 2
+},
+{
+"de": "Aufnahme (Kamera, Fokus, Montierung) …",
+"tier": 2
+},
+{
+"de": "Aufnahme läuft bereits",
+"tier": 2
+},
+{
+"de": "Aufnahme {0} von {1}: {2} {3} s",
+"tier": 2
+},
+{
+"de": "Autofokus",
+"tier": 2
+},
+{
+"de": "Autofokus alle … Bilder (0 = nie)",
+"tier": 2
+},
+{
+"de": "Autofokus bei Filterwechsel",
+"tier": 2
+},
+{
+"de": "Autofokus fehlgeschlagen: {0} – zurück auf {1}",
+"tier": 2
+},
+{
+"de": "Autofokus starten",
+"tier": 2
+},
+{
+"de": "Autofokus: {0} Punkte um {1}",
+"tier": 2
+},
+{
+"de": "Belichtung (s)",
+"tier": 2
+},
+{
+"de": "Bester Fokus {0} (HFR {1}, R² {2})",
+"tier": 2
+},
+{
+"de": "Bilddaten unvollständig",
+"tier": 2
+},
+{
+"de": "Bildformat wird nicht unterstützt (Typ {0}, Rang {1})",
+"tier": 2
+},
+{
+"de": "Bildgröße passt nicht zum Stapel",
+"tier": 2
+},
+{
+"de": "Binning",
+"tier": 2
+},
+{
+"de": "Binning nicht gesetzt: {0}",
+"tier": 2
+},
+{
+"de": "Dabei live stapeln",
+"tier": 2
+},
+{
+"de": "Dec (°:′:″)",
+"tier": 2
+},
+{
+"de": "Deklination",
+"tier": 2
+},
+{
+"de": "Der Server meldet keine Geräte.",
+"tier": 2
+},
+{
+"de": "Die Sequenz ist leer",
+"tier": 2
+},
+{
+"de": "Entparken",
+"tier": 2
+},
+{
+"de": "Fahren",
+"tier": 2
+},
+{
+"de": "Filter abwechselnd (R, G, B, R, G, B …)",
+"tier": 2
+},
+{
+"de": "Filter {0}",
+"tier": 2
+},
+{
+"de": "Filterrad",
+"tier": 2
+},
+{
+"de": "Fokus",
+"tier": 2
+},
+{
+"de": "Fokus liegt am Rand – zweiter Durchlauf um {0}",
+"tier": 2
+},
+{
+"de": "Fokus {0}: HFR {1}",
+"tier": 2
+},
+{
+"de": "Fokussierer",
+"tier": 2
+},
+{
+"de": "Gehe zu",
+"tier": 2
+},
+{
+"de": "Gerätefehler {0}",
+"tier": 2
+},
+{
+"de": "Geräte",
+"tier": 2
+},
+{
+"de": "Geräte abrufen",
+"tier": 2
+},
+{
+"de": "Gespeichert: {0}",
+"tier": 2
+},
+{
+"de": "Getrennt",
+"tier": 2
+},
+{
+"de": "GoTo",
+"tier": 2
+},
+{
+"de": "HFR {0} px · {1} Sterne",
+"tier": 2
+},
+{
+"de": "Höhe {0}°",
+"tier": 2
+},
+{
+"de": "Im Netz suchen",
+"tier": 2
+},
+{
+"de": "Kamera",
+"tier": 2
+},
+{
+"de": "Kein Alpaca-Server gefunden.",
+"tier": 2
+},
+{
+"de": "Kein Fokussierer verbunden",
+"tier": 2
+},
+{
+"de": "Keine Kamera verbunden",
+"tier": 2
+},
+{
+"de": "Keine Montierung verbunden",
+"tier": 2
+},
+{
+"de": "Keine V-Kurve – Schrittweite vergrößern oder Startpunkt näher am Fokus",
+"tier": 2
+},
+{
+"de": "Keine passenden Sterne",
+"tier": 2
+},
+{
+"de": "Koordinaten ungültig (RA 0–24 h, Dec −90…+90°)",
+"tier": 2
+},
+{
+"de": "Kurve nicht bestimmbar",
+"tier": 2
+},
+{
+"de": "Kühlung",
+"tier": 2
+},
+{
+"de": "Kühlung an",
+"tier": 2
+},
+{
+"de": "Kühlung aus",
+"tier": 2
+},
+{
+"de": "Live-Ansicht",
+"tier": 2
+},
+{
+"de": "Live-Ansicht gestartet",
+"tier": 2
+},
+{
+"de": "Live-Stacking (Bilder ausrichten und mitteln)",
+"tier": 2
+},
+{
+"de": "Live-Stapel geleert",
+"tier": 2
+},
+{
+"de": "Messpunkte",
+"tier": 2
+},
+{
+"de": "Montierung",
+"tier": 2
+},
+{
+"de": "Montierung entparkt",
+"tier": 2
+},
+{
+"de": "Montierung geparkt",
+"tier": 2
+},
+{
+"de": "Montierung ist geparkt – erst entparken",
+"tier": 2
+},
+{
+"de": "Nachführung",
+"tier": 2
+},
+{
+"de": "Nachführung an",
+"tier": 2
+},
+{
+"de": "Nachführung aus",
+"tier": 2
+},
+{
+"de": "Nicht verbunden",
+"tier": 2
+},
+{
+"de": "Ordner wählen …",
+"tier": 2
+},
+{
+"de": "Parken",
+"tier": 2
+},
+{
+"de": "Position",
+"tier": 2
+},
+{
+"de": "RA (h:m:s)",
+"tier": 2
+},
+{
+"de": "Rektaszension",
+"tier": 2
+},
+{
+"de": "Schrittweite",
+"tier": 2
+},
+{
+"de": "Schwenk",
+"tier": 2
+},
+{
+"de": "Schwenke nach {0} {1}",
+"tier": 2
+},
+{
+"de": "Schwenken",
+"tier": 2
+},
+{
+"de": "Sequenz",
+"tier": 2
+},
+{
+"de": "Sequenz fertig: {0} Aufnahmen",
+"tier": 2
+},
+{
+"de": "Sequenz starten",
+"tier": 2
+},
+{
+"de": "Sequenz: {0} Aufnahmen",
+"tier": 2
+},
+{
+"de": "Stapel leeren",
+"tier": 2
+},
+{
+"de": "Stapel: {0} Bilder",
+"tier": 2
+},
+{
+"de": "Stopp",
+"tier": 2
+},
+{
+"de": "Suche …",
+"tier": 2
+},
+{
+"de": "Trennen",
+"tier": 2
+},
+{
+"de": "Unbekannter Gerätetyp: {0}",
+"tier": 2
+},
+{
+"de": "Ungültige Antwort des Geräts",
+"tier": 2
+},
+{
+"de": "Ungültige Ebenenzahl",
+"tier": 2
+},
+{
+"de": "Ungültige Geräteadresse: {0}",
+"tier": 2
+},
+{
+"de": "Ungültige Geräteliste",
+"tier": 2
+},
+{
+"de": "V-Kurve erscheint beim Autofokus",
+"tier": 2
+},
+{
+"de": "Verbinden",
+"tier": 2
+},
+{
+"de": "Verstärkung",
+"tier": 2
+},
+{
+"de": "Von Hand bewegen",
+"tier": 2
+},
+{
+"de": "Welche Geräte gehen?",
+"tier": 2
+},
+{
+"de": "Werkzeug",
+"tier": 2
+},
+{
+"de": "Zeile entfernen",
+"tier": 2
+},
+{
+"de": "Zeitüberschreitung – Gerät antwortet nicht",
+"tier": 2
+},
+{
+"de": "Zeitüberschreitung: {0}",
+"tier": 2
+},
+{
+"de": "Ziel erreicht",
+"tier": 2
+},
+{
+"de": "Zu wenige Messpunkte",
+"tier": 2
+},
+{
+"de": "Zu wenige Sterne im ersten Bild",
+"tier": 2
+},
+{
+"de": "Zustand",
+"tier": 2
+},
+{
+"de": "an",
+"tier": 2
+},
+{
+"de": "dreht …",
+"tier": 2
+},
+{
+"de": "führt nach",
+"tier": 2
+},
+{
+"de": "geparkt",
+"tier": 2
+},
+{
+"de": "nicht gestapelt: {0}",
+"tier": 2
+},
+{
+"de": "nicht gewählt – Bilder bleiben als Fenster offen",
+"tier": 2
+},
+{
+"de": "schwenkt …",
+"tier": 2
+},
+{
+"de": "siderisch",
+"tier": 2
+},
+{
+"de": "steht",
+"tier": 2
+},
+{
+"de": "z. B. M42",
+"tier": 2
+},
+{
+"de": "{0} Aufnahmen · etwa {1}",
+"tier": 2
+},
+{
+"de": "{0} Geräte gefunden",
+"tier": 2
+},
+{
+"de": "{0} Geräte verbunden",
+"tier": 2
+},
+{
+"de": "{0} verbunden",
+"tier": 2
+},
+{
+"de": "°C",
+"tier": 2
+},
+{
+"de": "– keins –",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -7217,6 +7709,26 @@
 },
 {
 "de": "Für die letzte Entwicklung eines gestreckten Bildes, ähnlich wie man es aus Raw-Konvertern kennt. Typisch für Astrofotos: Schwarz etwas absenken, Weiß leicht anheben, Lichter zurücknehmen (Sternkerne und helle Nebelkerne), Klarheit 10–30 für Nebelstrukturen, Dynamik statt Sättigung für natürlichere Farben, im Farbmischer einzelne Farben (z. B. Blau für [OIII], Rot für Hα) gezielt anpassen. „Dunst entfernen“ dunkelt den Himmel ab und hebt den Kontrast – sparsam verwenden, sonst wird der Hintergrund schwarz abgeschnitten. „Automatisch“ setzt Schwarz, Weiß, Lichter und Tiefen aus dem Histogramm. Mit der Echtzeitvorschau sieht man jede Änderung sofort; Schärfen und Körnung erst in der Vorschau-Region bei 100 % beurteilen.",
+"tier": 3
+},
+{
+"de": "ASIAIR, StellarMate & Co. haben kein offenes Steuerprotokoll für fremde Programme – Kamera und Montierung dafür an den PC oder einen Mini-PC mit Alpaca-Server anschließen.",
+"tier": 3
+},
+{
+"de": "Dieser Browser kann nicht direkt in einen Ordner speichern – die Bilder bleiben als Fenster offen.",
+"tier": 3
+},
+{
+"de": "Gerät nicht erreichbar. Im Browser klappt das nur mit einem Alpaca-Server, der CORS erlaubt – sonst das Desktop-Programm verwenden.",
+"tier": 3
+},
+{
+"de": "Sidera steuert Geräte über ASCOM Alpaca, den offenen Netzwerk-Standard für Astro-Geräte – per LAN oder WLAN. Alpaca-Server gibt es als Teil vieler Kamera- und Montierungstreiber, mit ASCOM Remote für alle ASCOM-Treiber unter Windows und für INDI-Geräte über eine Alpaca-Brücke (z. B. auf einem Raspberry Pi).",
+"tier": 3
+},
+{
+"de": "Zum Ausprobieren ohne Geräte: node tools/alpaca_sim.js starten (Kamera, Fokussierer, Filterrad, Montierung) und 127.0.0.1:11111 verbinden.",
 "tier": 3
 }
 ]

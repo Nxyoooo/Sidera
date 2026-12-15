@@ -137,7 +137,7 @@ function menuModel() {
     { label: 'Fenster', items: [{ label: 'Nebeneinander anordnen', act: 'winTile' }, { label: 'Überlappend anordnen', act: 'winCascade' }, '-', { label: 'Alle zu Symbolen verkleinern', act: 'winMinAll' },
       { label: 'Alle Fenster wiederherstellen', act: 'winRestoreAll' }, { label: 'Aktives Fenster maximieren', act: 'winMax' }, '-', { label: 'Geöffnete Bilder …', act: 'winList' }, '-',
       { label: 'Rotlicht-Modus (Nachtsicht)', act: 'night', key: '⇧+R' }] },
-    { label: 'Werkzeuge', items: [{ label: 'Bearbeitungs-Assistent (8 Schritte)', act: 'assistant' }, '-', { label: 'Blink', act: 'blink' }, { label: 'Schachrätsel', act: 'chess' }, { label: 'Skript-Editor', act: 'script' }, { label: 'Process Container aus Verlauf', act: 'containerFromHistory' }, { label: 'Workflow-Leitfaden', act: 'guide' }] },
+    { label: 'Werkzeuge', items: [{ label: 'Bearbeitungs-Assistent (8 Schritte)', act: 'assistant' }, { label: 'Aufnahme (Kamera, Fokus, Montierung) …', act: 'capture' }, '-', { label: 'Blink', act: 'blink' }, { label: 'Schachrätsel', act: 'chess' }, { label: 'Skript-Editor', act: 'script' }, { label: 'Process Container aus Verlauf', act: 'containerFromHistory' }, { label: 'Workflow-Leitfaden', act: 'guide' }] },
     { label: 'Hilfe', items: [{ label: 'Erste Schritte', act: 'help' }, { label: 'Tastenkürzel', act: 'shortcuts' }, { label: 'Über Sidera', act: 'about' },
       ...(window.SideraDesktop ? ['-', { label: 'Nach Updates suchen …', act: 'checkUpdates' }] : [])] },
     { label: 'Sprache', items: languageMenuItems() }

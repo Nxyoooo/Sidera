@@ -9,6 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const updater = require('./updater');
+const alpaca = require('./alpaca_bridge');
 
 const APP_DIR = path.join(__dirname, 'app');
 const START_URL = 'sidera://app/index.html';
@@ -157,6 +158,33 @@ app.whenReady().then(() => {
   updater.init({ getWindow: () => win, getLang: uiLang });
   ipcMain.handle('sidera:version', () => app.getVersion());
   ipcMain.handle('sidera:check-updates', () => updater.check({ manual: true }));
+  // Gerätesteuerung (Alpaca): nur für Seiten der App selbst; die Brücke prüft Adresse (lokales Netz) und Pfad
+  const fromApp = e => { try { return new URL(e.senderFrame.url).protocol === 'sidera:'; } catch (er) { return false; } };
+  ipcMain.handle('sidera:alpaca', (e, req) => { if (!fromApp(e)) throw new Error('Nicht erlaubt'); return alpaca.request(req); });
+  ipcMain.handle('sidera:alpaca-discover', (e, o) => (fromApp(e) ? alpaca.discover({ timeout: o && +o.timeout }) : []));
+  // Aufnahmen speichern: Ordner nur per Dialog wählbar, Dateinamen ohne Pfad, vorhandene Dateien werden nie überschrieben
+  let captureDir = null;
+  ipcMain.handle('sidera:capture-dir', async e => {
+    if (!fromApp(e)) throw new Error('Nicht erlaubt');
+    const lang = await uiLang().catch(() => 'en');
+    const r = await dialog.showOpenDialog(win, { title: lang === 'de' ? 'Ordner für Aufnahmen' : lang === 'ru' ? 'Папка для снимков' : 'Folder for captures', properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return null;
+    captureDir = r.filePaths[0]; return captureDir;
+  });
+  ipcMain.handle('sidera:capture-write', async (e, name, data) => {
+    if (!fromApp(e)) throw new Error('Nicht erlaubt');
+    if (!captureDir) throw new Error('Kein Ordner gewählt');
+    const n = String(name || '');
+    if (!/^[A-Za-z0-9_+-][A-Za-z0-9_+.-]{0,150}\.(fits|fit|xisf|tif|tiff|png)$/i.test(n) || n.includes('..')) throw new Error('Ungültiger Dateiname');
+    if (!(data instanceof Uint8Array) || data.length > 4 * 1024 * 1024 * 1024) throw new Error('Ungültige Daten');
+    const dot = n.lastIndexOf('.');
+    for (let k = 0; k < 1000; k++) {
+      const file = path.join(captureDir, k ? n.slice(0, dot) + '_' + k + n.slice(dot) : n);
+      if (path.dirname(file) !== captureDir) throw new Error('Ungültiger Dateiname');
+      try { await fs.promises.writeFile(file, data, { flag: 'wx' }); return path.basename(file); } catch (er) { if (er.code !== 'EEXIST') throw er; }
+    }
+    throw new Error('Zu viele gleichnamige Dateien');
+  });
   ipcMain.on('sidera:startup', (e, m) => {
     if (!m || typeof m !== 'object') return;
     if (typeof m.models === 'string') splashCall('models', m.models.slice(0, 120));

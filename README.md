@@ -25,6 +25,11 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   Punktkurve (RGB/R/G/B), Schärfen mit Kantenmaske, Rauschreduzierung, Farbmischer (8 Farben), Color-Grading (Tiefen,
   Mitteltöne, Lichter, global), Objektivkorrektur (Farbquerfehler, Farbsäume, Vignette), Effekte (Vignette, Körnung),
   Kalibrierung und Profile; „Automatisch“ setzt Schwarz/Weiß/Lichter/Tiefen nach dem Histogramm, Echtzeitvorschau
+- **Aufnahme** (Werkzeuge → Aufnahme): Kamera, Filterrad, Fokussierer und Montierung über **ASCOM Alpaca** per LAN/WLAN
+  steuern – Belichtung, Gain, Binning, Kühlung, Live-Ansicht mit HFR, Live-Stacking (Sterne ausrichten und mitteln),
+  Autofokus mit V-Kurve (Hyperbel-Anpassung, zweiter Durchlauf, wenn der Fokus am Rand liegt), GoTo/Parken/Nachführung,
+  Handsteuerung, Sequenzen (Filter, Belichtung, Anzahl, Binning; abwechselnd, Autofokus bei Filterwechsel/alle N Bilder)
+  mit FITS-Kopf (Belichtung, Gain, Temperatur, Filter, Fokus, Koordinaten, Bayer-Muster) direkt in einen Ordner
 - Gestaltung „Sternwarte“: warmes Schwarz, Papierschrift, ein roter Akzent, Skalenstriche; eingebettete Schriften
   (Fira Sans Condensed, IBM Plex Mono, Spectral – OFL, siehe `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R)
   schont die Dunkeladaption am Teleskop
@@ -183,11 +188,39 @@ die selbst mit StarX erzeugt wurden, enthalten schwache Sternreste – das Netz 
 
 Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`) eintragen.
 
+## Aufnahme (Kamera, Fokus, Montierung)
+
+Sidera spricht **ASCOM Alpaca**, den offenen Netzwerk-Standard für Astro-Geräte (`/api/v1/{gerät}/{n}/{methode}`,
+Bilder als `ImageBytes`, Netzwerksuche über UDP 32227). Alpaca-Server gibt es
+
+- in vielen Kamera- und Montierungstreibern direkt,
+- mit **ASCOM Remote** für jeden ASCOM-Treiber unter Windows,
+- für INDI-Geräte über eine Alpaca-Brücke (z. B. auf einem Raspberry Pi oder Mini-PC am Teleskop).
+
+**ASIAIR, StellarMate und ähnliche Boxen** haben kein offenes, dokumentiertes Steuerprotokoll für fremde Programme. Sidera
+steuert sie deshalb nicht; Kamera und Montierung werden dafür an einen PC oder Mini-PC mit Alpaca-Server angeschlossen.
+
+Im Browser funktioniert die Verbindung nur, wenn der Alpaca-Server CORS erlaubt. Das Desktop-Programm leitet die Anfragen
+über den Hauptprozess (`desktop/alpaca_bridge.js`): nur Adressen im lokalen Netz (auch nach DNS-Auflösung), nur
+Alpaca-Pfade, GET/PUT, begrenzte Antwortgröße und Zeitlimit; Bilder werden nur unter geprüften Dateinamen im gewählten
+Ordner gespeichert.
+
+Ohne Geräte ausprobieren:
+
+```bash
+node tools/alpaca_sim.js            # Kamera (Sternfeld, Fokus-abhängig), Fokussierer, Filterrad, Montierung auf Port 11111
+node tools/alpaca_sim.js --color --speed 10 --port 0   # Farbkamera, schneller, freier Port
+```
+
+Dann im Aufnahme-Fenster `127.0.0.1:11111` → „Geräte abrufen“ → „Verbinden“.
+
 ## Sicherheit
 
 - Datei-Leser (FITS, XISF, TIFF, PNG, SER) prüfen Bildgröße (höchstens 100 000 Pixel je Seite, 600 Mio. Pixel) und Datenlänge,
   bevor Speicher reserviert wird; komprimierte Daten werden nur bis zur im Dateikopf angegebenen Größe entpackt.
 - Skripte laufen in einem Web-Worker mit fester Befehlsliste; PixelMath wertet Ausdrücke ohne `eval` aus.
+- Aufnahme: Gerätebilder werden wie Dateien geprüft (Rang, Typ, Größe, Datenlänge); die Desktop-Brücke erreicht nur lokale
+  Adressen und Alpaca-Pfade.
 - Desktop-Programm: Seiten ohne Node-Zugriff (`contextIsolation`, `sandbox`), Content-Security-Policy für die App-Seiten,
   keine fremden Seiten im Programmfenster (Links öffnen im Browser), Kamera/Mikrofon/Standort/Benachrichtigungen gesperrt.
 - KI-Versionen werden vor dem Laden über Größe und SHA-256 aus dem Manifest geprüft.
@@ -203,6 +236,9 @@ python3 tools/run_node_test.py planet_test.js   # einzelner Node-Test gegen die 
 python3 tools/run_node_test.py io_security_test.js   # Datei-Leser gegen manipulierte/beschädigte Dateien (Größen, Entpack-Bomben, Fuzzing)
 python3 test/ui/csp_ui.py                       # App mit der Content-Security-Policy des Desktop-Programms (Worker, Export, Vorschau)
 python3 test/ui/raw_ui.py                       # Raw-Entwicklung in der Oberfläche
+python3 tools/run_node_test.py capture_test.js  # Alpaca-Protokoll, ImageBytes, HFR, Autofokus, Live-Stacking gegen den Simulator
+node test/desktop_alpaca_test.js                # Alpaca-Brücke des Desktop-Programms (nur lokales Netz, Pfade, Suche)
+python3 test/ui/capture_ui.py                   # Aufnahme-Fenster mit dem Simulator (Verbinden, Belichten, Autofokus, GoTo, Sequenz)
 ```
 
 ## Aufbau
@@ -225,5 +261,7 @@ python3 test/ui/raw_ui.py                       # Raw-Entwicklung in der Oberfl�
 | `tools/` | Testrunner, Schach-Perft, Rätselgenerator und -prüfer, KI-Training (`train_ai.py`), NumPy-Referenz (`make_nn_ref.py`) |
 | `src/75t_proc_tone.js`, `src/86t_ui_assistant.js` | Tonkurve; Bearbeitungs-Assistent und Reel-Export |
 | `src/75r_proc_raw.js` | Raw-Entwicklung (RawDevelop) |
+| `src/76c_capture.js`, `src/86a_ui_capture.js` | Aufnahme: Alpaca-Client, ImageBytes, HFR, Autofokus, Sequenzen, Live-Stacking; Aufnahme-Fenster |
+| `desktop/alpaca_bridge.js`, `tools/alpaca_sim.js` | Alpaca-Brücke des Desktop-Programms; Geräte-Simulator zum Testen |
 | `src/fonts/` | eingebettete Schriften (woff2, werden von `build.py` als base64 eingebaut) |
 | `test/` | Node-Tests (`*.js`), Browser-Tests (`*.py`, `ui/`), Ausgaben in `test/out/` |
