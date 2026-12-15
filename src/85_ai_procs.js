@@ -357,13 +357,16 @@ function aiQuantFloor(ch) {
 // als Stern entfernt hat, bekommen eine Scheibe (ein Nebelkern bleibt in voller Auflösung stehen).
 // starless (optional): sternloses Ergebnis in voller Auflösung – ein übrig gebliebener Halo ist viel schwächer als der
 // Stern selbst; liegt der Stern auf einer hellen Fläche (Nebelkern), bleibt er ohne Scheibe.
-function aiBrightStarDiscs(L, w, h, noise, maxR = 64, removed = null, starless = null) {
+// Der Radius der Scheibe kommt aus dem Profil des Entfernten (sonst bläht Galaxien- oder Nebellicht um einen Stern sie bis
+// maxR auf), der Rand läuft weich aus (harte Kanten blieben als Kreise im Bild stehen). protect (optional): geschützte
+// Flächen (erkannte Galaxien und Kerne) – dort keine Scheiben.
+function aiBrightStarDiscs(L, w, h, noise, maxR = 64, removed = null, starless = null, protect = null) {
   const K = maxR + 6, n = w * h, mask = new Float32Array(n);
   const st = detectStars(L, w, h, { maxStars: 2500, sensitivity: 5, bg: backgroundMap(L, w, h, 32), noise, minFWHM: 0.7, maxFWHM: 60, maxEcc: 0.95, border: 2 });
   if (!st.length) return { mask, count: 0 };
   const fw = medianOf(Float32Array.from(st.slice(0, 400).map(s => s.fwhm))), khT = Math.max(1.5, 0.5 * fw);
   const side = 2 * (K + 1) + 1, vbuf = new Float32Array(side * side), kbuf = new Int32Array(side * side), cnt = new Int32Array(K + 2), off = new Int32Array(K + 3);
-  const P = new Float32Array(K + 1), Q = new Float32Array(K + 1);
+  const P = new Float32Array(K + 1), Q = new Float32Array(K + 1), PRm = new Float32Array(K + 1);
   const profile = (src, cx, cy, out) => { // azimutales Median-Profil in 1-px-Ringen
     const R = K + 1, xi = Math.round(cx), yi = Math.round(cy); let m = 0; cnt.fill(0);
     for (let dy = -R; dy <= R; dy++) { const y = yi + dy; if (y < 0 || y >= h) continue; for (let dx = -R; dx <= R; dx++) { const x = xi + dx; if (x < 0 || x >= w) continue; const k = Math.floor(hypot2(x - cx, y - cy)); if (k > K) continue; kbuf[m] = k; vbuf[m] = src[y * w + x]; cnt[k]++; m++; } }
@@ -374,6 +377,7 @@ function aiBrightStarDiscs(L, w, h, noise, maxR = 64, removed = null, starless =
   };
   let count = 0;
   for (const s of st.slice(0, 800)) {
+    if (protect && protect[Math.round(s.y) * w + Math.round(s.x)] > 0) continue;
     profile(L, s.x, s.y, P);
     const amp = P[0] - P[K]; if (amp < 12 * noise) continue;
     let kh = K, k10 = K, k3 = K;
@@ -381,9 +385,13 @@ function aiBrightStarDiscs(L, w, h, noise, maxR = 64, removed = null, starless =
     if (kh > 3 * khT + 1 || k10 > 8 * khT + 3) continue; // ausgedehnt: Nebelkern, Galaxie
     if (removed) { let rm = 0, c9 = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = Math.round(s.x) + dx, y = Math.round(s.y) + dy; if (x >= 0 && y >= 0 && x < w && y < h) { rm += removed[y * w + x]; c9++; } } if (rm / c9 < 0.5 * amp) continue; }
     if (starless) { profile(starless, s.x, s.y, Q); if (Q[Math.min(K, 2 * kh + 1)] - Q[K] > 0.3 * amp) continue; } // Stern auf heller Fläche
-    const r = Math.min(maxR, Math.max(2 * k10, Math.min(1.5 * k3, 5 * k10 + 4)) + 3), R = Math.ceil(r); // langsamer 3-%-Abfall = Nebel, kein Halo
+    if (removed) { // Ausdehnung des Sterns selbst: Profil des Entfernten (frei von Galaxie und Nebel darunter)
+      profile(removed, s.x, s.y, PRm); const aR = PRm[0] - Math.min(0, PRm[K]);
+      if (aR > 0) { k10 = K; k3 = K; for (let k = 0; k <= K; k++) { const v = PRm[k]; if (k10 === K && v < 0.1 * aR) k10 = k; if (v < 0.03 * aR) { k3 = k; break; } } }
+    }
+    const r = Math.min(maxR, Math.max(2 * k10, Math.min(1.5 * k3, 5 * k10 + 4)) + 3), edge = Math.max(3, 0.35 * r), R = Math.ceil(r); // langsamer 3-%-Abfall = Nebel, kein Halo
     for (let y = Math.max(0, Math.floor(s.y - R)); y <= Math.min(h - 1, Math.ceil(s.y + R)); y++) for (let x = Math.max(0, Math.floor(s.x - R)); x <= Math.min(w - 1, Math.ceil(s.x + R)); x++) {
-      const v = clamp01((r - hypot2(x - s.x, y - s.y)) / 3); if (v > mask[y * w + x]) mask[y * w + x] = v;
+      const v = clamp01((r - hypot2(x - s.x, y - s.y)) / edge); if (v > mask[y * w + x]) mask[y * w + x] = v;
     }
     count++;
   }
@@ -527,20 +535,6 @@ defProc({
 // Spiralgalaxien). Nach dem Entfernen werden die großen entfernten Flecken vermessen: Galaxien sind elliptisch, haben ein
 // anderes Profil als die Sterne gleicher Helligkeit im selben Bild oder sind deutlich größer. Doppelsterne, Spike-Sterne
 // und Sterne auf Nebelfetzen fallen über zerfranste oder verschobene Isophoten und Winkelstruktur heraus.
-// Zusammenhängende Flecken der Maske (8-Nachbarschaft) mit Fläche und R-gewichtetem Schwerpunkt – ohne Pixellisten,
-// damit auch sehr große Bilder mit ausgedehnten Flächen wenig Speicher brauchen
-function aiBlobs(mask, R, w, h, minN) {
-  const seen = new Uint8Array(w * h), out = []; let stack = new Int32Array(4096);
-  for (let i = 0; i < mask.length; i++) if (mask[i] && !seen[i]) {
-    let sp = 0, n = 0, rs = 0, rx = 0, ry = 0; stack[sp++] = i; seen[i] = 1;
-    while (sp) {
-      const j = stack[--sp], x = j % w, y = (j - x) / w, v = Math.max(0, R[j]); n++; rs += v; rx += v * x; ry += v * y;
-      for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue; for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue; const k = yy * w + xx; if (mask[k] && !seen[k]) { seen[k] = 1; if (sp >= stack.length) { const t = new Int32Array(stack.length * 2); t.set(stack); stack = t; } stack[sp++] = k; } } }
-    }
-    if (n >= minN && rs > 0) out.push({ n, cx: rx / rs, cy: ry / rs });
-  }
-  return out;
-}
 // Median-Profil in Ellipsenringen (q = Achsenverhältnis, th = Winkel der großen Achse) bis K; bei großem K Stichprobe
 function aiEllProfile(src, w, h, cx, cy, K, q = 1, th = 0) {
   const st = Math.max(1, Math.floor(K / 120)), cnt = new Int32Array(K + 1), xi = Math.round(cx), yi = Math.round(cy), cs = Math.cos(th), sn = Math.sin(th), iq = 1 / Math.max(0.2, q);
@@ -604,47 +598,140 @@ function aiIsophote(L, w, h, cx, cy, base, level, Rmax) {
   const l1 = Math.max(1e-6, t + d), l2 = Math.max(1e-6, t - d);
   return { n, fill: Math.min(2, n / (4 * Math.PI * Math.sqrt(l1 * l2))), ell: 1 - Math.sqrt(l2 / l1), x: cx + mx, y: cy + my, r: Math.sqrt(n / Math.PI), edge };
 }
-// Vermisst alle größeren entfernten Flecken (R = L − Ly) und gibt die als Galaxie erkannten zurück.
-// L = Luminanz des Originals, Ly = Luminanz des sternlosen Bildes, noise = σ von L.
-function aiFindGalaxies(L, Ly, w, h, noise, maxN = 400) {
-  const n = w * h, R = new Float32Array(n); for (let i = 0; i < n; i++) R[i] = L[i] - Ly[i];
-  const Rs = gaussBlur(R, w, h, 1.5), mask = new Uint8Array(n); for (let i = 0; i < n; i++) mask[i] = Rs[i] > 4 * noise ? 1 : 0;
-  const blobs = aiBlobs(mask, R, w, h, 12).sort((a, b) => b.n - a.n).slice(0, maxN), src = [];
-  for (const c of blobs) {
-    const cx = c.cx, cy = c.cy, eq = Math.sqrt(c.n / Math.PI), K = Math.min(320, Math.max(12, Math.ceil(3 * eq)));
-    const P = aiEllProfile(L, w, h, cx, cy, K), PR = aiEllProfile(R, w, h, cx, cy, K);
-    const base = P[K], amp = P[0] - base, ampR = PR[0];
-    if (!(amp > 15 * noise) || !(ampR > 8 * noise)) continue;
-    const r50 = aiProfRadius(P, base, 0.5 * amp), r10 = aiProfRadius(P, base, 0.1 * amp), r3 = aiProfRadius(P, base, 0.03 * amp);
-    const s50 = aiProfRadius(PR, 0, 0.5 * ampR), s25 = aiProfRadius(PR, 0, 0.25 * ampR), s10 = aiProfRadius(PR, 0, 0.1 * ampR);
-    const sh = aiShapeR(R, Rs, w, h, cx, cy, ampR, s25, s50, s10);
-    const iso = [0.5, 0.25, 0.1].map(f => aiIsophote(L, w, h, cx, cy, base, f * amp, Math.min(K, 3 * Math.max(r10, 4))));
-    for (const q of iso) if (q) q.off = iso[0] ? Math.hypot(q.x - iso[0].x, q.y - iso[0].y) / Math.max(1, q.r) : 1;
-    src.push({ cx, cy, eq, amp, ampR, snr: amp / noise, peak: P[0], r50, r10, r3, s50, s10, ell: sh.ell, th: sh.th, hf: sh.hf, iso });
+// Enger Doppelstern: zwei getrennte Maxima (dazwischen eine Senke) innerhalb von rad um die Mitte, beide über 30 % der
+// Höhe – das Netz-Residuum und der geglättete Fleck zeigen dann nur ein Maximum.
+function aiTwoPeaks(Ls, w, h, cx, cy, rad, base, amp) {
+  const pk = [], Ri = Math.ceil(rad), x0 = Math.round(cx), y0 = Math.round(cy);
+  for (let y = Math.max(1, y0 - Ri); y <= Math.min(h - 2, y0 + Ri); y++) for (let x = Math.max(1, x0 - Ri); x <= Math.min(w - 2, x0 + Ri); x++) {
+    if (Math.hypot(x - cx, y - cy) > rad) continue;
+    const i = y * w + x, v = Ls[i]; if (v - base < 0.3 * amp) continue;
+    let mx = true; for (let dy = -1; dy <= 1 && mx; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && Ls[i + dy * w + dx] >= v) { mx = false; break; }
+    if (mx) pk.push([x, y, v - base]);
   }
+  for (let a = 0; a < pk.length; a++) for (let b = a + 1; b < pk.length; b++) {
+    const [x1, y1, v1] = pk[a], [x2, y2, v2] = pk[b], d = Math.hypot(x2 - x1, y2 - y1); if (d < 2) continue;
+    let lo = Infinity; const m = Math.ceil(2 * d);
+    for (let k = 1; k < m; k++) { const t = k / m, x = x1 + t * (x2 - x1), y = y1 + t * (y2 - y1), xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, j = yi * w + xi;
+      lo = Math.min(lo, (Ls[j] * (1 - fx) + Ls[j + 1] * fx) * (1 - fy) + (Ls[j + w] * (1 - fx) + Ls[j + w + 1] * fx) * fy - base); }
+    if (lo <= 0.8 * Math.min(v1, v2)) return true;
+  }
+  return false;
+}
+// Sockel unter kompakten Quellen: Öffnung des sternlosen Bildes (entfernt übrige Sterne) und Glättung, bei großen Bildern
+// verkleinert. Ein Galaxienkern sitzt genau auf dem Maximum eines ausgedehnten, hellen Sockels (Bulge) – ein Stern auf
+// einer Galaxie oder einem Nebel liegt daneben, ein Stern auf dunklem Himmel hat keinen Sockel; der Halo heller Sterne
+// zählt nicht (das Netz entfernt ihn mit dem Stern).
+function aiPedestal(L, w, h, ro) {
+  const f = Math.max(1, Math.round(Math.sqrt(w * h / 2.5e6))), gw = Math.max(1, Math.floor(w / f)), gh = Math.max(1, Math.floor(h / f));
+  const S = f > 1 ? resampleAreaCh(L, w, h, gw, gh) : L, r = Math.max(2, Math.round(ro / f));
+  const G = gaussBlur(morphFilter(morphFilter(S, gw, gh, false, 'circle', r), gw, gh, true, 'circle', r), gw, gh, Math.max(1, r / 2));
+  return { G, f, gw, gh, r };
+}
+// Vermisst die vom Netz entfernten Quellen (R = L − Ly) und gibt die als Galaxie oder Galaxienkern erkannten zurück.
+// L = Luminanz des Originals, Ly = Luminanz des sternlosen Bildes, noise = σ von L.
+// Kandidaten sind lokale Maxima des entfernten Anteils – so werden auch Galaxien vermessen, deren entfernte Fläche mit
+// Sternen oder Nebelfasern zusammenhängt (z. B. M82). Klassen: E elliptisch, C Kern mit weitem Halo, S größer als Sterne
+// gleicher Helligkeit, B große, unregelmäßige Galaxie, N Kern auf dem Maximum eines Bulges (z. B. M31).
+function aiFindGalaxies(L, Ly, w, h, noise, maxN = 2500) {
+  const n = w * h, R = new Float32Array(n); for (let i = 0; i < n; i++) R[i] = L[i] - Ly[i];
+  const Rs = gaussBlur(R, w, h, 1.5), thr = 4 * noise, pk = [];
+  for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+    const i = y * w + x, v = Rs[i]; if (v <= thr) continue;
+    let mx = true;
+    for (let dy = -2; dy <= 2 && mx; dy++) for (let dx = -2; dx <= 2; dx++) { const o = dy * w + dx; if (!o) continue; const u = Rs[i + o]; if (u > v || (u === v && o < 0)) { mx = false; break; } }
+    if (mx) pk.push(i);
+  }
+  pk.sort((a, b) => Rs[b] - Rs[a]); if (pk.length > maxN) pk.length = maxN;
+  const src = [];
+  for (const i of pk) {
+    const px = i % w, py = (i - px) / w; let sw = 0, sx = 0, sy = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const v = Math.max(0, Rs[i + dy * w + dx] - 0.5 * Rs[i]); sw += v; sx += v * dx; sy += v * dy; }
+    const cx = px + (sw > 0 ? sx / sw : 0), cy = py + (sw > 0 ? sy / sw : 0);
+    let K = 12, PR; // Reichweite des Entfernten: verdoppeln, bis das Ring-Median-Profil abgefallen ist
+    for (;;) { PR = aiEllProfile(R, w, h, cx, cy, K); if (K >= 320 || PR[K] < 0.06 * PR[0]) break; K = Math.min(320, 2 * K); }
+    const ampR = PR[0]; if (!(ampR > 6 * noise)) continue;
+    const s50 = aiProfRadius(PR, 0, 0.5 * ampR), s25 = aiProfRadius(PR, 0, 0.25 * ampR), s10 = aiProfRadius(PR, 0, 0.1 * ampR);
+    const KL = Math.min(320, Math.max(12, Math.ceil(3 * s10) + 4)), P = aiEllProfile(L, w, h, cx, cy, KL), base = P[KL], amp = P[0] - base;
+    const r50 = aiProfRadius(P, base, 0.5 * amp), r10 = aiProfRadius(P, base, 0.1 * amp), r3 = aiProfRadius(P, base, 0.03 * amp);
+    const sh = aiShapeR(R, Rs, w, h, cx, cy, ampR, s25, s50, s10);
+    const iso = amp > 0 ? [0.5, 0.25, 0.1].map(f => aiIsophote(L, w, h, cx, cy, base, f * amp, Math.min(KL, 3 * Math.max(r10, 4)))) : [null, null, null];
+    for (const q of iso) if (q) q.off = iso[0] ? Math.hypot(q.x - iso[0].x, q.y - iso[0].y) / Math.max(1, q.r) : 1;
+    src.push({ cx, cy, amp, ampR, snr: amp / noise, peak: P[0], base, r50, r10, r3, s50, s25, s10, ell: sh.ell, th: sh.th, hf: sh.hf, iso });
+  }
+  // Nebenmaxima im Bereich einer helleren Quelle (Spikes, Halo-Knoten, Begleiter) sind keine eigenen Objekte
+  src.sort((a, b) => b.ampR - a.ampR);
+  for (let a = 0; a < src.length; a++) { const s = src[a]; if (s.cov) continue; for (let b = a + 1; b < src.length; b++) { const t = src[b]; if (!t.cov && t.ampR < 0.6 * s.ampR && Math.hypot(t.cx - s.cx, t.cy - s.cy) < Math.max(2.5, s.s10)) { t.cov = true; t.by = s; } } }
   // Vergleichswerte der Sterne im selben Bild: Form (Nachführfehler, Optik), Größe und Sättigungsniveau
   const pct = (arr, f) => { if (!arr.length) return NaN; const a = Float64Array.from(arr).sort(); return a[Math.min(a.length - 1, Math.floor(f * (a.length - 1)))]; };
-  const bright = src.filter(s => s.snr >= 30 && s.hf < 1.5), cmp = bright.filter(s => s.eq < 15).length ? bright.filter(s => s.eq < 15) : bright;
-  const eS = cmp.length ? pct(cmp.map(s => s.ell), 0.5) : 0, r10t = cmp.length ? pct(cmp.map(s => s.r10), 0.5) : 3, satP = cmp.length ? pct(cmp.map(s => s.peak), 0.9) : 1;
-  const gals = [];
+  const top = src.filter(s => !s.cov), bright = top.filter(s => s.snr >= 30 && s.hf < 1.5 && s.amp > 0), cmp = bright.filter(s => s.s10 < 15).length >= 5 ? bright.filter(s => s.s10 < 15) : bright;
+  const eS = cmp.length ? pct(cmp.map(s => s.ell), 0.5) : 0, r10t = cmp.length ? pct(cmp.map(s => s.r10), 0.5) : 3, r50t = cmp.length ? pct(cmp.map(s => s.r50), 0.5) : 1.5;
+  const satP = cmp.length ? pct(cmp.map(s => s.peak), 0.9) : 1;
+  let c2 = 0, s2 = 0; for (const s of cmp) { c2 += s.ell * Math.cos(2 * s.th); s2 += s.ell * Math.sin(2 * s.th); } const thS = 0.5 * Math.atan2(s2, c2); // Vorzugsrichtung länglicher Sterne
+  const angOff = th => { let d = Math.abs(th - thS) % Math.PI; return Math.min(d, Math.PI - d); };
+  const Ls = gaussBlur(L, w, h, 0.7), ped = aiPedestal(Ly, w, h, Math.max(3, Math.min(10, Math.round(2.5 * r10t)))), G = ped.G, gw = ped.gw, gh = ped.gh, gf = ped.f;
+  const nucleus = s => { // true: s ist ein Galaxienkern (s.rg50 = Halbwertsradius des Sockels)
+    if (!(s.ampR >= 6 * noise && s.s10 < 6 * r10t)) return false;
+    let gx = Math.min(gw - 1, Math.max(0, Math.round(s.cx / gf))), gy = Math.min(gh - 1, Math.max(0, Math.round(s.cy / gf)));
+    for (let it = 0; it < 6 * ped.r + 8; it++) { // Aufstieg zum Maximum des Sockels
+      let bx = gx, by = gy, bv = G[gy * gw + gx];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = gx + dx, y = gy + dy; if (x >= 0 && y >= 0 && x < gw && y < gh && G[y * gw + x] > bv) { bv = G[y * gw + x]; bx = x; by = y; } }
+      if (bx === gx && by === gy) break; gx = bx; gy = by;
+    }
+    const d = Math.hypot(gx * gf + 0.5 * (gf - 1) - s.cx, gy * gf + 0.5 * (gf - 1) - s.cy);
+    if (d > Math.max(2.5, 0.6 * ped.r * gf)) return false;
+    const Kg = Math.min(320, Math.ceil(16 * ped.r)), Pg = aiEllProfile(G, gw, gh, gx, gy, Kg), prom = Pg[0] - Pg[Kg];
+    if (!(prom >= 20 * noise)) return false;
+    const rg50 = gf * aiProfRadius(Pg, Pg[Kg], 0.5 * prom), iG = aiIsophote(G, gw, gh, gx, gy, Pg[Kg], 0.5 * prom, Kg);
+    // Sockel hell gegenüber der Quelle – oder (spitzer Bulge, dessen Mitte die Öffnung abschneidet) etwas schwächer,
+    // aber das Licht um die Quelle läuft viel weiter aus als bei Sternen (ein Stern auf einem Nebelknoten fällt steil ab)
+    const ratio = prom / Math.max(1e-6, s.peak - Pg[Kg]);
+    if (!(ratio >= 0.35 || (ratio >= 0.15 && s.r10 >= 2.5 * r10t && s.r3 >= 4 * r10t))) return false;
+    if (!(rg50 >= Math.max(4 * r10t, 2 * ped.r * gf, 2 * s.s10) && iG && !iG.edge && iG.fill >= 0.8)) return false;
+    s.rg50 = rg50; return true;
+  };
+  const gals = [], found = new Set();
   for (const s of src) {
-    const A = s.amp, like = src.filter(q => q !== s && q.amp >= 0.6 * A && q.amp <= 1.6 * A && q.ell < 0.1 && q.snr >= 15);
-    const sa = like.length >= 8 ? s.r10 / pct(like.map(q => q.r10), 0.75) : 0; // Größe gegenüber Sternen gleicher Helligkeit
-    const [i50, i25, i10] = s.iso, cc = s.r10 / Math.max(0.5, s.r50);
-    const regular = i50 && i25 && i10 && i50.fill >= 0.8 && i25.fill >= 0.8 && i10.fill >= 0.7 && i25.off <= 0.2 && i10.off <= 0.75;
-    if (!(regular && s.snr >= 20 && s.s10 >= Math.max(6, 2 * r10t))) continue;
+    if (!(s.amp > 0)) continue;
+    // von einer helleren Quelle überdeckt: nur als Kern prüfen – und nur, wenn diese nicht schon als Galaxie gilt
+    // (sonst bliebe ein Kern ungeschützt, dessen Bulge das Netz als breiten Fleck mit anderem Maximum entfernt hat)
+    if (s.cov) { if (!found.has(s.by) && nucleus(s)) gals.push({ ...s, rx: Math.round(s.cx), ry: Math.round(s.cy), why: 'N' }); continue; }
+    const A = s.amp, like = top.filter(q => q !== s && q.amp >= 0.6 * A && q.amp <= 1.6 * A && q.ell < 0.1 && q.snr >= 15);
+    const sa = like.length >= 8 ? s.r10 / pct(like.map(q => q.r10), 0.75) : 0, sa50 = like.length >= 8 ? s.r50 / Math.max(0.5, pct(like.map(q => q.r50), 0.75)) : 0;
+    const [i50, i25, i10] = s.iso, cc = s.r10 / Math.max(0.5, s.r50), big = s.s50 >= 3 * Math.max(1, r50t) && s.s10 >= 2.5 * r10t;
     const unsat = s.peak < 0.85 * satP;
-    // E: deutlich elliptischer als die Sterne, auch in den Isophoten (nicht nur durch einen Nachbarn im Fleck oder durch
-    // Beugungsspikes heller Sterne – die strecken den entfernten Fleck, ihre Isophoten bleiben aber fast rund)
-    const E = s.hf <= (s.r50 < 15 ? 0.5 : s.r50 < 40 ? 0.65 : 0.8) && s.ell >= Math.max(0.08, eS + 0.05, 2.5 * eS) && i25.ell >= 0.5 * s.ell && i50.ell >= 0.35 * s.ell
-      && Math.max(i50.ell, i25.ell) >= 0.8 * s.ell;
-    // C: Kern mit weit auslaufendem Halo (Sérsic-Profil), ungesättigt und ohne Spikes
-    const C = s.hf <= 0.3 && cc >= 2.8 && s.r3 / Math.max(0.5, s.r10) >= 1.7 && unsat && s.s10 >= 2.5 * r10t;
-    // S: viel größer als die Sterne gleicher Helligkeit (nur ungesättigt aussagekräftig)
-    const S = s.hf <= 0.5 && sa >= 3 && cc >= 2.4 && unsat;
-    if (!(E || C || S)) continue;
-    // Mitte für die Wiederherstellung aus dem Original: hellster Punkt (3×3-Mittel) nahe dem R-Schwerpunkt – das Netz
-    // trägt Galaxien oft fleckig ab, dann liegt der Schwerpunkt des Entfernten neben dem Kern
+    const isoOk = i50 && i25 && i10 && i50.fill >= 0.8 && i25.fill >= 0.8 && i10.fill >= (big ? 0.5 : 0.7) && i25.off <= (big ? 0.4 : 0.2) && i10.off <= (big ? 1 : 0.75);
+    // Doppel- und Mehrfachsterne: eine weitere helle Quelle im Fleck (bei großen Galaxien sind das Vordergrundsterne)
+    const multi = !big && (src.some(t => t !== s && t.amp >= 0.25 * A && Math.hypot(t.cx - s.cx, t.cy - s.cy) >= 1.5 && Math.hypot(t.cx - s.cx, t.cy - s.cy) < 1.5 * Math.max(3, s.r10))
+      || aiTwoPeaks(Ls, w, h, s.cx, s.cy, Math.max(2.5, 1.5 * s.s50 + 1), s.base, A));
+    let why = '';
+    if (isoOk && s.snr >= 20 && s.s10 >= Math.max(6, 2 * r10t) && !multi) {
+      // E: deutlich elliptischer als die Sterne, auch in den Isophoten (Spikes strecken nur den entfernten Fleck)
+      if (s.hf <= (s.r50 < 15 ? 0.5 : s.r50 < 40 ? 0.65 : 0.8) && s.ell >= Math.max(0.08, eS + 0.05, 2.5 * eS) && i25.ell >= 0.5 * s.ell && i50.ell >= 0.35 * s.ell
+        && Math.max(i50.ell, i25.ell) >= 0.8 * s.ell && (eS < 0.08 || s.ell >= eS + 0.15 || angOff(s.th) > 0.45)) why += 'E';
+      // C: Kern mit weit auslaufendem Halo (Sérsic-Profil), ungesättigt, ohne Spikes und mit breiterem Kern als die Sterne
+      if (s.hf <= 0.3 && cc >= 2.8 && s.r3 / Math.max(0.5, s.r10) >= 1.7 && unsat && s.s10 >= 2.5 * r10t && (like.length >= 8 ? sa50 >= 1.6 : s.r50 >= 2 * r50t)) why += 'C';
+      // S: viel größer als die Sterne gleicher Helligkeit (nur ungesättigt aussagekräftig)
+      if (s.hf <= 0.5 && sa >= 3 && cc >= 2.4 && unsat) why += 'S';
+    }
+    // kleine Hintergrundgalaxien: schwächer und nur wenig größer als Sterne, aber länglich oder breiter als Sterne gleicher Helligkeit
+    s.sa = sa; s.sa50 = sa50;
+    // (Größenmaße sind bei schwachen Quellen verrauscht: mindestens 20 σ bzw. 30 σ und Halbwertsradius deutlich über dem der Sterne)
+    if (!why && isoOk && !multi && s.snr >= 20 && s.s10 >= 1.2 * r10t && s.s50 >= 1.5 * Math.max(1.2, r50t) && s.hf <= 0.6 && unsat) {
+      // zwei verschmolzene Sterne sind ebenfalls länglich – aber innen am längsten gestreckt (außen rundet der Halo ab),
+      // eine Galaxie bleibt nach außen gleich elliptisch oder wird es mehr (Scheibe); die kurze Achse ist breiter als ein Stern
+      const e2 = 0.5 * (i50.ell + i25.ell), minor = Math.sqrt(i50.n / Math.PI * (1 - i50.ell)), rS = like.length >= 8 ? pct(like.map(q => q.r50), 0.5) : r50t;
+      if (e2 >= Math.max(0.25, eS + 0.15) && s.ell >= Math.max(0.1, eS + 0.08) && (eS < 0.08 || angOff(s.th) > 0.45 || e2 >= eS + 0.3)
+        && i10.ell >= 0.85 * i50.ell && minor >= 1.3 * rS) why += 'e';
+      if (s.snr >= 30 && sa >= 1.8 && sa50 >= 1.5) why += 's';
+    }
+    // B: große Galaxie mit unregelmäßigem Rand (Staub, Sternentstehung) – Kern viel breiter als jeder Sternkern, länglich
+    // oder (ungesättigt) deutlich breiter als Sterne gleicher Helligkeit; gesättigte runde Sterne bleiben ausgeschlossen
+    if (!why && big && s.snr >= 20 && s.hf <= 0.9 && i50 && i50.fill >= 0.7 && i50.off === 0
+      && ((i50.ell >= Math.max(0.3, eS + 0.2) && i25 && i25.ell >= 0.15) || (unsat && sa50 >= 2))) why += 'B';
+    // N: Galaxienkern – kompakte Quelle genau auf dem Maximum eines ausgedehnten, hellen Sockels
+    if (!why && nucleus(s)) why = 'N';
+    if (!why) continue;
+    // Mitte für die Wiederherstellung aus dem Original: hellster Punkt (3×3-Mittel) nahe dem Schwerpunkt des Entfernten
     const rr = Math.max(2, Math.min(10, 0.5 * s.s50 + 2)), Ri = Math.ceil(rr), x0 = Math.round(s.cx), y0 = Math.round(s.cy);
     let bx = x0, by = y0, bv = -Infinity;
     for (let dy = -Ri; dy <= Ri; dy++) for (let dx = -Ri; dx <= Ri; dx++) {
@@ -652,22 +739,37 @@ function aiFindGalaxies(L, Ly, w, h, noise, maxN = 400) {
       let v = 0; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) v += L[(y + j) * w + x + k];
       if (v > bv) { bv = v; bx = x; by = y; }
     }
-    gals.push({ ...s, rx: bx, ry: by, why: (E ? 'E' : '') + (C ? 'C' : '') + (S ? 'S' : '') });
+    gals.push({ ...s, rx: bx, ry: by, why }); found.add(s);
   }
-  return { R, gals, starR: r10t };
+  // dieselbe Galaxie über mehrere Maxima (Knoten, Staubband): nur die größte Messung behalten
+  gals.sort((a, b) => b.s50 - a.s50);
+  const out = [];
+  for (const g of gals) if (g.why === 'N' || !out.some(o => o.why !== 'N' && Math.hypot(o.rx - g.rx, o.ry - g.ry) < Math.max(3, o.s50))) out.push(g);
+  return { R, gals: out, starR: r10t, cand: src };
 }
 // Holt erkannte Galaxien zurück: Ziel ist das elliptische Median-Profil des entfernten Anteils (Vordergrundsterne auf
 // der Galaxie liegen darüber und bleiben entfernt) plus breite Strukturen (Öffnung, z. B. Spiralarme), höchstens R.
 // Pro Kanal wird der Anteil f = Rziel/R des Entfernten zurückgegeben – die Farbe der Galaxie bleibt erhalten.
-function aiRestoreGalaxies(img, res, nc, R, gals, noise, w, h, starR = 3) {
+// keep (optional): Scheiben heller Sterne (aiBrightStarDiscs) – dort nichts zurückholen, außer innerhalb der
+// Schutzfläche prot der Galaxien (aiGalaxyMask).
+function aiRestoreGalaxies(img, res, nc, R, gals, noise, w, h, starR = 3, keep = null, prot = null) {
   const n = w * h, F = new Float32Array(n);
   let open = null;
   for (const g of gals) {
+    if (g.why === 'N') { // Galaxienkern: im Kernbereich alles Entfernte zurück; Sterne auf dem Bulge bleiben entfernt
+      const rN = Math.max(3, 1.5 * g.s10), Ri = Math.ceil(rN + 2), x0 = Math.round(g.cx), y0 = Math.round(g.cy);
+      for (let y = Math.max(0, y0 - Ri); y <= Math.min(h - 1, y0 + Ri); y++) for (let x = Math.max(0, x0 - Ri); x <= Math.min(w - 1, x0 + Ri); x++) {
+        const f = clamp01((rN + 1.5 - Math.hypot(x - g.cx, y - g.cy)) / 1.5), i = y * w + x; if (f > F[i]) F[i] = f;
+      }
+      continue;
+    }
     const q = Math.max(0.3, 1 - g.ell), th = g.th, cs = Math.cos(th), sn = Math.sin(th);
     // Reichweite: bis das Ring-Median-Profil des Entfernten auf ≈ 0 fällt (das Netz trägt um helle Flecken oft einen
     // breiten, flachen Sockel mit ab – ohne ihn bliebe um die Galaxie ein dunkler Hof)
     const gx = g.rx, gy = g.ry, K = Math.min(800, Math.max(24, Math.ceil(6 * g.s10 / Math.sqrt(q)) + 16, Math.ceil(2 * g.r3 / Math.sqrt(q)) + 8)), P = aiEllProfile(R, w, h, gx, gy, K, q, th);
     let end = K; for (let k = 2, run = 0; k <= K; k++) { run = P[k] < 0.3 * noise ? run + 1 : 0; if (run >= 3) { end = k - 2; break; } }
+    // auf Nebel- oder IFN-Feldern fällt das Profil nie ganz ab – höchstens etwa dreimal der 10-%-Radius
+    end = Math.min(end, Math.ceil(3 * g.s10 / Math.sqrt(q)) + 8);
     const lim = 1.15 * end + 3, Ri = Math.ceil(lim), coreR = Math.min(g.s50, 2 * starR + 2);
     if (!open) { const ro = Math.max(3, Math.min(8, Math.round(1.5 * starR))); open = morphFilter(morphFilter(R, w, h, false, 'circle', ro), w, h, true, 'circle', ro); } // breite Strukturen ohne Sterne
     for (let y = Math.max(0, gy - Ri); y <= Math.min(h - 1, gy + Ri); y++) for (let x = Math.max(0, gx - Ri); x <= Math.min(w - 1, gx + Ri); x++) {
@@ -683,8 +785,65 @@ function aiRestoreGalaxies(img, res, nc, R, gals, noise, w, h, starR = 3) {
       if (f > F[i]) F[i] = f;
     }
   }
+  if (keep) for (let i = 0; i < n; i++) if (keep[i] > 0) F[i] *= 1 - keep[i] * (prot ? 1 - prot[i] : 1);
   for (let c = 0; c < nc; c++) { const x = img.ch[c], y = res.ch[c]; for (let i = 0; i < n; i++) if (F[i] > 0) y[i] += F[i] * (x[i] - y[i]); }
   return F;
+}
+
+// Schutzfläche der erkannten Galaxien und Kerne (für die verkleinerten Durchgänge): Kreis bis etwa zum 10-%-Radius und
+// – mit R (vom Netz entfernter Anteil) – die zusammenhängende entfernte Fläche der Galaxie über 10 % ihrer Höhe (lange,
+// schmale Galaxien wie M82 ragen weit aus dem Kreis heraus), um 3 px erweitert.
+function aiGalaxyMask(gals, w, h, R = null) {
+  const n = w * h, M = new Float32Array(n), Rs = R ? gaussBlur(R, w, h, 1.5) : null, reg = R ? new Uint8Array(n) : null;
+  for (const g of gals) {
+    const r = g.why === 'N' ? 1.5 * g.s10 + 3 : 1.3 * Math.max(g.s10, g.r10) + 3, Ri = Math.ceil(r + 3), x0 = Math.round(g.cx), y0 = Math.round(g.cy);
+    for (let y = Math.max(0, y0 - Ri); y <= Math.min(h - 1, y0 + Ri); y++) for (let x = Math.max(0, x0 - Ri); x <= Math.min(w - 1, x0 + Ri); x++) {
+      const v = clamp01((r + 3 - Math.hypot(x - g.cx, y - g.cy)) / 3), i = y * w + x; if (v > M[i]) M[i] = v;
+    }
+    if (!Rs || g.why === 'N' || x0 < 0 || y0 < 0 || x0 >= w || y0 >= h) continue;
+    const lev = 0.1 * g.ampR, Rmax = 3 * g.s10 + 8, st = [y0 * w + x0];
+    if (!(Rs[st[0]] > lev)) continue;
+    reg[st[0]] = 1;
+    while (st.length) {
+      const i = st.pop(), x = i % w, y = (i - x) / w;
+      for (let a = 0; a < 4; a++) {
+        const X = x + (a === 0 ? 1 : a === 1 ? -1 : 0), Y = y + (a === 2 ? 1 : a === 3 ? -1 : 0);
+        if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const j = Y * w + X; if (reg[j] || !(Rs[j] > lev) || Math.hypot(X - g.cx, Y - g.cy) > Rmax) continue;
+        reg[j] = 1; st.push(j);
+      }
+    }
+  }
+  if (reg) {
+    const D = gaussBlur(morphFilter(reg, w, h, true, 'circle', 3), w, h, 1.5);
+    for (let i = 0; i < n; i++) if (D[i] > M[i]) M[i] = Math.min(1, D[i]);
+  }
+  return M;
+}
+// Sternbereich für die Reparatur: wo das Netz mehr als 3σ entfernt hat. Große zusammenhängende Flächen (das Netz senkt
+// z. B. einen ganzen hellen Galaxienkern leicht ab) zählen nur mit ihrem kompakten Anteil (Top-Hat) – sonst gäbe es dort
+// keinen Rand, von dem aus Löcher unter entfernten Sternen und Kernen aufgefüllt werden können („Sternschatten“).
+function aiStarRegion(img, res, nc, st, w, h, starR = 3) {
+  const n = w * h, M = new Uint8Array(n);
+  for (let c = 0; c < nc; c++) { const x = img.ch[c], y = res.ch[c], s = st[c].sq; for (let i = 0; i < n; i++) if (x[i] - y[i] > 3 * s) M[i] = 1; }
+  const amax = Math.max(2000, Math.PI * (12 * starR) ** 2), lab = new Int32Array(n), sizes = [0]; let stack = new Int32Array(4096);
+  for (let i = 0; i < n; i++) if (M[i] && !lab[i]) {
+    const id = sizes.length; let sp = 0, cnt = 0; stack[sp++] = i; lab[i] = id;
+    while (sp) {
+      const j = stack[--sp], x = j % w, y = (j - x) / w; cnt++;
+      for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue; for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue; const k = yy * w + xx; if (M[k] && !lab[k]) { lab[k] = id; if (sp >= stack.length) { const t = new Int32Array(stack.length * 2); t.set(stack); stack = t; } stack[sp++] = k; } } }
+    }
+    sizes.push(cnt);
+  }
+  const out = new Float32Array(n); let broad = false;
+  for (let i = 0; i < n; i++) if (lab[i]) { if (sizes[lab[i]] <= amax) out[i] = 1; else broad = true; }
+  if (broad) {
+    const Lx = luminanceOf(img), Ly = luminanceOf(res), Rl = new Float32Array(n); for (let i = 0; i < n; i++) Rl[i] = Lx[i] - Ly[i];
+    const ro = Math.max(3, Math.min(10, Math.round(2.5 * starR))), op = morphFilter(morphFilter(Rl, w, h, false, 'circle', ro), w, h, true, 'circle', ro);
+    const sL = Math.max(1e-6, Math.min(...st.slice(0, nc).map(q => q.sq)));
+    for (let i = 0; i < n; i++) if (lab[i] && sizes[lab[i]] > amax && Rl[i] - op[i] > 3 * sL) out[i] = 1;
+  }
+  return out;
 }
 
 // ---------- Caelum ----------
@@ -705,13 +864,14 @@ defProc({
     if (p.galaxies) {
       await ctx.job.step(big ? 0.72 : 0.9, 'Galaxien prüfen');
       const L = luminanceOf(img), sg = Math.max(1e-6, aiNorm(L, w, h).sq), f = aiFindGalaxies(L, luminanceOf(res), w, h, sg);
-      gal = { L, noise: sg, gals: f.gals, starR: f.starR };
+      gal = { L, noise: sg, gals: f.gals, starR: f.starR, protect: aiGalaxyMask(f.gals, w, h, f.R) };
     }
     if (big) { // verkleinerte Durchgänge (1/2, 1/4): große Sterne samt Halo und Spikes erscheinen kleiner und werden vollständiger erfasst
       let touched = 0;
       const Lum = luminanceOf(img), Ly = luminanceOf(res), rem = new Float32Array(n);
       for (let i = 0; i < n; i++) rem[i] = Lum[i] - Ly[i];
-      const disc = aiBrightStarDiscs(Lum, w, h, Math.max(1e-6, aiNorm(Lum, w, h).sq), 64, rem, Ly);
+      const disc = aiBrightStarDiscs(Lum, w, h, Math.max(1e-6, aiNorm(Lum, w, h).sq), 64, rem, Ly, gal && gal.protect);
+      if (gal) gal.keep = disc.mask;
       const levels = [2, 4].filter(k => Math.min(w, h) / k >= 96);
       for (let li = 0; li < levels.length; li++) {
         const k = levels[li], w2 = Math.floor(w / k), h2 = Math.floor(h / k), half = new Img(w2, h2, img.nc);
@@ -723,10 +883,16 @@ defProc({
         const area = gaussBlur(ext, w2, h2, 2.5), bigM = new Float32Array(w2 * h2);
         for (let i = 0; i < bigM.length; i++) bigM[i] = area[i] > 0.55 ? 1 : 0;
         const Mh = gaussBlur(morphFilter(bigM, w2, h2, true, 'circle', 2 + li), w2, h2, 1.5), M = aiUpsample(Mh, w2, h2, w, h);
-        for (let i = 0; i < n; i++) M[i] *= disc.mask[i]; // nur um echte, kompakte Sterne
+        for (let i = 0; i < n; i++) M[i] *= disc.mask[i] * (gal ? 1 - gal.protect[i] : 1); // nur um echte, kompakte Sterne
+        // Nur abziehen, was der verkleinerte Durchgang zusätzlich als Stern entfernt hat – nicht den allgemeinen Pegelunterschied
+        // zwischen beiden Auflösungen (der bliebe sonst als heller oder dunkler Kreis um jeden großen Stern stehen):
+        // Grundlinie der Differenz aus der Umgebung der Scheiben interpolieren und abziehen
+        const out0 = new Float32Array(n); for (let i = 0; i < n; i++) out0[i] = M[i] > 0.01 ? 0 : 1;
         for (let c = 0; c < nc; c++) {
-          const up = aiUpsample(r2.res.ch[c], w2, h2, w, h), y = res.ch[c], s = st[c].sq;
-          for (let i = 0; i < n; i++) if (M[i] > 0.01) { const d = y[i] - up[i] - s; if (d > 0) { y[i] -= M[i] * d; if (c === 0) touched++; } }
+          const up = aiUpsample(r2.res.ch[c], w2, h2, w, h), y = res.ch[c], s = st[c].sq, dd = new Float32Array(n);
+          for (let i = 0; i < n; i++) dd[i] = y[i] - up[i];
+          const base = pushPullFill(dd, out0, w, h);
+          for (let i = 0; i < n; i++) if (M[i] > 0.01) { const d = dd[i] - base[i] - s; if (d > 0) { y[i] -= M[i] * d; if (c === 0) touched++; } }
         }
       }
       ctx.log(`Caelum: verkleinerte Durchgänge (${levels.map(k => '1/' + k).join(', ')}) – ${disc.count} helle Sterne, ${(100 * touched / n).toFixed(2)} % der Fläche nachgebessert`);
@@ -734,13 +900,12 @@ defProc({
     if (gal && gal.gals.length) { // erkannte Galaxien mit dem endgültigen entfernten Anteil zurückholen
       const Lyf = luminanceOf(res), R = new Float32Array(n);
       for (let i = 0; i < n; i++) R[i] = gal.L[i] - Lyf[i];
-      aiRestoreGalaxies(img, res, nc, R, gal.gals, gal.noise, w, h, gal.starR);
+      aiRestoreGalaxies(img, res, nc, R, gal.gals, gal.noise, w, h, gal.starR, gal.keep || null, gal.protect);
       ctx.log(`Caelum: ${gal.gals.length} ${gal.gals.length === 1 ? 'Galaxie' : 'Galaxien'} geschützt (x/y: ${gal.gals.slice(0, 8).map(g => g.rx + '/' + g.ry).join(', ')}${gal.gals.length > 8 ? ', …' : ''})`);
     }
     if (p.repair) { // Sterne addieren nur Licht: wo entfernt wurde, nicht unter den von außen interpolierten Hintergrund fallen
       await ctx.job.step(0.92, 'Sternbereiche prüfen');
-      const R = new Float32Array(n);
-      for (let c = 0; c < nc; c++) { const x = img.ch[c], y = res.ch[c], s = st[c].sq; for (let i = 0; i < n; i++) if (x[i] - y[i] > 3 * s) R[i] = 1; }
+      const R = aiStarRegion(img, res, nc, st, w, h, gal ? gal.starR : 3);
       const Rd = morphFilter(R, w, h, true, 'circle', 2), wts = new Float32Array(n);
       let cnt = 0; for (let i = 0; i < n; i++) { wts[i] = Rd[i] > 0 ? 0 : 1; cnt += Rd[i] > 0; }
       if (cnt > 0 && cnt < n) for (let c = 0; c < nc; c++) {

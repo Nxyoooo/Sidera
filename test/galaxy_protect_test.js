@@ -50,4 +50,45 @@ ok(gOut / gIn > 0.85 && gOut / gIn < 1.1, `Galaxienlicht zurückgeholt: ${(100 *
 const fg = [[318, 322], [276, 350], [330, 360]].map(([x, y]) => { let s = 0, t = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const i = (y + dy) * w + x + dx; s += Y[i] - bg - gal[i]; t += stars[i]; } return s / t; });
 ok(fg.every(f => f < 0.3), 'Vordergrundsterne auf der Galaxie bleiben entfernt (Rest ' + fg.map(f => (100 * f).toFixed(0) + ' %').join(', ') + ')');
 let sp = 0; for (let k = 10; k < 60; k++) sp += Y[520 * w + 650 + k] - bg; ok(Math.abs(sp / 50) < 3 * sn, 'Spike-Stern bleibt entfernt');
+
+// Teil 2: Galaxienkern auf hellem Bulge (das Netz entfernt nur den Kern, der Bulge bleibt) mit Sternen auf dem Bulge,
+// kleine Hintergrundgalaxie, Kante-on-Galaxie, verschmolzener Doppelstern und gesättigter heller Stern
+{
+  console.log('\n— Kern, Hintergrund- und Kante-on-Galaxie, Doppelstern, gesättigter Stern —');
+  const w2 = 900, h2 = 700, n2 = w2 * h2, st2 = new Float32Array(n2), kept = new Float32Array(n2), gl2 = new Float32Array(n2), im2 = new Img(w2, h2, 1), L2 = im2.ch[0];
+  const star2 = (A, cx, cy, s, dst) => { const R = Math.ceil(6 * s); for (let y = Math.max(0, Math.floor(cy) - R); y <= Math.min(h2 - 1, Math.floor(cy) + R); y++) for (let x = Math.max(0, Math.floor(cx) - R); x <= Math.min(w2 - 1, Math.floor(cx) + R); x++) dst[y * w2 + x] += A * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * s * s)); };
+  const sersic = (Ie, cx, cy, Re, nS, q, th, dst) => { const b = 2 * nS - 1 / 3, c = Math.cos(th), s = Math.sin(th), R = Math.ceil(10 * Re);
+    for (let y = Math.max(0, cy - R); y <= Math.min(h2 - 1, cy + R); y++) for (let x = Math.max(0, cx - R); x <= Math.min(w2 - 1, cx + R); x++) {
+      const dx = x - cx, dy = y - cy, u = dx * c + dy * s, v = (dy * c - dx * s) / q, r = Math.max(0.5, Math.hypot(u, v));
+      dst[y * w2 + x] += Ie * Math.exp(-b * (Math.pow(r / Re, 1 / nS) - 1));
+    } };
+  const busy = (x, y) => Math.hypot(x - 300, y - 350) < 170 || Math.hypot(x - 700, y - 160) < 40 || Math.hypot(x - 700, y - 520) < 70 || Math.hypot(x - 760, y - 330) < 20 || Math.hypot(x - 560, y - 620) < 70;
+  for (let k = 0; k < 220; k++) { let x, y; do { x = 15 + rnd() * (w2 - 30); y = 15 + rnd() * (h2 - 30); } while (busy(x, y)); star2(0.02 + 0.6 * rnd() ** 2.5, x, y, 1.5, st2); }
+  sersic(0.02, 300, 350, 45, 2, 0.8, 0.3, kept);                       // heller Bulge (Mitte ≈ 0,5) – bleibt im sternlosen Bild
+  const nuc = new Float32Array(n2); star2(0.25, 300, 350, 2.6, nuc);    // Kern (breiter als Sterne) – vom Netz entfernt
+  for (const [x, y, A] of [[340, 330, 0.35], [262, 380, 0.2], [310, 300, 0.5]]) star2(A, x, y, 1.5, st2); // Sterne auf dem Bulge
+  sersic(0.05, 700, 160, 4, 1, 0.45, 0.9, gl2);                          // kleine Hintergrundgalaxie
+  sersic(0.06, 700, 520, 14, 1, 0.18, -0.5, gl2);                        // Kante-on-Galaxie
+  const g2 = gaussBlur(gl2, w2, h2, 1.5); gl2.set(g2);
+  star2(0.3, 759, 330, 1.5, st2); star2(0.25, 762, 331, 1.5, st2);       // verschmolzener Doppelstern
+  star2(3, 560, 620, 2.2, st2); star2(0.15, 560, 620, 7, st2);           // gesättigt (wird bei 1 abgeschnitten)
+  const res2 = new Img(w2, h2, 1);
+  for (let i = 0; i < n2; i++) { const nz = sn * gauss(); L2[i] = Math.min(1, bg + kept[i] + nuc[i] + gl2[i] + st2[i] + nz); res2.ch[0][i] = Math.min(L2[i], bg + kept[i] + nz); }
+  const nz2 = Math.max(1e-6, aiNorm(L2, w2, h2).sq), f2 = aiFindGalaxies(L2, res2.ch[0], w2, h2, nz2), G2 = f2.gals;
+  const at = (x, y, r = 10) => G2.find(g => Math.hypot(g.cx - x, g.cy - y) < r);
+  const kern = at(300, 350, 4);
+  ok(kern && kern.why === 'N', 'Galaxienkern auf dem Bulge erkannt' + (kern ? ' (' + kern.why + ')' : ''));
+  ok(![[340, 330], [262, 380], [310, 300]].some(([x, y]) => at(x, y, 4)), 'Sterne auf dem Bulge nicht als Kern erkannt');
+  ok(at(700, 160), 'kleine Hintergrundgalaxie erkannt' + (at(700, 160) ? ' (' + at(700, 160).why + ')' : ''));
+  ok(at(700, 520, 30), 'Kante-on-Galaxie erkannt' + (at(700, 520, 30) ? ' (' + at(700, 520, 30).why + ')' : ''));
+  ok(!at(760, 330, 8), 'verschmolzener Doppelstern nicht als Galaxie erkannt');
+  ok(!at(560, 620, 40), 'gesättigter heller Stern nicht als Galaxie erkannt');
+  ok(G2.length <= 4, `keine weiteren Fehlalarme (${G2.length}: ${G2.map(g => Math.round(g.cx) + '/' + Math.round(g.cy) + ' ' + g.why).join(', ')})`);
+  // Wiederherstellung: Kern zurück, Sterne auf dem Bulge bleiben entfernt, kein Loch unter dem Kern
+  aiRestoreGalaxies(im2, res2, 1, f2.R, G2, nz2, w2, h2, f2.starR);
+  let kIn = 0, kOut = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const i = (350 + dy) * w2 + 300 + dx; kIn += nuc[i]; kOut += res2.ch[0][i] - bg - kept[i]; }
+  ok(kOut / kIn > 0.85, `Kernlicht zurückgeholt: ${(100 * kOut / kIn).toFixed(0)} %`);
+  const fr = [[340, 330], [262, 380], [310, 300]].map(([x, y]) => { let a = 0, b = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const i = (y + dy) * w2 + x + dx; a += res2.ch[0][i] - bg - kept[i] - nuc[i]; b += st2[i]; } return a / b; });
+  ok(fr.every(f => f < 0.3), 'Sterne auf dem Bulge bleiben entfernt (Rest ' + fr.map(f => (100 * f).toFixed(0) + ' %').join(', ') + ')');
+}
 console.log(process.exitCode ? '\nFEHLER im Galaxienschutz-Test' : '\nGalaxienschutz: alle Tests bestanden');
