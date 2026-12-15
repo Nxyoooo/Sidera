@@ -658,7 +658,29 @@ html.rotlicht canvas, html.rotlicht img, html.rotlicht .tab-kind, html.rotlicht 
 .cap-line.ok { color: var(--ink); }
 .cap-help p { margin: 6px 0; }
 .capture-panel .mono { font-family: "Sidera Mono", monospace; font-size: 12px; }
-@container cap (max-width: 420px) { .cap-row { grid-template-columns: 8em 1fr auto; } .cap-row.cap-arow { grid-template-columns: 5.5em minmax(7em, 1fr) auto auto; } }
+/* Himmel: Karte über der Bildfläche, solange der Aufnahme-Reiter „Himmel“ offen ist */
+.skymap { display: none; position: absolute; inset: 0; z-index: 8000; background: var(--img-bg); overflow: hidden; }
+.app.mode-capture.sky-on .skymap { display: block; }
+.skymap-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.skymap-tools { position: absolute; top: 10px; right: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: calc(100% - 20px); }
+.skymap-btn { box-shadow: var(--shadow-s); }
+.skymap-read { position: absolute; left: 10px; bottom: 8px; padding: 2px 8px; border-radius: var(--r); background: color-mix(in srgb, var(--raise) 85%, transparent); color: var(--ink); font: 11px "Sidera Mono", monospace; pointer-events: none; }
+.skymap-read:empty { display: none; }
+.sky-results { display: flex; flex-direction: column; gap: 2px; max-height: 240px; overflow-y: auto; padding: 4px; background: var(--raise); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-s); }
+.sky-hit { text-align: left; background: none; border: 0; border-radius: 6px; padding: 5px 8px; font-size: 13px; color: var(--ink); cursor: pointer; }
+.sky-hit:hover, .sky-hit:focus-visible { background: var(--hover); }
+.sky-card { display: flex; flex-direction: column; gap: 4px; padding: 10px; background: var(--field); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.sky-tname { font: 600 14px var(--font-ui); color: var(--ink); }
+.sky-talt { color: var(--ink-2); line-height: 1.45; }
+.sky-altcv { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--r); background: var(--chart-bg); }
+.cap-row.sky-sensor, .cap-row.sky-mos { grid-template-columns: 9.5em minmax(0, 1fr) auto minmax(0, 1fr); }
+.sky-panels { display: flex; flex-direction: column; gap: 3px; }
+.sky-panel { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; }
+.sky-pn { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); font-size: 11px; font-weight: 600; }
+.sky-layers { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.sky-stel { display: flex; flex-direction: column; gap: 6px; }
+.sky-credit { font-size: 10.5px; margin: 6px 0 0; }
+@container cap (max-width: 420px) { .cap-row { grid-template-columns: 8em 1fr auto; } .cap-row.cap-arow { grid-template-columns: 5.5em minmax(7em, 1fr) auto auto; } .cap-row.sky-sensor, .cap-row.sky-mos { grid-template-columns: 8em minmax(0, 1fr) auto minmax(0, 1fr); } }
 @media (max-width: 999px) {
   .mode-tab { padding: 0 8px; }
   .mode-tab span { display: none; }

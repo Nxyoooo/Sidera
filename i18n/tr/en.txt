@@ -1549,3 +1549,111 @@ Appearance
 =
 Light
 Dark
+Protect galaxies (do not remove as stars)
+Checking galaxies
+Sky
+M31, NGC 7000, Vega, 05:35 −05:23 …
+Search object
+Nothing found
+Altitude over time
+Slew the mount to the frame centre
+Show on map
+§60
+Frame on target
+Put the frame centre back on the object
+Focal length
+Pixel size
+Sensor width
+Sensor height
+Rotation
+From devices
+Take the focal length from the mount and pixel and sensor size from the camera
+No data from the devices – connect camera and mount first
+Latitude
+Longitude
+Minimum altitude
+From the mount
+Coordinate grid
+Constellations
+Names
+Horizon
+Deep-sky objects
+Stellarium address
+Selection from Stellarium
+Use the object selected in Stellarium as target
+Show in Stellarium
+Point Stellarium at the target
+Address (Remote Control)
+§61
+=
+off
+Telescope server for Stellarium
+Execute GoTo commands from Stellarium
+How to set up Stellarium
+Field of view
+Focal length (mm)
+Pixel size (µm)
+=
+Rotation (°)
+Overlap (%)
+GoTo frame centre
+Capture mosaic
+Slew to each panel and capture the sequence from the “Sequence” tab
+Location
+Latitude (°, north +)
+Longitude (°, east +)
+Minimum altitude (°)
+Display
+Stars: Hipparcos (XHIP) via d3-celestial (BSD-3-Clause) · Objects: OpenNGC (CC BY-SA 4.0)
+Galaxy
+Open cluster
+Globular cluster
+Planetary nebula
+Emission nebula
+§62
+Reflection nebula
+Supernova remnant
+Dark nebula
+Star group
+Star
+Coordinates
+Field {0} × {1} · {2}″/px
+Mosaic {0} × {1}
+Enter focal length, pixel and sensor size
+Now {0}° high, azimuth {1}°
+Transit {0} ({1}°)
+always above {0}°
+never above {0}°
+above {0}°: {1}–{2}
+Sky map
+Frame
+Centre the map on the frame
+Telescope
+Centre the map on the mount position
+Map {0}° wide
+North
+East
+South
+=
+Mosaic: {0} panels
+§63
+Mosaic: panel {0} of {1}
+Mosaic finished
+The mount does not know its location
+Location from the mount: {0}° {1}°
+Target from Stellarium: {0}
+Stellarium pointed
+Telescope server for Stellarium running (port {0})
+Telescope server for Stellarium stopped
+Stellarium connected
+waiting for Stellarium
+GoTo from Stellarium: {0}
+No object is selected in Stellarium
+Stellarium answers with error {0}
+Only Stellarium addresses are allowed
+Timeout – Stellarium does not respond
+Connection refused – is Stellarium running with the “Remote Control” plugin?
+Port is already in use
+Method not allowed
+Request too large
+Response too large

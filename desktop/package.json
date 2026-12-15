@@ -1,7 +1,7 @@
 {
   "name": "sidera-desktop",
   "productName": "Sidera",
-  "version": "1.2.1",
+  "version": "1.3.1",
   "description": "Sidera – Astro-Werkbank als Desktop-Programm",
   "author": "Sidera",
   "license": "UNLICENSED",
@@ -35,6 +35,7 @@
       "alpaca_bridge.js",
       "indi_bridge.js",
       "ascom_bridge.js",
+      "stellarium_bridge.js",
       "app/**/*",
       "build/icon.png",
       "package.json"

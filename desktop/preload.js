@@ -20,6 +20,15 @@ contextBridge.exposeInMainWorld('SideraDesktop', {
   },
   // ASCOM-Treiber unter Windows (siehe ascom_bridge.js)
   ascom: req => ipcRenderer.invoke('sidera:ascom', req),
+  // Stellarium (siehe stellarium_bridge.js): Fernsteuerung per HTTP und Teleskop-Server; Ereignisse { kind: 'goto'|'clients', … }
+  stellarium: req => ipcRenderer.invoke('sidera:stel-http', req),
+  stelServer: (on, port) => ipcRenderer.invoke('sidera:stel-server', { on: !!on, port: +port || 10001 }),
+  stelPos: (ra, dec) => ipcRenderer.invoke('sidera:stel-pos', +ra, +dec),
+  onStel: cb => {
+    const f = (e, m) => { if (m && typeof m === 'object') cb({ kind: String(m.kind), ra: +m.ra, dec: +m.dec, n: +m.n }); };
+    ipcRenderer.on('sidera:stel-event', f);
+    return () => ipcRenderer.removeListener('sidera:stel-event', f);
+  },
   captureDir: () => ipcRenderer.invoke('sidera:capture-dir'),
   captureWrite: (name, data) => ipcRenderer.invoke('sidera:capture-write', String(name), data instanceof Uint8Array ? data : new Uint8Array(data)),
   startup: (text, frac, ready, models) => ipcRenderer.send('sidera:startup', {

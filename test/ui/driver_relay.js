@@ -1,4 +1,4 @@
-// Nur für UI-Tests: stellt die echten Desktop-Brücken (desktop/indi_bridge.js, desktop/ascom_bridge.js) per HTTP
+// Nur für UI-Tests: stellt die echten Desktop-Brücken (desktop/indi_bridge.js, desktop/ascom_bridge.js, desktop/stellarium_bridge.js) per HTTP
 // auf 127.0.0.1 bereit, damit die Seite im Test-Browser sie wie über window.SideraDesktop benutzen kann.
 // ASCOM läuft dabei als Test-Build des Hilfsprozesses unter Mono mit den Test-Treibern (wie test/desktop_ascom_test.js).
 // Aufruf: node test/ui/driver_relay.js   → schreibt „Port <n>“ (und „ASCOM ja/nein“)
@@ -7,6 +7,7 @@ const http = require('http'), path = require('path'), fs = require('fs'), { exec
 const ROOT = path.join(__dirname, '..', '..');
 const indi = require(path.join(ROOT, 'desktop', 'indi_bridge.js'));
 const ascom = require(path.join(ROOT, 'desktop', 'ascom_bridge.js'));
+const stel = require(path.join(ROOT, 'desktop', 'stellarium_bridge.js'));
 
 let ascomOk = false;
 try {
@@ -22,6 +23,8 @@ try {
 
 const events = []; let waiting = [];
 const emit = (id, type, data) => { events.push({ id, type, data }); const w = waiting; waiting = []; w.forEach(f => f()); };
+const stelEvents = []; let stelWaiting = [];
+const stelEmit = m => { stelEvents.push(m); const w = stelWaiting; stelWaiting = []; w.forEach(f => f()); };
 const body = req => new Promise(res => { const p = []; req.on('data', c => p.push(c)); req.on('end', () => { try { res(JSON.parse(Buffer.concat(p).toString() || '{}')); } catch (e) { res({}); } }); });
 
 const srv = http.createServer(async (req, res) => {
@@ -44,9 +47,16 @@ const srv = http.createServer(async (req, res) => {
         if (r.ok && r.value instanceof Uint8Array) r.value = { b64: Buffer.from(r.value).toString('base64') };
         send(r); break;
       }
+      case '/stel/http': { const r = await stel.request(b); send({ status: r.status, contentType: r.contentType, b64: Buffer.from(r.body).toString('base64') }); break; }
+      case '/stel/server': if (b.on) await stel.startServer(b.port, stelEmit); else stel.stopServer(); send(stel.serverState()); break;
+      case '/stel/pos': send({ n: stel.sendPos(+b.ra, +b.dec) }); break;
+      case '/stel/events': {
+        if (!stelEvents.length) await new Promise(r => { stelWaiting.push(r); setTimeout(r, 1000); });
+        send(stelEvents.splice(0)); break;
+      }
       default: send({ error: 'unbekannt' }, 404);
     }
   } catch (e) { send({ error: e.message }, 500); }
 });
 srv.listen(0, '127.0.0.1', () => { console.log('Port ' + srv.address().port + ' ASCOM ' + (ascomOk ? 'ja' : 'nein')); });
-process.on('SIGTERM', () => { indi.closeAll(); ascom.shutdown(); process.exit(0); });
+process.on('SIGTERM', () => { indi.closeAll(); ascom.shutdown(); stel.stopServer(); process.exit(0); });

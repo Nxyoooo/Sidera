@@ -450,6 +450,7 @@ function redrawCharts() {
   if (App.dialogs) for (const d of App.dialogs.values()) { try { if (d.widget && d.state) { if (d.widget.draw) d.widget.draw(d); if (d.widget.drawGraph) d.widget.drawGraph(d); } } catch (e) { /* Widget ohne Diagramm */ } }
   try { if (typeof renderAssistant === 'function' && App.assist && $('#assist') && !$('#assist').hidden) renderAssistant(); } catch (e) { /* */ }
   try { if (CAP.afUi && CAP.afUi.last) capDrawVCurve(...CAP.afUi.last); } catch (e) { /* Aufnahme nicht geöffnet */ }
+  try { skyDraw(); skyDrawAlt(); } catch (e) { /* Himmel nicht geöffnet */ }
 }
 // Farben für Histogramme, Kurven und Plots aus den Tokens: hell → dunkle Kanalfarben, 'multiply'; dunkel/Rotlicht → helle Farben, 'lighter'
 function chartPal() {

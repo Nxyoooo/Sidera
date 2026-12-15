@@ -157,6 +157,16 @@ function expandSequence(plan, opts = {}) {
 }
 function sequenceDuration(frames, overhead = 2) { return frames.reduce((s, f) => s + f.exposure + overhead, 0); }
 
+// ---------- Adressen ----------
+// „host:port“, „[fe80::1]:7624“ oder nur „host“
+function capSplitAddr(s, defPort) {
+  s = String(s || '').trim();
+  const m = /^\[([^\]]+)\](?::(\d{1,5}))?$/.exec(s) || /^([^:\s]+)(?::(\d{1,5}))?$/.exec(s);
+  if (m) return [m[1], m[2] ? +m[2] : defPort];
+  if (/^[0-9a-f:]+$/i.test(s) && s.includes('::')) return [s, defPort];
+  throw new Error(t('Adresse ungültig: {0}', s.slice(0, 60)));
+}
+
 // ---------- Koordinaten ----------
 function parseSexagesimal(s, isRA) {
   if (typeof s === 'number') return s;

@@ -1171,3 +1171,17 @@ Continues training Lenis, Caelum or Acies with your own images (fine-tuning in t
 </div>
 ⁂
 Welcome! Tools → Workflow guide shows the typical workflow – Help → Getting started explains how to use Sidera.
+⁂
+A U-Net predicts the star-free background for every pixel in overlapping tiles. A second pass on reduced copies (1/2, 1/4) captures large stars including halo and diffraction spikes. Then the galaxy protection checks every larger removed patch: if it is clearly more elliptical than the stars in the image, has a galaxy profile with a far-reaching halo, or is much larger than stars of the same brightness – and its isophotes are regular, centred and free of spikes – it counts as a galaxy and is brought back from the original. Foreground stars on the galaxy stay removed, because only the smooth elliptical profile and broad structures come back. Dark remnants are filled from the surroundings and given matching noise. The stars-only image is the difference (linear) or computed by unscreen (stretched).
+⁂
+For separate processing of nebula and stars: stretch, sharpen and saturate the starless image strongly, process the stars only lightly and then recombine them with PixelMath using ~((~starless)*(~stars)). Works linear and stretched; keep the second pass enabled if remnants remain. Compact galaxies such as M32 or M110 stay in the starless image thanks to the galaxy protection (their positions are listed in the log). Very small, star-like galaxies and round, overexposed galaxy cores cannot always be told apart from stars; if a bright star is protected by mistake, switch the galaxy protection off.
+⁂
+Telescope: enable the “Telescope Control” plugin → add a telescope → “External software or a remote computer”, host localhost, port as above, coordinate system J2000. Stellarium then shows the mount position, and Ctrl+1 slews it via Sidera to the selected object.
+⁂
+Get/show target: enable and start the “Remote Control” plugin (port 8090).
+⁂
+In the browser: enable the “Remote Control” plugin in Stellarium and allow CORS there. The telescope server (GoTo from Stellarium) is only available in the desktop app.
+⁂
+On the map: dragging the frame moves the field, a click selects an object, a double click sets the frame centre.
+⁂
+Stellarium not reachable. In the browser allow CORS in the “Remote Control” plugin – or use the desktop app.

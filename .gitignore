@@ -7,3 +7,4 @@ node_modules/
 desktop/app/
 desktop/release/
 desktop/ascom/bin/
+tools/.skycache/

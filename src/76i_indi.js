@@ -253,6 +253,8 @@ class IndiDevice {
         case 'tracking': return this.on('TELESCOPE_TRACK_STATE', 'TRACK_ON');
         case 'atpark': return this.on('TELESCOPE_PARK', 'PARK');
         case 'altitude': return this.need('HORIZONTAL_COORD', 'ALT');
+        case 'sitelatitude': return this.need('GEOGRAPHIC_COORD', 'LAT');
+        case 'sitelongitude': { const v = this.need('GEOGRAPHIC_COORD', 'LONG'); return v > 180 ? v - 360 : v; } // INDI: 0…360° Ost
         case 'canpulseguide': return !!this.p('TELESCOPE_TIMED_GUIDE_NS') && !!this.p('TELESCOPE_TIMED_GUIDE_WE');
         case 'ispulseguiding': return ['TELESCOPE_TIMED_GUIDE_NS', 'TELESCOPE_TIMED_GUIDE_WE'].some(n => this.p(n) && this.p(n).state === 'Busy');
         case 'guideraterightascension': case 'guideratedeclination': {

@@ -56,6 +56,12 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   `desktop/ascom_bridge.js` + Hilfsprogramm `desktop/ascom/SideraAscom.cs` (C# 5, .NET Framework 4; nur Treiber aus dem
   ASCOM-Profil, feste Listen erlaubter Eigenschaften/Methoden – neue Member dort und in `ASCOM_METHODS` eintragen).
   IPC prüft den Absender (`sidera:`). Gespeichert wird nur mit geprüftem Dateinamen im gewählten Ordner (`sidera:capture-write`).
+- Himmel (Reiter „Himmel“ im Aufnahme-Panel): Kern ohne DOM `src/76s_sky.js` (Suche, Projektionen, Bildfeld `skyFov`, Mosaik
+  `skyMosaic`, Sternzeit/Höhe, Stellarium-Fernsteuerung), Katalog `src/76k_skycat.js` wird von `tools/make_skycat.py` erzeugt
+  (nicht von Hand ändern; Daten: OpenNGC CC BY-SA 4.0, d3-celestial/XHIP BSD-3 – Nachweis im Reiter beibehalten). Oberfläche
+  `src/86s_ui_sky.js` (Karte `#skymap` über der Bildfläche). Desktop: `desktop/stellarium_bridge.js` (Remote Control nur lokal,
+  drei Pfade; Teleskop-Server nur 127.0.0.1/::1, ≤ 4 Clients). Stellarium selbst wird nicht eingebettet (GPL).
+  Tests: `… sky_test.js`, `node test/desktop_stellarium_test.js`, `python3 test/ui/sky_ui.py`, `python3 test/ui/sky_stellarium_ui.py`.
 - ASIAIR hat keine offene Steuer-API – nicht als „unterstützt“ bezeichnen. StellarMate/Astroberry laufen über INDI.
 
 ## Schachrätsel
@@ -87,6 +93,9 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   (Startbanner, Auto-Download über einen lokalen Server, Auswahl, Sprachen). Startfenster des Desktop-Programms: `node test/desktop_splash_test.js`.
 - Trainingsdaten: nur die Roh-Stacks und die vom Nutzer bereitgestellten HQ-Bilder; Vorher/Nachher-Beispiele anderer Programme
   nur zum Vergleichen, nie zum Trainieren. Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`).
+- Caelum-Galaxienschutz (`aiFindGalaxies`/`aiRestoreGalaxies` in `85_ai_procs.js`): Regeln nur zusammen mit
+  `python3 tools/run_node_test.py galaxy_protect_test.js --ai` und einem Vergleich an echten Bildern (M31/M32, NGC 7331, Nebel
+  mit hellen Spike-Sternen wie IC 1805 – dort darf nichts geschützt werden) ändern.
 - Caelum `synthstars`: bessere Validierung ≠ bessere Sternentfernung (simulierte statt echter Sterne). Vor `--install` an echten,
   nicht trainierten Ausschnitten Sternreste gegen die Vorversion messen; `--galaxies`, echte Sternstempel (`--stars`) und
   bereinigte sternlose Hintergründe haben das bisher verschlechtert (Caelum 1 bleibt Werksstand).

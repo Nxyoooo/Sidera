@@ -29,7 +29,7 @@ function buildCapture() {
   const root = $('#capturePanel'); if (!root) return;
   const status = el('span', { class: 'cap-status', text: 'Nicht verbunden' });
   const head = el('div', { class: 'panel-head cap-head' }, el('h2', { text: 'Aufnahme' }), status);
-  const tabs = [['dev', 'Geräte'], ['cam', 'Kamera'], ['foc', 'Fokus'], ['mount', 'Montierung'], ['seq', 'Sequenz']];
+  const tabs = [['dev', 'Geräte'], ['cam', 'Kamera'], ['foc', 'Fokus'], ['sky', 'Himmel'], ['mount', 'Montierung'], ['seq', 'Sequenz']];
   const seg = el('div', { class: 'seg wrap cap-tabs', role: 'tablist' }), panes = {};
   const body = el('div', { class: 'cap-body' });
   for (const [k, l] of tabs) {
@@ -42,15 +42,16 @@ function buildCapture() {
     seg.querySelectorAll('.seg-btn').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     for (const [p, e] of Object.entries(panes)) e.hidden = p !== k;
     store.set('capTab', k);
+    skyOnTab(); // Himmelskarte statt der Bildfläche
   };
   root.append(head, el('div', { class: 'cap-tabbar' }, seg), body, logEl);
   CAP.dlg = { root, status, panes, logEl, show };
-  buildCapDevices(panes.dev); buildCapCamera(panes.cam); buildCapFocus(panes.foc); buildCapMount(panes.mount); buildCapSequence(panes.seq);
+  buildCapDevices(panes.dev); buildCapCamera(panes.cam); buildCapFocus(panes.foc); buildCapMount(panes.mount); buildCapSequence(panes.seq); buildCapSky(panes.sky);
   show(store.get('capTab', 'dev'));
   capRefreshState();
 }
 // Beim Zurückwechseln in die Aufnahme Anzeigen (Temperatur, Position, Koordinaten) sofort auffrischen
-function capOnMode(mode) { if (mode === 'capture' && CAP.tick) CAP.tick(); }
+function capOnMode(mode) { if (mode === 'capture' && CAP.tick) CAP.tick(); skyOnTab(); }
 function capLog(msg, kind = 'info') {
   log('[Aufnahme] ' + msg, kind);
   if (!CAP.dlg) return;
@@ -74,14 +75,6 @@ const CAP_KINDS = [['alpaca', 'Alpaca'], ['indi', 'INDI'], ['ascom', 'ASCOM']];
 function capCanKind(k) {
   const D = (typeof window !== 'undefined' && window.SideraDesktop) || {};
   return k === 'alpaca' || (k === 'indi' && !!D.indiOpen) || (k === 'ascom' && !!D.ascom && D.platform === 'win32');
-}
-// „host:port“, „[fe80::1]:7624“ oder nur „host“
-function capSplitAddr(s, defPort) {
-  s = String(s || '').trim();
-  const m = /^\[([^\]]+)\](?::(\d{1,5}))?$/.exec(s) || /^([^:\s]+)(?::(\d{1,5}))?$/.exec(s);
-  if (m) return [m[1], m[2] ? +m[2] : defPort];
-  if (/^[0-9a-f:]+$/i.test(s) && s.includes('::')) return [s, defPort];
-  throw new Error(t('Adresse ungültig: {0}', s.slice(0, 60)));
 }
 function buildCapDevices(p) {
   let kind = store.get('capKind', 'alpaca'); if (!capCanKind(kind)) kind = 'alpaca';
@@ -285,7 +278,7 @@ function d0(s) { return String(s || '').slice(0, 60); }
 async function capDisconnect(silent) {
   capStopPoll(); CAP.stop = true;
   for (const d of Object.values(CAP.dev)) { try { await d.connect(false); } catch (e) { /* Gerät schon weg */ } if (d.release) await d.release(); }
-  CAP.dev = {}; CAP.info = {}; CAP.filters = []; CAP.lastBin = null; capFillFilters(); CAP.stop = false;
+  CAP.dev = {}; CAP.info = {}; CAP.filters = []; CAP.lastBin = null; capFillFilters(); CAP.stop = false; skyOnMount(NaN, NaN);
   if (!silent) capLog(t('Getrennt'));
   capRefreshState();
 }
@@ -308,6 +301,7 @@ function capStartPoll() {
       if (m) {
         const [trk, park, slew] = await Promise.all(['tracking', 'atpark', 'slewing'].map(k => m.get(k).catch(() => null)));
         const [ra, dec] = await capMountJ2000();
+        skyOnMount(ra, dec);
         const alt = await m.get('altitude').catch(() => null);
         P.mount.querySelector('.cap-radec').textContent = formatSexagesimal(ra, true) + '   ' + formatSexagesimal(dec, false);
         P.mount.querySelector('.cap-mstate').textContent = [park ? t('geparkt') : slew ? t('schwenkt …') : trk ? t('führt nach') : t('steht'), alt == null ? '' : t('Höhe {0}°', alt.toFixed(1))].filter(Boolean).join(' · ');
@@ -319,7 +313,7 @@ function capStartPoll() {
 }
 function capStopPoll() { if (CAP.poll) clearInterval(CAP.poll); CAP.poll = null; CAP.tick = null; }
 // Nach einem Sprachwechsel: per t() gesetzte Statuszeilen sofort neu schreiben
-function capOnLanguage() { if (!CAP.dlg) return; capRefreshState(); if (CAP.tick) CAP.tick(); }
+function capOnLanguage() { if (!CAP.dlg) return; capRefreshState(); if (CAP.tick) CAP.tick(); skyOnLanguage(); }
 
 // ---------- Kamera ----------
 function buildCapCamera(p) {
@@ -552,7 +546,9 @@ function buildCapSequence(p) {
     });
     save();
   };
-  CAP.seqUi = { redraw };
+  const opts = () => ({ object: obj.value.trim(), alternate: alt.checked, afFilter: afFilter.checked, afEvery: capVal(afEvery, 0) | 0, stack: stackCb.checked, prog,
+    ditherEvery: capVal(ditherEvery, 0) | 0, ditherPx: capVal(ditherPx, 5), settle: capVal(settle, 3), autoFlat: autoFlat.checked });
+  CAP.seqUi = { redraw, rows, opts, setObject: n => { obj.value = String(n).slice(0, 60); save(); } };
   const pickDir = el('button', { class: 'btn ghost sm', text: 'Ordner wählen …', onclick: async () => { try { const d = await capPickDir(); if (d) { CAP.saveDir = d; dirLbl.textContent = d.label; } } catch (e) { capErr(e); } } });
   p.append(tbl, el('button', { class: 'btn ghost xs', text: '+ Zeile', onclick: () => { rows.push({ ...(rows[rows.length - 1] || { filter: 0, exposure: 60, count: 10, bin: 1 }) }); redraw(); } }),
     capRow('Objekt', obj), el('label', { class: 'prm prm-bool' }, alt, el('span', { text: 'Filter abwechselnd (R, G, B, R, G, B …)' })),
@@ -561,8 +557,7 @@ function buildCapSequence(p) {
     capRow('Dithern alle … Bilder (0 = nie)', ditherEvery), capRow('Dither-Stärke (px)', ditherPx), capRow('Beruhigen nach dem Dithern (s)', settle),
     el('label', { class: 'prm prm-bool' }, autoFlat, el('span', { text: 'Flat-Belichtung automatisch (Ziel 50 %)' })),
     capRow('Speichern', pickDir), dirLbl, est,
-    el('div', { class: 'cap-btns' }, el('button', { class: 'btn primary sm', text: 'Sequenz starten', 'data-need': 'camera', onclick: () => capRun(() => capRunSequence(rows, { object: obj.value.trim(), alternate: alt.checked, afFilter: afFilter.checked, afEvery: capVal(afEvery, 0) | 0, stack: stackCb.checked, prog,
-        ditherEvery: capVal(ditherEvery, 0) | 0, ditherPx: capVal(ditherPx, 5), settle: capVal(settle, 3), autoFlat: autoFlat.checked })) }),
+    el('div', { class: 'cap-btns' }, el('button', { class: 'btn primary sm', text: 'Sequenz starten', 'data-need': 'camera', onclick: () => capRun(() => capRunSequence(rows, opts())) }),
       el('button', { class: 'btn ghost sm', text: 'Stopp', 'data-need': 'camera', 'data-always': '', onclick: () => capStopAll() })), prog);
   [obj, ditherEvery, ditherPx, settle, autoFlat].forEach(x => x.addEventListener('change', save));
   redraw();

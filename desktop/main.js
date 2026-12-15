@@ -12,6 +12,7 @@ const updater = require('./updater');
 const alpaca = require('./alpaca_bridge');
 const indi = require('./indi_bridge');
 const ascom = require('./ascom_bridge');
+const stel = require('./stellarium_bridge');
 
 const APP_DIR = path.join(__dirname, 'app');
 const START_URL = 'sidera://app/index.html';
@@ -181,6 +182,25 @@ app.whenReady().then(() => {
   ipcMain.handle('sidera:indi-close', (e, id) => (fromApp(e) ? indi.close(e.sender.id, id) : false));
   // ASCOM-Treiber (Windows): über den Hilfsprozess desktop/ascom; die Brücke prüft jede Anfrage
   ipcMain.handle('sidera:ascom', (e, req) => { if (!fromApp(e)) throw new Error('Nicht erlaubt'); return ascom.call(req); });
+  // Stellarium: Fernsteuerung (HTTP, nur lokales Netz, nur drei Adressen) und Teleskop-Server auf 127.0.0.1 –
+  // GoTo-Befehle aus Stellarium gehen nur an das Fenster, das den Server gestartet hat
+  ipcMain.handle('sidera:stel-http', (e, req) => { if (!fromApp(e)) throw new Error('Nicht erlaubt'); return stel.request(req); });
+  let stelOwner = null; const stelWatched = new Set(); // Kennung des Fensters, das den Server betreibt
+  const stelStopIf = id => { if (stelOwner === id) { stel.stopServer(); stelOwner = null; } };
+  ipcMain.handle('sidera:stel-server', async (e, o) => {
+    if (!fromApp(e)) throw new Error('Nicht erlaubt');
+    const wc = e.sender, id = wc.id;
+    if (!(o && o.on)) { if (stelOwner === null || stelOwner === id) stelStopIf(stelOwner); return stel.serverState(); }
+    if (!stelWatched.has(id)) {
+      stelWatched.add(id);
+      wc.once('destroyed', () => { stelWatched.delete(id); stelStopIf(id); });
+      wc.on('did-start-navigation', d => { if (d && d.isMainFrame && !d.isSameDocument) stelStopIf(id); });
+    }
+    stelOwner = id;
+    await stel.startServer(o.port, m => { if (stelOwner === id && !wc.isDestroyed()) wc.send('sidera:stel-event', m); });
+    return stel.serverState();
+  });
+  ipcMain.handle('sidera:stel-pos', (e, ra, dec) => (fromApp(e) && stelOwner === e.sender.id ? stel.sendPos(+ra, +dec) : 0));
   // Aufnahmen speichern: Ordner nur per Dialog wählbar, Dateinamen ohne Pfad, vorhandene Dateien werden nie überschrieben
   let captureDir = null;
   ipcMain.handle('sidera:capture-dir', async e => {
@@ -219,4 +239,4 @@ app.whenReady().then(() => {
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 // Geräte sauber trennen (ASCOM-Hilfsprozesse trennen ihre Treiber beim Beenden selbst)
-app.on('will-quit', () => { indi.closeAll(); ascom.shutdown(); });
+app.on('will-quit', () => { indi.closeAll(); ascom.shutdown(); stel.stopServer(); });

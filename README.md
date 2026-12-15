@@ -34,6 +34,18 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   Filterwechsel/alle N Bilder, Dithern über die Pulsführung der Montierung, Flat-Belichtung automatisch auf 50 %)
   mit FITS-Kopf (Bildart, Belichtung, Gain, Temperatur, Filter, Fokus, Koordinaten, Pixelgröße, Brennweite, Bayer-Muster)
   direkt in einen Ordner – passend für BatchPreprocessing („Offene Bilder zuordnen“ liest IMAGETYP)
+- **Himmel** (Aufnahme → „Himmel“, ähnlich der Planung in Stellarium oder auf dem ASIAIR): Himmelskarte mit 5000 Sternen,
+  Sternbildern und 1300 Deep-Sky-Objekten (alle Messier-, NGC-/IC-Objekte bis zur Helligkeitsgrenze), Suche nach Name,
+  Kennung oder Koordinaten, Höhenverlauf der Nacht mit Durchgang, Auf-/Untergang und Dämmerung, **Bildfeld-Rahmen** aus
+  Brennweite und Sensor (auch „Von den Geräten“) mit Drehung, **Mosaik** (Spalten, Zeilen, Überlappung) – Rahmen auf der
+  Karte ziehen, **GoTo** auf die Bildmitte oder jedes Mosaikfeld, „Mosaik aufnehmen“ fährt die Felder ab und nimmt je Feld die
+  Sequenz auf; die Teleskopposition wird live angezeigt. **Stellarium**: Auswahl aus Stellarium übernehmen und Ziele in
+  Stellarium zeigen (Plugin „Remote Control“), im Desktop-Programm zusätzlich als Teleskop für Stellarium („Telescope
+  Control“ → „External software or a remote computer“, `localhost`, Port 10001) – GoTo-Befehle aus Stellarium fahren dann
+  auf Wunsch die Montierung. Stellarium selbst ist ein eigenes Programm (GPL) und wird nicht eingebettet.
+- **Caelum schützt Galaxien**: kompakte und elliptische Galaxien (z. B. M32, der Kern von M31, kleine Hintergrundgalaxien)
+  werden nicht mehr als Sterne entfernt; Vordergrundsterne auf den Galaxien verschwinden weiterhin (abschaltbar mit
+  „Galaxien schützen“)
 - Ruhige, helle Oberfläche im Stil moderner Desktop-Programme (warmes Papierweiß, abgerundete Flächen, feine Linien,
   ein orangefarbener Akzent) und ein passendes dunkles Thema – Einstellungen → Erscheinungsbild: System, Hell oder
   Dunkel; Bildfenster bleiben innen dunkel. Eingebettete Schriften (Inter, IBM Plex Mono, Spectral – OFL, siehe
@@ -252,6 +264,8 @@ Das Windows-Hilfsprogramm baut `node desktop/scripts/build-ascom.js` (csc aus .N
 - Skripte laufen in einem Web-Worker mit fester Befehlsliste; PixelMath wertet Ausdrücke ohne `eval` aus.
 - Aufnahme: Gerätebilder werden wie Dateien geprüft (Rang, Typ, Größe, Datenlänge); die Desktop-Brücken erreichen nur lokale
   Adressen (Alpaca nur Alpaca-Pfade, INDI nur INDI-Befehle), ASCOM nur Treiber aus dem ASCOM-Profil mit fester Befehlsliste.
+- Stellarium (Desktop): Fernsteuerung nur zu lokalen Adressen und nur drei Abfragen; der Teleskop-Server lauscht nur auf
+  `127.0.0.1`/`::1` und nimmt höchstens vier Verbindungen an.
 - Desktop-Programm: Seiten ohne Node-Zugriff (`contextIsolation`, `sandbox`), Content-Security-Policy für die App-Seiten,
   keine fremden Seiten im Programmfenster (Links öffnen im Browser), Kamera/Mikrofon/Standort/Benachrichtigungen gesperrt.
 - KI-Versionen werden vor dem Laden über Größe und SHA-256 aus dem Manifest geprüft.
@@ -275,6 +289,11 @@ python3 tools/run_node_test.py indi_test.js     # INDI-Client gegen indiserver m
 node test/desktop_indi_test.js                  # INDI-Brücke (nur lokales Netz, nur INDI-Befehle, Datenfluss)
 python3 tools/run_node_test.py desktop_ascom_test.js  # ASCOM-Brücke: Windows mit echtem COM, Linux mit Mono (apt install mono-devel)
 python3 test/ui/capture_drivers_ui.py           # Aufnahme mit INDI-Simulatoren und ASCOM-Testtreibern über die echten Brücken
+python3 tools/run_node_test.py sky_test.js      # Himmelskern: Katalog, Suche, Projektionen, Bildfeld, Mosaik, Sternzeit, Höhe
+node test/desktop_stellarium_test.js            # Stellarium-Brücke: Fernsteuerung (nur lokal) und Teleskop-Server mit echtem TCP-Client
+python3 test/ui/sky_ui.py                       # Reiter Himmel: Karte, Suche, Rahmen, Mosaik, GoTo mit dem Simulator, Sprachen
+python3 test/ui/sky_stellarium_ui.py            # Stellarium über die echte Brücke (nachgebautes Stellarium)
+python3 tools/run_node_test.py galaxy_protect_test.js --ai   # Caelum: Galaxien bleiben, Sterne (auch mit Spikes) verschwinden
 ```
 
 Der Workflow „ASCOM-Brücke“ (`.github/workflows/ascom.yml`) prüft unter Windows mit echtem COM: Hilfsprogramm (64/32 Bit),
@@ -302,6 +321,8 @@ registrierte Testtreiber, 32-Bit-Rückfall und die Simulatoren der ASCOM-Plattfo
 | `src/75r_proc_raw.js` | Raw-Entwicklung (RawDevelop) |
 | `src/76c_capture.js`, `src/86a_ui_capture.js` | Aufnahme: Alpaca-Client, ImageBytes, HFR, Autofokus, Sequenzen, Live-Stacking; Reiter Aufnahme |
 | `src/76i_indi.js`, `src/76d_ascom.js` | INDI-Client und ASCOM-Adapter mit derselben Geräte-Schnittstelle wie Alpaca |
+| `src/76k_skycat.js`, `tools/make_skycat.py` | Himmelskatalog (erzeugt: Sterne aus Hipparcos/XHIP über d3-celestial, BSD-3-Clause; Objekte aus OpenNGC, CC BY-SA 4.0) |
+| `src/76s_sky.js`, `src/86s_ui_sky.js`, `desktop/stellarium_bridge.js` | Himmel: Suche, Projektionen, Bildfeld, Mosaik, Sternzeit (ohne DOM); Reiter Himmel mit Karte; Stellarium-Brücke |
 | `desktop/alpaca_bridge.js`, `desktop/indi_bridge.js`, `desktop/ascom_bridge.js`, `desktop/ascom/` | Geräte-Brücken des Desktop-Programms; ASCOM-Hilfsprogramm (C#) |
 | `tools/alpaca_sim.js`, `test/ascom/`, `test/ui/driver_relay.js` | Alpaca-Simulator; ASCOM-Testtreiber; Brücken-Weiterleitung für UI-Tests |
 | `src/fonts/` | eingebettete Schriften (woff2, werden von `build.py` als base64 eingebaut) |
