@@ -84,7 +84,7 @@ html.rotlicht .splash-logo { filter: grayscale(1) sepia(1) saturate(7) hue-rotat
   var lang = get('lang', 'de');
   var SUB = { de: 'Astro-Werkbank', en: 'Astro Workbench', ru: 'Астро-верстак' }, VER = { de: 'Version', en: 'Version', ru: 'Версия' };
   if (get('rotlicht', false)) D.documentElement.classList.add('rotlicht'); // Nachtsicht schonen, schon vor dem ersten Bild
-  var VERSION = '1.2.0';
+  var VERSION = '1.2.1';
   var LOGO = '<svg class="splash-logo" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8.4" fill="none" stroke="var(--ink)" stroke-width="0.9"/><path d="M13 1.8v2.6M13 21.6v2.6M1.8 13h2.6M21.6 13h2.6" stroke="var(--muted)" stroke-width="0.8"/><circle cx="9.8" cy="16" r=".7" fill="var(--ink)"/><circle cx="15.8" cy="10.3" r="2.2" fill="var(--accent)"/></svg>';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
