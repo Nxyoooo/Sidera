@@ -1,0 +1,76 @@
+# Prüft die ASCOM-Brücke des Desktop-Programms unter Windows mit echtem COM:
+# Hilfsprozess (64 + 32 Bit) bauen, Test-Treiber registrieren und ins ASCOM-Profil eintragen,
+# optional die ASCOM-Plattform mit ihren Simulatoren installieren, dann test/desktop_ascom_test.js.
+name: ASCOM-Brücke
+
+on:
+  push:
+    paths:
+      - 'desktop/ascom/**'
+      - 'desktop/ascom_bridge.js'
+      - 'desktop/scripts/build-ascom.js'
+      - 'src/76d_ascom.js'
+      - 'src/76c_capture.js'
+      - 'test/ascom/**'
+      - 'test/desktop_ascom_test.js'
+      - '.github/workflows/ascom.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hilfsprozess bauen
+        run: node desktop/scripts/build-ascom.js
+      - name: ASCOM-Plattform installieren (Simulatoren)
+        id: platform
+        continue-on-error: true
+        timeout-minutes: 12
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $rels = gh api "repos/ASCOMInitiative/ASCOMPlatform/releases?per_page=15" | ConvertFrom-Json
+          $pick = $null
+          foreach ($r in $rels) {
+            if ($r.prerelease -or $r.draft) { continue }
+            $a = $r.assets | Where-Object { $_.name -match '^ASCOMPlatform.*\.exe$' -and $_.name -notmatch 'Developer|Update' } | Select-Object -First 1
+            if ($a) { $pick = @{ tag = $r.tag_name; name = $a.name }; break }
+          }
+          if (-not $pick) { $rels | ForEach-Object { "$($_.tag_name): " + (($_.assets | ForEach-Object name) -join ', ') }; throw 'kein Installationsprogramm gefunden' }
+          "Installiere $($pick.name) ($($pick.tag))"
+          gh release download $pick.tag -R ASCOMInitiative/ASCOMPlatform -p $pick.name -D $env:RUNNER_TEMP
+          $p = Start-Process -FilePath (Join-Path $env:RUNNER_TEMP $pick.name) -ArgumentList '/s' -Wait -PassThru
+          "Rückgabewert: $($p.ExitCode)"
+          if (-not (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\ASCOM\Camera Drivers\ASCOM.Simulator.Camera')) { throw 'Kamerasimulator nicht im ASCOM-Profil' }
+      - name: Test-Treiber registrieren
+        shell: cmd
+        run: |
+          set FW=%WINDIR%\Microsoft.NET\Framework\v4.0.30319
+          set FW64=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319
+          mkdir test\out\ascom
+          %FW64%\csc.exe /nologo /target:library /out:test\out\ascom\SideraTestDrivers.dll test\ascom\SideraTestDrivers.cs || exit /b 1
+          %FW64%\csc.exe /nologo /target:library /define:FOCUSER32 /out:test\out\ascom\SideraTestFocuser32.dll test\ascom\SideraTestDrivers.cs || exit /b 1
+          %FW64%\regasm.exe /nologo /codebase test\out\ascom\SideraTestDrivers.dll || exit /b 1
+          %FW%\regasm.exe /nologo /codebase test\out\ascom\SideraTestDrivers.dll || exit /b 1
+          rem nur 32 Bit: der 64-Bit-Hilfsprozess muss an den 32-Bit-Hilfsprozess abgeben
+          %FW%\regasm.exe /nologo /codebase test\out\ascom\SideraTestFocuser32.dll || exit /b 1
+          reg add "HKLM\SOFTWARE\ASCOM\Camera Drivers\Sidera.Test.Camera" /ve /d "Sidera Testkamera" /f /reg:32 || exit /b 1
+          reg add "HKLM\SOFTWARE\ASCOM\Focuser Drivers\Sidera.Test.Focuser" /ve /d "Sidera Testfokussierer" /f /reg:32 || exit /b 1
+          reg add "HKLM\SOFTWARE\ASCOM\Focuser Drivers\Sidera.Test.Focuser32" /ve /d "Sidera Testfokussierer (32 Bit)" /f /reg:32 || exit /b 1
+          reg add "HKLM\SOFTWARE\ASCOM\FilterWheel Drivers\Sidera.Test.FilterWheel" /ve /d "Sidera Testfilterrad" /f /reg:32 || exit /b 1
+          reg add "HKLM\SOFTWARE\ASCOM\Telescope Drivers\Sidera.Test.Telescope" /ve /d "Sidera Testmontierung" /f /reg:32 || exit /b 1
+      - name: ASCOM-Brücke testen
+        env:
+          SIDERA_ASCOM_SIMULATORS: ${{ steps.platform.outcome == 'success' && '1' || '0' }}
+        run: python tools/run_node_test.py desktop_ascom_test.js

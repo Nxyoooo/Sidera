@@ -33,6 +33,8 @@
       "preload.js",
       "updater.js",
       "alpaca_bridge.js",
+      "indi_bridge.js",
+      "ascom_bridge.js",
       "app/**/*",
       "build/icon.png",
       "package.json"
@@ -55,7 +57,16 @@
           ]
         }
       ],
-      "artifactName": "Sidera-Setup-${version}.${ext}"
+      "artifactName": "Sidera-Setup-${version}.${ext}",
+      "extraResources": [
+        {
+          "from": "ascom/bin",
+          "to": "ascom",
+          "filter": [
+            "*.exe"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,

@@ -6,3 +6,4 @@ node_modules/
 .DS_Store
 desktop/app/
 desktop/release/
+desktop/ascom/bin/

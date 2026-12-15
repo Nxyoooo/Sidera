@@ -87,6 +87,9 @@ jobs:
       - name: Abhängigkeiten
         working-directory: desktop
         run: npm ci
+      - name: ASCOM-Hilfsprozess bauen
+        if: matrix.os == 'windows-latest'
+        run: node desktop/scripts/build-ascom.js
       - name: Installer bauen
         working-directory: desktop
         shell: bash
