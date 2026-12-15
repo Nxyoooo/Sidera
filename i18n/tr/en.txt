@@ -1540,3 +1540,8 @@ Caelum – stars
 Acies – sharpness
 Acies · smaller stars, finer nebula
 Caelum separate · shrink · blend back
+Workspace
+Processing
+Processing: open images and edit them with processes
+Capture: control camera, focuser, filter wheel and mount
+Capture (camera, focus, mount)

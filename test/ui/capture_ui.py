@@ -22,7 +22,7 @@ async def main():
             await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?nosplash')
             await pg.wait_for_function('() => typeof App !== "undefined" && App.ready', timeout=60000)
             await pg.evaluate("doAction('capture')"); await pg.wait_for_timeout(200)
-            D = "document.querySelector('.cap-dlg')"
+            D = "document.querySelector('#capturePanel')"
             await pg.evaluate(f"() => {{ const a = {D}.querySelector('.cap-addr'); a.value = '127.0.0.1:{port}'; }}")
             await pg.evaluate(f"() => [...{D}.querySelectorAll('button')].find(b => b.textContent === 'Geräte abrufen').click()")
             await pg.wait_for_function(f"() => {D}.querySelectorAll('.cap-devlist select').length === 4", timeout=10000)
@@ -60,7 +60,7 @@ async def main():
                 await pg.evaluate(f"setLanguage('{lang}')"); await pg.wait_for_timeout(300)
                 for tab in ['dev', 'cam', 'foc', 'mount', 'seq']:
                     await pg.evaluate(f"CAP.dlg.show('{tab}')"); await pg.wait_for_timeout(60)
-                res[lang] = await pg.evaluate(f"""() => {{ const out = new Set(); for (const pane of {D}.querySelectorAll('.cap-pane, .dlg-head, .cap-tabbar')) {{ pane.hidden = false;
+                res[lang] = await pg.evaluate(f"""() => {{ const out = new Set(); for (const pane of {D}.querySelectorAll('.cap-pane, .cap-head, .cap-tabbar')) {{ pane.hidden = false;
                   pane.querySelectorAll('button, span, label, h3, h4, summary, p, option').forEach(e => {{ if (e.children.length || e.closest('[data-noi18n]')) return; const s = e.textContent.trim(); if (/[äöüßÄÖÜ]|Aufnahme|Belichtung|Verstärkung|Montierung|Fokus|Gerät|Schwenken|Parken|Zeile|Ordner|Objekt|Speichern|Kühlung|Nachführung/.test(s)) out.add(s); }}); }} return [...out].slice(0, 12); }}""")
                 await pg.screenshot(path=os.path.join(OUT, f'capture_{lang}.png'))
             await pg.evaluate("setLanguage('de')")

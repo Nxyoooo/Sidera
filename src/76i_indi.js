@@ -2,7 +2,7 @@
 //  INDI: Geräte über einen INDI-Server steuern (Linux, macOS, Raspberry Pi, StellarMate, Astroberry …)
 //  XML-Strom über TCP (Port 7624). Hier nur Protokoll und Geräte-Adapter, ohne DOM (in Node testbar).
 //  Die Adapter haben dieselbe Schnittstelle wie AlpacaDevice (get/put mit Alpaca-Namen, connect, imageArray),
-//  damit das Aufnahme-Fenster alle Treiberarten gleich behandeln kann.
+//  damit die Aufnahme alle Treiberarten gleich behandeln kann.
 // =====================================================================
 // Verbindung: { send(text), onData(cb(text)), onClose(cb(fehler?)), close() }
 //   Desktop: TCP im Hauptprozess (nur lokales Netz), Node-Tests: net.Socket

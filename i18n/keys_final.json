@@ -5197,7 +5197,8 @@
 },
 {
 "de": "Aufnahme (Kamera, Fokus, Montierung) …",
-"tier": 2
+"tier": 2,
+"obsolete": true
 },
 {
 "de": "Aufnahme läuft bereits",
@@ -5933,6 +5934,26 @@
 },
 {
 "de": "Caelum trennen · verkleinern · zurückmischen",
+"tier": 2
+},
+{
+"de": "Arbeitsbereich",
+"tier": 2
+},
+{
+"de": "Bearbeitung",
+"tier": 2
+},
+{
+"de": "Bearbeitung: Bilder öffnen und mit Prozessen bearbeiten",
+"tier": 2
+},
+{
+"de": "Aufnahme: Kamera, Fokussierer, Filterrad und Montierung steuern",
+"tier": 2
+},
+{
+"de": "Aufnahme (Kamera, Fokus, Montierung)",
 "tier": 2
 },
 {
@@ -8084,7 +8105,8 @@
 },
 {
 "de": "<div class=\"prose\">\n<p><b>Sidera</b> ist eine Werkbank für Astrofotos im Browser. Alle Berechnungen laufen lokal auf deinem Gerät – es werden keine Bilder hochgeladen.</p>\n<h4>Bilder</h4>\n<p>Über <b>Datei → Öffnen</b> (oder per Drag &amp; Drop) lassen sich FITS, XISF, TIFF, PNG, JPEG und WebP laden. Werte werden intern als 32-Bit-Gleitkommazahlen im Bereich 0…1 gehalten. Lineare Aufnahmen wirken zunächst schwarz – die <b>STF</b> (Bildschirmstreckung, Strg+A) macht sie sichtbar, ohne die Daten zu verändern.</p>\n<h4>Fenster</h4>\n<p>Jedes Bild hat ein eigenes Fenster mit seinem Namen in der Titelleiste. Fenster lassen sich an der Titelleiste frei verschieben, an der unteren rechten Ecke in der Größe ändern und per Doppelklick maximieren. Mit <b>–</b> wird ein Fenster zu einem quadratischen Symbol mit Vorschaubild und Namen verkleinert; Symbole lassen sich ebenfalls frei verschieben und öffnen das Fenster beim Antippen wieder. Das Menü <b>Fenster</b> und die Schaltflächen rechts in der Werkzeugleiste ordnen alle Fenster nebeneinander oder überlappend an bzw. verkleinern alle zu Symbolen. Prozesse wirken immer auf das aktive (orange umrandete) Fenster.</p>\n<h4>Prozesse</h4>\n<p>Der Prozess-Explorer öffnet Dialoge. <b>Anwenden</b> wirkt auf das aktive Bild. <b>Echtzeit</b> zeigt Punktoperationen sofort an, <b>Vorschau</b> rechnet einen Ausschnitt in voller Auflösung (zuerst mit dem Werkzeug <i>Vorschau-Rechteck</i> einen Bereich aufziehen). Jeder Schritt landet im <b>Verlauf</b> und lässt sich rückgängig machen.</p>\n<h4>Masken</h4>\n<p>Unter <b>Maske</b> wählst du ein gleich großes Graustufenbild als Maske. Prozesse wirken nur dort, wo die Maske hell ist; rot markiert die geschützten Bereiche. Masken entstehen mit StarMask, RangeSelection oder als Luminanzmaske.</p>\n<h4>Process-Icons und Container</h4>\n<p>Mit <b>◭ Icon</b> speicherst du Prozesseinstellungen dauerhaft. Icons lassen sich per Drag &amp; Drop auf das Bild ziehen. Aus dem Verlauf wird mit einem Klick ein Process Container – ein wiederholbarer Workflow für weitere Bilder.</p>\n<h4>Skripte</h4>\n<p>Der Skript-Editor führt JavaScript in einem isolierten Worker aus. Über das Objekt <code>S</code> steuerst du Prozesse und liest oder schreibst Pixel direkt.</p>\n<h4>KI-Werkzeuge</h4>\n<p><b>Lenis</b> (Rauschen), <b>Acies</b> (Schärfe/Dekonvolution) und <b>Caelum</b> (Sternentfernung) nutzen eigene kleine neuronale Netze von Sidera, vortrainiert auf echten Astrofotos – die Quellen stehen unter <b>KI → Trainingsdaten</b>. Sie laufen lokal in Web-Workern. Im <b>KI-Labor</b> trainierst du sie mit deinen eigenen Aufnahmen weiter; das Ergebnis bleibt in diesem Browser gespeichert und lässt sich als JSON exportieren. Die Netze sind klein und auf einer CPU trainiert – sie ersetzen keine großen kommerziellen Werkzeuge.</p>\n<h4>Planeten</h4>\n<p><b>Datei → Planetenvideo öffnen</b> lädt SER, unkomprimiertes AVI, MP4/WebM/MOV oder eine Bildfolge und öffnet <b>PlanetaryStacking</b>: Frames analysieren (Schärfe, Wolken, angeschnittene Planeten), den Anteil der besten Frames wählen und mit Ausrichtungspunkten stacken – wie in AutoStakkert. <b>PlanetaryExport</b> speichert zentrierte, nach Qualität sortierte Frames als neue SER-Datei (wie PIPP). Danach schärft <b>PlanetaryWavelets</b> (wie RegiStax), und <b>RGBAlign</b> gleicht die atmosphärische Dispersion aus.</p>\n<h4>Restzeit und Schachrätsel</h4>\n<p>Während ein Prozess läuft, zeigt das Fortschrittsfenster die geschätzte Restzeit. Dauert es voraussichtlich länger als 10 Sekunden, kannst du nebenbei ein Schachrätsel lösen – der Fortschritt bleibt oben im Rätselfenster sichtbar. Die Rätsel (Matt in 1–3 und Materialgewinn) wurden aus Engine-Partien erzeugt und auf eine eindeutige Lösung geprüft; bereits gesehene Rätsel kommen erst wieder, wenn alle durch sind. Auch über <b>Werkzeuge → Schachrätsel</b>.</p>\n<h4>Grenzen</h4>\n<p>Nicht enthalten sind Funktionen, die Online-Sternkataloge brauchen (Plate-Solving, photometrische Farbkalibrierung mit Katalogen), die Gerätesteuerung und der Kamera-RAW-Import.</p>\n</div>",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "<div class=\"prose\"><p><b>Sidera {0}</b> – Astro-Bildbearbeitung im Browser mit {1} Prozessen, PixelMath, Skripting, Verlauf, Masken und Process-Icons.</p>\n<p>Eigenständige Software, inspiriert vom Arbeitsablauf professioneller Astro-Bildbearbeitungsprogramme. Keine Verbindung zu PixInsight oder Pleiades Astrophoto.</p>\n<p>Acies, Lenis und Caelum sind Eigenentwicklungen von Sidera mit selbst trainierten Netzen.</p>\n<p class=\"muted\">Algorithmen: à-trous-Wavelets (B3-Spline), Thin-Plate-Splines, Total Generalized Variation, Richardson-Lucy, Levenberg-Marquardt-PSF-Fits, Dreiecks-Asterismen-Registrierung, Winsorized-Sigma- und Linear-Fit-Rejection, CLAHE, Generalized Hyperbolic Stretch, U-Net-Netze (Inferenz und Adam-Training im Web-Worker).</p></div>",
@@ -8152,6 +8174,14 @@
 },
 {
 "de": "Trainiert Lenis, Caelum oder Acies mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.",
+"tier": 3
+},
+{
+"de": "<div class=\"prose\">\n<p><b>Sidera</b> ist eine Werkbank für Astrofotos im Browser. Alle Berechnungen laufen lokal auf deinem Gerät – es werden keine Bilder hochgeladen.</p>\n<h4>Bilder</h4>\n<p>Über <b>Datei → Öffnen</b> (oder per Drag &amp; Drop) lassen sich FITS, XISF, TIFF, PNG, JPEG und WebP laden. Werte werden intern als 32-Bit-Gleitkommazahlen im Bereich 0…1 gehalten. Lineare Aufnahmen wirken zunächst schwarz – die <b>STF</b> (Bildschirmstreckung, Strg+A) macht sie sichtbar, ohne die Daten zu verändern.</p>\n<h4>Fenster</h4>\n<p>Jedes Bild hat ein eigenes Fenster mit seinem Namen in der Titelleiste. Fenster lassen sich an der Titelleiste frei verschieben, an der unteren rechten Ecke in der Größe ändern und per Doppelklick maximieren. Mit <b>–</b> wird ein Fenster zu einem quadratischen Symbol mit Vorschaubild und Namen verkleinert; Symbole lassen sich ebenfalls frei verschieben und öffnen das Fenster beim Antippen wieder. Das Menü <b>Fenster</b> und die Schaltflächen rechts in der Werkzeugleiste ordnen alle Fenster nebeneinander oder überlappend an bzw. verkleinern alle zu Symbolen. Prozesse wirken immer auf das aktive (orange umrandete) Fenster.</p>\n<h4>Prozesse</h4>\n<p>Der Prozess-Explorer öffnet Dialoge. <b>Anwenden</b> wirkt auf das aktive Bild. <b>Echtzeit</b> zeigt Punktoperationen sofort an, <b>Vorschau</b> rechnet einen Ausschnitt in voller Auflösung (zuerst mit dem Werkzeug <i>Vorschau-Rechteck</i> einen Bereich aufziehen). Jeder Schritt landet im <b>Verlauf</b> und lässt sich rückgängig machen.</p>\n<h4>Masken</h4>\n<p>Unter <b>Maske</b> wählst du ein gleich großes Graustufenbild als Maske. Prozesse wirken nur dort, wo die Maske hell ist; rot markiert die geschützten Bereiche. Masken entstehen mit StarMask, RangeSelection oder als Luminanzmaske.</p>\n<h4>Process-Icons und Container</h4>\n<p>Mit <b>◭ Icon</b> speicherst du Prozesseinstellungen dauerhaft. Icons lassen sich per Drag &amp; Drop auf das Bild ziehen. Aus dem Verlauf wird mit einem Klick ein Process Container – ein wiederholbarer Workflow für weitere Bilder.</p>\n<h4>Skripte</h4>\n<p>Der Skript-Editor führt JavaScript in einem isolierten Worker aus. Über das Objekt <code>S</code> steuerst du Prozesse und liest oder schreibst Pixel direkt.</p>\n<h4>KI-Werkzeuge</h4>\n<p><b>Lenis</b> (Rauschen), <b>Acies</b> (Schärfe/Dekonvolution) und <b>Caelum</b> (Sternentfernung) nutzen eigene kleine neuronale Netze von Sidera, vortrainiert auf echten Astrofotos – die Quellen stehen unter <b>KI → Trainingsdaten</b>. Sie laufen lokal in Web-Workern. Im <b>KI-Labor</b> trainierst du sie mit deinen eigenen Aufnahmen weiter; das Ergebnis bleibt in diesem Browser gespeichert und lässt sich als JSON exportieren. Die Netze sind klein und auf einer CPU trainiert – sie ersetzen keine großen kommerziellen Werkzeuge.</p>\n<h4>Planeten</h4>\n<p><b>Datei → Planetenvideo öffnen</b> lädt SER, unkomprimiertes AVI, MP4/WebM/MOV oder eine Bildfolge und öffnet <b>PlanetaryStacking</b>: Frames analysieren (Schärfe, Wolken, angeschnittene Planeten), den Anteil der besten Frames wählen und mit Ausrichtungspunkten stacken – wie in AutoStakkert. <b>PlanetaryExport</b> speichert zentrierte, nach Qualität sortierte Frames als neue SER-Datei (wie PIPP). Danach schärft <b>PlanetaryWavelets</b> (wie RegiStax), und <b>RGBAlign</b> gleicht die atmosphärische Dispersion aus.</p>\n<h4>Aufnahme</h4>\n<p>Der Reiter <b>Aufnahme</b> neben dem Programmnamen schaltet in den Aufnahme-Arbeitsbereich: Links steht dann statt des Prozess-Explorers das Aufnahme-Panel mit Geräten, Kamera, Fokus, Montierung und Sequenz. Kamera, Filterrad, Fokussierer und Montierung werden über ASCOM Alpaca verbunden, im Desktop-Programm auch über INDI und unter Windows über ASCOM-Treiber. Belichtungen, Live-Stacking, Autofokus, GoTo und Sequenzen erscheinen auf derselben Bildfläche; mit <b>Bearbeitung</b> geht es zurück zu den Prozessen.</p>\n<h4>Restzeit und Schachrätsel</h4>\n<p>Während ein Prozess läuft, zeigt das Fortschrittsfenster die geschätzte Restzeit. Dauert es voraussichtlich länger als 10 Sekunden, kannst du nebenbei ein Schachrätsel lösen – der Fortschritt bleibt oben im Rätselfenster sichtbar. Die Rätsel (Matt in 1–3 und Materialgewinn) wurden aus Engine-Partien erzeugt und auf eine eindeutige Lösung geprüft; bereits gesehene Rätsel kommen erst wieder, wenn alle durch sind. Auch über <b>Werkzeuge → Schachrätsel</b>.</p>\n<h4>Grenzen</h4>\n<p>Nicht enthalten sind Funktionen, die Online-Sternkataloge brauchen (Plate-Solving, photometrische Farbkalibrierung mit Katalogen) und der Kamera-RAW-Import.</p>\n</div>",
+"tier": 3
+},
+{
+"de": "Willkommen! Werkzeuge → Workflow-Leitfaden zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.",
 "tier": 3
 }
 ]

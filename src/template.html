@@ -21,6 +21,10 @@
       <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8.4" fill="none" stroke="#ece6d9" stroke-width="1.4"/><path d="M13 1.8v2.6M13 21.6v2.6M1.8 13h2.6M21.6 13h2.6" stroke="#9a917f" stroke-width="1.3"/><circle cx="9.8" cy="16" r=".85" fill="#ece6d9"/><circle cx="15.8" cy="10.3" r="2.2" fill="#e9573a"/></svg>
       <span class="brand-name">Sidera</span><span class="brand-sub">Astro-Werkbank</span>
     </div>
+    <div class="modes" id="modeTabs" role="tablist" aria-label="Arbeitsbereich">
+      <button class="mode-tab on" data-mode="edit" role="tab" aria-selected="true" title="Bearbeitung: Bilder öffnen und mit Prozessen bearbeiten"><svg class="ico" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h4M10 5h7M3 10h9M15 10h2M3 15h2M8 15h9"/><circle cx="8.5" cy="5" r="1.5"/><circle cx="13.5" cy="10" r="1.5"/><circle cx="6.5" cy="15" r="1.5"/></svg><span>Bearbeitung</span></button>
+      <button class="mode-tab" data-mode="capture" role="tab" aria-selected="false" title="Aufnahme: Kamera, Fokussierer, Filterrad und Montierung steuern"><svg class="ico" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h3.2L7.3 4h5.4l1.6 2.5h3.2V16h-15z"/><circle cx="10" cy="11" r="3"/></svg><span>Aufnahme</span></button>
+    </div>
     <nav class="menubar only-desktop" id="menubar" aria-label="Hauptmenü"></nav>
     <div class="spacer"></div>
     <button class="btn sm" id="qAssist" title="Bearbeitungs-Assistent: acht Schritte vom Stapel zum fertigen Bild, mit Reel-Export">Assistent</button>
@@ -36,6 +40,7 @@
       <div class="search"><input id="procSearch" class="inp" type="search" placeholder="Prozess suchen …" aria-label="Prozess suchen" autocomplete="off"></div>
       <div class="explorer-list" id="explorerList"></div>
     </aside>
+    <aside class="capture-panel" id="capturePanel" aria-label="Aufnahme"></aside>
     <section class="stage" aria-label="Bildfläche">
       <div class="viewbar" id="viewbar" role="toolbar" aria-label="Ansicht"></div>
       <div class="canvas-wrap" id="canvasWrap">
@@ -95,7 +100,7 @@
     </aside>
   </div>
   <nav class="bottomnav" aria-label="Bereiche">
-    <button class="bn-btn" data-open="explorer"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg><span>Prozesse</span></button>
+    <button class="bn-btn" data-open="explorer"><svg class="ico bn-edit" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg><svg class="ico bn-cap" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.5 6.5h3.2L7.3 4h5.4l1.6 2.5h3.2V16h-15z"/><circle cx="10" cy="11" r="3"/></svg><span class="bn-edit">Prozesse</span><span class="bn-cap">Aufnahme</span></button>
     <button class="bn-btn" data-open="history"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg><span>Verlauf</span></button>
     <button class="bn-btn" data-open="icons"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 3l7 12H3z"/></svg><span>Icons</span></button>
     <button class="bn-btn" data-open="info"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6v.5"/></svg><span>Info</span></button>

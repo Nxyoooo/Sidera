@@ -30,7 +30,8 @@ const App = {
   views: new Map(), order: [], activeId: null, dialogs: new Map(), focusDlg: null,
   icons: procList(store.get('icons', [])).map(procCanonIcon), recent: procList(store.get('recent', [])).map(procCanon),
   settings: Object.assign({ autoSTF: true, historyMB: 0, readout: 'norm' }, store.get('settings', {})),
-  tool: 'pan', interacting: false, dl: null, busy: null, logs: [], canvas: null
+  tool: 'pan', interacting: false, dl: null, busy: null, logs: [], canvas: null,
+  mode: 'edit' // Arbeitsbereich: 'edit' (Bearbeitung) oder 'capture' (Aufnahme)
 };
 const activeView = () => App.views.get(App.activeId) || null;
 function log(msg, level = 'info') {

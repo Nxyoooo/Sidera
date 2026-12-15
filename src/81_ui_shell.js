@@ -137,7 +137,7 @@ function menuModel() {
     { label: 'Fenster', items: [{ label: 'Nebeneinander anordnen', act: 'winTile' }, { label: 'Überlappend anordnen', act: 'winCascade' }, '-', { label: 'Alle zu Symbolen verkleinern', act: 'winMinAll' },
       { label: 'Alle Fenster wiederherstellen', act: 'winRestoreAll' }, { label: 'Aktives Fenster maximieren', act: 'winMax' }, '-', { label: 'Geöffnete Bilder …', act: 'winList' }, '-',
       { label: 'Rotlicht-Modus (Nachtsicht)', act: 'night', key: '⇧+R' }] },
-    { label: 'Werkzeuge', items: [{ label: 'Bearbeitungs-Assistent (8 Schritte)', act: 'assistant' }, { label: 'Aufnahme (Kamera, Fokus, Montierung) …', act: 'capture' }, '-', { label: 'Blink', act: 'blink' }, { label: 'Schachrätsel', act: 'chess' }, { label: 'Skript-Editor', act: 'script' }, { label: 'Process Container aus Verlauf', act: 'containerFromHistory' }, { label: 'Workflow-Leitfaden', act: 'guide' }] },
+    { label: 'Werkzeuge', items: [{ label: 'Bearbeitungs-Assistent (8 Schritte)', act: 'assistant' }, { label: 'Aufnahme (Kamera, Fokus, Montierung)', act: 'capture' }, '-', { label: 'Blink', act: 'blink' }, { label: 'Schachrätsel', act: 'chess' }, { label: 'Skript-Editor', act: 'script' }, { label: 'Process Container aus Verlauf', act: 'containerFromHistory' }, { label: 'Workflow-Leitfaden', act: 'guide' }] },
     { label: 'Hilfe', items: [{ label: 'Erste Schritte', act: 'help' }, { label: 'Tastenkürzel', act: 'shortcuts' }, { label: 'Über Sidera', act: 'about' },
       ...(window.SideraDesktop ? ['-', { label: 'Nach Updates suchen …', act: 'checkUpdates' }] : [])] },
     { label: 'Sprache', items: languageMenuItems() }
@@ -462,16 +462,41 @@ function appendLogUI(e) {
   if (e.level === 'err' && App.sideTab !== 'console') { const b = $('.side-tab[data-tab="console"]'); if (b) b.classList.add('alert'); }
 }
 
+// ---------- Kopfzeile an die Breite anpassen ----------
+// Stufe für Stufe kompakter (Untertitel, Abstände, Leitfaden, Reiter-Texte, Assistent, Logo-Text), bis nichts überläuft.
+// Leitfaden und Assistent bleiben über das Menü „Werkzeuge“ erreichbar.
+const TOPBAR_FIT_MAX = 7;
+function fitTopbar() {
+  const tb = $('.topbar'); if (!tb) return;
+  for (let i = 1; i <= TOPBAR_FIT_MAX; i++) tb.classList.remove('fit' + i);
+  for (let i = 1; i <= TOPBAR_FIT_MAX && tb.scrollWidth > tb.clientWidth + 1; i++) tb.classList.add('fit' + i);
+}
+
+// ---------- Arbeitsbereiche: Bearbeitung | Aufnahme ----------
+// Aufnahme ersetzt links den Prozess-Explorer durch das Aufnahme-Panel; Bildfläche, Verlauf und Konsole bleiben.
+function setAppMode(mode, opts = {}) {
+  mode = mode === 'capture' ? 'capture' : 'edit';
+  const prev = App.mode; App.mode = mode;
+  if (mode === 'capture') buildCapture();
+  $('#app').classList.toggle('mode-capture', mode === 'capture');
+  $$('.mode-tab').forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  store.set('appMode', mode);
+  if (isMobile()) { closeDrawers(); if (mode === 'capture' && opts.drawer !== false) openDrawer('explorer'); }
+  if (prev !== mode) capOnMode(mode);
+}
+
 // ---------- Schubladen (mobil) ----------
+// „Prozesse“ unten links öffnet im Arbeitsbereich Aufnahme das Aufnahme-Panel
+const drawerEl = which => which === 'explorer' ? (App.mode === 'capture' ? $('#capturePanel') : $('#explorer')) : $('#side');
 function openDrawer(which) {
   closeDrawers(which);
-  const d = which === 'explorer' ? $('#explorer') : $('#side');
+  const d = drawerEl(which);
   d.classList.add('open'); $('#drawerBack').hidden = false;
   if (which !== 'explorer') setSideTab(which);
   $$('.bn-btn').forEach(b => b.classList.toggle('on', b.dataset.open === which));
 }
 function closeDrawers(except) {
-  for (const d of [$('#explorer'), $('#side')]) d.classList.remove('open');
+  for (const d of [$('#explorer'), $('#capturePanel'), $('#side')]) d.classList.remove('open');
   $('#drawerBack').hidden = true; $$('.bn-btn').forEach(b => b.classList.remove('on'));
 }
 

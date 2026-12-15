@@ -1,5 +1,5 @@
 // =====================================================================
-//  Aufnahme-Fenster: Geräte (ASCOM Alpaca, INDI, ASCOM-Treiber unter Windows) verbinden, belichten, Live-Ansicht, Live-Stacking,
+//  Aufnahme (eigener Arbeitsbereich, Reiter „Aufnahme“ oben): Geräte (ASCOM Alpaca, INDI, ASCOM-Treiber unter Windows) verbinden, belichten, Live-Ansicht, Live-Stacking,
 //  Fokussierer mit Autofokus, Montierung (GoTo, Nachführung, Parken), Sequenzen mit Speichern
 // =====================================================================
 const CAP = { dlg: null, dev: {}, info: {}, busy: false, stop: false, loop: false, stack: null, poll: null, saveDir: null, liveId: null, af: null, seq: null, filters: [] };
@@ -20,35 +20,37 @@ function capTransport() { return typeof window !== 'undefined' && window.SideraD
 const capSleep = ms => new Promise(r => setTimeout(r, ms));
 async function capUntil(f, ms, what) { const t0 = now(); for (;;) { if (CAP.stop) throw new Error(t('Abgebrochen')); if (await f()) return; if (now() - t0 > ms) throw new Error(t('Zeitüberschreitung: {0}', what)); await capSleep(250); } }
 
-function openCapture() {
-  if (CAP.dlg) { CAP.dlg.root.hidden = false; return; }
-  const root = el('section', { class: 'dlg cap-dlg', role: 'dialog', 'aria-label': 'Aufnahme' });
+// Wechselt in den Arbeitsbereich „Aufnahme“ (Menü, Reiter oben, Skripte)
+function openCapture() { setAppMode('capture'); }
+const capVisible = () => App.mode === 'capture';
+// Baut das Aufnahme-Panel beim ersten Wechsel in den Arbeitsbereich auf
+function buildCapture() {
+  if (CAP.dlg) return;
+  const root = $('#capturePanel'); if (!root) return;
   const status = el('span', { class: 'cap-status', text: 'Nicht verbunden' });
-  const head = el('header', { class: 'dlg-head' }, el('div', { class: 'dlg-titles' }, el('span', { class: 'dlg-cat', text: 'Werkzeug' }), el('h3', { text: 'Aufnahme' })), status,
-    el('button', { class: 'icon-btn sm', title: 'Schließen', 'aria-label': 'Schließen', html: svgIco('close', 14), onclick: () => { root.hidden = true; } }));
+  const head = el('div', { class: 'panel-head cap-head' }, el('h2', { text: 'Aufnahme' }), status);
   const tabs = [['dev', 'Geräte'], ['cam', 'Kamera'], ['foc', 'Fokus'], ['mount', 'Montierung'], ['seq', 'Sequenz']];
-  const seg = el('div', { class: 'seg wrap cap-tabs' }), panes = {};
-  const body = el('div', { class: 'dlg-body' });
+  const seg = el('div', { class: 'seg wrap cap-tabs', role: 'tablist' }), panes = {};
+  const body = el('div', { class: 'cap-body' });
   for (const [k, l] of tabs) {
-    const b = el('button', { class: 'seg-btn', text: l, 'data-tab': k, onclick: () => show(k) }); seg.append(b);
-    panes[k] = el('div', { class: 'cap-pane', 'data-pane': k }); panes[k].hidden = true; body.append(panes[k]);
+    const b = el('button', { class: 'seg-btn', text: l, 'data-tab': k, role: 'tab', onclick: () => show(k) }); seg.append(b);
+    panes[k] = el('div', { class: 'cap-pane', 'data-pane': k, role: 'tabpanel' }); panes[k].hidden = true; body.append(panes[k]);
   }
   const logEl = el('div', { class: 'cap-log', 'aria-live': 'polite', 'data-noi18n': '' });
-  const show = k => { seg.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === k)); for (const [p, e] of Object.entries(panes)) e.hidden = p !== k; store.set('capTab', k); };
+  const show = k => {
+    if (!panes[k]) k = 'dev';
+    seg.querySelectorAll('.seg-btn').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    for (const [p, e] of Object.entries(panes)) e.hidden = p !== k;
+    store.set('capTab', k);
+  };
   root.append(head, el('div', { class: 'cap-tabbar' }, seg), body, logEl);
-  $('#dialogLayer').append(root);
-  if (!isMobile()) { const side = $('#side'), sw = side && side.offsetWidth ? side.offsetWidth : 0; root.style.right = (sw + 16) + 'px'; root.style.top = '84px'; capDraggable(root, head); }
   CAP.dlg = { root, status, panes, logEl, show };
   buildCapDevices(panes.dev); buildCapCamera(panes.cam); buildCapFocus(panes.foc); buildCapMount(panes.mount); buildCapSequence(panes.seq);
   show(store.get('capTab', 'dev'));
   capRefreshState();
 }
-function capDraggable(root, handle) {
-  let sx, sy, ox, oy, drag = false;
-  handle.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = true; sx = e.clientX; sy = e.clientY; const r = root.getBoundingClientRect(); ox = r.left; oy = r.top; handle.setPointerCapture(e.pointerId); });
-  handle.addEventListener('pointermove', e => { if (!drag) return; root.style.left = Math.max(0, ox + e.clientX - sx) + 'px'; root.style.top = Math.max(40, oy + e.clientY - sy) + 'px'; root.style.right = 'auto'; });
-  handle.addEventListener('pointerup', () => { drag = false; });
-}
+// Beim Zurückwechseln in die Aufnahme Anzeigen (Temperatur, Position, Koordinaten) sofort auffrischen
+function capOnMode(mode) { if (mode === 'capture' && CAP.tick) CAP.tick(); }
 function capLog(msg, kind = 'info') {
   log('[Aufnahme] ' + msg, kind);
   if (!CAP.dlg) return;
@@ -297,7 +299,7 @@ function capRefreshState() {
 function capStartPoll() {
   capStopPoll();
   const tick = async () => {
-    if (!CAP.dlg || CAP.dlg.root.hidden) return;
+    if (!CAP.dlg || !capVisible()) return;
     try {
       const c = CAP.dev.camera, f = CAP.dev.focuser, m = CAP.dev.telescope, w = CAP.dev.filterwheel, P = CAP.dlg.panes;
       if (c) { const temp = await c.get('ccdtemperature').catch(() => null); P.cam.querySelector('.cap-temp').textContent = temp == null ? '–' : temp.toFixed(1) + ' °C'; }
@@ -339,7 +341,7 @@ function buildCapCamera(p) {
   CAP.ui = { exp, gain, bin, filt, cool, setp, stackCb, prog, meas };
   p.append(capRow('Belichtung (s)', exp), capRow('Verstärkung', gain), capRow('Binning', bin),
     capRow('Filter', filt, el('span', { class: 'muted sm cap-fstate' })),
-    capRow('Kühlung', el('label', { class: 'cap-inline' }, cool, el('span', { text: 'an' })), setp, el('span', { class: 'muted sm', text: '°C' }), el('span', { class: 'cap-temp muted sm', text: '–' })),
+    capRow('Kühlung', el('div', { class: 'cap-inline cap-cool' }, el('label', { class: 'cap-inline' }, cool, el('span', { text: 'an' })), setp, el('span', { class: 'muted sm', text: '°C' }), el('span', { class: 'cap-temp muted sm', text: '–' }))),
     el('label', { class: 'prm prm-bool' }, stackCb, el('span', { text: 'Live-Stacking (Bilder ausrichten und mitteln)' })), reset,
     el('div', { class: 'cap-btns' }, shoot, live, stop), prog, meas);
 }

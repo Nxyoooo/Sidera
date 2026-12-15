@@ -25,7 +25,8 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   Punktkurve (RGB/R/G/B), Schärfen mit Kantenmaske, Rauschreduzierung, Farbmischer (8 Farben), Color-Grading (Tiefen,
   Mitteltöne, Lichter, global), Objektivkorrektur (Farbquerfehler, Farbsäume, Vignette), Effekte (Vignette, Körnung),
   Kalibrierung und Profile; „Automatisch“ setzt Schwarz/Weiß/Lichter/Tiefen nach dem Histogramm, Echtzeitvorschau
-- **Aufnahme** (Werkzeuge → Aufnahme): Kamera, Filterrad, Fokussierer und Montierung über **ASCOM Alpaca** (LAN/WLAN),
+- **Aufnahme** (eigener Reiter „Aufnahme“ oben neben dem Programmnamen; links steht dann das Aufnahme-Panel statt des
+  Prozess-Explorers, Bilder erscheinen auf derselben Bildfläche): Kamera, Filterrad, Fokussierer und Montierung über **ASCOM Alpaca** (LAN/WLAN),
   **INDI** (Linux, macOS, Raspberry Pi, StellarMate, Astroberry) oder direkt über die **ASCOM-Treiber** unter Windows
   steuern – Belichtung, Gain, Binning, Kühlung, Live-Ansicht mit HFR, Live-Stacking (Sterne ausrichten und mitteln),
   Autofokus mit V-Kurve (Hyperbel-Anpassung, zweiter Durchlauf, wenn der Fokus am Rand liegt), GoTo/Parken/Nachführung,
@@ -193,7 +194,7 @@ Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_
 
 ## Aufnahme (Kamera, Fokus, Montierung)
 
-Sidera spricht die drei offenen Treiber-Standards der Astronomie (im Aufnahme-Fenster unter „Treiber“ wählbar):
+Sidera spricht die drei offenen Treiber-Standards der Astronomie (im Reiter „Aufnahme“ unter „Geräte → Treiber“ wählbar):
 
 | Treiber | Wo | Wie |
 |---|---|---|
@@ -230,9 +231,9 @@ node tools/alpaca_sim.js            # Kamera (Sternfeld, Fokus-abhängig), Fokus
 node tools/alpaca_sim.js --color --speed 10 --port 0   # Farbkamera, schneller, freier Port
 ```
 
-Dann im Aufnahme-Fenster `127.0.0.1:11111` → „Geräte abrufen“ → „Verbinden“.
+Dann im Reiter „Aufnahme“ `127.0.0.1:11111` → „Geräte abrufen“ → „Verbinden“.
 
-INDI ohne Geräte (Linux, `apt install indi-bin`), dann im Aufnahme-Fenster „INDI“ → `127.0.0.1:7624`:
+INDI ohne Geräte (Linux, `apt install indi-bin`), dann im Reiter „Aufnahme“ „INDI“ → `127.0.0.1:7624`:
 
 ```bash
 indiserver indi_simulator_ccd indi_simulator_telescope indi_simulator_focus indi_simulator_wheel
@@ -265,11 +266,12 @@ python3 test/ui/csp_ui.py                       # App mit der Content-Security-P
 python3 test/ui/raw_ui.py                       # Raw-Entwicklung in der Oberfläche
 python3 tools/run_node_test.py capture_test.js  # Alpaca-Protokoll, ImageBytes, HFR, Autofokus, Live-Stacking gegen den Simulator
 node test/desktop_alpaca_test.js                # Alpaca-Brücke des Desktop-Programms (nur lokales Netz, Pfade, Suche)
-python3 test/ui/capture_ui.py                   # Aufnahme-Fenster mit dem Simulator (Verbinden, Belichten, Autofokus, GoTo, Sequenz)
+python3 test/ui/capture_ui.py                   # Aufnahme mit dem Simulator (Verbinden, Belichten, Autofokus, GoTo, Sequenz)
+python3 test/ui/capture_tab_ui.py               # Reiter Aufnahme: Umschalten, Neuladen, Menü, Kopfzeile ohne Überlauf, Handy-Schubladen, Sprachen
 python3 tools/run_node_test.py indi_test.js     # INDI-Client gegen indiserver mit den vier Simulatoren (apt install indi-bin)
 node test/desktop_indi_test.js                  # INDI-Brücke (nur lokales Netz, nur INDI-Befehle, Datenfluss)
 python3 tools/run_node_test.py desktop_ascom_test.js  # ASCOM-Brücke: Windows mit echtem COM, Linux mit Mono (apt install mono-devel)
-python3 test/ui/capture_drivers_ui.py           # Aufnahme-Fenster mit INDI-Simulatoren und ASCOM-Testtreibern über die echten Brücken
+python3 test/ui/capture_drivers_ui.py           # Aufnahme mit INDI-Simulatoren und ASCOM-Testtreibern über die echten Brücken
 ```
 
 Der Workflow „ASCOM-Brücke“ (`.github/workflows/ascom.yml`) prüft unter Windows mit echtem COM: Hilfsprogramm (64/32 Bit),
@@ -295,7 +297,7 @@ registrierte Testtreiber, 32-Bit-Rückfall und die Simulatoren der ASCOM-Plattfo
 | `tools/` | Testrunner, Schach-Perft, Rätselgenerator und -prüfer, KI-Training (`train_ai.py`), NumPy-Referenz (`make_nn_ref.py`) |
 | `src/75t_proc_tone.js`, `src/86t_ui_assistant.js` | Tonkurve; Bearbeitungs-Assistent und Reel-Export |
 | `src/75r_proc_raw.js` | Raw-Entwicklung (RawDevelop) |
-| `src/76c_capture.js`, `src/86a_ui_capture.js` | Aufnahme: Alpaca-Client, ImageBytes, HFR, Autofokus, Sequenzen, Live-Stacking; Aufnahme-Fenster |
+| `src/76c_capture.js`, `src/86a_ui_capture.js` | Aufnahme: Alpaca-Client, ImageBytes, HFR, Autofokus, Sequenzen, Live-Stacking; Reiter Aufnahme |
 | `src/76i_indi.js`, `src/76d_ascom.js` | INDI-Client und ASCOM-Adapter mit derselben Geräte-Schnittstelle wie Alpaca |
 | `desktop/alpaca_bridge.js`, `desktop/indi_bridge.js`, `desktop/ascom_bridge.js`, `desktop/ascom/` | Geräte-Brücken des Desktop-Programms; ASCOM-Hilfsprogramm (C#) |
 | `tools/alpaca_sim.js`, `test/ascom/`, `test/ui/driver_relay.js` | Alpaca-Simulator; ASCOM-Testtreiber; Brücken-Weiterleitung für UI-Tests |

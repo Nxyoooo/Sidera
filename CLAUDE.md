@@ -41,11 +41,13 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - Kern ohne DOM in `src/76c_capture.js` (Alpaca-Client mit austauschbarem Transport, ImageBytes, HFR, Autofokus, Sequenzen,
   Live-Stacking), `src/76i_indi.js` (INDI-Client + `IndiDevice`, Präzession J2000↔JNow) und `src/76d_ascom.js` (`AscomDevice`);
   alle Geräte-Adapter haben dieselbe Schnittstelle (`get`/`put` mit Alpaca-Namen, `connect`, `imageArray`).
-  Fenster in `src/86a_ui_capture.js`. Gerätenamen und Log mit `data-noi18n` (nicht übersetzen).
+  Oberfläche in `src/86a_ui_capture.js`: eigener Arbeitsbereich (Reiter „Bearbeitung | Aufnahme“ oben, `setAppMode` in
+  `81_ui_shell.js`), Panel `#capturePanel` ersetzt links den Prozess-Explorer (am Handy dieselbe Schublade).
+  Gerätenamen und Log mit `data-noi18n` (nicht übersetzen).
 - Ohne Geräte testen: `node tools/alpaca_sim.js` (Port 11111); INDI: `apt install indi-bin`, Simulatoren `indi_simulator_*`;
   ASCOM unter Linux: Mono (`mcs`, `mono`) mit `test/ascom/SideraTestDrivers.cs`.
 - Tests: `python3 tools/run_node_test.py capture_test.js`, `… indi_test.js`, `… desktop_ascom_test.js`,
-  `node test/desktop_alpaca_test.js`, `node test/desktop_indi_test.js`, `python3 test/ui/capture_ui.py`,
+  `node test/desktop_alpaca_test.js`, `node test/desktop_indi_test.js`, `python3 test/ui/capture_ui.py`, `python3 test/ui/capture_tab_ui.py`,
   `python3 test/ui/capture_drivers_ui.py` (INDI + ASCOM über die echten Brücken via `test/ui/driver_relay.js`).
   Echtes COM unter Windows prüft der Workflow „ASCOM-Brücke“ (`.github/workflows/ascom.yml`) – nach Änderungen an
   `desktop/ascom/` oder `desktop/ascom_bridge.js` dessen Lauf ansehen.
@@ -63,6 +65,8 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - Farben/Schriften nur über die Tokens in `:root` (`src/styles.css`): `--bg`, `--panel`, `--ink`, `--muted`, `--accent` (einziger Signalton), `--sel` (Messing), `--r` (2px). Canvas-Schriften: `"Sidera Sans"`, `"Sidera Mono"`, `"Sidera Serif"`.
 - Schriften liegen als woff2 in `src/fonts/` (`<paket>-<latin|cyrillic>-<gewicht>-<normal|italic>.woff2`), `build.py` bettet sie ein.
 - Rotlicht-Modus = Klasse `rotlicht` an `<html>`; neue Farben dort mitprüfen.
+- Kopfzeile: `fitTopbar` (`81_ui_shell.js`) verdichtet sie stufenweise (`.topbar.fit1…7`), damit nichts abgeschnitten wird;
+  neue Knöpfe dort einplanen und mit `test/ui/capture_tab_ui.py` (alle Breiten und Sprachen) prüfen.
 
 ## Assistent & KI-Gewichte
 - Schritte in `ASSIST_STEPS` (`src/86t_ui_assistant.js`): `t`, `s`, `why` sind Übersetzungsschlüssel.

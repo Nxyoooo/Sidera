@@ -372,10 +372,12 @@ const HELP_HTML = `
 <p><b>Lenis</b> (Rauschen), <b>Acies</b> (Schärfe/Dekonvolution) und <b>Caelum</b> (Sternentfernung) nutzen eigene kleine neuronale Netze von Sidera, vortrainiert auf echten Astrofotos – die Quellen stehen unter <b>KI → Trainingsdaten</b>. Sie laufen lokal in Web-Workern. Im <b>KI-Labor</b> trainierst du sie mit deinen eigenen Aufnahmen weiter; das Ergebnis bleibt in diesem Browser gespeichert und lässt sich als JSON exportieren. Die Netze sind klein und auf einer CPU trainiert – sie ersetzen keine großen kommerziellen Werkzeuge.</p>
 <h4>Planeten</h4>
 <p><b>Datei → Planetenvideo öffnen</b> lädt SER, unkomprimiertes AVI, MP4/WebM/MOV oder eine Bildfolge und öffnet <b>PlanetaryStacking</b>: Frames analysieren (Schärfe, Wolken, angeschnittene Planeten), den Anteil der besten Frames wählen und mit Ausrichtungspunkten stacken – wie in AutoStakkert. <b>PlanetaryExport</b> speichert zentrierte, nach Qualität sortierte Frames als neue SER-Datei (wie PIPP). Danach schärft <b>PlanetaryWavelets</b> (wie RegiStax), und <b>RGBAlign</b> gleicht die atmosphärische Dispersion aus.</p>
+<h4>Aufnahme</h4>
+<p>Der Reiter <b>Aufnahme</b> neben dem Programmnamen schaltet in den Aufnahme-Arbeitsbereich: Links steht dann statt des Prozess-Explorers das Aufnahme-Panel mit Geräten, Kamera, Fokus, Montierung und Sequenz. Kamera, Filterrad, Fokussierer und Montierung werden über ASCOM Alpaca verbunden, im Desktop-Programm auch über INDI und unter Windows über ASCOM-Treiber. Belichtungen, Live-Stacking, Autofokus, GoTo und Sequenzen erscheinen auf derselben Bildfläche; mit <b>Bearbeitung</b> geht es zurück zu den Prozessen.</p>
 <h4>Restzeit und Schachrätsel</h4>
 <p>Während ein Prozess läuft, zeigt das Fortschrittsfenster die geschätzte Restzeit. Dauert es voraussichtlich länger als 10 Sekunden, kannst du nebenbei ein Schachrätsel lösen – der Fortschritt bleibt oben im Rätselfenster sichtbar. Die Rätsel (Matt in 1–3 und Materialgewinn) wurden aus Engine-Partien erzeugt und auf eine eindeutige Lösung geprüft; bereits gesehene Rätsel kommen erst wieder, wenn alle durch sind. Auch über <b>Werkzeuge → Schachrätsel</b>.</p>
 <h4>Grenzen</h4>
-<p>Nicht enthalten sind Funktionen, die Online-Sternkataloge brauchen (Plate-Solving, photometrische Farbkalibrierung mit Katalogen), die Gerätesteuerung und der Kamera-RAW-Import.</p>
+<p>Nicht enthalten sind Funktionen, die Online-Sternkataloge brauchen (Plate-Solving, photometrische Farbkalibrierung mit Katalogen) und der Kamera-RAW-Import.</p>
 </div>`;
 function openHelp() {
   const body = el('div', { 'data-noi18n': '' }); body.innerHTML = tHtml(HELP_HTML.trim());
@@ -451,7 +453,7 @@ const ACTIONS = {
   maskInvert: () => { const v = activeView(); if (v && v.mask) { v.mask.inverted = !v.mask.inverted; v.invalidate(); render(); refreshPanels(); } else toast('Keine Maske gesetzt'); },
   maskShow: () => { const v = activeView(); if (v && v.mask) { v.mask.shown = !v.mask.shown; render(); refreshViewbar(); } else toast('Keine Maske gesetzt'); },
   lumMask: () => { const v = activeView(); if (!v) return; addView(new Img(v.img.w, v.img.h, 1, [v.img.nc >= 3 ? lightnessOf(v.img) : v.img.ch[0].slice()]), { id: v.id + '_lum', created: 'Luminanzmaske von ' + v.id, autoSTF: false }); toast('Luminanzmaske erstellt – mit Maske → Maske wählen anwenden'); },
-  explorer: () => { if (isMobile()) openDrawer('explorer'); else $('#procSearch').focus(); },
+  explorer: () => { setAppMode('edit', { drawer: false }); if (isMobile()) openDrawer('explorer'); else $('#procSearch').focus(); },
   blink: openBlink, script: () => openScriptEditor(), containerFromHistory, guide: openGuide, help: openHelp, shortcuts: openShortcuts, about: openAbout, checkUpdates: () => { if (window.SideraDesktop) window.SideraDesktop.checkForUpdates(); },
   aiCredits: () => openModal({ title: 'Trainingsdaten der KI-Werksmodelle', wide: true, body: aiCreditsBody() }),
   winTile: () => arrangeWindows('tile'), winCascade: () => arrangeWindows('cascade'), winMinAll: () => arrangeWindows('minimize'), winRestoreAll: () => arrangeWindows('restore'),
@@ -495,6 +497,7 @@ async function init() {
   $$('.bn-btn').forEach(b => b.addEventListener('click', () => { const w = b.dataset.open; if (b.classList.contains('on')) closeDrawers(); else openDrawer(w); if (w === 'console') $('.side-tab[data-tab="console"]').classList.remove('alert'); }));
   $('#drawerBack').addEventListener('click', () => closeDrawers());
   $('#btnDrawer').addEventListener('click', openDrawerMenu);
+  $$('.mode-tab').forEach(b => b.addEventListener('click', () => setAppMode(b.dataset.mode)));
   $('#qOpen').addEventListener('click', () => doAction('open')); $('#qSave').addEventListener('click', () => doAction('save'));
   $('#qGuide').addEventListener('click', () => doAction('guide'));
   $('#qAssist').addEventListener('click', () => doAction('assistant'));
@@ -514,9 +517,11 @@ async function init() {
   app.addEventListener('dragleave', e => { if (e.target === app || !app.contains(e.relatedTarget)) app.classList.remove('dropping'); });
   app.addEventListener('drop', e => { app.classList.remove('dropping'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length && !e.defaultPrevented) { e.preventDefault(); openFiles(e.dataTransfer.files); } });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { keepInside(); render(); }).observe($('#canvasWrap'));
-  window.addEventListener('resize', () => updateOcclusion());
+  window.addEventListener('resize', () => { updateOcclusion(); fitTopbar(); });
+  fitTopbar(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTopbar).catch(() => {});
   try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(ns => { App.dl = ns || null; }).catch(() => { App.dl = null; }); } catch (e) { App.dl = null; }
   if (typeof renderTabs === 'function') renderTabs();
+  if (store.get('appMode', 'edit') === 'capture') setAppMode('capture', { drawer: false });
   await step(t('{0} Prozesse geladen', Object.keys(PROCS).length), 0.55);
   // KI-Versionen: gespeicherte laden, neue Werksversionen aus dem Netz holen (ohne Internet sofort weiter).
   // In automatisierten Tests nur mit ?models=… (keine Netzzugriffe nebenbei).
@@ -528,6 +533,6 @@ async function init() {
   log(t('{0} {1} bereit – {2} Prozesse. Alle Berechnungen laufen lokal im Browser.', APP_NAME, APP_VERSION, Object.keys(PROCS).length), 'ok');
   App.ready = true;
   sp.status(t('Bereit'), 1); sp.done();
-  if (!store.get('welcomed', false)) { store.set('welcomed', true); setTimeout(() => toast('Willkommen! „Leitfaden“ oben rechts zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.', 'info', 7000), sp.shown ? 2200 : 600); }
+  if (!store.get('welcomed', false)) { store.set('welcomed', true); setTimeout(() => toast($('#qGuide').offsetParent ? 'Willkommen! „Leitfaden“ oben rechts zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.' : 'Willkommen! Werkzeuge → Workflow-Leitfaden zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.', 'info', 7000), sp.shown ? 2200 : 600); }
 }
 window.addEventListener('DOMContentLoaded', () => { init().catch(e => { console.error(e); log('Startfehler: ' + e.message, 'err'); }); });

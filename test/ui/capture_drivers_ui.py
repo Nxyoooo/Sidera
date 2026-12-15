@@ -38,7 +38,7 @@ async def main():
         time.sleep(1.5)
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     res, errs = {}, []
-    D = "document.querySelector('.cap-dlg')"
+    D = "document.querySelector('#capturePanel')"
     VIS = f"{D}.querySelector('.cap-sub:not([hidden])')"
     click = lambda root, txt: f"() => [...{root}.querySelectorAll('button')].find(b => b.textContent === '{txt}').click()"
     try:
