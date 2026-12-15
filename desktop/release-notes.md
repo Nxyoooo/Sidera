@@ -1,3 +1,9 @@
+## Neu in 1.3.2
+
+- **macOS:** Sidera 1.3.1 jetzt auch für macOS (bei 1.3.1 waren auf GitHub keine Mac-Build-Rechner frei). Inhaltlich gleich wie 1.3.1 – Himmel-Reiter mit Stellarium-Anbindung, Galaxienschutz in Caelum, neues Design und Logo (siehe unten).
+
+**English:** Sidera 1.3.1 now also for macOS (no macOS build machines were available on GitHub for 1.3.1). Same content as 1.3.1 – Sky tab with Stellarium connection, galaxy protection in Caelum, new design and logo (see below).
+
 ## Neu in 1.3.1
 
 Diese Version enthält alles, was für 1.3.0 geplant war (1.3.0 wurde nicht separat veröffentlicht).

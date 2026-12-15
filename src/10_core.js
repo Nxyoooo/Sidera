@@ -6,7 +6,7 @@
 // =====================================================================
 
 const APP_NAME = 'Sidera';
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.3.2';
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
