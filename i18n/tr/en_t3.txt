@@ -1062,3 +1062,15 @@ Sidera controls devices via ASCOM Alpaca, the open network standard for astronom
 To try it without equipment: start node tools/alpaca_sim.js (camera, focuser, filter wheel, mount) and connect to 127.0.0.1:11111.
 ⁂
 Flat target not reached (median {0} %) – make the light source brighter or dimmer
+⁂
+Drivers from this PC's ASCOM profile. “Choose …” opens the ASCOM Chooser, “Setup …” opens the driver's setup dialog (COM port, model etc.).
+⁂
+No ASCOM drivers found – install the ASCOM Platform (ascom-standards.org) and the manufacturer's drivers.
+⁂
+Sidera speaks the three open driver standards of astronomy: ASCOM Alpaca (network, all systems), INDI (Linux, macOS, Raspberry Pi, StellarMate, Astroberry – port 7624) and, in the Windows app, the installed ASCOM drivers directly. That covers every device for which the manufacturer offers one of these drivers – almost all cameras, mounts, focusers and filter wheels.
+⁂
+The drivers themselves come from the manufacturer (e.g. ZWO, QHY, Player One, Celestron, Sky-Watcher, Pegasus) or from the ASCOM Platform or the INDI package and are installed once – Sidera does not ship its own device drivers.
+⁂
+The ASIAIR has no open control protocol for other programs – connect camera and mount to the PC or to a mini PC or Raspberry Pi running an INDI or Alpaca server instead.
+⁂
+INDI without devices: start indiserver indi_simulator_ccd indi_simulator_telescope indi_simulator_focus indi_simulator_wheel and connect to 127.0.0.1:7624. ASCOM: the ASCOM Platform includes simulators for all device types.

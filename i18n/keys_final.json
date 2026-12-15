@@ -5720,6 +5720,182 @@
 "tier": 2
 },
 {
+"de": "INDI: ungültige Daten vom Server",
+"tier": 2
+},
+{
+"de": "INDI: Datenblock zu groß",
+"tier": 2
+},
+{
+"de": "INDI-Verbindung getrennt",
+"tier": 2
+},
+{
+"de": "Eigenschaft {0} fehlt",
+"tier": 2
+},
+{
+"de": "Wird von diesem Gerät nicht unterstützt: {0}",
+"tier": 2
+},
+{
+"de": "Kein Bild vorhanden",
+"tier": 2
+},
+{
+"de": "Belichtung fehlgeschlagen",
+"tier": 2
+},
+{
+"de": "Adresse ungültig: {0}",
+"tier": 2
+},
+{
+"de": "Treiber",
+"tier": 2
+},
+{
+"de": "Treiberliste neu laden",
+"tier": 2
+},
+{
+"de": "Auswahl …",
+"tier": 2
+},
+{
+"de": "Einrichten …",
+"tier": 2
+},
+{
+"de": "ASCOM-Auswahlfenster öffnen",
+"tier": 2
+},
+{
+"de": "Einstellungsfenster des Treibers öffnen",
+"tier": 2
+},
+{
+"de": "INDI-Server",
+"tier": 2
+},
+{
+"de": "Adresse des INDI-Servers",
+"tier": 2
+},
+{
+"de": "GoTo (J2000)",
+"tier": 2
+},
+{
+"de": "Position (J2000)",
+"tier": 2
+},
+{
+"de": "INDI gibt es nur im Desktop-Programm",
+"tier": 2
+},
+{
+"de": "ASCOM-Treiber gibt es nur im Windows-Programm",
+"tier": 2
+},
+{
+"de": "ASCOM Alpaca: Geräte im Netzwerk (alle Systeme)",
+"tier": 2
+},
+{
+"de": "INDI-Server: Linux, macOS, Raspberry Pi, StellarMate, Astroberry (Port 7624)",
+"tier": 2
+},
+{
+"de": "ASCOM-Treiber, die auf diesem Windows-PC installiert sind",
+"tier": 2
+},
+{
+"de": "Ungültige Adresse",
+"tier": 2
+},
+{
+"de": "Ungültiger Port",
+"tier": 2
+},
+{
+"de": "Ungültiger INDI-Befehl",
+"tier": 2
+},
+{
+"de": "Zu viele INDI-Verbindungen",
+"tier": 2
+},
+{
+"de": "Verbindung abgelehnt – läuft der INDI-Server?",
+"tier": 2
+},
+{
+"de": "Zeitüberschreitung – INDI-Server antwortet nicht",
+"tier": 2
+},
+{
+"de": "Verbindung fehlgeschlagen",
+"tier": 2
+},
+{
+"de": "Nur Geräte im lokalen Netz sind erlaubt",
+"tier": 2
+},
+{
+"de": "Verbindung abgelehnt – läuft der Alpaca-Server?",
+"tier": 2
+},
+{
+"de": "Nur Alpaca-Adressen sind erlaubt",
+"tier": 2
+},
+{
+"de": "ASCOM-Plattform nicht installiert (ascom-standards.org)",
+"tier": 2
+},
+{
+"de": "ASCOM-Hilfsprogramm beendet",
+"tier": 2
+},
+{
+"de": "ASCOM-Hilfsprogramm startet nicht",
+"tier": 2
+},
+{
+"de": "Zeitüberschreitung – Treiber antwortet nicht",
+"tier": 2
+},
+{
+"de": "Kein ASCOM-Treiber: {0}",
+"tier": 2
+},
+{
+"de": "Treiber nicht registriert: {0}",
+"tier": 2
+},
+{
+"de": "Ungültiger Wert: {0}",
+"tier": 2
+},
+{
+"de": "Nicht erlaubt: {0}",
+"tier": 2
+},
+{
+"de": "Kein Bild vom Treiber",
+"tier": 2
+},
+{
+"de": "Kein 32-Bit-Hilfsprogramm vorhanden",
+"tier": 2
+},
+{
+"de": "Koordinaten J2000",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -7797,6 +7973,30 @@
 },
 {
 "de": "Flat-Ziel nicht erreicht (Median {0} %) – Lichtquelle heller oder dunkler stellen",
+"tier": 3
+},
+{
+"de": "Treiber aus dem ASCOM-Profil dieses PCs. „Auswahl …“ öffnet das ASCOM-Auswahlfenster, „Einrichten …“ das Einstellungsfenster des Treibers (COM-Port, Modell usw.).",
+"tier": 3
+},
+{
+"de": "Keine ASCOM-Treiber gefunden – die ASCOM-Plattform (ascom-standards.org) und die Treiber des Herstellers installieren.",
+"tier": 3
+},
+{
+"de": "Sidera spricht die drei offenen Treiber-Standards der Astronomie: ASCOM Alpaca (Netzwerk, alle Systeme), INDI (Linux, macOS, Raspberry Pi, StellarMate, Astroberry – Port 7624) und im Windows-Programm direkt die installierten ASCOM-Treiber. Damit läuft jedes Gerät, für das der Hersteller einen dieser Treiber anbietet – das sind fast alle Kameras, Montierungen, Fokussierer und Filterräder.",
+"tier": 3
+},
+{
+"de": "Die Treiber selbst kommen vom Hersteller (z. B. ZWO, QHY, Player One, Celestron, Sky-Watcher, Pegasus) oder aus der ASCOM-Plattform bzw. dem INDI-Paket und werden einmal installiert – Sidera bringt keine eigenen Gerätetreiber mit.",
+"tier": 3
+},
+{
+"de": "Die ASIAIR hat kein offenes Steuerprotokoll für fremde Programme – Kamera und Montierung dafür an den PC oder an einen Mini-PC bzw. Raspberry Pi mit INDI- oder Alpaca-Server anschließen.",
+"tier": 3
+},
+{
+"de": "INDI ohne Geräte: indiserver indi_simulator_ccd indi_simulator_telescope indi_simulator_focus indi_simulator_wheel starten und 127.0.0.1:7624 verbinden. ASCOM: die ASCOM-Plattform bringt Simulatoren für alle Gerätearten mit.",
 "tier": 3
 }
 ]

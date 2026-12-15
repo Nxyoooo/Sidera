@@ -37,14 +37,24 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   aus `main.js` und prüft die App damit: Worker, Export, Echtzeit). Berechtigungen: nur `clipboard-sanitized-write`.
 - Python-Build-Skripte immer mit `encoding='utf-8'` lesen/schreiben – der Windows-Runner nutzt sonst cp1252.
 
-## Aufnahme (Alpaca)
+## Aufnahme (Alpaca, INDI, ASCOM)
 - Kern ohne DOM in `src/76c_capture.js` (Alpaca-Client mit austauschbarem Transport, ImageBytes, HFR, Autofokus, Sequenzen,
-  Live-Stacking), Fenster in `src/86a_ui_capture.js`. Gerätenamen und Log mit `data-noi18n` (nicht übersetzen).
-- Ohne Geräte testen: `node tools/alpaca_sim.js` (Port 11111); Tests: `python3 tools/run_node_test.py capture_test.js`,
-  `node test/desktop_alpaca_test.js`, `python3 test/ui/capture_ui.py`.
-- Desktop-Brücke `desktop/alpaca_bridge.js`: nur lokale IPs (nach DNS-Auflösung), nur Alpaca-Pfade, GET/PUT; IPC prüft den
-  Absender (`sidera:`). Gespeichert wird nur mit geprüftem Dateinamen im gewählten Ordner (`sidera:capture-write`).
-- ASIAIR/StellarMate haben keine offene Steuer-API – nicht als „unterstützt“ bezeichnen.
+  Live-Stacking), `src/76i_indi.js` (INDI-Client + `IndiDevice`, Präzession J2000↔JNow) und `src/76d_ascom.js` (`AscomDevice`);
+  alle Geräte-Adapter haben dieselbe Schnittstelle (`get`/`put` mit Alpaca-Namen, `connect`, `imageArray`).
+  Fenster in `src/86a_ui_capture.js`. Gerätenamen und Log mit `data-noi18n` (nicht übersetzen).
+- Ohne Geräte testen: `node tools/alpaca_sim.js` (Port 11111); INDI: `apt install indi-bin`, Simulatoren `indi_simulator_*`;
+  ASCOM unter Linux: Mono (`mcs`, `mono`) mit `test/ascom/SideraTestDrivers.cs`.
+- Tests: `python3 tools/run_node_test.py capture_test.js`, `… indi_test.js`, `… desktop_ascom_test.js`,
+  `node test/desktop_alpaca_test.js`, `node test/desktop_indi_test.js`, `python3 test/ui/capture_ui.py`,
+  `python3 test/ui/capture_drivers_ui.py` (INDI + ASCOM über die echten Brücken via `test/ui/driver_relay.js`).
+  Echtes COM unter Windows prüft der Workflow „ASCOM-Brücke“ (`.github/workflows/ascom.yml`) – nach Änderungen an
+  `desktop/ascom/` oder `desktop/ascom_bridge.js` dessen Lauf ansehen.
+- Desktop-Brücken: `desktop/alpaca_bridge.js` (nur lokale IPs nach DNS-Auflösung, nur Alpaca-Pfade, GET/PUT),
+  `desktop/indi_bridge.js` (nur lokale IPs, nur einzeilige INDI-Befehle, ≤ 8 Verbindungen je Fenster),
+  `desktop/ascom_bridge.js` + Hilfsprogramm `desktop/ascom/SideraAscom.cs` (C# 5, .NET Framework 4; nur Treiber aus dem
+  ASCOM-Profil, feste Listen erlaubter Eigenschaften/Methoden – neue Member dort und in `ASCOM_METHODS` eintragen).
+  IPC prüft den Absender (`sidera:`). Gespeichert wird nur mit geprüftem Dateinamen im gewählten Ordner (`sidera:capture-write`).
+- ASIAIR hat keine offene Steuer-API – nicht als „unterstützt“ bezeichnen. StellarMate/Astroberry laufen über INDI.
 
 ## Schachrätsel
 - `tools/gen_puzzles.js <seed> <minuten>` erzeugt Kandidaten, `tools/pack_puzzles.js <dateien…>` prüft sie unabhängig und schreibt `src/78_chess_puzzles.js`. Engine-Änderungen mit `node tools/perft.js` prüfen.

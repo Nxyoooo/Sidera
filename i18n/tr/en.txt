@@ -1486,3 +1486,48 @@ Process container with {0} steps created
 {0} process icons imported
 {0} open images assigned
 CFA raw image detected ({0}) – apply Debayer
+INDI: invalid data from server
+INDI: data block too large
+INDI connection closed
+Property {0} missing
+Not supported by this device: {0}
+No image available
+Exposure failed
+Invalid address: {0}
+Driver
+Reload driver list
+Choose …
+Setup …
+Open the ASCOM Chooser
+Open the driver's setup dialog
+INDI server
+INDI server address
+=
+=
+INDI is only available in the desktop app
+ASCOM drivers are only available in the Windows app
+§58
+ASCOM Alpaca: devices on the network (all systems)
+INDI server: Linux, macOS, Raspberry Pi, StellarMate, Astroberry (port 7624)
+ASCOM drivers installed on this Windows PC
+Invalid address
+Invalid port
+Invalid INDI command
+Too many INDI connections
+Connection refused – is the INDI server running?
+Timeout – INDI server not responding
+Connection failed
+Only devices on the local network are allowed
+Connection refused – is the Alpaca server running?
+Only Alpaca addresses are allowed
+ASCOM Platform not installed (ascom-standards.org)
+ASCOM helper exited
+ASCOM helper does not start
+Timeout – driver not responding
+Not an ASCOM driver: {0}
+Driver not registered: {0}
+Invalid value: {0}
+Not allowed: {0}
+No image from the driver
+No 32-bit helper available
+J2000 coordinates

@@ -626,6 +626,9 @@ html.rotlicht .brand svg { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(
 .cap-vcurve { width: 100%; height: auto; aspect-ratio: 9 / 4; background: var(--deep); border-radius: var(--r); }
 .cap-found { display: flex; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--muted); }
 .cap-devlist { display: flex; flex-direction: column; gap: 6px; }
+/* ASCOM: Auswahlliste mit „Auswahl …“ und „Einrichten …“ – schmalere Beschriftung, damit der Treibername lesbar bleibt */
+.cap-row.cap-arow { grid-template-columns: 6.5em minmax(9em, 1fr) auto auto; }
+.cap-kind { justify-self: start; }
 .cap-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 72px)); gap: 4px; justify-content: start; }
 .cap-pad .cap-dir { touch-action: none; user-select: none; }
 .cap-seq { display: flex; flex-direction: column; gap: 4px; }
@@ -635,5 +638,5 @@ html.rotlicht .brand svg { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(
 .cap-line.err { color: var(--accent); }
 .cap-line.ok { color: var(--ink); }
 .cap-help p { margin: 6px 0; }
-@media (max-width: 760px) { .cap-dlg { width: auto; } .cap-row { grid-template-columns: 8em 1fr auto; } }
+@media (max-width: 760px) { .cap-dlg { width: auto; } .cap-row { grid-template-columns: 8em 1fr auto; } .cap-row.cap-arow { grid-template-columns: 5.5em minmax(7em, 1fr) auto auto; } }
 .cap-dlg .mono { font-family: "Sidera Mono", monospace; font-size: 12px; }

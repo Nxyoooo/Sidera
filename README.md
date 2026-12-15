@@ -25,7 +25,8 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   Punktkurve (RGB/R/G/B), Schärfen mit Kantenmaske, Rauschreduzierung, Farbmischer (8 Farben), Color-Grading (Tiefen,
   Mitteltöne, Lichter, global), Objektivkorrektur (Farbquerfehler, Farbsäume, Vignette), Effekte (Vignette, Körnung),
   Kalibrierung und Profile; „Automatisch“ setzt Schwarz/Weiß/Lichter/Tiefen nach dem Histogramm, Echtzeitvorschau
-- **Aufnahme** (Werkzeuge → Aufnahme): Kamera, Filterrad, Fokussierer und Montierung über **ASCOM Alpaca** per LAN/WLAN
+- **Aufnahme** (Werkzeuge → Aufnahme): Kamera, Filterrad, Fokussierer und Montierung über **ASCOM Alpaca** (LAN/WLAN),
+  **INDI** (Linux, macOS, Raspberry Pi, StellarMate, Astroberry) oder direkt über die **ASCOM-Treiber** unter Windows
   steuern – Belichtung, Gain, Binning, Kühlung, Live-Ansicht mit HFR, Live-Stacking (Sterne ausrichten und mitteln),
   Autofokus mit V-Kurve (Hyperbel-Anpassung, zweiter Durchlauf, wenn der Fokus am Rand liegt), GoTo/Parken/Nachführung,
   Handsteuerung, Sequenzen (Light/Flat/Dark/Bias, Filter, Belichtung, Anzahl, Binning; abwechselnd, Autofokus bei
@@ -192,20 +193,35 @@ Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_
 
 ## Aufnahme (Kamera, Fokus, Montierung)
 
-Sidera spricht **ASCOM Alpaca**, den offenen Netzwerk-Standard für Astro-Geräte (`/api/v1/{gerät}/{n}/{methode}`,
-Bilder als `ImageBytes`, Netzwerksuche über UDP 32227). Alpaca-Server gibt es
+Sidera spricht die drei offenen Treiber-Standards der Astronomie (im Aufnahme-Fenster unter „Treiber“ wählbar):
 
-- in vielen Kamera- und Montierungstreibern direkt,
-- mit **ASCOM Remote** für jeden ASCOM-Treiber unter Windows,
-- für INDI-Geräte über eine Alpaca-Brücke (z. B. auf einem Raspberry Pi oder Mini-PC am Teleskop).
+| Treiber | Wo | Wie |
+|---|---|---|
+| **ASCOM Alpaca** | überall, auch im Browser | HTTP im lokalen Netz (`/api/v1/{gerät}/{n}/{methode}`, Bilder als `ImageBytes`, Suche über UDP 32227) |
+| **INDI** | Desktop-Programm | XML über TCP (Port 7624) zu einem `indiserver` – Linux, macOS, Raspberry Pi, StellarMate, Astroberry |
+| **ASCOM (COM)** | Windows-Programm | die auf dem PC installierten ASCOM-Treiber direkt, mit ASCOM-Auswahlfenster und Treiber-Einstellungen |
 
-**ASIAIR, StellarMate und ähnliche Boxen** haben kein offenes, dokumentiertes Steuerprotokoll für fremde Programme. Sidera
-steuert sie deshalb nicht; Kamera und Montierung werden dafür an einen PC oder Mini-PC mit Alpaca-Server angeschlossen.
+Damit läuft jedes Gerät, für das der Hersteller einen dieser Treiber anbietet (praktisch alle Kameras, Montierungen,
+Fokussierer und Filterräder von ZWO, QHY, Player One, Celestron, Sky-Watcher, iOptron, Pegasus, ZWO EAF …). Die Treiber
+selbst kommen vom Hersteller bzw. aus der [ASCOM-Plattform](https://ascom-standards.org) oder dem INDI-Paket und werden
+einmal installiert; Sidera bringt keine eigenen Gerätetreiber mit. Getestet ist die Anbindung gegen die Simulatoren von
+INDI und der ASCOM-Plattform sowie eigene COM-Testtreiber, nicht gegen jedes einzelne Gerät.
 
-Im Browser funktioniert die Verbindung nur, wenn der Alpaca-Server CORS erlaubt. Das Desktop-Programm leitet die Anfragen
-über den Hauptprozess (`desktop/alpaca_bridge.js`): nur Adressen im lokalen Netz (auch nach DNS-Auflösung), nur
-Alpaca-Pfade, GET/PUT, begrenzte Antwortgröße und Zeitlimit; Bilder werden nur unter geprüften Dateinamen im gewählten
-Ordner gespeichert.
+- **INDI:** `INDI-Server` = Adresse des Rechners mit `indiserver` (z. B. `stellarmate.local:7624`). Sidera schickt
+  Bildart (Light/Flat/Dark/Bias), lässt das Bild als FITS an sich senden und rechnet die Koordinaten des Datums (JNow)
+  der Montierung in J2000 um.
+- **ASCOM unter Windows:** ein kleines Hilfsprogramm (`desktop/ascom/SideraAscom.cs`, als 64- und 32-Bit-Version
+  mitgeliefert) lädt die Treiber; reine 32-Bit-Treiber laufen automatisch im 32-Bit-Hilfsprogramm. Erlaubt sind nur
+  Treiber aus dem ASCOM-Profil und eine feste Liste von Eigenschaften und Methoden.
+- **ASIAIR** hat kein offenes, dokumentiertes Steuerprotokoll für fremde Programme. Sidera steuert sie deshalb nicht;
+  Kamera und Montierung werden dafür an einen PC oder an einen Mini-PC/Raspberry Pi mit INDI- oder Alpaca-Server
+  angeschlossen. **StellarMate** und **Astroberry** laufen mit INDI und sind über die INDI-Anbindung erreichbar.
+
+Im Browser funktioniert nur Alpaca, und nur, wenn der Alpaca-Server CORS erlaubt. Das Desktop-Programm leitet alles über
+den Hauptprozess: Alpaca (`desktop/alpaca_bridge.js`) und INDI (`desktop/indi_bridge.js`) nur zu Adressen im lokalen Netz
+(auch nach DNS-Auflösung), Alpaca nur mit Alpaca-Pfaden und GET/PUT, INDI nur mit einzeiligen INDI-Befehlen; ASCOM
+(`desktop/ascom_bridge.js`) prüft jede Anfrage (Art, Treiber, Eigenschaft, Werttyp). Bilder werden nur unter geprüften
+Dateinamen im gewählten Ordner gespeichert.
 
 Ohne Geräte ausprobieren:
 
@@ -216,13 +232,22 @@ node tools/alpaca_sim.js --color --speed 10 --port 0   # Farbkamera, schneller, 
 
 Dann im Aufnahme-Fenster `127.0.0.1:11111` → „Geräte abrufen“ → „Verbinden“.
 
+INDI ohne Geräte (Linux, `apt install indi-bin`), dann im Aufnahme-Fenster „INDI“ → `127.0.0.1:7624`:
+
+```bash
+indiserver indi_simulator_ccd indi_simulator_telescope indi_simulator_focus indi_simulator_wheel
+```
+
+ASCOM ohne Geräte: die ASCOM-Plattform installieren – sie bringt Simulatoren für alle Gerätearten mit.
+Das Windows-Hilfsprogramm baut `node desktop/scripts/build-ascom.js` (csc aus .NET Framework 4, das jedes Windows 10/11 hat).
+
 ## Sicherheit
 
 - Datei-Leser (FITS, XISF, TIFF, PNG, SER) prüfen Bildgröße (höchstens 100 000 Pixel je Seite, 600 Mio. Pixel) und Datenlänge,
   bevor Speicher reserviert wird; komprimierte Daten werden nur bis zur im Dateikopf angegebenen Größe entpackt.
 - Skripte laufen in einem Web-Worker mit fester Befehlsliste; PixelMath wertet Ausdrücke ohne `eval` aus.
-- Aufnahme: Gerätebilder werden wie Dateien geprüft (Rang, Typ, Größe, Datenlänge); die Desktop-Brücke erreicht nur lokale
-  Adressen und Alpaca-Pfade.
+- Aufnahme: Gerätebilder werden wie Dateien geprüft (Rang, Typ, Größe, Datenlänge); die Desktop-Brücken erreichen nur lokale
+  Adressen (Alpaca nur Alpaca-Pfade, INDI nur INDI-Befehle), ASCOM nur Treiber aus dem ASCOM-Profil mit fester Befehlsliste.
 - Desktop-Programm: Seiten ohne Node-Zugriff (`contextIsolation`, `sandbox`), Content-Security-Policy für die App-Seiten,
   keine fremden Seiten im Programmfenster (Links öffnen im Browser), Kamera/Mikrofon/Standort/Benachrichtigungen gesperrt.
 - KI-Versionen werden vor dem Laden über Größe und SHA-256 aus dem Manifest geprüft.
@@ -241,7 +266,14 @@ python3 test/ui/raw_ui.py                       # Raw-Entwicklung in der Oberfl�
 python3 tools/run_node_test.py capture_test.js  # Alpaca-Protokoll, ImageBytes, HFR, Autofokus, Live-Stacking gegen den Simulator
 node test/desktop_alpaca_test.js                # Alpaca-Brücke des Desktop-Programms (nur lokales Netz, Pfade, Suche)
 python3 test/ui/capture_ui.py                   # Aufnahme-Fenster mit dem Simulator (Verbinden, Belichten, Autofokus, GoTo, Sequenz)
+python3 tools/run_node_test.py indi_test.js     # INDI-Client gegen indiserver mit den vier Simulatoren (apt install indi-bin)
+node test/desktop_indi_test.js                  # INDI-Brücke (nur lokales Netz, nur INDI-Befehle, Datenfluss)
+python3 tools/run_node_test.py desktop_ascom_test.js  # ASCOM-Brücke: Windows mit echtem COM, Linux mit Mono (apt install mono-devel)
+python3 test/ui/capture_drivers_ui.py           # Aufnahme-Fenster mit INDI-Simulatoren und ASCOM-Testtreibern über die echten Brücken
 ```
+
+Der Workflow „ASCOM-Brücke“ (`.github/workflows/ascom.yml`) prüft unter Windows mit echtem COM: Hilfsprogramm (64/32 Bit),
+registrierte Testtreiber, 32-Bit-Rückfall und die Simulatoren der ASCOM-Plattform.
 
 ## Aufbau
 
@@ -264,6 +296,8 @@ python3 test/ui/capture_ui.py                   # Aufnahme-Fenster mit dem Simul
 | `src/75t_proc_tone.js`, `src/86t_ui_assistant.js` | Tonkurve; Bearbeitungs-Assistent und Reel-Export |
 | `src/75r_proc_raw.js` | Raw-Entwicklung (RawDevelop) |
 | `src/76c_capture.js`, `src/86a_ui_capture.js` | Aufnahme: Alpaca-Client, ImageBytes, HFR, Autofokus, Sequenzen, Live-Stacking; Aufnahme-Fenster |
-| `desktop/alpaca_bridge.js`, `tools/alpaca_sim.js` | Alpaca-Brücke des Desktop-Programms; Geräte-Simulator zum Testen |
+| `src/76i_indi.js`, `src/76d_ascom.js` | INDI-Client und ASCOM-Adapter mit derselben Geräte-Schnittstelle wie Alpaca |
+| `desktop/alpaca_bridge.js`, `desktop/indi_bridge.js`, `desktop/ascom_bridge.js`, `desktop/ascom/` | Geräte-Brücken des Desktop-Programms; ASCOM-Hilfsprogramm (C#) |
+| `tools/alpaca_sim.js`, `test/ascom/`, `test/ui/driver_relay.js` | Alpaca-Simulator; ASCOM-Testtreiber; Brücken-Weiterleitung für UI-Tests |
 | `src/fonts/` | eingebettete Schriften (woff2, werden von `build.py` als base64 eingebaut) |
 | `test/` | Node-Tests (`*.js`), Browser-Tests (`*.py`, `ui/`), Ausgaben in `test/out/` |

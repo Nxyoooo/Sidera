@@ -19,13 +19,15 @@ function isLocalIP(ip) {
   }
   return false;
 }
-async function resolveLocal(host) {
+// alle Adressen eines Namens – nur wenn jede im lokalen Netz liegt (z. B. „localhost“ → ::1 und 127.0.0.1)
+async function resolveLocalAll(host) {
   const h = host.replace(/^\[|\]$/g, '');
-  if (net.isIP(h)) { if (!isLocalIP(h)) throw new Error('Nur Geräte im lokalen Netz sind erlaubt'); return h; }
+  if (net.isIP(h)) { if (!isLocalIP(h)) throw new Error('Nur Geräte im lokalen Netz sind erlaubt'); return [h]; }
   const all = await dns.promises.lookup(h, { all: true });
   if (!all.length || !all.every(a => isLocalIP(a.address))) throw new Error('Nur Geräte im lokalen Netz sind erlaubt');
-  return all[0].address; // aufgelöste Adresse verwenden (kein zweites, anderes DNS-Ergebnis)
+  return all.map(a => a.address); // aufgelöste Adressen verwenden (kein zweites, anderes DNS-Ergebnis)
 }
+async function resolveLocal(host) { return (await resolveLocalAll(host))[0]; }
 function checkRequest(req) {
   if (!req || typeof req !== 'object') throw new Error('Ungültige Anfrage');
   const method = String(req.method || 'GET').toUpperCase();
@@ -85,4 +87,4 @@ function discover(opts = {}) {
     });
   });
 }
-module.exports = { request, discover, isLocalIP, checkRequest };
+module.exports = { request, discover, isLocalIP, resolveLocal, resolveLocalAll, checkRequest };

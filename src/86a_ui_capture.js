@@ -1,5 +1,5 @@
 // =====================================================================
-//  Aufnahme-Fenster: Geräte (ASCOM Alpaca) verbinden, belichten, Live-Ansicht, Live-Stacking,
+//  Aufnahme-Fenster: Geräte (ASCOM Alpaca, INDI, ASCOM-Treiber unter Windows) verbinden, belichten, Live-Ansicht, Live-Stacking,
 //  Fokussierer mit Autofokus, Montierung (GoTo, Nachführung, Parken), Sequenzen mit Speichern
 // =====================================================================
 const CAP = { dlg: null, dev: {}, info: {}, busy: false, stop: false, loop: false, stack: null, poll: null, saveDir: null, liveId: null, af: null, seq: null, filters: [] };
@@ -55,18 +55,53 @@ function capLog(msg, kind = 'info') {
   const line = el('div', { class: 'cap-line ' + kind, text: new Date().toLocaleTimeString().slice(0, 8) + '  ' + msg });
   CAP.dlg.logEl.prepend(line); while (CAP.dlg.logEl.children.length > 60) CAP.dlg.logEl.lastChild.remove();
 }
-function capErr(e) { const m = (e && e.message) || String(e); capLog(m, 'err'); toast(m, 'err'); }
+// Meldungen aus dem Hauptprozess und dem ASCOM-Hilfsprogramm: IPC-Vorsatz entfernen, bekannte deutsche Texte übersetzen
+function capMsg(e) {
+  const m = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (\w*Error: )?/, '');
+  const k = /^(Kein ASCOM-Treiber|Treiber nicht registriert|Ungültiger Wert|Nicht erlaubt|Unbekannter Gerätetyp): (.{1,200})$/.exec(m);
+  return k ? t(k[1] + ': {0}', k[2]) : t(m);
+}
+function capErr(e) { const m = capMsg(e); capLog(m, 'err'); toast(m, 'err'); }
 const capRow = (label, ...kids) => el('div', { class: 'cap-row' }, el('span', { class: 'cap-lbl', text: label }), ...kids);
 const capNum = (val, step, attrs = {}) => el('input', { type: 'number', class: 'inp num', value: String(val), step: String(step), inputmode: 'decimal', ...attrs });
 const capVal = (inp, d = 0) => { const v = parseFloat(String(inp.value).replace(',', '.')); return Number.isFinite(v) ? v : d; };
 
 // ---------- Geräte ----------
+// Drei Treiber-Standards: Alpaca (Netzwerk, überall), INDI (TCP 7624, nur Desktop), ASCOM-COM-Treiber (nur Windows-Programm)
+const CAP_KINDS = [['alpaca', 'Alpaca'], ['indi', 'INDI'], ['ascom', 'ASCOM']];
+function capCanKind(k) {
+  const D = (typeof window !== 'undefined' && window.SideraDesktop) || {};
+  return k === 'alpaca' || (k === 'indi' && !!D.indiOpen) || (k === 'ascom' && !!D.ascom && D.platform === 'win32');
+}
+// „host:port“, „[fe80::1]:7624“ oder nur „host“
+function capSplitAddr(s, defPort) {
+  s = String(s || '').trim();
+  const m = /^\[([^\]]+)\](?::(\d{1,5}))?$/.exec(s) || /^([^:\s]+)(?::(\d{1,5}))?$/.exec(s);
+  if (m) return [m[1], m[2] ? +m[2] : defPort];
+  if (/^[0-9a-f:]+$/i.test(s) && s.includes('::')) return [s, defPort];
+  throw new Error(t('Adresse ungültig: {0}', s.slice(0, 60)));
+}
 function buildCapDevices(p) {
-  const addr = el('input', { class: 'inp cap-addr', value: store.get('capAddr', '127.0.0.1:11111'), spellcheck: 'false', 'aria-label': 'Adresse des Alpaca-Servers' });
+  let kind = store.get('capKind', 'alpaca'); if (!capCanKind(kind)) kind = 'alpaca';
   const list = el('div', { class: 'cap-devlist' });
+  const kseg = el('div', { class: 'seg cap-kind' }), subs = {};
+  const kindTitle = { alpaca: 'ASCOM Alpaca: Geräte im Netzwerk (alle Systeme)', indi: 'INDI-Server: Linux, macOS, Raspberry Pi, StellarMate, Astroberry (Port 7624)', ascom: 'ASCOM-Treiber, die auf diesem Windows-PC installiert sind' };
+  const kindOff = { indi: 'INDI gibt es nur im Desktop-Programm', ascom: 'ASCOM-Treiber gibt es nur im Windows-Programm' };
+  const setKind = k => {
+    kind = k; store.set('capKind', k); list.innerHTML = '';
+    kseg.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('on', b.dataset.kind === k));
+    for (const [n, e] of Object.entries(subs)) e.hidden = n !== k;
+    if (k === 'ascom') loadAscom();
+  };
+  for (const [k, l] of CAP_KINDS) {
+    const okK = capCanKind(k);
+    kseg.append(el('button', { class: 'seg-btn', text: l, 'data-kind': k, title: okK ? kindTitle[k] : kindOff[k], disabled: okK ? null : '', onclick: () => setKind(k) }));
+  }
+  // --- Alpaca ---
+  const addr = el('input', { class: 'inp cap-addr', value: store.get('capAddr', '127.0.0.1:11111'), spellcheck: 'false', 'aria-label': 'Adresse des Alpaca-Servers' });
   const found = el('div', { class: 'cap-found' });
   const desktop = !!(window.SideraDesktop && window.SideraDesktop.alpacaDiscover);
-  const scan = el('button', { class: 'btn ghost sm', text: 'Im Netz suchen', title: desktop ? 'Alpaca-Server im lokalen Netz suchen (UDP-Rundruf)' : 'Die Netzwerksuche gibt es nur im Desktop-Programm', disabled: desktop ? null : '' , onclick: async () => {
+  const scan = el('button', { class: 'btn ghost sm', text: 'Im Netz suchen', title: desktop ? 'Alpaca-Server im lokalen Netz suchen (UDP-Rundruf)' : 'Die Netzwerksuche gibt es nur im Desktop-Programm', disabled: desktop ? null : '', onclick: async () => {
     scan.disabled = true; found.textContent = t('Suche …');
     try {
       const r = await window.SideraDesktop.alpacaDiscover(1500); found.innerHTML = '';
@@ -77,36 +112,145 @@ function buildCapDevices(p) {
   const load = el('button', { class: 'btn sm', text: 'Geräte abrufen', onclick: async () => {
     try {
       store.set('capAddr', addr.value.trim());
-      const devs = await alpacaDevices(capTransport(), addr.value.trim()); list.innerHTML = '';
-      if (!devs.length) list.append(el('p', { class: 'muted sm', text: 'Der Server meldet keine Geräte.' }));
-      for (const type of ['camera', 'filterwheel', 'focuser', 'telescope']) {
-        const ds = devs.filter(d => d.type === type); if (!ds.length) continue;
-        const sel = el('select', { class: 'inp', 'data-type': type }, el('option', { value: '', text: '– keins –' }), ...ds.map((d, i) => el('option', { value: String(i), text: d.name, 'data-noi18n': '' })));
-        sel.value = '0'; sel._devs = ds;
-        list.append(capRow(CAP_TYPE_LABEL[type], sel));
-      }
+      const devs = await alpacaDevices(capTransport(), addr.value.trim());
+      capFillDevList(list, devs, { first: true });
       capLog(t('{0} Geräte gefunden', devs.length), 'ok');
     } catch (e) { capErr(e); }
   } });
+  subs.alpaca = el('div', { class: 'cap-sub' }, capRow('Alpaca-Server', addr), el('div', { class: 'cap-btns' }, load, scan), found);
+  // --- INDI ---
+  const iaddr = el('input', { class: 'inp cap-addr', value: store.get('capIndiAddr', '127.0.0.1:7624'), spellcheck: 'false', 'aria-label': 'Adresse des INDI-Servers' });
+  const iload = el('button', { class: 'btn sm', text: 'Geräte abrufen', onclick: async () => {
+    iload.disabled = true;
+    try {
+      store.set('capIndiAddr', iaddr.value.trim());
+      const [host, port] = capSplitAddr(iaddr.value, 7624);
+      await capDisconnect(true);
+      const devs = await capIndiLoad(host, port);
+      capFillDevList(list, devs, { first: true });
+      capLog(t('{0} Geräte gefunden', devs.length), 'ok');
+    } catch (e) { capErr(e); } finally { iload.disabled = false; }
+  } });
+  subs.indi = el('div', { class: 'cap-sub' }, capRow('INDI-Server', iaddr), el('div', { class: 'cap-btns' }, iload));
+  // --- ASCOM (Windows) ---
+  const aload = el('button', { class: 'btn sm', text: 'Treiberliste neu laden', onclick: () => loadAscom() });
+  async function loadAscom() {
+    if (!capCanKind('ascom')) return;
+    try {
+      const devs = (await capAscomT()({ op: 'list' })).map(d => ({ kind: 'ascom', type: d.type, progid: d.progid, name: d.name || d.progid }));
+      capFillDevList(list, devs, { ascom: true, keepEmpty: true });
+      if (!devs.length) list.prepend(el('p', { class: 'muted sm', text: 'Keine ASCOM-Treiber gefunden – die ASCOM-Plattform (ascom-standards.org) und die Treiber des Herstellers installieren.' }));
+    } catch (e) { capErr(e); }
+  }
+  subs.ascom = el('div', { class: 'cap-sub' }, el('p', { class: 'muted sm', text: 'Treiber aus dem ASCOM-Profil dieses PCs. „Auswahl …“ öffnet das ASCOM-Auswahlfenster, „Einrichten …“ das Einstellungsfenster des Treibers (COM-Port, Modell usw.).' }), el('div', { class: 'cap-btns' }, aload));
+  for (const e of Object.values(subs)) e.hidden = true;
   const conn = el('button', { class: 'btn primary sm', text: 'Verbinden', onclick: () => capConnect(list) });
   const disc = el('button', { class: 'btn ghost sm', text: 'Trennen', onclick: () => capDisconnect() });
   p.append(
-    capRow('Alpaca-Server', addr), el('div', { class: 'cap-btns' }, load, scan), found, list, el('div', { class: 'cap-btns' }, conn, disc),
+    capRow('Treiber', kseg), subs.alpaca, subs.indi, subs.ascom, list, el('div', { class: 'cap-btns' }, conn, disc),
     el('details', { class: 'prm-group cap-help' }, el('summary', { text: 'Welche Geräte gehen?' }),
-      el('p', { class: 'muted sm', text: 'Sidera steuert Geräte über ASCOM Alpaca, den offenen Netzwerk-Standard für Astro-Geräte – per LAN oder WLAN. Alpaca-Server gibt es als Teil vieler Kamera- und Montierungstreiber, mit ASCOM Remote für alle ASCOM-Treiber unter Windows und für INDI-Geräte über eine Alpaca-Brücke (z. B. auf einem Raspberry Pi).' }),
-      el('p', { class: 'muted sm', text: 'ASIAIR, StellarMate & Co. haben kein offenes Steuerprotokoll für fremde Programme – Kamera und Montierung dafür an den PC oder einen Mini-PC mit Alpaca-Server anschließen.' }),
-      el('p', { class: 'muted sm', text: 'Zum Ausprobieren ohne Geräte: node tools/alpaca_sim.js starten (Kamera, Fokussierer, Filterrad, Montierung) und 127.0.0.1:11111 verbinden.' })));
+      el('p', { class: 'muted sm', text: 'Sidera spricht die drei offenen Treiber-Standards der Astronomie: ASCOM Alpaca (Netzwerk, alle Systeme), INDI (Linux, macOS, Raspberry Pi, StellarMate, Astroberry – Port 7624) und im Windows-Programm direkt die installierten ASCOM-Treiber. Damit läuft jedes Gerät, für das der Hersteller einen dieser Treiber anbietet – das sind fast alle Kameras, Montierungen, Fokussierer und Filterräder.' }),
+      el('p', { class: 'muted sm', text: 'Die Treiber selbst kommen vom Hersteller (z. B. ZWO, QHY, Player One, Celestron, Sky-Watcher, Pegasus) oder aus der ASCOM-Plattform bzw. dem INDI-Paket und werden einmal installiert – Sidera bringt keine eigenen Gerätetreiber mit.' }),
+      el('p', { class: 'muted sm', text: 'Die ASIAIR hat kein offenes Steuerprotokoll für fremde Programme – Kamera und Montierung dafür an den PC oder an einen Mini-PC bzw. Raspberry Pi mit INDI- oder Alpaca-Server anschließen.' }),
+      el('p', { class: 'muted sm', text: 'Zum Ausprobieren ohne Geräte: node tools/alpaca_sim.js starten (Kamera, Fokussierer, Filterrad, Montierung) und 127.0.0.1:11111 verbinden.' }),
+      el('p', { class: 'muted sm', text: 'INDI ohne Geräte: indiserver indi_simulator_ccd indi_simulator_telescope indi_simulator_focus indi_simulator_wheel starten und 127.0.0.1:7624 verbinden. ASCOM: die ASCOM-Plattform bringt Simulatoren für alle Gerätearten mit.' })));
+  setKind(kind);
+}
+// Auswahlliste je Gerätetyp; d._devs hält die Geräte (Alpaca: base/num, INDI: device, ASCOM: progid)
+function capFillDevList(list, devs, o = {}) {
+  list.innerHTML = '';
+  if (!devs.length && !o.keepEmpty) list.append(el('p', { class: 'muted sm', text: 'Der Server meldet keine Geräte.' }));
+  for (const type of ['camera', 'filterwheel', 'focuser', 'telescope']) {
+    const ds = devs.filter(d => d.type === type); if (!ds.length && !o.ascom) continue;
+    const sel = el('select', { class: 'inp', 'data-type': type }, el('option', { value: '', text: '– keins –' }), ...ds.map((d, i) => el('option', { value: String(i), text: d.name, title: d.progid || '', 'data-noi18n': '' })));
+    sel._devs = ds;
+    const last = store.get('capDev_' + (o.ascom ? 'ascom_' : '') + type, '');
+    const li = ds.findIndex(d => (d.progid || d.device || d.name) === last);
+    sel.value = li >= 0 ? String(li) : o.first && ds.length ? '0' : '';
+    const extra = [];
+    if (o.ascom) {
+      extra.push(el('button', { class: 'btn ghost xs', text: 'Auswahl …', title: 'ASCOM-Auswahlfenster öffnen', onclick: async () => {
+        try {
+          const cur = sel.value === '' ? '' : sel._devs[+sel.value].progid;
+          const pid = await capAscomT()({ op: 'choose', type, progid: cur });
+          if (!pid) return;
+          let i = sel._devs.findIndex(d => d.progid.toLowerCase() === String(pid).toLowerCase());
+          if (i < 0) { sel._devs.push({ kind: 'ascom', type, progid: pid, name: pid }); i = sel._devs.length - 1; sel.append(el('option', { value: String(i), text: pid, 'data-noi18n': '' })); }
+          sel.value = String(i);
+        } catch (e) { capErr(e); }
+      } }));
+      extra.push(el('button', { class: 'btn ghost xs', text: 'Einrichten …', title: 'Einstellungsfenster des Treibers öffnen', onclick: async () => {
+        if (sel.value === '') return;
+        try { await capAscomT()({ op: 'setup', type, progid: sel._devs[+sel.value].progid }); } catch (e) { capErr(e); }
+      } }));
+    }
+    const row = capRow(CAP_TYPE_LABEL[type], sel, ...extra); if (o.ascom) row.classList.add('cap-arow');
+    list.append(row);
+  }
 }
 const CAP_FRAME_TYPES = [['Light', 'Light'], ['Flat', 'Flat'], ['Dark', 'Dark'], ['Bias', 'Bias']];
 const CAP_TYPE_LABEL = { camera: 'Kamera', filterwheel: 'Filterrad', focuser: 'Fokussierer', telescope: 'Montierung' };
+
+// ASCOM über das Desktop-Programm: Antwort { ok, value } bzw. { ok:false, error, number } (IPC verliert sonst die Fehlernummer)
+function capAscomT() {
+  return async req => {
+    const r = await window.SideraDesktop.ascom(req);
+    if (r && r.ok === false) throw Object.assign(new Error(r.error || 'ASCOM'), { number: r.number | 0 });
+    return r && r.ok ? r.value : r;
+  };
+}
+// INDI über das Desktop-Programm (TCP im Hauptprozess)
+async function capIndiConn(host, port) {
+  const D = window.SideraDesktop, early = []; let id = null, onData = null, onClose = null, closed = false;
+  const deliver = m => {
+    if (m.type === 'data') { if (onData) onData(String(m.data)); else early.push(String(m.data)); }
+    else if (m.type === 'close' && !closed) { closed = true; off(); if (onClose) onClose(m.data ? new Error(String(m.data)) : null); }
+  };
+  // Ereignisse schon vor der Antwort auf indiOpen annehmen und nach Verbindungsnummer filtern
+  const off = D.onIndi(m => { if (!m) return; if (id === null) early.push(m); else if (m.id === id) deliver(m); });
+  try { id = await D.indiOpen(host, port); } catch (e) { off(); throw e; }
+  const pre = early.splice(0); for (const m of pre) if (m && typeof m === 'object' && m.id === id) deliver(m);
+  return {
+    send: x => { D.indiSend(id, x).catch(e => capLog(capMsg(e), 'err')); },
+    onData: f => { onData = f; for (const d of early.splice(0)) f(d); },
+    onClose: f => { onClose = f; },
+    close: () => { if (!closed) { closed = true; off(); D.indiClose(id).catch(() => {}); } }
+  };
+}
+async function capIndiLoad(host, port) {
+  capIndiClose();
+  const conn = await capIndiConn(host, port), client = new IndiClient(conn);
+  CAP.indi = client;
+  client.onMessage = m => { if (CAP.indi === client) capLog((m.device ? m.device + ': ' : '') + m.text, /\[(ERROR|WARNING)\]/i.test(m.text) ? 'warn' : 'info'); };
+  conn.onClose(err => { if (CAP.indi === client) capLog(t('INDI-Verbindung getrennt') + (err ? ': ' + capMsg(err) : ''), 'err'); });
+  client.getProperties();
+  // warten, bis die Treiber ihre Eigenschaften gemeldet haben (nichts Neues mehr seit 0,8 s, höchstens 8 s)
+  const cnt = () => { let n = 0; for (const d of client.devices.values()) n += d.size; return n; };
+  let last = -1, still = 0; const t0 = now();
+  while (now() - t0 < 8000) {
+    await capSleep(200); if (client.closed) throw client.error || new Error(t('INDI-Verbindung getrennt'));
+    const n = cnt(); if (n > 0 && n === last) { still += 200; if (still >= 800) break; } else { still = 0; last = n; }
+  }
+  return indiDeviceList(client);
+}
+function capIndiClose() { if (CAP.indi) { const c = CAP.indi; CAP.indi = null; c.close(); } }
+async function capMakeDevice(d) {
+  if (d.kind === 'indi') {
+    if (!CAP.indi || CAP.indi.closed) throw new Error(t('INDI-Verbindung getrennt'));
+    return new IndiDevice(CAP.indi, d.device, d.type, d.name);
+  }
+  if (d.kind === 'ascom') { const T = capAscomT(), r = await T({ op: 'create', type: d.type, progid: d.progid }); return new AscomDevice(T, r.h, d.type, d.name, d.progid); }
+  return new AlpacaDevice(capTransport(), d.base, d.type, d.num, d.name);
+}
 async function capConnect(list) {
-  const T = capTransport();
   try {
     await capDisconnect(true);
     for (const sel of list.querySelectorAll('select[data-type]')) {
       if (sel.value === '') continue;
-      const d = sel._devs[+sel.value], dev = new AlpacaDevice(T, d.base, d.type, d.num, d.name);
-      await dev.connect(true); CAP.dev[d.type] = dev; capLog(t('{0} verbunden', d.name), 'ok');
+      const d = sel._devs[+sel.value], dev = await capMakeDevice(d);
+      try { await dev.connect(true); } catch (e) { if (dev.release) dev.release(); throw e; }
+      CAP.dev[d.type] = dev; capLog(t('{0} verbunden', d.name), 'ok');
+      store.set('capDev_' + (d.kind === 'ascom' ? 'ascom_' : '') + d.type, d.progid || d.device || d.name);
     }
     const c = CAP.dev.camera;
     if (c) {
@@ -119,19 +263,27 @@ async function capConnect(list) {
     const m = CAP.dev.telescope;
     if (m) {
       const g = async (k, def) => { try { const v = await m.get(k); return Number.isFinite(v) && v > 0 ? v : def; } catch (e) { return def; } };
-      // Brennweite (Alpaca: Meter) und Führgeschwindigkeit (Grad/s; sonst 0,5× siderisch) fürs Dithern und den FITS-Kopf
+      // Brennweite (Alpaca: Meter) und Führgeschwindigkeit (Grad/s; sonst 0,5× siderisch) fürs Dithern und den FITS-Kopf;
+      // Koordinatensystem: 1 = Datum (JNow), 2 = J2000
       const f = await g('focallength', null), sid = 0.5 * 15.041 / 3600;
-      CAP.info.mount = { focal: f ? f * 1000 : null, rateRA: await g('guideraterightascension', sid), rateDec: await g('guideratedeclination', sid), canPulse: await m.get('canpulseguide').catch(() => false) };
+      CAP.info.mount = { focal: f ? f * 1000 : null, rateRA: await g('guideraterightascension', sid), rateDec: await g('guideratedeclination', sid), canPulse: await m.get('canpulseguide').catch(() => false),
+        eqsys: await m.get('equatorialsystem').catch(() => 0) };
     }
     if (CAP.dev.filterwheel) { try { CAP.filters = (await CAP.dev.filterwheel.get('names')) || []; } catch (e) { CAP.filters = []; } capFillFilters(); }
     capRefreshState(); capStartPoll();
   } catch (e) { capErr(e); }
 }
+// Position der Montierung in J2000 (für Anzeige und FITS-Kopf)
+async function capMountJ2000() {
+  const m = CAP.dev.telescope; if (!m) return [null, null];
+  const [ra, dec] = await Promise.all([m.get('rightascension').catch(() => null), m.get('declination').catch(() => null)]);
+  return Number.isFinite(ra) && Number.isFinite(dec) ? mountToJ2000(ra, dec, CAP.info.mount && CAP.info.mount.eqsys) : [null, null];
+}
 function d0(s) { return String(s || '').slice(0, 60); }
 async function capDisconnect(silent) {
   capStopPoll(); CAP.stop = true;
-  for (const d of Object.values(CAP.dev)) { try { await d.connect(false); } catch (e) { /* Gerät schon weg */ } }
-  CAP.dev = {}; CAP.info = {}; CAP.filters = []; capFillFilters(); CAP.stop = false;
+  for (const d of Object.values(CAP.dev)) { try { await d.connect(false); } catch (e) { /* Gerät schon weg */ } if (d.release) await d.release(); }
+  CAP.dev = {}; CAP.info = {}; CAP.filters = []; CAP.lastBin = null; capFillFilters(); CAP.stop = false;
   if (!silent) capLog(t('Getrennt'));
   capRefreshState();
 }
@@ -152,7 +304,8 @@ function capStartPoll() {
       if (f) { const pos = await f.get('position'); P.foc.querySelector('.cap-fpos').textContent = String(pos); }
       if (w) { const pos = await w.get('position'); const fs = P.cam.querySelector('.cap-fstate'); if (fs) fs.textContent = pos < 0 ? t('dreht …') : (CAP.filters[pos] || '#' + pos); }
       if (m) {
-        const [ra, dec, trk, park, slew] = await Promise.all(['rightascension', 'declination', 'tracking', 'atpark', 'slewing'].map(k => m.get(k).catch(() => null)));
+        const [trk, park, slew] = await Promise.all(['tracking', 'atpark', 'slewing'].map(k => m.get(k).catch(() => null)));
+        const [ra, dec] = await capMountJ2000();
         const alt = await m.get('altitude').catch(() => null);
         P.mount.querySelector('.cap-radec').textContent = formatSexagesimal(ra, true) + '   ' + formatSexagesimal(dec, false);
         P.mount.querySelector('.cap-mstate').textContent = [park ? t('geparkt') : slew ? t('schwenkt …') : trk ? t('führt nach') : t('steht'), alt == null ? '' : t('Höhe {0}°', alt.toFixed(1))].filter(Boolean).join(' · ');
@@ -223,19 +376,20 @@ async function capExpose(s) {
   try { if (s.bin && s.bin !== CAP.lastBin) { await c.put('binx', { BinX: s.bin }); await c.put('biny', { BinY: s.bin }); await c.put('numx', { NumX: Math.floor(info.w / s.bin) }); await c.put('numy', { NumY: Math.floor(info.h / s.bin) }); CAP.lastBin = s.bin; } } catch (e) { capLog(t('Binning nicht gesetzt: {0}', e.message), 'warn'); }
   try { if (Number.isFinite(s.gain)) await c.put('gain', { Gain: Math.round(s.gain) }); } catch (e) { /* Kamera ohne Verstärkungsregelung */ }
   const date = new Date().toISOString().slice(0, 23);
+  if (c.setFrameType) c.setFrameType(s.type || 'Light'); // INDI: Bildart an den Treiber (Alpaca/ASCOM kennen nur hell/dunkel)
   await c.put('startexposure', { Duration: s.exposure, Light: s.type !== 'Dark' && s.type !== 'Bias' });
   const t0 = now();
   await capUntil(async () => { capProgress(Math.min(0.97, (now() - t0) / 1000 / Math.max(0.2, s.exposure)), ''); return c.get('imageready'); }, s.exposure * 1000 + 120000, t('Belichtung'));
   capProgress(1);
   const raw = await c.imageArray(info.maxADU || 65535);
-  const bayer = alpacaBayerPattern(info.sensor, info.bx, info.by);
+  const bayer = raw.cfa || alpacaBayerPattern(info.sensor, info.bx, info.by);
   const disp = bayer && raw.nc === 1 ? debayer(raw, bayer, 'bilinear') : raw;
-  const m = CAP.dev.telescope ? await Promise.all([CAP.dev.telescope.get('rightascension').catch(() => null), CAP.dev.telescope.get('declination').catch(() => null)]) : [null, null];
+  const m = await capMountJ2000();
   const focus = CAP.dev.focuser ? await CAP.dev.focuser.get('position').catch(() => null) : null;
   const temp = await c.get('ccdtemperature').catch(() => null);
   const fpos = CAP.dev.filterwheel ? await CAP.dev.filterwheel.get('position').catch(() => -1) : -1;
   const cards = captureFitsCards({ type: s.type || 'Light', exposure: s.exposure, date, camera: info.name, gain: s.gain, temp, bin: s.bin, filter: fpos >= 0 ? CAP.filters[fpos] : null,
-    focus, mount: CAP.dev.telescope && CAP.dev.telescope.name, ra: m[0], dec: m[1], bayer, object: s.object, software: APP_NAME + ' ' + APP_VERSION,
+    focus, mount: CAP.dev.telescope && CAP.dev.telescope.name, ra: m[0], dec: m[1], j2000: true, bayer, object: s.object, software: APP_NAME + ' ' + APP_VERSION,
     pixel: info.pix ? info.pix * (s.bin || 1) : null, focal: CAP.info.mount && CAP.info.mount.focal });
   return { img: raw, disp, cards };
 }
@@ -347,9 +501,9 @@ function buildCapMount(p) {
     b.addEventListener('pointerdown', () => go(true)); b.addEventListener('pointerup', () => go(false)); b.addEventListener('pointerleave', e => { if (e.buttons) go(false); });
     return b;
   };
-  p.append(capRow('Position', el('span', { class: 'cap-radec mono', text: '–' })), capRow('Zustand', el('span', { class: 'cap-mstate muted sm', text: '–' })),
+  p.append(capRow('Position (J2000)', el('span', { class: 'cap-radec mono', text: '–' })), capRow('Zustand', el('span', { class: 'cap-mstate muted sm', text: '–' })),
     capRow('Nachführung', el('label', { class: 'cap-inline' }, track, el('span', { text: 'siderisch' }))),
-    el('h4', { class: 'cap-h', text: 'GoTo' }), capRow('RA (h:m:s)', ra), capRow('Dec (°:′:″)', dec),
+    el('h4', { class: 'cap-h', text: 'GoTo (J2000)' }), capRow('RA (h:m:s)', ra), capRow('Dec (°:′:″)', dec),
     el('div', { class: 'cap-btns' },
       el('button', { class: 'btn primary sm', text: 'Schwenken', 'data-need': 'telescope', onclick: () => capRun(() => capGoto(parseSexagesimal(ra.value, true), parseSexagesimal(dec.value, false))) }),
       el('button', { class: 'btn ghost sm', text: 'Stopp', 'data-need': 'telescope', 'data-always': '', onclick: () => { CAP.stop = true; CAP.dev.telescope && CAP.dev.telescope.put('abortslew').catch(capErr); } }),
@@ -364,8 +518,9 @@ async function capGoto(ra, dec) {
   if (await m.get('atpark').catch(() => false)) throw new Error(t('Montierung ist geparkt – erst entparken'));
   await m.put('tracking', { Tracking: true }).catch(() => {});
   capLog(t('Schwenke nach {0} {1}', formatSexagesimal(ra, true), formatSexagesimal(dec, false)));
+  const [mra, mdec] = j2000ToMount(ra, dec, CAP.info.mount && CAP.info.mount.eqsys);
   CAP.slewing = true;
-  try { await m.put('slewtocoordinatesasync', { RightAscension: ra, Declination: dec }); await capUntil(async () => !(await m.get('slewing')), 300000, t('Schwenk')); }
+  try { await m.put('slewtocoordinatesasync', { RightAscension: mra, Declination: mdec }); await capUntil(async () => !(await m.get('slewing')), 300000, t('Schwenk')); }
   finally { CAP.slewing = false; }
   capLog(t('Ziel erreicht'), 'ok');
 }

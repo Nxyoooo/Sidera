@@ -116,4 +116,10 @@ async function request(req) {
 }
 function shutdown() { for (const k of Object.keys(hosts)) { if (hosts[k]) hosts[k].close(); delete hosts[k]; } handles.clear(); }
 
-module.exports = { request, available, shutdown, check, _setCommand: c => { shutdown(); command = c; } };
+// Für das Fenster: Antwort als { ok, value } bzw. { ok: false, error, number } – über IPC ginge die Fehlernummer sonst verloren
+async function call(req) {
+  if (!available()) return { ok: false, error: 'ASCOM-Treiber gibt es nur im Windows-Programm', number: 0x500 };
+  try { return { ok: true, value: await request(req) }; }
+  catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 500), number: (e && e.number) | 0 }; }
+}
+module.exports = { request, call, available, shutdown, check, _setCommand: c => { shutdown(); command = c; } };

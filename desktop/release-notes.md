@@ -1,4 +1,14 @@
+## Neu in 1.3.0
+
+- **Treiber für (fast) alle Astro-Geräte:** Das Aufnahme-Fenster spricht jetzt neben **ASCOM Alpaca** auch **INDI** (Linux, macOS, Raspberry Pi, StellarMate, Astroberry – Port 7624) und im Windows-Programm direkt die installierten **ASCOM-Treiber** (mit ASCOM-Auswahlfenster und Treiber-Einstellungen; 32-Bit-Treiber werden automatisch unterstützt). Damit läuft jede Kamera, Montierung, jeder Fokussierer und jedes Filterrad, für das der Hersteller einen ASCOM- oder INDI-Treiber anbietet. Die Treiber selbst installiert man wie gewohnt vom Hersteller bzw. mit der ASCOM-Plattform oder dem INDI-Paket.
+- GoTo-Koordinaten werden in J2000 eingegeben und angezeigt; Sidera rechnet für Montierungen, die mit Koordinaten des Datums arbeiten (alle INDI-Montierungen, viele ASCOM-Treiber), automatisch um. Der FITS-Kopf enthält J2000-Koordinaten (`EQUINOX`).
+- INDI-Kameras erhalten die Bildart (Light/Flat/Dark/Bias) und liefern das Bild als FITS mit Farbmatrix.
+- Die ASIAIR hat weiterhin keine offene Steuerung für fremde Programme.
+
+**English:** The Capture window now also speaks **INDI** (Linux, macOS, Raspberry Pi, StellarMate, Astroberry) and, in the Windows app, the installed **ASCOM drivers** directly (ASCOM Chooser, driver setup, automatic 32-bit support) – in addition to ASCOM Alpaca. Any camera, mount, focuser or filter wheel with an ASCOM or INDI driver from its manufacturer works. GoTo uses J2000 with automatic conversion for mounts working in JNow; FITS headers carry J2000 coordinates.
+
 ## Neu in 1.2.0
+
 
 - **Aufnahme** (Werkzeuge → Aufnahme): Kamera, Filterrad, Fokussierer und Montierung per LAN/WLAN über **ASCOM Alpaca** steuern – Belichtung, Gain, Binning, Kühlung, Live-Ansicht mit HFR-Messung, Live-Stacking, Autofokus mit V-Kurve, GoTo, Parken, Nachführung, Handsteuerung und Sequenzen mit Light, Flat, Dark und Bias, Dithern über die Montierung und automatischer Flat-Belichtung – mit vollständigem FITS-Kopf direkt in einen Ordner gespeichert. Geräte im Netz werden automatisch gesucht. Alpaca-Server gibt es in vielen Treibern, mit ASCOM Remote für jeden ASCOM-Treiber und für INDI über eine Brücke. ASIAIR und StellarMate bieten keine offene Steuerung für fremde Programme.
 - Zum Ausprobieren ohne Geräte: `node tools/alpaca_sim.js` startet einen Simulator (Kamera, Fokussierer, Filterrad, Montierung).

@@ -10,7 +10,8 @@
 const INDI_IF = { telescope: 1, camera: 2, focuser: 8, filterwheel: 16, rotator: 4096, dome: 32 };
 const INDI_MAX_TEXT = 900e6; // größter Elementinhalt (Base64-Bild) – schützt vor endlosem Speicherverbrauch
 
-function indiEsc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c])); }
+// Zeilenumbrüche als Zeichenreferenz: gesendete INDI-Befehle bleiben einzeilig (die Desktop-Brücke lässt nur solche durch)
+function indiEsc(s) { return String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"'\t\n\r]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;', '\t': '&#9;', '\n': '&#10;', '\r': '&#13;' }[c])); }
 function indiUnesc(s) {
   return s.indexOf('&') < 0 ? s : s.replace(/&(#x[0-9a-f]+|#\d+|lt|gt|amp|quot|apos);/gi, (m, e) => {
     if (e[0] === '#') { const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ''; }
@@ -377,3 +378,7 @@ function precessRaDec(raH, decDeg, jdFrom, jdTo) {
   let ra = (Math.atan2(A, B) + z) / R / 15; ra = ((ra % 24) + 24) % 24;
   return [ra, Math.asin(Math.max(-1, Math.min(1, C))) / R];
 }
+// Montierungen melden Koordinaten des Datums (JNow: Alpaca/ASCOM equatorialsystem 1, INDI immer) oder J2000 (2).
+// Sidera zeigt und speichert J2000 und rechnet beim Schwenken in das System der Montierung um.
+function mountToJ2000(ra, dec, eqsys, date = new Date()) { return eqsys === 1 && Number.isFinite(ra) && Number.isFinite(dec) ? precessRaDec(ra, dec, jdOf(date), JD_J2000) : [ra, dec]; }
+function j2000ToMount(ra, dec, eqsys, date = new Date()) { return eqsys === 1 && Number.isFinite(ra) && Number.isFinite(dec) ? precessRaDec(ra, dec, JD_J2000, jdOf(date)) : [ra, dec]; }

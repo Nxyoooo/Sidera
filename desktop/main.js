@@ -10,6 +10,8 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const updater = require('./updater');
 const alpaca = require('./alpaca_bridge');
+const indi = require('./indi_bridge');
+const ascom = require('./ascom_bridge');
 
 const APP_DIR = path.join(__dirname, 'app');
 const START_URL = 'sidera://app/index.html';
@@ -162,6 +164,23 @@ app.whenReady().then(() => {
   const fromApp = e => { try { return new URL(e.senderFrame.url).protocol === 'sidera:'; } catch (er) { return false; } };
   ipcMain.handle('sidera:alpaca', (e, req) => { if (!fromApp(e)) throw new Error('Nicht erlaubt'); return alpaca.request(req); });
   ipcMain.handle('sidera:alpaca-discover', (e, o) => (fromApp(e) ? alpaca.discover({ timeout: o && +o.timeout }) : []));
+  // INDI (Linux, macOS, Raspberry Pi, StellarMate …): TCP nur ins lokale Netz, nur INDI-Befehle; Daten gehen an das
+  // öffnende Fenster. Beim Neuladen oder Schließen des Fensters werden seine Verbindungen getrennt.
+  const indiOwners = new Set();
+  ipcMain.handle('sidera:indi-open', (e, o) => {
+    if (!fromApp(e)) throw new Error('Nicht erlaubt');
+    const wc = e.sender, owner = wc.id;
+    if (!indiOwners.has(owner)) {
+      indiOwners.add(owner);
+      wc.once('destroyed', () => { indiOwners.delete(owner); indi.closeAll(owner); });
+      wc.on('did-start-navigation', d => { if (d && d.isMainFrame && !d.isSameDocument) indi.closeAll(owner); });
+    }
+    return indi.open(owner, o && o.host, o && o.port, (id, type, data) => { if (!wc.isDestroyed()) wc.send('sidera:indi-event', { id, type, data }); });
+  });
+  ipcMain.handle('sidera:indi-send', (e, id, text) => { if (!fromApp(e)) throw new Error('Nicht erlaubt'); return indi.send(e.sender.id, id, text); });
+  ipcMain.handle('sidera:indi-close', (e, id) => (fromApp(e) ? indi.close(e.sender.id, id) : false));
+  // ASCOM-Treiber (Windows): über den Hilfsprozess desktop/ascom; die Brücke prüft jede Anfrage
+  ipcMain.handle('sidera:ascom', (e, req) => { if (!fromApp(e)) throw new Error('Nicht erlaubt'); return ascom.call(req); });
   // Aufnahmen speichern: Ordner nur per Dialog wählbar, Dateinamen ohne Pfad, vorhandene Dateien werden nie überschrieben
   let captureDir = null;
   ipcMain.handle('sidera:capture-dir', async e => {
@@ -199,3 +218,5 @@ app.whenReady().then(() => {
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+// Geräte sauber trennen (ASCOM-Hilfsprozesse trennen ihre Treiber beim Beenden selbst)
+app.on('will-quit', () => { indi.closeAll(); ascom.shutdown(); });

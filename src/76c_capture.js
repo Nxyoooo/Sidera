@@ -221,6 +221,7 @@ function captureFitsCards(o) {
   add('TELESCOP', o.mount, 'Montierung'); add('OBJCTRA', Number.isFinite(o.ra) ? formatSexagesimal(o.ra, true).replace(/[hms]/g, '').trim().replace(/\s+/g, ' ') : null, 'Rektaszension (Montierung)');
   add('OBJCTDEC', Number.isFinite(o.dec) ? formatSexagesimal(o.dec, false).replace(/[°′″]/g, '').replace('−', '-').trim().replace(/\s+/g, ' ') : null, 'Deklination (Montierung)');
   add('RA', Number.isFinite(o.ra) ? o.ra * 15 : null, 'Rektaszension [Grad]'); add('DEC', o.dec, 'Deklination [Grad]');
+  add('EQUINOX', Number.isFinite(o.ra) && o.j2000 ? 2000 : null, 'Koordinaten J2000');
   add('XPIXSZ', o.pixel, 'Pixelgröße [µm] (mit Binning)'); add('FOCALLEN', o.focal, 'Brennweite [mm]');
   add('BAYERPAT', o.bayer, 'Farbmatrix'); add('OBJECT', o.object, 'Objekt'); add('SWCREATE', o.software, 'Aufnahmeprogramm');
   return c;
