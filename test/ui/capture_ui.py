@@ -44,13 +44,16 @@ async def main():
             await pg.wait_for_function(f"() => !CAP.busy && /Ziel erreicht/.test({D}.querySelector('.cap-log').textContent)", timeout=60000)
             await pg.wait_for_timeout(2300)
             res['Montierung'] = await pg.evaluate(f"() => {D}.querySelector('.cap-radec').textContent + ' · ' + {D}.querySelector('.cap-mstate').textContent")
-            # Sequenz: 2 Bilder Ha + 1 Bild OIII, ohne Ordner → Fenster
+            # Sequenz: 2 Bilder Ha + 1 Bild OIII (gedithert), dann Flat (Belichtung automatisch) und Dark, ohne Ordner → Fenster
             nv0 = await pg.evaluate("() => App.views.size")
-            await pg.evaluate(f"""() => {{ CAP.dlg.show('seq'); const rows = [{{ filter: 4, exposure: 0.5, count: 2, bin: 1 }}, {{ filter: 5, exposure: 0.5, count: 1, bin: 2 }}];
-              store.set('capSeq', rows); const p = CAP.dlg.panes.seq; p.innerHTML = ''; buildCapSequence(p);
+            await pg.evaluate(f"""() => {{ CAP.dlg.show('seq'); const rows = [{{ type: 'Light', filter: 4, exposure: 0.5, count: 2, bin: 1 }}, {{ type: 'Light', filter: 5, exposure: 0.5, count: 1, bin: 2 }},
+                {{ type: 'Flat', filter: 0, exposure: 1, count: 1, bin: 1 }}, {{ type: 'Dark', filter: 0, exposure: 0.5, count: 1, bin: 1 }}];
+              store.set('capSeq', rows); store.set('capDitherEvery', 1); store.set('capDitherPx', 10); store.set('capSettle', 0); store.set('capAutoFlat', true);
+              const p = CAP.dlg.panes.seq; p.innerHTML = ''; buildCapSequence(p);
               [...p.querySelectorAll('button')].find(b => b.textContent === 'Sequenz starten').click(); }}""")
             await pg.wait_for_function("() => !CAP.busy && /Sequenz fertig/.test(CAP.dlg.panes.seq.textContent)", timeout=90000)
-            res['Sequenz'] = await pg.evaluate(f"() => ({{ neu: App.views.size - {nv0}, namen: [...App.views.keys()].slice(-3), filter: [...App.views.values()].slice(-3).map(v => (v.fits.find(c => c.k === 'FILTER') || {{}}).v + ' ' + v.img.w) }})")
+            res['Sequenz'] = await pg.evaluate(f"""() => ({{ neu: App.views.size - {nv0}, namen: [...App.views.keys()].slice(-5), filter: [...App.views.values()].slice(-5).map(v => (v.fits.find(c => c.k === 'IMAGETYP') || {{}}).v + ' ' + (v.fits.find(c => c.k === 'FILTER') || {{}}).v + ' ' + v.img.w),
+              dither: ({D}.querySelector('.cap-log').textContent.match(/Gedithert/g) || []).length, flat: (({D}.querySelector('.cap-log').textContent.match(/Flat-Belichtung: [0-9.]+ s/) || [])[0]) || '' }})""")
             await pg.screenshot(path=os.path.join(OUT, 'capture_seq.png'))
             # Sprachen
             for lang in ['en', 'ru']:
@@ -67,7 +70,9 @@ async def main():
     print(json.dumps(res, ensure_ascii=False, indent=0))
     af = re.search(r'Bester Fokus (\d+)', res.get('Autofokus', ''))
     ok = ('4 Geräte' in res.get('Status', '') and 'Ha' in res.get('Filter', '') and 'HFR' in res.get('Aufnahme', '') and af and abs(int(af.group(1)) - 25000) < 600
-          and '05h 35m' in res.get('Montierung', '') and res.get('Sequenz', {}).get('neu') == 3 and not res.get('en') and not res.get('ru') and not errs)
+          and '05h 35m' in res.get('Montierung', '') and res.get('Sequenz', {}).get('neu') == 5
+          and res['Sequenz'].get('dither') == 2 and re.match(r'Flat-Belichtung: ([0-9.]+) s', res['Sequenz'].get('flat', '')) and float(res['Sequenz']['flat'].split(': ')[1].split(' ')[0]) < 60 and any(n.startswith('Flat_L_') for n in res['Sequenz']['namen'])
+          and any(re.match(r'Dark_0[._]5s_', n) for n in res['Sequenz']['namen']) and res['Sequenz']['filter'][-1].startswith('Dark ') and not res.get('en') and not res.get('ru') and not errs)
     print('Seitenfehler:', errs[:5] or 'keine'); print('Ergebnis:', 'OK' if ok else 'FEHLER')
     sys.exit(0 if ok else 1)
 asyncio.run(main())

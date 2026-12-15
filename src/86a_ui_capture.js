@@ -97,6 +97,7 @@ function buildCapDevices(p) {
       el('p', { class: 'muted sm', text: 'ASIAIR, StellarMate & Co. haben kein offenes Steuerprotokoll für fremde Programme – Kamera und Montierung dafür an den PC oder einen Mini-PC mit Alpaca-Server anschließen.' }),
       el('p', { class: 'muted sm', text: 'Zum Ausprobieren ohne Geräte: node tools/alpaca_sim.js starten (Kamera, Fokussierer, Filterrad, Montierung) und 127.0.0.1:11111 verbinden.' })));
 }
+const CAP_FRAME_TYPES = [['Light', 'Light'], ['Flat', 'Flat'], ['Dark', 'Dark'], ['Bias', 'Bias']];
 const CAP_TYPE_LABEL = { camera: 'Kamera', filterwheel: 'Filterrad', focuser: 'Fokussierer', telescope: 'Montierung' };
 async function capConnect(list) {
   const T = capTransport();
@@ -111,8 +112,16 @@ async function capConnect(list) {
     if (c) {
       const g = async (k, def) => { try { return await c.get(k); } catch (e) { return def; } };
       CAP.info.camera = { w: await g('cameraxsize', 0), h: await g('cameraysize', 0), maxADU: await g('maxadu', 65535), sensor: await g('sensortype', 0), bx: await g('bayeroffsetx', 0), by: await g('bayeroffsety', 0),
-        gainMin: await g('gainmin', null), gainMax: await g('gainmax', null), canCool: await g('cansetccdtemperature', false), maxBin: await g('maxbinx', 1), name: d0(c.name) };
+        gainMin: await g('gainmin', null), gainMax: await g('gainmax', null), canCool: await g('cansetccdtemperature', false), maxBin: await g('maxbinx', 1), name: d0(c.name),
+        pix: await g('pixelsizex', null), expMin: await g('exposuremin', 0.001) };
       const gi = CAP.dlg.panes.cam.querySelector('[data-k="gain"]'); if (gi && CAP.info.camera.gainMax != null) { gi.min = CAP.info.camera.gainMin; gi.max = CAP.info.camera.gainMax; }
+    }
+    const m = CAP.dev.telescope;
+    if (m) {
+      const g = async (k, def) => { try { const v = await m.get(k); return Number.isFinite(v) && v > 0 ? v : def; } catch (e) { return def; } };
+      // Brennweite (Alpaca: Meter) und Führgeschwindigkeit (Grad/s; sonst 0,5× siderisch) fürs Dithern und den FITS-Kopf
+      const f = await g('focallength', null), sid = 0.5 * 15.041 / 3600;
+      CAP.info.mount = { focal: f ? f * 1000 : null, rateRA: await g('guideraterightascension', sid), rateDec: await g('guideratedeclination', sid), canPulse: await m.get('canpulseguide').catch(() => false) };
     }
     if (CAP.dev.filterwheel) { try { CAP.filters = (await CAP.dev.filterwheel.get('names')) || []; } catch (e) { CAP.filters = []; } capFillFilters(); }
     capRefreshState(); capStartPoll();
@@ -226,18 +235,21 @@ async function capExpose(s) {
   const temp = await c.get('ccdtemperature').catch(() => null);
   const fpos = CAP.dev.filterwheel ? await CAP.dev.filterwheel.get('position').catch(() => -1) : -1;
   const cards = captureFitsCards({ type: s.type || 'Light', exposure: s.exposure, date, camera: info.name, gain: s.gain, temp, bin: s.bin, filter: fpos >= 0 ? CAP.filters[fpos] : null,
-    focus, mount: CAP.dev.telescope && CAP.dev.telescope.name, ra: m[0], dec: m[1], bayer, object: s.object, software: APP_NAME + ' ' + APP_VERSION });
+    focus, mount: CAP.dev.telescope && CAP.dev.telescope.name, ra: m[0], dec: m[1], bayer, object: s.object, software: APP_NAME + ' ' + APP_VERSION,
+    pixel: info.pix ? info.pix * (s.bin || 1) : null, focal: CAP.info.mount && CAP.info.mount.focal });
   return { img: raw, disp, cards };
 }
 async function capExposeShow(s) {
   const r = await capExpose(s);
   let shown = r.disp, extra = '';
-  if (CAP.ui.stackCb.checked) {
+  const light = !s.type || s.type === 'Light';
+  if (CAP.ui.stackCb.checked && light) {
     if (!CAP.stack) CAP.stack = new LiveStack();
     const a = await CAP.stack.add(r.disp);
     if (a.ok) { shown = CAP.stack.image(); extra = ' · ' + t('Stapel: {0} Bilder', CAP.stack.n); } else extra = ' · ' + t('nicht gestapelt: {0}', a.reason);
   }
-  capShow(shown, r.cards, CAP.ui.stackCb.checked ? 'Live-Stapel' : 'Live');
+  capShow(shown, r.cards, CAP.ui.stackCb.checked && light ? 'Live-Stapel' : 'Live');
+  if (!light) { CAP.ui.meas.textContent = t('Median {0} %', (imageMedian(r.img) * 100).toFixed(1)); return { ...r, hfr: NaN }; }
   const q = measureHFR(r.disp);
   CAP.ui.meas.textContent = t('HFR {0} px · {1} Sterne', Number.isFinite(q.hfr) ? q.hfr.toFixed(2) : '–', q.stars) + extra;
   return { ...r, hfr: q.hfr };
@@ -360,21 +372,25 @@ async function capGoto(ra, dec) {
 
 // ---------- Sequenz ----------
 function buildCapSequence(p) {
-  const rows = store.get('capSeq', [{ filter: 0, exposure: 120, count: 10, bin: 1 }]);
+  const rows = store.get('capSeq', [{ type: 'Light', filter: 0, exposure: 120, count: 10, bin: 1 }]);
   const tbl = el('div', { class: 'cap-seq' }), obj = el('input', { class: 'inp', value: store.get('capObj', ''), placeholder: 'z. B. M42', 'aria-label': 'Objekt' });
   const alt = el('input', { type: 'checkbox' }), afEvery = capNum(store.get('capAfEvery', 0), 1, { min: 0 }), afFilter = el('input', { type: 'checkbox' }), stackCb = el('input', { type: 'checkbox' });
+  const ditherEvery = capNum(store.get('capDitherEvery', 0), 1, { min: 0, max: 100 }), ditherPx = capNum(store.get('capDitherPx', 5), 0.5, { min: 0.5, max: 50 }), settle = capNum(store.get('capSettle', 3), 0.5, { min: 0, max: 120 });
+  const autoFlat = el('input', { type: 'checkbox' }); autoFlat.checked = store.get('capAutoFlat', true);
   const dirLbl = el('span', { class: 'muted sm', text: t('nicht gewählt – Bilder bleiben als Fenster offen') });
   const est = el('div', { class: 'cap-meas' }), prog = el('div', { class: 'cap-meas' });
-  const save = () => { store.set('capSeq', rows); store.set('capObj', obj.value); store.set('capAfEvery', capVal(afEvery, 0)); const fr = expandSequence(rows.map(r => ({ ...r, filter: CAP.filters[r.filter] || '' }))); est.textContent = t('{0} Aufnahmen · etwa {1}', fr.length, fmtDuration(sequenceDuration(fr, 3))); };
+  const save = () => { store.set('capSeq', rows); store.set('capObj', obj.value); store.set('capAfEvery', capVal(afEvery, 0)); store.set('capDitherEvery', capVal(ditherEvery, 0)); store.set('capDitherPx', capVal(ditherPx, 5)); store.set('capSettle', capVal(settle, 3)); store.set('capAutoFlat', autoFlat.checked); const fr = expandSequence(rows.map(r => ({ ...r, filter: CAP.filters[r.filter] || '' }))); est.textContent = t('{0} Aufnahmen · etwa {1}', fr.length, fmtDuration(sequenceDuration(fr, 3))); };
   const redraw = () => {
     tbl.innerHTML = '';
-    tbl.append(el('div', { class: 'cap-seq-h' }, ...['Filter', 'Belichtung (s)', 'Anzahl', 'Binning', ''].map(h => el('span', { text: h }))));
+    tbl.append(el('div', { class: 'cap-seq-h' }, ...['Art', 'Filter', 'Belichtung (s)', 'Anzahl', 'Binning', ''].map(h => el('span', { text: h }))));
     rows.forEach((r, i) => {
       const f = el('select', { class: 'inp' }, ...(CAP.filters.length ? CAP.filters : ['–']).map((n, k) => el('option', { value: String(k), text: n }))); f.value = String(r.filter || 0);
       const e = capNum(r.exposure, 1, { min: 0.001 }), n = capNum(r.count, 1, { min: 1, max: 9999 }), b = el('select', { class: 'inp' }, ...[1, 2, 3, 4].map(x => el('option', { value: String(x), text: x + '×' }))); b.value = String(r.bin || 1);
-      const upd = () => { r.filter = +f.value; r.exposure = capVal(e, 60); r.count = Math.round(capVal(n, 1)); r.bin = +b.value; save(); };
-      [f, e, n, b].forEach(x => x.addEventListener('change', upd));
-      tbl.append(el('div', { class: 'cap-seq-r' }, f, e, n, b, el('button', { class: 'icon-btn sm', title: 'Zeile entfernen', text: '×', onclick: () => { rows.splice(i, 1); redraw(); save(); } })));
+      const ty = el('select', { class: 'inp', 'aria-label': 'Art' }, ...CAP_FRAME_TYPES.map(([v, l]) => el('option', { value: v, text: l }))); ty.value = r.type || 'Light';
+      const noFilter = () => { f.disabled = ty.value === 'Dark' || ty.value === 'Bias'; }; noFilter();
+      const upd = () => { r.type = ty.value; r.filter = +f.value; r.exposure = capVal(e, 60); r.count = Math.round(capVal(n, 1)); r.bin = +b.value; noFilter(); save(); };
+      [ty, f, e, n, b].forEach(x => x.addEventListener('change', upd));
+      tbl.append(el('div', { class: 'cap-seq-r' }, ty, f, e, n, b, el('button', { class: 'icon-btn sm', title: 'Zeile entfernen', text: '×', onclick: () => { rows.splice(i, 1); redraw(); save(); } })));
     });
     save();
   };
@@ -384,10 +400,13 @@ function buildCapSequence(p) {
     capRow('Objekt', obj), el('label', { class: 'prm prm-bool' }, alt, el('span', { text: 'Filter abwechselnd (R, G, B, R, G, B …)' })),
     el('label', { class: 'prm prm-bool' }, afFilter, el('span', { text: 'Autofokus bei Filterwechsel' })), capRow('Autofokus alle … Bilder (0 = nie)', afEvery),
     el('label', { class: 'prm prm-bool' }, stackCb, el('span', { text: 'Dabei live stapeln' })),
+    capRow('Dithern alle … Bilder (0 = nie)', ditherEvery), capRow('Dither-Stärke (px)', ditherPx), capRow('Beruhigen nach dem Dithern (s)', settle),
+    el('label', { class: 'prm prm-bool' }, autoFlat, el('span', { text: 'Flat-Belichtung automatisch (Ziel 50 %)' })),
     capRow('Speichern', pickDir), dirLbl, est,
-    el('div', { class: 'cap-btns' }, el('button', { class: 'btn primary sm', text: 'Sequenz starten', 'data-need': 'camera', onclick: () => capRun(() => capRunSequence(rows, { object: obj.value.trim(), alternate: alt.checked, afFilter: afFilter.checked, afEvery: capVal(afEvery, 0) | 0, stack: stackCb.checked, prog })) }),
+    el('div', { class: 'cap-btns' }, el('button', { class: 'btn primary sm', text: 'Sequenz starten', 'data-need': 'camera', onclick: () => capRun(() => capRunSequence(rows, { object: obj.value.trim(), alternate: alt.checked, afFilter: afFilter.checked, afEvery: capVal(afEvery, 0) | 0, stack: stackCb.checked, prog,
+        ditherEvery: capVal(ditherEvery, 0) | 0, ditherPx: capVal(ditherPx, 5), settle: capVal(settle, 3), autoFlat: autoFlat.checked })) }),
       el('button', { class: 'btn ghost sm', text: 'Stopp', 'data-need': 'camera', 'data-always': '', onclick: () => capStopAll() })), prog);
-  obj.addEventListener('change', save);
+  [obj, ditherEvery, ditherPx, settle, autoFlat].forEach(x => x.addEventListener('change', save));
   redraw();
 }
 async function capRunSequence(rows, o) {
@@ -395,22 +414,32 @@ async function capRunSequence(rows, o) {
   if (!frames.length) throw new Error(t('Die Sequenz ist leer'));
   CAP.seq = { stop: false }; if (o.stack) CAP.stack = null;
   const prevStack = CAP.ui.stackCb.checked; CAP.ui.stackCb.checked = !!o.stack;
-  let lastFilter = null, sinceAf = 0;
+  let lastFilter = null, sinceAf = 0, lights = 0;
+  const flatExp = new Map(), rnd = Math.random, af = () => capAutofocus({ step: capVal(CAP.afUi.step, 100), n: capVal(CAP.afUi.npts, 7), exposure: capVal(CAP.afUi.afExp, 3) });
   capLog(t('Sequenz: {0} Aufnahmen', frames.length));
   try {
     for (let i = 0; i < frames.length; i++) {
       if (CAP.seq.stop || CAP.stop) throw new Error(t('Abgebrochen'));
-      const f = frames[i];
-      if (CAP.dev.filterwheel && f.filterIndex != null && f.filterIndex !== lastFilter) {
+      const f = frames[i], type = f.type || 'Light', light = type === 'Light', dark = type === 'Dark' || type === 'Bias';
+      // Darks und Bias brauchen weder Filter noch Fokus; Flats den Filter der Zeile
+      if (!dark && CAP.dev.filterwheel && f.filterIndex != null && f.filterIndex !== lastFilter) {
         await capSetFilter(f.filterIndex);
-        if (o.afFilter && CAP.dev.focuser && lastFilter !== null) { await capAutofocus({ step: capVal(CAP.afUi.step, 100), n: capVal(CAP.afUi.npts, 7), exposure: capVal(CAP.afUi.afExp, 3) }); sinceAf = 0; }
+        if (light && o.afFilter && CAP.dev.focuser && lastFilter !== null) { await af(); sinceAf = 0; }
         lastFilter = f.filterIndex;
       }
-      if (o.afEvery > 0 && CAP.dev.focuser && sinceAf >= o.afEvery) { await capAutofocus({ step: capVal(CAP.afUi.step, 100), n: capVal(CAP.afUi.npts, 7), exposure: capVal(CAP.afUi.afExp, 3) }); sinceAf = 0; }
-      o.prog.textContent = t('Aufnahme {0} von {1}: {2} {3} s', i + 1, frames.length, f.filter || '', f.exposure);
-      const r = await capExposeShow({ exposure: f.exposure, gain: capVal(CAP.ui.gain, 100), bin: f.bin || 1, object: o.object, type: 'Light' });
-      sinceAf++;
-      const name = capFileName(o.object, f, r.cards);
+      if (light && o.afEvery > 0 && CAP.dev.focuser && sinceAf >= o.afEvery) { await af(); sinceAf = 0; }
+      if (light && o.ditherEvery > 0 && lights > 0 && lights % o.ditherEvery === 0) await capDither(o.ditherPx, o.settle, rnd);
+      let exposure = f.exposure;
+      if (type === 'Bias') exposure = Math.max(0.0001, (CAP.info.camera && CAP.info.camera.expMin) || 0.001);
+      if (type === 'Flat' && o.autoFlat) {
+        const key = (f.filterIndex ?? '') + '/' + (f.bin || 1);
+        if (!flatExp.has(key)) flatExp.set(key, await capFindFlatExposure(f.exposure, f.bin || 1));
+        exposure = flatExp.get(key);
+      }
+      o.prog.textContent = t('Aufnahme {0} von {1}: {2} {3} s', i + 1, frames.length, (light ? '' : type + ' ') + (dark ? '' : f.filter || ''), +exposure.toPrecision(4));
+      const r = await capExposeShow({ exposure, gain: capVal(CAP.ui.gain, 100), bin: f.bin || 1, object: o.object, type });
+      if (light) { sinceAf++; lights++; }
+      const name = capFileName(o.object, { ...f, exposure: +exposure.toPrecision(4), filter: dark ? null : f.filter }, r.cards);
       if (CAP.saveDir) { await capSaveFile(name, writeFITS(r.img, r.cards)); capLog(t('Gespeichert: {0}', name)); }
       else addView(r.img, { id: name.replace(/\.fits$/, ''), created: 'Aufnahme', fits: r.cards, activate: false });
     }
@@ -420,7 +449,41 @@ async function capRunSequence(rows, o) {
 function capFileName(object, f, cards) {
   const safe = s => String(s || '').replace(/[^A-Za-z0-9_+-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
   const d = (cards.find(c => c.k === 'DATE-OBS') || {}).v || new Date().toISOString();
-  return [safe(object) || 'Light', safe(f.filter), f.exposure + 's', d.replace(/[-:]/g, '').replace('T', '_').slice(0, 15), String(f.index).padStart(4, '0')].filter(Boolean).join('_') + '.fits';
+  return [f.type && f.type !== 'Light' ? f.type : safe(object) || 'Light', safe(f.filter), f.exposure + 's', d.replace(/[-:]/g, '').replace('T', '_').slice(0, 15), String(f.index).padStart(4, '0')].filter(Boolean).join('_') + '.fits';
+}
+// Dithern: zufälliger Versatz über Pulsführung der Montierung, dann warten, bis sie ruhig ist
+async function capDither(amp, settle, rnd = Math.random) {
+  const m = CAP.dev.telescope, mi = CAP.info.mount, ci = CAP.info.camera || {};
+  if (!m || !mi || !mi.canPulse) { if (!CAP.ditherWarned) { capLog(t('Dithern übersprungen: Montierung kann keine Pulsführung'), 'warn'); CAP.ditherWarned = true; } return null; }
+  // Bildmaßstab aus Pixelgröße und Brennweite; ohne Angaben 2″/px annehmen
+  let scale = pixelScale((ci.pix || 0) * (CAP.lastBin || 1), mi.focal || 0); if (!Number.isFinite(scale)) scale = 2;
+  const [dx, dy] = ditherOffset(rnd, amp), pulses = ditherPulses(dx, dy, scale, mi.rateRA, mi.rateDec);
+  for (const p of pulses) {
+    await m.put('pulseguide', { Direction: p.dir, Duration: p.ms });
+    await capUntil(async () => !(await m.get('ispulseguiding').catch(() => false)), p.ms + 15000, t('Dithern'));
+  }
+  capLog(t('Gedithert: {0} px, {1} px', dx.toFixed(1), dy.toFixed(1)));
+  if (settle > 0) await capSleep(settle * 1000);
+  return [dx, dy];
+}
+// Flat-Belichtung suchen: Probebilder, bis der Median bei etwa 50 % liegt (höchstens 6 Versuche)
+async function capFindFlatExposure(start, bin) {
+  const ci = CAP.info.camera || {}, min = Math.max(0.0001, ci.expMin || 0.001), samples = [];
+  let e = Math.min(60, Math.max(min, start || 1));
+  for (let k = 0; k < 6; k++) {
+    if (CAP.stop || (CAP.seq && CAP.seq.stop)) throw new Error(t('Abgebrochen'));
+    const r = await capExpose({ exposure: e, gain: capVal(CAP.ui.gain, 100), bin, type: 'Flat' });
+    const m = imageMedian(r.img); samples.push({ e, m });
+    capLog(t('Flat-Probe {0} s: Median {1} %', +e.toPrecision(4), (m * 100).toFixed(1)));
+    if (flatExposureOk(m, 0.5)) break;
+    const nx = flatExposureNext(samples, 0.5, min, 60);
+    if (Math.abs(nx - e) < 1e-6) break; // Grenze erreicht
+    e = nx;
+  }
+  const last = samples[samples.length - 1];
+  if (last && !flatExposureOk(last.m, 0.5)) capLog(t('Flat-Ziel nicht erreicht (Median {0} %) – Lichtquelle heller oder dunkler stellen', (last.m * 100).toFixed(1)), 'warn');
+  capLog(t('Flat-Belichtung: {0} s', +e.toPrecision(4)), 'ok');
+  return e;
 }
 // Speicherort: Desktop → Ordner über den Hauptprozess; Browser → File System Access (Chrome/Edge)
 async function capPickDir() {

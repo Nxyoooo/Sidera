@@ -26,6 +26,19 @@ async function waitFor(f, ms = 15000) { const t0 = Date.now(); for (;;) { if (aw
   const fc = fitFocusCurve(focusPositions(25000, 600, 9).map(p => ({ pos: p, hfr: Math.sqrt(1.8 ** 2 + ((p - 24700) / 400) ** 2) })));
   ok(fc.ok && Math.abs(fc.best - 24700) < 5 && Math.abs(fc.hfr - 1.8) < 0.05, `Autofokus-Kurve (Hyperbel): bester Punkt ${fc.best}, HFR ${fc.hfr.toFixed(2)}`);
   ok(!fitFocusCurve([10, 20, 30, 40, 50].map((p, i) => ({ pos: p, hfr: 5 - i * 0.5 }))).ok, 'Autofokus: Minimum außerhalb des Bereichs wird abgelehnt');
+  // Kalibrierbilder: abwechselnd nur bei Lights, Darks danach
+  const seqT = expandSequence([{ type: 'Light', filter: 'R', exposure: 60, count: 2 }, { type: 'Dark', exposure: 60, count: 2 }, { filter: 'G', exposure: 60, count: 1 }], { alternate: true });
+  ok(seqT.map(f => (f.type || 'Light')[0] + (f.filter || '') + f.index).join(',') === 'LR1,LG1,LR2,D1,D2', 'Sequenz mit Darks: ' + seqT.map(f => (f.type || 'Light')[0] + (f.filter || '') + f.index).join(','));
+  // Flat-Belichtung: lineares Modell mit Offset, Sättigung bei 1
+  for (const [start, k, off] of [[1, 0.012, 0.03], [100, 0.05, 0.01], [0.01, 2, 0.002]]) {
+    const smp = []; let e = start, it = 0;
+    for (; it < 6; it++) { const m = Math.min(1, off + k * e); smp.push({ e, m }); if (flatExposureOk(m, 0.5)) break; e = flatExposureNext(smp, 0.5, 0.001, 60); }
+    ok(it < 6 && flatExposureOk(Math.min(1, off + k * e), 0.5), `Flat-Belichtung gefunden (Start ${start} s): ${e.toPrecision(3)} s nach ${it + 1} Proben`);
+  }
+  // Dithern: Pixel → Pulse (0 Nord, 1 Süd, 2 Ost, 3 West)
+  const sid = 0.5 * 15.041 / 3600, pl = ditherPulses(10, -6, 2, sid, sid);
+  ok(pl.length === 2 && pl[0].dir === 2 && Math.abs(pl[0].ms - 2659) < 3 && pl[1].dir === 0 && Math.abs(pl[1].ms - 1596) < 3 && ditherPulses(1, 1, NaN, sid, sid).length === 0, 'Dither-Pulse: ' + JSON.stringify(pl));
+  ok(Math.abs(pixelScale(3.76, 400) - 1.9388) < 1e-3, 'Bildmaßstab 3,76 µm / 400 mm = 1,94″/px');
   const t0img = new Img(31, 17, 1); for (let i = 0; i < t0img.n; i++) t0img.ch[0][i] = (i % 97) / 96;
   const back = alpacaDecodeImageBytes(alpacaEncodeImageBytes(t0img));
   ok(back.w === 31 && back.h === 17 && Math.abs(back.ch[0][40] - t0img.ch[0][40]) < 1e-4 && Math.abs(back.ch[0][31 * 5 + 7] - t0img.ch[0][31 * 5 + 7]) < 1e-4, 'ImageBytes kodieren/dekodieren ([x][y]-Reihenfolge)');
@@ -88,6 +101,16 @@ async function waitFor(f, ms = 15000) { const t0 = Date.now(); for (;;) { if (aw
     ok(res.every(r => r.ok) && ls.n === 3 && st && st.w === 480, 'Live-Stacking: 3 Bilder registriert (' + res.map(r => `Δ ${(r.dx || 0).toFixed(1)}/${(r.dy || 0).toFixed(1)}`).join(', ') + ')');
     const nz1 = noiseSigma(luminanceOf(img), img.w, img.h), nz3 = noiseSigma(luminanceOf(st), st.w, st.h);
     ok(nz3 < nz1 * 0.85, `Rauschen im Stapel geringer: ${nz3.toExponential(2)} < ${nz1.toExponential(2)}`);
+    // Dithern über Pulsführung verschiebt das Feld um den gewünschten Betrag
+    const scaleSim = pixelScale(await cam.get('pixelsizex'), (await tel.get('focallength')) * 1000), rate = await tel.get('guideraterightascension');
+    const lsD = new LiveStack(); await lsD.add(await expose(2));
+    for (const p of ditherPulses(24, -14, scaleSim, rate, await tel.get('guideratedeclination'))) { await tel.put('pulseguide', { Direction: p.dir, Duration: p.ms }); await waitFor(async () => !(await tel.get('ispulseguiding'))); }
+    const dres = await lsD.add(await expose(2)), dlen = Math.hypot(dres.dx || 0, dres.dy || 0);
+    ok(dres.ok && Math.abs(dlen - Math.hypot(24, 14)) < 7 && Math.abs(dres.dx) > Math.abs(dres.dy), `Dithern verschiebt das Feld: Δ ${(dres.dx || 0).toFixed(1)}/${(dres.dy || 0).toFixed(1)} px (Soll 24/−14)`);
+    // Flat-Suche gegen die Simulator-Kamera (Himmel wächst linear mit der Belichtung)
+    { const smp = []; let e = 1, it = 0;
+      for (; it < 6; it++) { const m = imageMedian(await expose(e)); smp.push({ e, m }); if (flatExposureOk(m, 0.5)) break; e = flatExposureNext(smp, 0.5, 0.001, 60); }
+      ok(it < 6, `Flat-Belichtung am Simulator: ${e.toPrecision(3)} s nach ${it + 1} Proben (Median ${(smp[smp.length - 1].m * 100).toFixed(1)} %)`); }
     // FITS-Kopf einer Aufnahme
     const cards = captureFitsCards({ exposure: 2, gain: 120, filter: 'L', ra: 5.59, dec: -5.39, camera: 'Sim-Kamera', bin: 1, date: '2026-12-14T22:00:00', software: 'Sidera' });
     const K = Object.fromEntries(cards.map(c => [c.k, c.v]));

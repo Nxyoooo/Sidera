@@ -1469,3 +1469,20 @@ e.g. M42
 {0} connected
 =
 – none –
+Type
+Settle after dithering (s)
+Dither amount (px)
+Dithering
+Dither every … frames (0 = never)
+Dithering skipped: mount cannot pulse guide
+Automatic flat exposure (target 50 %)
+Flat exposure: {0} s
+Flat test {0} s: median {1} %
+Dithered: {0} px, {1} px
+=
+§57
+Process icon “{0}” saved
+Process container with {0} steps created
+{0} process icons imported
+{0} open images assigned
+CFA raw image detected ({0}) – apply Debayer

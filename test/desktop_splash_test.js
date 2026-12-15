@@ -22,7 +22,8 @@ async function advance(ms) {
 }
 
 // ---------- nachgebildetes Electron ----------
-let E, wins, ipc, appEv, splashFails;
+let E, wins, ipc, appEv, splashFails, handlers;
+const capDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sidera-cap-'));
 class Emitter {
   constructor() { this._on = {}; }
   on(ev, f) { (this._on[ev] = this._on[ev] || []).push({ f, once: false }); return this; }
@@ -49,7 +50,7 @@ class FakeWin extends Emitter {
   static getAllWindows() { return wins.filter(w => !w.destroyed); }
 }
 function freshElectron(userData) {
-  wins = []; ipc = {}; appEv = {}; splashFails = false;
+  wins = []; ipc = {}; appEv = {}; splashFails = false; handlers = {};
   E = {
     app: { name: 'Sidera', isPackaged: false, whenReady: () => Promise.resolve(), requestSingleInstanceLock: () => true, quit() {}, getVersion: () => '1.1.0',
       getLocale: () => 'de', getPath: () => userData, on: (ev, f) => { appEv[ev] = f; } },
@@ -58,8 +59,8 @@ function freshElectron(userData) {
     net: { fetch: async () => ({}), isOnline: () => false },
     shell: { openExternal: async () => {} },
     Menu: { setApplicationMenu() {}, buildFromTemplate: t => t },
-    ipcMain: { handle() {}, on: (ch, f) => { ipc[ch] = f; } },
-    dialog: { showErrorBox() {}, showMessageBox: async () => ({ response: 1 }) },
+    ipcMain: { handle: (ch, f) => { handlers[ch] = f; }, on: (ch, f) => { ipc[ch] = f; } },
+    dialog: { showErrorBox() {}, showMessageBox: async () => ({ response: 1 }), showOpenDialog: async () => ({ canceled: false, filePaths: [capDir] }) },
     session: { defaultSession: { setPermissionRequestHandler(f) { E._permReq = f; }, setPermissionCheckHandler(f) { E._permCheck = f; } } }
   };
   require.cache.electron = { id: 'electron', filename: 'electron', loaded: true, exports: E };
@@ -145,6 +146,25 @@ const ok = (c, m) => { if (!c) fails++; console.log((c ? '  ✓ ' : '  ✗ ') + 
   appEv.activate(); await advance(10);
   const w2 = FakeWin.getAllWindows().find(w => w.o.webPreferences && w.o.webPreferences.preload);
   ok(w2 && w2.shown, 'nach „activate“ ohne Fenster: neues Hauptfenster sichtbar');
+
+  // 7) Aufnahmen speichern: nur aus der App, nur einfache Namen im gewählten Ordner, nichts überschreiben
+  {
+    const H = handlers, own = { senderFrame: { url: 'sidera://app/index.html' } }, evil = { senderFrame: { url: 'https://example.com/' } };
+    let noDir = false; try { await H['sidera:capture-write'](own, 'a.fits', new Uint8Array(1)); } catch (e) { noDir = /Kein Ordner/.test(e.message); }
+    ok(noDir, 'ohne gewählten Ordner wird nichts gespeichert');
+    ok(await H['sidera:capture-dir'](own) === capDir && await H['sidera:capture-dir'](evil).catch(() => 'abgelehnt') === 'abgelehnt', 'Ordnerwahl nur aus der App');
+    const r1 = await H['sidera:capture-write'](own, 'M42_L_60s_0001.fits', new Uint8Array([1, 2, 3]));
+    const r2 = await H['sidera:capture-write'](own, 'M42_L_60s_0001.fits', new Uint8Array([4]));
+    ok(r1 === 'M42_L_60s_0001.fits' && r2 === 'M42_L_60s_0001_1.fits' && fs.readFileSync(path.join(capDir, r1)).length === 3, 'gespeichert; gleicher Name überschreibt nicht: ' + r2);
+    const bad = async (ev, n, d = new Uint8Array(1)) => { try { await H['sidera:capture-write'](ev, n, d); return false; } catch (e) { return true; } };
+    const tries = [[evil, 'x.fits'], [own, '../x.fits'], [own, '..\\x.fits'], [own, '/etc/x.fits'], [own, 'a/b.fits'], [own, 'x.exe'], [own, 'x.fits.exe'], [own, 'CON.fits'], [own, 'nul.png'], [own, 'com1.fits'], [own, '.hidden.fits'], [own, 'x.fits', 'text'], [own, 'x.fits', null]];
+    const res = []; for (const [ev, n, d] of tries) res.push(await bad(ev, n, d === undefined ? new Uint8Array(1) : d));
+    ok(res.every(Boolean), 'fremde Absender, Pfade, Gerätenamen, falsche Endungen und Daten abgelehnt' + (res.every(Boolean) ? '' : ': ' + tries.filter((x, i) => !res[i]).map(x => x[1]).join(', ')));
+    ok(fs.readdirSync(capDir).sort().join(',') === 'M42_L_60s_0001.fits,M42_L_60s_0001_1.fits', 'nur die zwei erlaubten Dateien im Ordner');
+    let refused = false; try { await H['sidera:alpaca'](evil, {}); } catch (e) { refused = true; }
+    ok(refused && (await H['sidera:alpaca-discover'](evil, {})).length === 0, 'Alpaca-Brücke nur für die App-Seiten');
+    fs.rmSync(capDir, { recursive: true, force: true });
+  }
 
   Date.now = realNow;
   console.log(fails ? `${fails} Startbanner-Test(s) fehlgeschlagen` : 'Startbanner-Tests (Desktop) bestanden');

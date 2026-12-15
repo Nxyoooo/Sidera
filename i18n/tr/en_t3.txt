@@ -1060,3 +1060,5 @@ Device not reachable. In the browser this only works with an Alpaca server that 
 Sidera controls devices via ASCOM Alpaca, the open network standard for astronomy equipment – over LAN or Wi-Fi. Alpaca servers come with many camera and mount drivers, with ASCOM Remote for every ASCOM driver on Windows, and for INDI devices through an Alpaca bridge (e.g. on a Raspberry Pi).
 ⁂
 To try it without equipment: start node tools/alpaca_sim.js (camera, focuser, filter wheel, mount) and connect to 127.0.0.1:11111.
+⁂
+Flat target not reached (median {0} %) – make the light source brighter or dimmer

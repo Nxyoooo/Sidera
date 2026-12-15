@@ -47,7 +47,7 @@ async function openFiles(files) {
     }
   } catch (e) { if (!e.cancelled) toast(e.message, 'err'); }
   finally { hideBusy(); }
-  if (last) { setActive(last.id); if (last.meta.bayer) toast(`CFA-Rohbild erkannt (${last.meta.bayer}) – Debayer anwenden`); }
+  if (last) { setActive(last.id); if (last.meta.bayer) toast(t('CFA-Rohbild erkannt ({0}) – Debayer anwenden', last.meta.bayer)); }
 }
 
 // ---------- Speichern ----------

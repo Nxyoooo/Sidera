@@ -175,7 +175,8 @@ app.whenReady().then(() => {
     if (!fromApp(e)) throw new Error('Nicht erlaubt');
     if (!captureDir) throw new Error('Kein Ordner gewählt');
     const n = String(name || '');
-    if (!/^[A-Za-z0-9_+-][A-Za-z0-9_+.-]{0,150}\.(fits|fit|xisf|tif|tiff|png)$/i.test(n) || n.includes('..')) throw new Error('Ungültiger Dateiname');
+    // nur einfache Namen; unter Windows keine Gerätenamen (CON, NUL, COM1 …)
+    if (!/^[A-Za-z0-9_+-][A-Za-z0-9_+.-]{0,150}\.(fits|fit|xisf|tif|tiff|png)$/i.test(n) || n.includes('..') || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(n)) throw new Error('Ungültiger Dateiname');
     if (!(data instanceof Uint8Array) || data.length > 4 * 1024 * 1024 * 1024) throw new Error('Ungültige Daten');
     const dot = n.lastIndexOf('.');
     for (let k = 0; k < 1000; k++) {

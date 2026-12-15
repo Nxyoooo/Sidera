@@ -608,7 +608,7 @@ html.rotlicht .brand svg { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(
 }
 
 /* ---------- Aufnahme-Fenster ---------- */
-.cap-dlg { width: 420px; }
+.cap-dlg { width: 460px; }
 .cap-dlg .dlg-head .cap-status { margin-left: auto; margin-right: 8px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .cap-dlg .dlg-head .cap-status.on { color: var(--ink); }
 .cap-dlg .dlg-head .cap-status.on::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
@@ -629,7 +629,7 @@ html.rotlicht .brand svg { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(
 .cap-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 72px)); gap: 4px; justify-content: start; }
 .cap-pad .cap-dir { touch-action: none; user-select: none; }
 .cap-seq { display: flex; flex-direction: column; gap: 4px; }
-.cap-seq-h, .cap-seq-r { display: grid; grid-template-columns: 1.3fr 1fr .8fr .8fr 26px; gap: 4px; align-items: center; }
+.cap-seq-h, .cap-seq-r { display: grid; grid-template-columns: 74px 1fr .95fr .7fr 58px 22px; gap: 4px; align-items: center; }
 .cap-seq-h span { font-size: 11px; color: var(--muted); }
 .cap-log { max-height: 96px; overflow: auto; border-top: 1px solid var(--line); padding: 4px 10px; font: 11px "Sidera Mono", monospace; color: var(--muted); }
 .cap-line.err { color: var(--accent); }

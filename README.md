@@ -28,8 +28,10 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
 - **Aufnahme** (Werkzeuge → Aufnahme): Kamera, Filterrad, Fokussierer und Montierung über **ASCOM Alpaca** per LAN/WLAN
   steuern – Belichtung, Gain, Binning, Kühlung, Live-Ansicht mit HFR, Live-Stacking (Sterne ausrichten und mitteln),
   Autofokus mit V-Kurve (Hyperbel-Anpassung, zweiter Durchlauf, wenn der Fokus am Rand liegt), GoTo/Parken/Nachführung,
-  Handsteuerung, Sequenzen (Filter, Belichtung, Anzahl, Binning; abwechselnd, Autofokus bei Filterwechsel/alle N Bilder)
-  mit FITS-Kopf (Belichtung, Gain, Temperatur, Filter, Fokus, Koordinaten, Bayer-Muster) direkt in einen Ordner
+  Handsteuerung, Sequenzen (Light/Flat/Dark/Bias, Filter, Belichtung, Anzahl, Binning; abwechselnd, Autofokus bei
+  Filterwechsel/alle N Bilder, Dithern über die Pulsführung der Montierung, Flat-Belichtung automatisch auf 50 %)
+  mit FITS-Kopf (Bildart, Belichtung, Gain, Temperatur, Filter, Fokus, Koordinaten, Pixelgröße, Brennweite, Bayer-Muster)
+  direkt in einen Ordner – passend für BatchPreprocessing („Offene Bilder zuordnen“ liest IMAGETYP)
 - Gestaltung „Sternwarte“: warmes Schwarz, Papierschrift, ein roter Akzent, Skalenstriche; eingebettete Schriften
   (Fira Sans Condensed, IBM Plex Mono, Spectral – OFL, siehe `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R)
   schont die Dunkeladaption am Teleskop

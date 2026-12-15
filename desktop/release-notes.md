@@ -1,9 +1,9 @@
 ## Neu in 1.2.0
 
-- **Aufnahme** (Werkzeuge → Aufnahme): Kamera, Filterrad, Fokussierer und Montierung per LAN/WLAN über **ASCOM Alpaca** steuern – Belichtung, Gain, Binning, Kühlung, Live-Ansicht mit HFR-Messung, Live-Stacking, Autofokus mit V-Kurve, GoTo, Parken, Nachführung, Handsteuerung und Sequenzen mit FITS-Kopf, direkt in einen Ordner gespeichert. Geräte im Netz werden automatisch gesucht. Alpaca-Server gibt es in vielen Treibern, mit ASCOM Remote für jeden ASCOM-Treiber und für INDI über eine Brücke. ASIAIR und StellarMate bieten keine offene Steuerung für fremde Programme.
+- **Aufnahme** (Werkzeuge → Aufnahme): Kamera, Filterrad, Fokussierer und Montierung per LAN/WLAN über **ASCOM Alpaca** steuern – Belichtung, Gain, Binning, Kühlung, Live-Ansicht mit HFR-Messung, Live-Stacking, Autofokus mit V-Kurve, GoTo, Parken, Nachführung, Handsteuerung und Sequenzen mit Light, Flat, Dark und Bias, Dithern über die Montierung und automatischer Flat-Belichtung – mit vollständigem FITS-Kopf direkt in einen Ordner gespeichert. Geräte im Netz werden automatisch gesucht. Alpaca-Server gibt es in vielen Treibern, mit ASCOM Remote für jeden ASCOM-Treiber und für INDI über eine Brücke. ASIAIR und StellarMate bieten keine offene Steuerung für fremde Programme.
 - Zum Ausprobieren ohne Geräte: `node tools/alpaca_sim.js` startet einen Simulator (Kamera, Fokussierer, Filterrad, Montierung).
 
-**English:** New *Capture* window (Tools → Capture): control camera, filter wheel, focuser and mount over LAN/Wi-Fi via ASCOM Alpaca – exposure, gain, binning, cooling, live view with HFR, live stacking, V-curve autofocus, GoTo/park/tracking, manual slewing and sequences saved as FITS with full headers. ASIAIR and StellarMate offer no open control API for third-party programs.
+**English:** New *Capture* window (Tools → Capture): control camera, filter wheel, focuser and mount over LAN/Wi-Fi via ASCOM Alpaca – exposure, gain, binning, cooling, live view with HFR, live stacking, V-curve autofocus, GoTo/park/tracking, manual slewing and sequences (light, flat, dark, bias; dithering via pulse guiding; automatic flat exposure) saved as FITS with full headers. ASIAIR and StellarMate offer no open control API for third-party programs.
 
 ## Installieren
 

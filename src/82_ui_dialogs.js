@@ -773,7 +773,7 @@ WIDGETS.batch = {
       if (!k) continue;
       d.state.batch[k].push({ name: id, img: v.img, fits: v.fits, info: { bayer: v.meta.bayer } }); n++;
     }
-    toast(n ? `${n} offene Bilder zugeordnet` : 'Keine offenen Bilder mit IMAGETYP gefunden'); this.draw(d);
+    toast(n ? t('{0} offene Bilder zugeordnet', n) : t('Keine offenen Bilder mit IMAGETYP gefunden')); this.draw(d);
   },
   async demo(d) {
     const job = new Job((f, m) => setBusy(f, m)); showBusy('Demo-Session wird erzeugt', job);

@@ -5656,6 +5656,70 @@
 "tier": 2
 },
 {
+"de": "Art",
+"tier": 2
+},
+{
+"de": "Beruhigen nach dem Dithern (s)",
+"tier": 2
+},
+{
+"de": "Dither-Stärke (px)",
+"tier": 2
+},
+{
+"de": "Dithern",
+"tier": 2
+},
+{
+"de": "Dithern alle … Bilder (0 = nie)",
+"tier": 2
+},
+{
+"de": "Dithern übersprungen: Montierung kann keine Pulsführung",
+"tier": 2
+},
+{
+"de": "Flat-Belichtung automatisch (Ziel 50 %)",
+"tier": 2
+},
+{
+"de": "Flat-Belichtung: {0} s",
+"tier": 2
+},
+{
+"de": "Flat-Probe {0} s: Median {1} %",
+"tier": 2
+},
+{
+"de": "Gedithert: {0} px, {1} px",
+"tier": 2
+},
+{
+"de": "Median {0} %",
+"tier": 2
+},
+{
+"de": "Process-Icon „{0}“ gespeichert",
+"tier": 2
+},
+{
+"de": "Process Container mit {0} Schritten erstellt",
+"tier": 2
+},
+{
+"de": "{0} Process-Icons importiert",
+"tier": 2
+},
+{
+"de": "{0} offene Bilder zugeordnet",
+"tier": 2
+},
+{
+"de": "CFA-Rohbild erkannt ({0}) – Debayer anwenden",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -7729,6 +7793,10 @@
 },
 {
 "de": "Zum Ausprobieren ohne Geräte: node tools/alpaca_sim.js starten (Kamera, Fokussierer, Filterrad, Montierung) und 127.0.0.1:11111 verbinden.",
+"tier": 3
+},
+{
+"de": "Flat-Ziel nicht erreicht (Median {0} %) – Lichtquelle heller oder dunkler stellen",
 "tier": 3
 }
 ]

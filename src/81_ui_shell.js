@@ -325,7 +325,7 @@ function addIcon(proc, params, name) {
   const base = name || (PROCS[proc] ? PROCS[proc].short || proc : proc);
   let n = base, k = 2; while (App.icons.some(i => i.name === n)) n = base + ' ' + (k++);
   App.icons.push({ id: 'ic' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: n, proc, params: deepClone(params) });
-  saveIcons(); renderIcons(); toast(`Process-Icon „${n}“ gespeichert`, 'ok');
+  saveIcons(); renderIcons(); toast(t('Process-Icon „{0}“ gespeichert', n), 'ok');
   if (App.sideTab !== 'icons') { const b = $('.side-tab[data-tab="icons"]'); if (b) { b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 1200); } }
 }
 async function applyIcon(ic) {
@@ -365,7 +365,7 @@ function containerFromHistory() {
   const items = v.hist.slice(1, v.hIndex + 1).filter(h => h.proc && PROCS[h.proc] && PROCS[h.proc].kind !== 'global').map(h => ({ proc: h.proc, params: deepClone(h.params) }));
   if (!items.length) return toast('Der Verlauf enthält keine wiederholbaren Schritte');
   App.icons.push({ id: 'ic' + Date.now().toString(36), name: 'Workflow ' + v.id, proc: 'ProcessContainer', params: { items } });
-  saveIcons(); setSideTab('icons'); toast(`Process Container mit ${items.length} Schritten erstellt`, 'ok');
+  saveIcons(); setSideTab('icons'); toast(t('Process Container mit {0} Schritten erstellt', items.length), 'ok');
 }
 function openContainerDialog(ic) {
   const body = el('div', { class: 'container-edit' });
@@ -391,7 +391,7 @@ function importIconsFrom(text) {
     const o = JSON.parse(text), list = Array.isArray(o) ? o : o.icons;
     if (!Array.isArray(list)) throw new Error('Keine Icon-Liste gefunden');
     let n = 0; for (const ic of list) if (ic && ic.proc && (PROCS[ic.proc] || ic.proc === 'ProcessContainer')) { App.icons.push({ ...ic, id: 'ic' + Math.random().toString(36).slice(2, 9) }); n++; }
-    saveIcons(); renderIcons(); setSideTab('icons'); toast(`${n} Process-Icons importiert`, 'ok');
+    saveIcons(); renderIcons(); setSideTab('icons'); toast(t('{0} Process-Icons importiert', n), 'ok');
   } catch (e) { toast('Import fehlgeschlagen: ' + e.message, 'err'); }
 }
 

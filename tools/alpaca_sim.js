@@ -20,7 +20,8 @@ const cam = { connected: false, binx: 1, biny: 1, gain: 100, offset: 10, cooler:
 const foc = { connected: false, pos: 22000, from: 22000, target: 22000, t0: 0, best: 25000, max: 50000 };
 const fw = { connected: false, pos: 0, moveUntil: 0 };
 const tel = { connected: false, ra: 5.5, dec: -5.4, tracking: false, slewing: false, from: null, to: null, t0: 0, dur: 0, parked: false, tra: 5.5, tdec: -5.4,
-  lat: 50.1, lon: 8.7, guideUntil: 0, drift: [0, 0] };
+  lat: 50.1, lon: 8.7, guideUntil: 0, drift: [0, 0], offX: 0, offY: 0 };
+const GUIDE_RATE = 0.5 * 15.041 / 3600, FOCAL = 0.4; // Führgeschwindigkeit [Grad/s], Brennweite [m]
 
 function focuserPos() { const t = (now() - foc.t0) / 1000, d = foc.target - foc.from, v = 4000; if (Math.abs(d) <= v * t) return foc.target; return Math.round(foc.from + Math.sign(d) * v * t); }
 function filterPos() { return now() < fw.moveUntil ? -1 : fw.pos; }
@@ -44,7 +45,7 @@ function renderFrame(dur, light) {
   const defocus = Math.abs(focuserPos() - (foc.best + FOFFS[fp]));
   const fwhm = (2.2 + defocus / 450) / bx, sig = fwhm / 2.3548;
   // Nachführfehler: ohne Nachführung wandern die Sterne, mit Nachführung leichte Drift zwischen den Aufnahmen
-  const jit = rng(cam.exposures * 977 + 3); const dx = (tel.tracking ? (jit() - 0.5) * 6 : 15 * dur) / bx, dy = (tel.tracking ? (jit() - 0.5) * 6 : 0) / bx;
+  const jit = rng(cam.exposures * 977 + 3); const dx = ((tel.tracking ? (jit() - 0.5) * 6 : 15 * dur) + tel.offX) / bx, dy = ((tel.tracking ? (jit() - 0.5) * 6 : 0) + tel.offY) / bx;
   const sky = light ? 0.02 * dur * g * trans + 0.002 : 0.0, pix = new Float32Array(n * (COLOR ? 1 : 1));
   for (let i = 0; i < n; i++) pix[i] = sky;
   if (light) {
@@ -113,13 +114,17 @@ const API = {
       atpark: () => tel.parked, athome: () => false, canpark: () => true, canunpark: () => true, canslew: () => true, canslewasync: () => true, cansettracking: () => true, canpulseguide: () => true, canmoveaxis: () => true,
       cansync: () => true, sideofpier: () => (lst() - tel.ra + 24) % 24 < 12 ? 0 : 1, siderealtime: () => lst(), sitelatitude: () => tel.lat, sitelongitude: () => tel.lon, siteelevation: () => 120,
       utcdate: () => new Date().toISOString(), targetrightascension: () => tel.tra, targetdeclination: () => tel.tdec, equatorialsystem: () => 2, alignmentmode: () => 2, ispulseguiding: () => now() < tel.guideUntil,
-      trackingrate: () => 0, trackingrates: () => [0, 1, 2, 3] },
+      trackingrate: () => 0, trackingrates: () => [0, 1, 2, 3], guideraterightascension: () => GUIDE_RATE, guideratedeclination: () => GUIDE_RATE,
+      focallength: () => FOCAL, aperturediameter: () => 0.08 },
     put: { tracking: p => { if (tel.parked) throw new AErr(ERR.invalidOp); tel.tracking = bool(p, 'Tracking'); },
       slewtocoordinatesasync: p => { if (tel.parked) throw new AErr([0x408, 'Montierung ist geparkt']); const ra = num(p, 'RightAscension', 0, 24), dec = num(p, 'Declination', -90, 90); telState();
         tel.tra = ra; tel.tdec = dec; tel.from = [tel.ra, tel.dec]; tel.to = [ra, dec]; tel.t0 = now(); tel.dur = 1000 + 400 * Math.hypot((ra - tel.ra) * 15, dec - tel.dec); tel.slewing = true; },
       synctocoordinates: p => { tel.ra = num(p, 'RightAscension', 0, 24); tel.dec = num(p, 'Declination', -90, 90); },
       abortslew: () => { telState(); tel.slewing = false; }, park: () => { telState(); tel.slewing = false; tel.tracking = false; tel.parked = true; tel.ra = (lst() + 6) % 24; tel.dec = 90; }, unpark: () => { tel.parked = false; },
-      pulseguide: p => { num(p, 'Direction', 0, 3); tel.guideUntil = now() + num(p, 'Duration', 0, 30000); },
+      // Pulsführung verschiebt das Feld: Führgeschwindigkeit 0,5× siderisch, Bildmaßstab aus Pixelgröße und Brennweite
+      pulseguide: p => { const d = num(p, 'Direction', 0, 3), ms = num(p, 'Duration', 0, 30000); if (tel.parked) throw new AErr(ERR.invalidOp);
+        const px = ms / 1000 * GUIDE_RATE * 3600 / (206.265 * 3.76 / (FOCAL * 1000)); if (d === 0) tel.offY -= px; else if (d === 1) tel.offY += px; else if (d === 2) tel.offX += px; else tel.offX -= px;
+        tel.guideUntil = now() + ms; },
       moveaxis: p => { const axis = num(p, 'Axis', 0, 2), rate = num(p, 'Rate', -10, 10); if (axis === 0) tel.ra = ((tel.ra + rate * 0.01) % 24 + 24) % 24; else if (axis === 1) tel.dec = Math.max(-90, Math.min(90, tel.dec + rate * 0.1)); } } }
 };
 

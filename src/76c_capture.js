@@ -146,9 +146,12 @@ function focusPositions(center, step, n) { const k = Math.max(5, n | 0), h = (k 
 function expandSequence(plan, opts = {}) {
   const rows = (plan || []).filter(r => r && r.count > 0 && r.exposure > 0).map(r => ({ ...r, count: Math.min(9999, r.count | 0) }));
   const out = [];
+  // abwechselnd nur bei Lights; Kalibrierbilder (Dark, Flat, Bias) folgen danach in ihrer Reihenfolge
+  const isLight = r => !r.type || r.type === 'Light';
   if (opts.alternate) {
-    const left = rows.map(r => r.count);
-    while (left.some(n => n > 0)) rows.forEach((r, i) => { if (left[i] > 0) { out.push({ ...r, index: r.count - left[i] + 1 }); left[i]--; } });
+    const lights = rows.filter(isLight), left = lights.map(r => r.count);
+    while (left.some(n => n > 0)) lights.forEach((r, i) => { if (left[i] > 0) { out.push({ ...r, index: r.count - left[i] + 1 }); left[i]--; } });
+    rows.filter(r => !isLight(r)).forEach(r => { for (let i = 1; i <= r.count; i++) out.push({ ...r, index: i }); });
   } else rows.forEach(r => { for (let i = 1; i <= r.count; i++) out.push({ ...r, index: i }); });
   return out;
 }
@@ -218,8 +221,42 @@ function captureFitsCards(o) {
   add('TELESCOP', o.mount, 'Montierung'); add('OBJCTRA', Number.isFinite(o.ra) ? formatSexagesimal(o.ra, true).replace(/[hms]/g, '').trim().replace(/\s+/g, ' ') : null, 'Rektaszension (Montierung)');
   add('OBJCTDEC', Number.isFinite(o.dec) ? formatSexagesimal(o.dec, false).replace(/[°′″]/g, '').replace('−', '-').trim().replace(/\s+/g, ' ') : null, 'Deklination (Montierung)');
   add('RA', Number.isFinite(o.ra) ? o.ra * 15 : null, 'Rektaszension [Grad]'); add('DEC', o.dec, 'Deklination [Grad]');
+  add('XPIXSZ', o.pixel, 'Pixelgröße [µm] (mit Binning)'); add('FOCALLEN', o.focal, 'Brennweite [mm]');
   add('BAYERPAT', o.bayer, 'Farbmatrix'); add('OBJECT', o.object, 'Objekt'); add('SWCREATE', o.software, 'Aufnahmeprogramm');
   return c;
 }
+// ---------- Flats: Belichtung für einen Ziel-Mittelwert finden ----------
+// samples: [{ e: Belichtung [s], m: Median 0…1 }]. Gesättigte Proben (≥ 0,95) zählen nicht für die Gerade.
+function flatExposureNext(samples, target = 0.5, min = 0.001, max = 60) {
+  const lim = e => Math.min(max, Math.max(min, e));
+  const last = samples[samples.length - 1]; if (!last) return lim(1);
+  const okS = samples.filter(s => s.m < 0.95 && s.m > 0);
+  if (!okS.length) return lim(last.e / (last.m >= 0.95 ? 4 : 0.25));
+  const b2 = okS[okS.length - 1], b1 = okS.slice(0, -1).reverse().find(s => Math.abs(s.e - b2.e) > 1e-6);
+  if (b1) { const k = (b2.m - b1.m) / (b2.e - b1.e); if (k > 0) { const off = b2.m - k * b2.e, e = (target - off) / k; if (e > 0) return lim(e); } }
+  return lim(b2.e * target / b2.m);
+}
+const flatExposureOk = (m, target = 0.5, tol = 0.1) => Math.abs(m - target) <= tol * target;
+// Median eines Bildes (Stichprobe, alle Kanäle), Werte 0…1
+function imageMedian(img, maxN = 200000) {
+  const step = Math.max(1, Math.floor(img.n * img.nc / maxN)), a = [];
+  for (let c = 0; c < img.nc; c++) for (let i = 0; i < img.n; i += step) a.push(img.ch[c][i]);
+  a.sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0;
+}
+
+// ---------- Dithern über die Montierung (Pulsführung) ----------
+// Bildmaßstab ["/px] aus Pixelgröße [µm] und Brennweite [mm]
+const pixelScale = (pixelUm, focalMm) => (pixelUm > 0 && focalMm > 0 ? 206.265 * pixelUm / focalMm : NaN);
+// zufälliger Versatz: Richtung beliebig, Länge 50–100 % der Stärke
+function ditherOffset(rnd, amp) { const a = rnd() * 2 * Math.PI, r = amp * (0.5 + 0.5 * rnd()); return [r * Math.cos(a), r * Math.sin(a)]; }
+// Versatz in Pixeln → Pulse nach ASCOM (0 Nord, 1 Süd, 2 Ost, 3 West); rateRA/rateDec in Grad/s
+function ditherPulses(dx, dy, scale, rateRA, rateDec) {
+  const ms = (px, rate) => Math.min(10000, Math.round(Math.abs(px) * scale / (rate * 3600) * 1000)), out = [];
+  if (!(scale > 0 && rateRA > 0 && rateDec > 0)) return out;
+  if (Math.abs(dx) > 0.05) out.push({ dir: dx > 0 ? 2 : 3, ms: ms(dx, rateRA) });
+  if (Math.abs(dy) > 0.05) out.push({ dir: dy > 0 ? 1 : 0, ms: ms(dy, rateDec) });
+  return out.filter(p => p.ms > 0);
+}
+
 // Sensortyp (Alpaca SensorType 2 = RGGB-Farbsensor) und Bayer-Versatz → Muster
 function alpacaBayerPattern(sensorType, offX = 0, offY = 0) { return sensorType === 2 ? bayerShift('RGGB', offX | 0, offY | 0) : null; }

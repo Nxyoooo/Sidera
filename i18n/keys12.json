@@ -1412,5 +1412,21 @@
 "{0} Geräte verbunden",
 "{0} verbunden",
 "°C",
-"– keins –"
+"– keins –",
+"Art",
+"Beruhigen nach dem Dithern (s)",
+"Dither-Stärke (px)",
+"Dithern",
+"Dithern alle … Bilder (0 = nie)",
+"Dithern übersprungen: Montierung kann keine Pulsführung",
+"Flat-Belichtung automatisch (Ziel 50 %)",
+"Flat-Belichtung: {0} s",
+"Flat-Probe {0} s: Median {1} %",
+"Gedithert: {0} px, {1} px",
+"Median {0} %",
+"Process-Icon „{0}“ gespeichert",
+"Process Container mit {0} Schritten erstellt",
+"{0} Process-Icons importiert",
+"{0} offene Bilder zugeordnet",
+"CFA-Rohbild erkannt ({0}) – Debayer anwenden"
 ]
