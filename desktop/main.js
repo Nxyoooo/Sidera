@@ -4,7 +4,7 @@
 //  der Ursprung über Updates hinweg gleich und Einstellungen sowie im
 //  KI-Labor trainierte Modelle (localStorage/IndexedDB) bleiben erhalten.
 // =====================================================================
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, dialog, session, nativeTheme } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, dialog, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -123,7 +123,7 @@ function createWindow() {
   const st = loadWinState();
   win = new BrowserWindow({
     width: st.width || 1440, height: st.height || 900, x: st.x, y: st.y,
-    minWidth: 900, minHeight: 600, backgroundColor: nativeTheme && nativeTheme.shouldUseDarkColors ? '#262624' : '#faf9f5', title: 'Sidera', show: false, // wie das Erscheinungsbild „System“
+    minWidth: 900, minHeight: 600, backgroundColor: '#262624', title: 'Sidera', show: false, // wie das Erscheinungsbild „Dunkel“ (Standard)
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
   });

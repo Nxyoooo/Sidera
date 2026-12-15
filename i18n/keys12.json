@@ -1593,5 +1593,8 @@
 "Port ist schon belegt",
 "Methode nicht erlaubt",
 "Anfrage zu groß",
-"Antwort zu groß"
+"Antwort zu groß",
+"Zu hellem Design wechseln",
+"Zu dunklem Design wechseln",
+"Hell / Dunkel"
 ]

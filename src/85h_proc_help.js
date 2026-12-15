@@ -227,7 +227,7 @@ function procHelpParam(q) {
 function openProcHelp(id, opts = {}) {
   const d = PROCS[id]; if (!d) return;
   const h = PROC_HELP[id] || [];
-  const chips = el('div', { class: 'ph-chips' },
+  const chips = el('div', { class: 'ph-chips' }, el('span', { class: 'ph-ico', html: procIco(id, 22) }),
     el('span', { class: 'ph-chip', text: catLabel(d.cat) }),
     PROC_KIND_LABEL[d.kind] ? el('span', { class: 'ph-chip', text: PROC_KIND_LABEL[d.kind] }) : null,
     d.realtime ? el('span', { class: 'ph-chip rt', text: 'Mit Echtzeitvorschau' }) : null);

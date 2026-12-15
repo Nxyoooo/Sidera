@@ -1,3 +1,12 @@
+## Neu in 1.4.0
+
+- **Symbole für alle Prozesse:** Jeder der 100 Prozesse hat jetzt ein eigenes Symbol – im Prozess-Explorer, im Menü *Prozesse* und *KI*, im Kopf der Prozessdialoge, in der Prozess-Erklärung (Info-Knopf) und auf gespeicherten Process-Icons. Die Symbole zeigen, was der Prozess tut (z. B. Histogramm mit Reglern für HistogramTransformation, Kurve im Raster für CurvesTransformation, Ebenenstapel für die Wavelet-Prozesse, Komet für LarsonSekanina und CometAlignment, Funkeln für die KI-Werkzeuge) und passen sich hellem, dunklem und Rotlicht-Design an.
+- **Dunkles Design als Standard:** Sidera startet jetzt im dunklen Design. Wer vorher nichts eingestellt hatte, bekommt automatisch das dunkle Design; eine gespeicherte Auswahl (Hell, Dunkel oder System) bleibt erhalten.
+- **Hell/Dunkel mit einem Klick:** Neuer Knopf oben rechts in der Kopfzeile (Sonne im dunklen, Mond im hellen Design) – auch am Handy. Außerdem im Menü *Fenster → Erscheinungsbild* (Dunkel, Hell, System) und wie bisher unter *Einstellungen → Erscheinungsbild*. Der Rotlicht-Modus hat ein eigenes Augen-Symbol, damit er nicht mit dem dunklen Design verwechselt wird.
+- Enthält alles aus 1.3.1/1.3.2 (Himmel-Reiter mit Stellarium, Galaxienschutz in Caelum, neues Design und Logo).
+
+**English:** **Icons for every process:** all 100 processes now have their own icon – in the Process Explorer, the *Processes* and *AI* menus, process dialog headers, the process explanation (info button) and saved process icons; they adapt to the light, dark and red-light themes. **Dark theme by default:** Sidera now starts in the dark theme (a saved choice is kept). **Light/dark in one click:** new button in the top bar (sun in dark mode, moon in light mode), also on phones, plus *Window → Appearance* (Dark, Light, System) and *Settings → Appearance*. Red-light mode now has its own eye icon so it is not confused with the dark theme. Includes everything from 1.3.1/1.3.2.
+
 ## Neu in 1.3.2
 
 - **macOS:** Sidera 1.3.1 jetzt auch für macOS (bei 1.3.1 waren auf GitHub keine Mac-Build-Rechner frei). Inhaltlich gleich wie 1.3.1 – Himmel-Reiter mit Stellarium-Anbindung, Galaxienschutz in Caelum, neues Design und Logo (siehe unten).

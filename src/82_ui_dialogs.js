@@ -21,6 +21,7 @@ class ProcDialog {
     const root = this.root = el('section', { class: 'dlg', role: 'dialog', 'aria-label': d.id });
     this.descEl = el('p', { class: 'dlg-desc', text: d.desc }); this.descEl.hidden = !!store.get('seenDesc_' + d.id, false);
     const head = el('header', { class: 'dlg-head' },
+      el('span', { class: 'dlg-ico', html: procIco(d.id, 20) }),
       el('div', { class: 'dlg-titles' }, el('span', { class: 'dlg-cat', text: catLabel(d.cat) }), el('h3', { text: d.id })),
       el('button', { class: 'icon-btn sm info-btn', title: 'Erklärung: was der Prozess kann und wie er funktioniert', 'aria-label': 'Erklärung', text: 'i', onclick: () => openProcHelp(d.id, { fromDialog: true }) }),
       el('button', { class: 'icon-btn sm only-mobile', title: 'Größe', 'aria-label': 'Dialoggröße umschalten', text: '⇕', onclick: () => { root.classList.toggle('tall'); requestAnimationFrame(updateOcclusion); } }),

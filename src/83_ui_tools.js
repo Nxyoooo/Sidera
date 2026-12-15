@@ -409,10 +409,10 @@ function openSettings() {
   const h = el('input', { type: 'number', class: 'inp num', id: 'setHist', min: 0, max: 8000, step: 50, value: s.historyMB });
   const sb = el('input', { type: 'checkbox', id: 'setSplash', checked: s.splash !== false });
   const ad = el('input', { type: 'checkbox', id: 'setAiDl', checked: aiPrefs().auto !== false });
-  // Erscheinungsbild: System (Standard), Hell oder Dunkel – wirkt sofort, Abbrechen nimmt es zurück
-  const th0 = s.theme || 'system', th = el('div', { class: 'seg', id: 'setTheme', role: 'radiogroup', 'aria-label': 'Erscheinungsbild' });
+  // Erscheinungsbild: Dunkel (Standard), Hell oder wie das System – wirkt sofort, Abbrechen nimmt es zurück
+  const th0 = s.theme || 'dark', th = el('div', { class: 'seg', id: 'setTheme', role: 'radiogroup', 'aria-label': 'Erscheinungsbild' });
   const pickTheme = v => { s.theme = v; applyTheme(); th.querySelectorAll('.seg-btn').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); };
-  for (const [v, lab] of [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']]) th.append(el('button', { type: 'button', class: 'seg-btn', role: 'radio', 'data-v': v, text: lab, onclick: () => pickTheme(v) }));
+  for (const [v, lab] of [['dark', 'Dunkel'], ['light', 'Hell'], ['system', 'System']]) th.append(el('button', { type: 'button', class: 'seg-btn', role: 'radio', 'data-v': v, text: lab, onclick: () => pickTheme(v) }));
   pickTheme(th0);
   let saved = false;
   openModal({ title: 'Einstellungen', onClose: () => { if (!saved) { s.theme = th0; applyTheme(); } }, body: el('div', { class: 'form' }, el('div', { class: 'field' }, el('label', { text: 'Erscheinungsbild' }), th),
@@ -467,7 +467,9 @@ const ACTIONS = {
   winMax: () => { const v = activeView(); if (v) toggleMaxWindow(v); }, winList: openWindowList,
   assistant: () => openAssistant(),
   capture: () => openCapture(),
-  night: () => setNightMode(!document.documentElement.classList.contains('rotlicht'))
+  night: () => setNightMode(!document.documentElement.classList.contains('rotlicht')),
+  themeToggle: () => setTheme(themeIsDark() ? 'light' : 'dark'),
+  theme_dark: () => setTheme('dark'), theme_light: () => setTheme('light'), theme_system: () => setTheme('system')
 };
 // Rotlicht-Modus: ganze Oberfläche und Bilder in Rot (schont die Dunkeladaption am Teleskop)
 function setNightMode(on) {
@@ -509,6 +511,7 @@ async function init() {
   $('#qOpen').addEventListener('click', () => doAction('open')); $('#qSave').addEventListener('click', () => doAction('save'));
   $('#qGuide').addEventListener('click', () => doAction('guide'));
   $('#qAssist').addEventListener('click', () => doAction('assistant'));
+  $('#qTheme').addEventListener('click', () => doAction('themeToggle')); applyTheme();
   $('#qNight').addEventListener('click', () => doAction('night')); setNightMode(store.get('rotlicht', false));
   $('#qLang').addEventListener('click', e => { e.stopPropagation(); const b = $('#qLang'), open = b.classList.contains('open'); closeMenus(); if (open) return; openDropdown(b, languageMenuItems()); const dd = $$('.dropdown').pop(); if (dd) { const r = b.getBoundingClientRect(), w = dd.getBoundingClientRect().width; dd.style.left = Math.max(6, Math.min(r.right - w, innerWidth - w - 6)) + 'px'; } }); $('#emptyOpen').addEventListener('click', () => doAction('open'));
   $('#fileInput').addEventListener('change', e => { openFiles(e.target.files); e.target.value = ''; });

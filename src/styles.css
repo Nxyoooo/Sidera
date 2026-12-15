@@ -104,7 +104,7 @@ kbd { font-size: 11px; padding: 1px 6px; border: 1px solid var(--line-2); border
 .proc-row:hover .proc-info, .proc-info:focus-visible { opacity: 1; }
 .proc-info:hover { background: var(--hover); color: var(--ink); }
 @media (hover: none) { .proc-info { opacity: 0.9; width: 28px; height: 28px; line-height: 26px; } }
-.proc-help .ph-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.proc-help .ph-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 .proc-help .ph-chip { font-size: 12px; color: var(--muted); border: 1px solid var(--line-2); border-radius: 99px; padding: 2px 10px; }
 .proc-help .ph-chip.rt { color: var(--sel); border-color: color-mix(in srgb, var(--sel) 40%, transparent); }
 .proc-help .ph-h { margin: 16px 0 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
@@ -113,8 +113,14 @@ kbd { font-size: 11px; padding: 1px 6px; border: 1px solid var(--line-2); border
 .proc-help .ph-params li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
 .proc-help .ph-pl { color: var(--ink); }
 .proc-help .ph-pi { color: var(--muted); font-family: var(--font-num); font-size: 12px; }
-.proc-short { flex: 0 0 50px; font-family: var(--font-num); font-size: 10px; color: var(--muted); background: var(--deep); border: 0; border-radius: 5px; padding: 2px 4px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.proc-item:hover .proc-short { background: var(--raise); color: var(--ink-2); }
+/* Prozess-Symbole (src/81i_proc_icons.js) */
+.proc-ico-tile { flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; color: var(--ink-2); background: var(--deep); }
+.proc-item:hover .proc-ico-tile { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--deep)); }
+.dlg-ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; border-radius: 8px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.dd-ico { flex: none; display: grid; place-items: center; width: 16px; color: var(--muted); }
+.dd-item:hover .dd-ico { color: var(--accent); }
+.dm-item .dd-ico { display: inline-grid; vertical-align: -3px; margin-right: 8px; }
+.proc-help .ph-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .proc-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Bildfläche ---------- */

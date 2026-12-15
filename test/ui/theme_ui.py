@@ -1,5 +1,6 @@
-# Erscheinungsbild (Einstellungen → Erscheinungsbild: System | Hell | Dunkel): Standard folgt dem System, Wechsel wirkt sofort,
-# „Abbrechen“ nimmt ihn zurück, „Speichern“ bleibt über Neuladen erhalten, kein Aufblitzen beim Start (Klasse schon vor dem
+# Erscheinungsbild (Einstellungen → Erscheinungsbild: Dunkel | Hell | System): Standard ist Dunkel (unabhängig vom System),
+# „System“ folgt dem System, Wechsel wirkt sofort, „Abbrechen“ nimmt ihn zurück, „Speichern“ bleibt über Neuladen erhalten,
+# Kopfzeilen-Knopf und Menü „Fenster → Erscheinungsbild“ schalten um, kein Aufblitzen beim Start (Klasse schon vor dem
 # Hauptskript), Rotlicht übersteuert beide Themen, Diagramme werden mit den neuen Farben neu gezeichnet, Startbanner bleibt dunkel.
 import asyncio, json, os, sys, http.server, threading
 from playwright.async_api import async_playwright
@@ -28,14 +29,26 @@ async def main():
     try:
         async with async_playwright() as p:
             b = await launch(p)
-            # ---------- System hell / System dunkel (ohne gespeicherte Einstellung) ----------
+            # ---------- Ohne gespeicherte Einstellung: immer dunkel ----------
+            for scheme in ['light', 'dark']:
+                ctx = await b.new_context(viewport={'width': 1280, 'height': 800}, color_scheme=scheme); pg = await ctx.new_page()
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                early = []
+                await pg.expose_function('report', lambda v: early.append(v))
+                await ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => window.report(document.documentElement.classList.contains('theme-dark')));")
+                await pg.goto(URL); await ready(pg)
+                s = await pg.evaluate(STATE); res['Standard bei System ' + scheme] = s
+                check('Standard dunkel ' + scheme, s['dark'] and s['scheme'] == 'dark' and s['bg'] == '#262624', s)
+                check('früh gesetzt (Standard) ' + scheme, early[:1] == [True], early)
+                await ctx.close()
+            # ---------- „System“: hell / dunkel wie das Betriebssystem ----------
             for scheme in ['light', 'dark']:
                 ctx = await b.new_context(viewport={'width': 1280, 'height': 800}, color_scheme=scheme); pg = await ctx.new_page()
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 early = []
                 await pg.expose_function('report', lambda v: early.append(v))
                 # Klasse muss schon gesetzt sein, bevor das Hauptskript läuft (kein helles Aufblitzen im Dunkelmodus)
-                await ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => window.report(document.documentElement.classList.contains('theme-dark')));")
+                await ctx.add_init_script("localStorage.setItem('sidera.settings', JSON.stringify({ theme: 'system' })); document.addEventListener('DOMContentLoaded', () => window.report(document.documentElement.classList.contains('theme-dark')));")
                 await pg.goto(URL); await ready(pg)
                 s = await pg.evaluate(STATE); res['System ' + scheme] = s
                 check('System ' + scheme, s['dark'] == (scheme == 'dark') and s['scheme'] == scheme, s)
@@ -48,9 +61,33 @@ async def main():
                     check('Systemwechsel folgt', s2['dark'] and s2['bg'] == '#262624', s2)
                 await ctx.close()
 
+            # ---------- Kopfzeilen-Knopf und Menü ----------
+            ctx = await b.new_context(viewport={'width': 1280, 'height': 800}, color_scheme='dark'); pg = await ctx.new_page()
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            await pg.goto(URL); await ready(pg)
+            btn = "() => { const b = document.querySelector('#qTheme'); return [b.title, b.getAttribute('aria-pressed'), !!b.querySelector('svg circle'), b.getBoundingClientRect().width > 0]; }"
+            k = await pg.evaluate(btn); res['Knopf dunkel'] = k
+            check('Knopf im dunklen Design', k == ['Zu hellem Design wechseln', 'true', True, True], k)
+            await pg.click('#qTheme'); await pg.wait_for_timeout(200)
+            s = await pg.evaluate(STATE); k = await pg.evaluate(btn); res['Knopf → hell'] = [s, k]
+            check('Knopf schaltet hell', not s['dark'] and s['theme'] == 'light' and k[:3] == ['Zu dunklem Design wechseln', 'false', False], [s, k])
+            stored = await pg.evaluate("() => JSON.parse(localStorage.getItem('sidera.settings')).theme")
+            check('Knopf speichert', stored == 'light', stored)
+            await pg.click('#qTheme'); await pg.wait_for_timeout(200)
+            s = await pg.evaluate(STATE); check('Knopf schaltet dunkel', s['dark'] and s['theme'] == 'dark', s)
+            await pg.evaluate("() => { const b = [...document.querySelectorAll('.menu-btn')].find(x => x.textContent === 'Fenster'); b.click(); }")
+            await pg.hover('.dropdown .dd-item.has-sub'); await pg.wait_for_timeout(200)
+            sub = await pg.evaluate("() => [...document.querySelectorAll('.dropdown.sub .dd-item')].map(b => [b.textContent.replace(/[✓\u2003]/g, ''), b.classList.contains('checked')])")
+            res['Menü'] = sub
+            check('Menü Erscheinungsbild', sub == [['Dunkel', True], ['Hell', False], ['System', False]], sub)
+            await pg.click('.dropdown.sub .dd-item >> nth=2'); await pg.wait_for_timeout(200)
+            s = await pg.evaluate(STATE); check('Menü wählt System', s['theme'] == 'system' and s['dark'], s)
+            await ctx.close()
+
             # ---------- Einstellung wählen, Abbrechen, Speichern, Neuladen ----------
             ctx = await b.new_context(viewport={'width': 1280, 'height': 800}, color_scheme='light'); pg = await ctx.new_page()
             pg.on('pageerror', lambda e: errs.append(str(e)))
+            await ctx.add_init_script("if (!localStorage.getItem('sidera.settings')) localStorage.setItem('sidera.settings', JSON.stringify({ theme: 'system' }));")
             await pg.goto(URL); await ready(pg)
             await pg.evaluate("() => newSynthImage()"); await pg.wait_for_function('() => App.views.size > 0 && !App.busy', timeout=60000)
             await pg.evaluate("() => setSideTab('info')"); await pg.wait_for_timeout(300)
@@ -59,7 +96,7 @@ async def main():
             await pg.evaluate("() => doAction('settings')"); await pg.wait_for_timeout(200)
             seg = await pg.evaluate("() => [...document.querySelectorAll('#setTheme .seg-btn')].map(b => [b.dataset.v, b.textContent, b.classList.contains('on')])")
             res['Auswahl'] = seg
-            check('Auswahl', [x[0] for x in seg] == ['system', 'light', 'dark'] and seg[0][2], seg)
+            check('Auswahl', [x[0] for x in seg] == ['dark', 'light', 'system'] and seg[2][2], seg)
             await pg.click('#setTheme .seg-btn[data-v=dark]'); await pg.wait_for_timeout(200)
             s = await pg.evaluate(STATE); res['Dunkel gewählt'] = s
             check('sofort dunkel', s['dark'] and s['mode'] == 'dark', s)
@@ -96,7 +133,7 @@ async def main():
             await ctx.close()
 
             # ---------- Sprachen: Auswahl übersetzt ----------
-            for lang, want in [('en', ['System', 'Light', 'Dark', 'Appearance']), ('ru', ['Как в системе', 'Светлое', 'Тёмное', 'Оформление'])]:
+            for lang, want in [('en', ['Dark', 'Light', 'System', 'Appearance']), ('ru', ['Тёмное', 'Светлое', 'Как в системе', 'Оформление'])]:
                 ctx = await b.new_context(viewport={'width': 1280, 'height': 800}); pg = await ctx.new_page()
                 await ctx.add_init_script(f"localStorage.setItem('sidera.lang', JSON.stringify('{lang}'));")
                 await pg.goto(URL); await ready(pg)

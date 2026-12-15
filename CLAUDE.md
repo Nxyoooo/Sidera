@@ -27,6 +27,8 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 
 ## Prozess-Erklärungen (Info-Knopf)
 - Neue Prozesse brauchen einen Eintrag in `PROC_HELP` (`src/85h_proc_help.js`): `[wie er funktioniert, wie man ihn einsetzt]`. Beide Texte als Stufe-3-Schlüssel übersetzen.
+- …und ein Symbol in `PROC_ICO` (`src/81i_proc_icons.js`, 20×20-Strichzeichnung in `currentColor`, ohne feste Farben); ohne Eintrag
+  erscheint das Symbol der Kategorie (`PROC_CAT_ICO`). `procIco(id, size)` liefert das SVG (Explorer, Menüs, Dialogkopf, Erklärung, Process-Icons).
 
 ## Desktop-Programm
 - `desktop/` (Electron). `npm start` dort startet die App mit dem aktuellen `dist/index.html`.
@@ -72,9 +74,10 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   `--accent` (einziger Signalton, Ton-Orange), `--sel` (Blau: Auswahl/Fokus), `--r` (8px), `--r-lg`, `--r-xl`, `--img-bg` (Bildfenster
   innen, immer dunkel). Keine festen Farben in CSS – Tönungen mit `color-mix(in srgb, var(--accent) 10%, transparent)`.
   Canvas-Schriften: `"Sidera Sans"` (Inter), `"Sidera Mono"`, `"Sidera Serif"`.
-- Drei Themen: hell = `:root` (Standard), dunkel = Klasse `theme-dark`, Rotlicht = Klasse `rotlicht` (übersteuert beide, steht
-  zuletzt). Neue Tokens in allen drei Blöcken setzen. Einstellung `App.settings.theme` (`system`/`light`/`dark`), angewendet in
-  `src/splash.js` (vor dem ersten Bild) und `applyTheme` (`81_ui_shell.js`). Startbanner ist immer dunkel.
+- Drei Themen: hell = `:root`, dunkel = Klasse `theme-dark` (Standard), Rotlicht = Klasse `rotlicht` (übersteuert beide, steht
+  zuletzt). Neue Tokens in allen drei Blöcken setzen. Einstellung `App.settings.theme` (`dark` = Standard, auch ohne Eintrag/`light`/`system`), angewendet in
+  `src/splash.js` (vor dem ersten Bild) und `applyTheme` (`81_ui_shell.js`); umschalten mit `setTheme(v)` (Knopf `#qTheme` in der Kopfzeile,
+  Menü „Fenster → Erscheinungsbild“, Einstellungen). Startbanner ist immer dunkel.
 - Diagramme (Canvas) holen Farben über `chartPal()` (`81_ui_shell.js`: Hintergrund, Raster, Kanalfarben, `blend`) und werden
   nach Thema-/Rotlicht-Wechsel über `redrawCharts()` neu gezeichnet (Widgets mit `draw(d)`). Test: `python3 test/ui/theme_ui.py`.
 - Logo = Hubble-Bild des Pferdekopfnebels (NASA, ESA, and The Hubble Heritage Team (STScI/AURA)); Bildnachweis immer klein

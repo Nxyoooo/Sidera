@@ -1657,3 +1657,6 @@ Port is already in use
 Method not allowed
 Request too large
 Response too large
+Switch to light theme
+Switch to dark theme
+Light / Dark

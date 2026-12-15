@@ -24,7 +24,9 @@ const ICO = {
   info: '<circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6v.5"/>',
   term: '<rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M5.5 8l3 2.5-3 2.5M10 13h4"/>',
   menu: '<path d="M3 5h14M3 10h14M3 15h14"/>',
-  close: '<path d="M5 5l10 10M15 5L5 15"/>'
+  close: '<path d="M5 5l10 10M15 5L5 15"/>',
+  sun: '<circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/>',
+  moon: '<path d="M16 12.6A6.6 6.6 0 0 1 7.4 4a6.6 6.6 0 1 0 8.6 8.6z"/>'
 };
 const svgIco = (k, size = 18) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k] || ''}</svg>`;
 const catLabel = c => (PROC_CATS.find(x => x[0] === c) || [c, c])[1];
@@ -117,7 +119,7 @@ function closeContextMenu() { $$('.ctx-menu').forEach(m => m.remove()); if (App.
 
 // ---------- Menüs ----------
 function menuModel() {
-  const procSub = PROC_CATS.map(([c, l]) => ({ label: l, sub: Object.values(PROCS).filter(d => d.cat === c).map(d => ({ label: d.id, proc: d.id })) }));
+  const procSub = PROC_CATS.map(([c, l]) => ({ label: l, sub: Object.values(PROCS).filter(d => d.cat === c).map(d => ({ label: d.id, proc: d.id, ico: d.id })) }));
   return [
     { label: 'Datei', items: [{ label: 'Öffnen …', act: 'open', key: 'Strg+O' }, { label: 'Planetenvideo öffnen …', act: 'openVideo' }, '-',
       { label: 'Speichern unter …', act: 'save', key: 'Strg+S' }, { label: 'Process-Icons exportieren', act: 'exportIcons' }, { label: 'Process-Icons importieren …', act: 'importIcons' }, '-',
@@ -132,10 +134,11 @@ function menuModel() {
     { label: 'Maske', items: [{ label: 'Maske wählen …', act: 'maskSelect' }, { label: 'Maske entfernen', act: 'maskRemove' }, { label: 'Maske invertieren', act: 'maskInvert' }, { label: 'Maske anzeigen', act: 'maskShow', key: 'Strg+K' }, '-',
       { label: 'Sternmaske erzeugen', proc: 'StarMask' }, { label: 'Bereichsmaske erzeugen', proc: 'RangeSelection' }, { label: 'Luminanzmaske aus aktivem Bild', act: 'lumMask' }] },
     { label: 'Prozesse', items: [{ label: 'Prozess-Explorer', act: 'explorer' }, '-', ...procSub] },
-    { label: 'KI', items: [{ label: 'Lenis – Rauschen entfernen', proc: 'Lenis' }, { label: 'Acies – Schärfen (Dekonvolution)', proc: 'Acies' }, { label: 'Caelum – Sterne entfernen', proc: 'Caelum' }, { label: 'StarReduction – Sterne verkleinern', proc: 'StarReduction' }, '-',
-      { label: 'KI-Labor – mit eigenen Bildern trainieren', proc: 'KILabor' }, { label: 'Trainingsdaten der Werksmodelle', act: 'aiCredits' }] },
+    { label: 'KI', items: [{ label: 'Lenis – Rauschen entfernen', proc: 'Lenis', ico: 'Lenis' }, { label: 'Acies – Schärfen (Dekonvolution)', proc: 'Acies', ico: 'Acies' }, { label: 'Caelum – Sterne entfernen', proc: 'Caelum', ico: 'Caelum' }, { label: 'StarReduction – Sterne verkleinern', proc: 'StarReduction', ico: 'StarReduction' }, '-',
+      { label: 'KI-Labor – mit eigenen Bildern trainieren', proc: 'KILabor', ico: 'KILabor' }, { label: 'Trainingsdaten der Werksmodelle', act: 'aiCredits' }] },
     { label: 'Fenster', items: [{ label: 'Nebeneinander anordnen', act: 'winTile' }, { label: 'Überlappend anordnen', act: 'winCascade' }, '-', { label: 'Alle zu Symbolen verkleinern', act: 'winMinAll' },
       { label: 'Alle Fenster wiederherstellen', act: 'winRestoreAll' }, { label: 'Aktives Fenster maximieren', act: 'winMax' }, '-', { label: 'Geöffnete Bilder …', act: 'winList' }, '-',
+      { label: 'Erscheinungsbild', sub: [['dark', 'Dunkel'], ['light', 'Hell'], ['system', 'System']].map(([v, l]) => ({ label: l, act: 'theme_' + v, check: () => (App.settings.theme || 'dark') === v })) },
       { label: 'Rotlicht-Modus (Nachtsicht)', act: 'night', key: '⇧+R' }] },
     { label: 'Werkzeuge', items: [{ label: 'Bearbeitungs-Assistent (8 Schritte)', act: 'assistant' }, { label: 'Aufnahme (Kamera, Fokus, Montierung)', act: 'capture' }, '-', { label: 'Blink', act: 'blink' }, { label: 'Schachrätsel', act: 'chess' }, { label: 'Skript-Editor', act: 'script' }, { label: 'Process Container aus Verlauf', act: 'containerFromHistory' }, { label: 'Workflow-Leitfaden', act: 'guide' }] },
     { label: 'Hilfe', items: [{ label: 'Erste Schritte', act: 'help' }, { label: 'Tastenkürzel', act: 'shortcuts' }, { label: 'Über Sidera', act: 'about' },
@@ -164,7 +167,7 @@ function openDropdown(btn, items, sub = false) {
   for (const it of items) {
     if (it === '-') { dd.append(el('div', { class: 'sep' })); continue; }
     const on = it.check && it.check();
-    const b = el('button', { class: 'dd-item' + (it.sub ? ' has-sub' : '') + (on ? ' checked' : ''), role: it.check ? 'menuitemradio' : 'menuitem', 'aria-checked': it.check ? String(!!on) : null, 'data-noi18n': it.noI18n ? '' : null }, el('span', { class: 'dd-chk', text: it.check ? (on ? '✓' : '\u2003') : '' }), it.flag ? flagEl(it.flag) : null, el('span', { class: 'dd-label', text: it.label }), it.key ? el('kbd', { text: it.key }) : null, it.sub ? el('span', { class: 'chev', text: '›' }) : null);
+    const b = el('button', { class: 'dd-item' + (it.sub ? ' has-sub' : '') + (on ? ' checked' : ''), role: it.check ? 'menuitemradio' : 'menuitem', 'aria-checked': it.check ? String(!!on) : null, 'data-noi18n': it.noI18n ? '' : null }, el('span', { class: 'dd-chk', text: it.check ? (on ? '✓' : '\u2003') : '' }), it.flag ? flagEl(it.flag) : null, it.ico ? el('span', { class: 'dd-ico', html: procIco(it.ico, 16) }) : null, el('span', { class: 'dd-label', text: it.label }), it.key ? el('kbd', { text: it.key }) : null, it.sub ? el('span', { class: 'chev', text: '›' }) : null);
     if (it.sub) {
       const openSub = () => { $$('.dropdown.sub').forEach(d => d.remove()); openDropdown(b, it.sub, true); };
       b.addEventListener('mouseenter', openSub); b.addEventListener('click', e => { e.stopPropagation(); openSub(); });
@@ -190,7 +193,7 @@ function openDrawerMenu() {
       for (const it of items) {
         if (it === '-') continue;
         if (it.sub) { list.append(el('div', { class: 'dm-sub', text: it.label })); addItems(it.sub, depth + 1); continue; }
-        list.append(el('button', { class: 'dm-item' + (depth ? ' indent' : '') + (it.check && it.check() ? ' checked' : ''), 'data-noi18n': it.noI18n ? '' : null, onclick: () => { modal.close(); runMenuItem(it); } }, it.check && it.check() ? '✓ ' : '', it.flag ? flagEl(it.flag) : null, it.label));
+        list.append(el('button', { class: 'dm-item' + (depth ? ' indent' : '') + (it.check && it.check() ? ' checked' : ''), 'data-noi18n': it.noI18n ? '' : null, onclick: () => { modal.close(); runMenuItem(it); } }, it.check && it.check() ? '✓ ' : '', it.flag ? flagEl(it.flag) : null, it.ico ? el('span', { class: 'dd-ico', html: procIco(it.ico, 16) }) : null, it.label));
       }
     };
     addItems(m.items, 0); det.append(list); body.append(det);
@@ -205,7 +208,7 @@ function renderExplorer() {
   box.innerHTML = '';
   const item = d => el('div', { class: 'proc-row' },
     el('button', { class: 'proc-item', title: d.desc, onclick: () => { openProcess(d.id); if (isMobile()) closeDrawers(); } },
-      el('span', { class: 'proc-short', text: d.short || d.id.slice(0, 4) }), el('span', { class: 'proc-name', text: d.id })),
+      el('span', { class: 'proc-ico-tile', html: procIco(d.id) }), el('span', { class: 'proc-name', text: d.id })),
     el('button', { class: 'proc-info info-btn', title: 'Erklärung: was der Prozess kann und wie er funktioniert', 'aria-label': 'Erklärung', text: 'i', onclick: e => { e.stopPropagation(); openProcHelp(d.id); } }));
   if (!q && App.recent.length) {
     const g = el('div', { class: 'proc-group' }, el('div', { class: 'proc-cat', text: 'Zuletzt verwendet' }));
@@ -349,7 +352,7 @@ function renderIcons() {
   for (const ic of App.icons) {
     const isC = ic.proc === 'ProcessContainer';
     const card = el('div', { class: 'icon-card' + (isC ? ' container' : ''), draggable: !isMobile() ? 'true' : 'false' },
-      el('div', { class: 'ic-badge', text: isC ? 'PC' : (PROCS[ic.proc] && PROCS[ic.proc].short) || '?' }),
+      el('div', { class: 'ic-badge', title: isC ? 'Process Container' : ic.proc, html: procIco(isC ? 'ProcessContainer' : ic.proc, 22) }),
       el('div', { class: 'ic-main' }, el('div', { class: 'ic-name', text: ic.name, title: 'Tippen zum Umbenennen', onclick: () => promptModal('Icon umbenennen', 'Name', ic.name, n => { ic.name = n.trim() || ic.name; saveIcons(); renderIcons(); }) }),
         el('div', { class: 'ic-proc', text: isC ? `${(ic.params.items || []).length} Schritte` : ic.proc })),
       el('div', { class: 'ic-acts' },
@@ -434,15 +437,21 @@ function openFitsEditor(v) {
   } });
   openModal({ title: 'FITS-Header · ' + v.id, wide: true, body: el('div', {}, list, el('div', { class: 'fe-add' }, k, val, com, add)), actions: [{ label: 'Fertig', primary: true, onClick: () => renderInfo() }] });
 }
-// ---------- Erscheinungsbild: 'system' (Standard) | 'light' | 'dark' → Klasse theme-dark an <html> ----------
+// ---------- Erscheinungsbild: 'dark' (Standard) | 'light' | 'system' → Klasse theme-dark an <html> ----------
 // splash.js setzt die Klasse schon vor dem ersten Bild; hier nur Wechsel (Einstellungen, System) und neu zeichnen.
 const THEME_MQ = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme() {
-  const pref = App.settings.theme || 'system', dark = pref === 'dark' || (pref === 'system' && !!(THEME_MQ && THEME_MQ.matches));
+  const pref = App.settings.theme || 'dark', dark = pref !== 'light' && (pref !== 'system' || !!(THEME_MQ && THEME_MQ.matches));
   const root = document.documentElement, was = root.classList.contains('theme-dark');
   root.classList.toggle('theme-dark', dark);
+  // Knopf in der Kopfzeile: zeigt, wohin er umschaltet (Sonne im dunklen, Mond im hellen Design)
+  const b = typeof $ === 'function' && $('#qTheme');
+  if (b) { b.innerHTML = svgIco(dark ? 'sun' : 'moon', 20); b.title = dark ? 'Zu hellem Design wechseln' : 'Zu dunklem Design wechseln'; b.setAttribute('aria-pressed', dark ? 'true' : 'false'); }
   if (was !== dark) redrawCharts();
 }
+// Auswahl speichern und anwenden (Kopfzeilen-Knopf, Menü „Fenster → Erscheinungsbild“, Einstellungen)
+function setTheme(v) { App.settings.theme = v; store.set('settings', App.settings); applyTheme(); }
+const themeIsDark = () => document.documentElement.classList.contains('theme-dark');
 if (THEME_MQ) { const f = () => applyTheme(); if (THEME_MQ.addEventListener) THEME_MQ.addEventListener('change', f); else if (THEME_MQ.addListener) THEME_MQ.addListener(f); }
 // Diagramme zeichnen mit den aktuellen Farben – nach einem Wechsel von Thema oder Rotlicht neu zeichnen
 function redrawCharts() {

@@ -11,9 +11,9 @@
   var lang = get('lang', 'de');
   var SUB = { de: 'Astro-Werkbank', en: 'Astro Workbench', ru: 'Астро-верстак' }, VER = { de: 'Version', en: 'Version', ru: 'Версия' };
   if (get('rotlicht', false)) D.documentElement.classList.add('rotlicht'); // Nachtsicht schonen, schon vor dem ersten Bild
-  // Erscheinungsbild (Einstellungen): hell, dunkel oder wie das System – vor dem ersten Bild setzen, damit nichts aufblitzt
+  // Erscheinungsbild (Einstellungen): dunkel (Standard), hell oder wie das System – vor dem ersten Bild setzen, damit nichts aufblitzt
   var theme = (get('settings', {}) || {}).theme;
-  try { if (theme === 'dark' || (theme !== 'light' && W.matchMedia && W.matchMedia('(prefers-color-scheme: dark)').matches)) D.documentElement.classList.add('theme-dark'); } catch (e) { /* */ }
+  try { if (theme !== 'light' && (theme !== 'system' || (W.matchMedia && W.matchMedia('(prefers-color-scheme: dark)').matches))) D.documentElement.classList.add('theme-dark'); } catch (e) { /* */ }
   var VERSION = '__APP_VERSION__';
   // Logo: Hubble-Bild des Pferdekopfnebels (tools/make_logo.py), Bildnachweis klein unten links
   var LOGO = '__LOGO_BANNER__', CREDIT = 'NASA, ESA, and The Hubble Heritage Team (STScI/AURA)';
