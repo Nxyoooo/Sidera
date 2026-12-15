@@ -120,6 +120,10 @@ jobs:
           [ -n "$RELEASE_TAG" ] && PUBLISH=always
           node scripts/prepare.js
           npx electron-builder ${{ matrix.target }} --publish "$PUBLISH" "${EXTRA[@]}"
+      - name: ASCOM-Hilfsprogramm im Paket prüfen
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: ls -l desktop/release/win-unpacked/resources/ascom/SideraAscom-x64.exe desktop/release/win-unpacked/resources/ascom/SideraAscom-x86.exe
       - uses: actions/upload-artifact@v4
         with:
           name: sidera-${{ runner.os }}
