@@ -71,6 +71,8 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   `src/splash.js` (vor dem ersten Bild) und `applyTheme` (`81_ui_shell.js`). Startbanner ist immer dunkel.
 - Diagramme (Canvas) holen Farben über `chartPal()` (`81_ui_shell.js`: Hintergrund, Raster, Kanalfarben, `blend`) und werden
   nach Thema-/Rotlicht-Wechsel über `redrawCharts()` neu gezeichnet (Widgets mit `draw(d)`). Test: `python3 test/ui/theme_ui.py`.
+- Logo = Hubble-Bild des Pferdekopfnebels (NASA, ESA, and The Hubble Heritage Team (STScI/AURA)); Bildnachweis immer klein
+  unten links mitführen. `python3 tools/make_logo.py` erzeugt aus `src/logo/horsehead.jpg` Banner, Symbol und `desktop/build/icon.png`.
 - Schriften liegen als woff2 in `src/fonts/` (`<paket>-<latin|cyrillic>-<gewicht>-<normal|italic>.woff2`), `build.py` bettet sie ein.
 - Kopfzeile: `fitTopbar` (`81_ui_shell.js`) verdichtet sie stufenweise (`.topbar.fit1…7`), damit nichts abgeschnitten wird;
   neue Knöpfe dort einplanen und mit `test/ui/capture_tab_ui.py` (alle Breiten und Sprachen) prüfen.

@@ -1,7 +1,7 @@
 // =====================================================================
 //  Startbanner: wird ganz am Anfang des <body> ausgeführt, noch bevor das große Hauptskript geladen ist,
 //  und erscheint so sofort beim Start (wie der Begrüßungsbildschirm großer Astro-Programme – eigenes Sidera-Design:
-//  Sternkarte mit Koordinatennetz, Fadenkreuz-Logo, Nonius-Skala als Fortschrittsanzeige).
+//  Sternkarte mit Koordinatennetz, rechts das Logo-Bild (Pferdekopfnebel), Nonius-Skala als Fortschrittsanzeige).
 //  Dieselbe Datei steckt in dist/splash.html (eigenes Startfenster des Desktop-Programms).
 //  Ohne Abhängigkeiten, ES5-nah; Schnittstelle: window.sideraSplash.{status, models, done, card}.
 // =====================================================================
@@ -15,7 +15,8 @@
   var theme = (get('settings', {}) || {}).theme;
   try { if (theme === 'dark' || (theme !== 'light' && W.matchMedia && W.matchMedia('(prefers-color-scheme: dark)').matches)) D.documentElement.classList.add('theme-dark'); } catch (e) { /* */ }
   var VERSION = '__APP_VERSION__';
-  var LOGO = '<svg class="splash-logo" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8.4" fill="none" stroke="var(--ink)" stroke-width="0.9"/><path d="M13 1.8v2.6M13 21.6v2.6M1.8 13h2.6M21.6 13h2.6" stroke="var(--muted)" stroke-width="0.8"/><circle cx="9.8" cy="16" r=".7" fill="var(--ink)"/><circle cx="15.8" cy="10.3" r="2.2" fill="var(--accent)"/></svg>';
+  // Logo: Hubble-Bild des Pferdekopfnebels (tools/make_logo.py), Bildnachweis klein unten links
+  var LOGO = '__LOGO_BANNER__', CREDIT = 'NASA, ESA, and The Hubble Heritage Team (STScI/AURA)';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
   // Sternkarte: deterministischer Zufall, damit der Banner bei jedem Start gleich aussieht
@@ -25,7 +26,7 @@
     var g = cv.getContext('2d'); if (!g) return; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     var cs = getComputedStyle(cv), tok = function (k, d) { return (cs.getPropertyValue(k) || '').trim() || d; }; // Farben der (immer dunklen) Banner-Karte
     var bg = tok('--deep', '#1b1a19'), line = tok('--line', '#3a3935'), line2 = tok('--line-2', '#4e4d48'), ink = tok('--ink', '#f5f4ef'), ink2 = tok('--ink-2', '#cdcbc1'), sel = tok('--sel', '#6aa8ec'), acc = tok('--accent', '#d97757');
-    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.clearRect(0, 0, w, h); // Hintergrund: Karte (--deep) und rechts das Logo-Bild darunter
     // Koordinatennetz einer Himmelskarte: Deklinationskreise und Stundenlinien um einen Pol unterhalb des Bildes
     var px = w * 0.72, py = h * 2.35;
     g.strokeStyle = line; g.lineWidth = 0.75;
@@ -44,6 +45,9 @@
       }
     }
     g.globalAlpha = 1;
+    // Sternkarte nach rechts ausblenden – dort liegt das Hubble-Bild
+    var fade = g.createLinearGradient(220, 0, 330, 0); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)');
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = fade; g.fillRect(220, 0, w - 220, h); g.globalCompositeOperation = 'source-over';
     // Nonius-Skala am unteren Rand – füllt sich mit dem Ladefortschritt
     var n = Math.floor((w - 32) / 8), done = Math.round(n * Math.max(0, Math.min(1, frac || 0)));
     g.strokeStyle = line; g.beginPath(); g.moveTo(16, h - 1.5); g.lineTo(w - 16, h - 1.5); g.stroke();
@@ -58,10 +62,10 @@
   function card(opts) {
     opts = opts || {};
     var c = D.createElement('div'); c.className = 'splash-card'; c.setAttribute('data-noi18n', '');
-    c.innerHTML = '<canvas class="splash-sky" aria-hidden="true"></canvas>' +
+    c.innerHTML = '<img class="splash-img" alt="" draggable="false" src="' + LOGO + '"><canvas class="splash-sky" aria-hidden="true"></canvas>' +
       '<div class="splash-ver">' + esc((VER[lang] || VER.de) + ' ' + (opts.version || VERSION)) + '</div>' +
-      '<div class="splash-main">' + LOGO + '<div class="splash-titles"><div class="splash-title">Sidera</div><div class="splash-sub">' + esc(SUB[lang] || SUB.de) + '</div></div></div>' +
-      '<div class="splash-status" aria-live="polite"></div><div class="splash-models"></div>';
+      '<div class="splash-main"><div class="splash-titles"><div class="splash-title">Sidera</div><div class="splash-sub">' + esc(SUB[lang] || SUB.de) + '</div></div></div>' +
+      '<div class="splash-status" aria-live="polite"></div><div class="splash-models"></div><div class="splash-credit">' + esc(CREDIT) + '</div>';
     var cv = c.querySelector('canvas');
     c._frac = opts.frac || 0;
     c._draw = function () { drawSky(cv, c._frac); };

@@ -38,6 +38,8 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   ein orangefarbener Akzent) und ein passendes dunkles Thema – Einstellungen → Erscheinungsbild: System, Hell oder
   Dunkel; Bildfenster bleiben innen dunkel. Eingebettete Schriften (Inter, IBM Plex Mono, Spectral – OFL, siehe
   `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R) schont die Dunkeladaption am Teleskop
+- Logo: Pferdekopfnebel im Infrarot, Bild: NASA, ESA, and The Hubble Heritage Team (STScI/AURA) – im App-Symbol,
+  Startbanner und Dialog „Über Sidera“ klein unten links genannt; Dateien erzeugt `tools/make_logo.py` aus `src/logo/horsehead.jpg`
 
 ## Acies – Dekonvolution und Bildfehler-Korrektur
 
@@ -303,4 +305,5 @@ registrierte Testtreiber, 32-Bit-Rückfall und die Simulatoren der ASCOM-Plattfo
 | `desktop/alpaca_bridge.js`, `desktop/indi_bridge.js`, `desktop/ascom_bridge.js`, `desktop/ascom/` | Geräte-Brücken des Desktop-Programms; ASCOM-Hilfsprogramm (C#) |
 | `tools/alpaca_sim.js`, `test/ascom/`, `test/ui/driver_relay.js` | Alpaca-Simulator; ASCOM-Testtreiber; Brücken-Weiterleitung für UI-Tests |
 | `src/fonts/` | eingebettete Schriften (woff2, werden von `build.py` als base64 eingebaut) |
+| `src/logo/`, `tools/make_logo.py` | Logo (Hubble-Bild des Pferdekopfnebels): Startbanner, Kopfzeile, Favicon, App-Symbol `desktop/build/icon.png` |
 | `test/` | Node-Tests (`*.js`), Browser-Tests (`*.py`, `ui/`), Ausgaben in `test/out/` |

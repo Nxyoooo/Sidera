@@ -7,7 +7,11 @@ assert '</script' not in js.lower(), 'script end tag inside JS'
 css = (src / 'styles.css').read_text(encoding='utf-8') + '\n' + (src / 'splash.css').read_text(encoding='utf-8')
 # Startbanner: läuft als eigenes kleines Skript ganz am Anfang des <body> (erscheint, bevor das Hauptskript geladen ist)
 app_version = re.search(r"const APP_VERSION = '([^']+)'", js).group(1)
-splash_js = (src / 'splash.js').read_text(encoding='utf-8').replace('__APP_VERSION__', app_version)
+# Logo (tools/make_logo.py): Hubble-Bild des Pferdekopfnebels als eingebettete Daten-URLs
+import base64
+LOGO_BANNER = 'data:image/jpeg;base64,' + base64.b64encode((src / 'logo' / 'banner.jpg').read_bytes()).decode()
+LOGO_MARK = 'data:image/png;base64,' + base64.b64encode((src / 'logo' / 'mark.png').read_bytes()).decode()
+splash_js = (src / 'splash.js').read_text(encoding='utf-8').replace('__APP_VERSION__', app_version).replace('__LOGO_BANNER__', LOGO_BANNER)
 assert '</script' not in splash_js.lower()
 # Eingebettete Schriften (SIL OFL, siehe src/fonts/OFL.txt): Dateiname familie-subset-gewicht-stil.woff2
 import base64
@@ -21,7 +25,7 @@ for f in sorted((src / 'fonts').glob('*.woff2')):
     data = base64.b64encode(f.read_bytes()).decode()
     faces.append(f"@font-face{{font-family:'{fam}';font-style:{m.group(4)};font-weight:{m.group(3)};font-display:swap;src:url(data:font/woff2;base64,{data}) format('woff2');unicode-range:{RANGES[m.group(2)]}}}")
 css = '\n'.join(faces) + '\n' + css
-html = (src / 'template.html').read_text(encoding='utf-8').replace('/*__CSS__*/', css).replace('/*__SPLASH__*/', splash_js).replace('/*__JS__*/', js)
+html = (src / 'template.html').read_text(encoding='utf-8').replace('__LOGO_MARK__', LOGO_MARK).replace('/*__CSS__*/', css).replace('/*__SPLASH__*/', splash_js).replace('/*__JS__*/', js)
 out = root / 'dist' / 'index.html'
 out.write_text(html, encoding='utf-8')
 # Eigenes Startfenster des Desktop-Programms (desktop/main.js): nur Farben, zwei Schriften und der Banner
