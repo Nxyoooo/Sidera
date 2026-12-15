@@ -51,7 +51,13 @@ for lang in langs:
     data[lang] = [None if (x is None or x == ALL[i]) else x for i, x in enumerate(arr)]
 if errors:
     print('\n'.join(errors[:60])); print(len(errors), 'Fehler'); sys.exit(1)
+# Veraltete Schlüssel ("obsolete": true, z. B. frühere Produktnamen) bleiben in den Listen (Zeilen-Zuordnung),
+# werden aber nicht ins Programm eingebettet
+keep = [not e.get('obsolete') for e in keys if e['tier'] in (1, 2)] + [not e.get('obsolete') for e in keys if e['tier'] == 3]
+ALL = [k for k, m in zip(ALL, keep) if m]
+data = {l: [x for x, m in zip(v, keep) if m] for l, v in data.items()}
+k12n = sum(keep[:len(k12)])
 js = '// Automatisch erzeugt (i18n/build_i18n.py): Schlüssel (deutsch) und Übersetzungen in gleicher Reihenfolge\nconst I18N_KEYS = ' + json.dumps(ALL, ensure_ascii=False) + ';\nconst I18N_DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', '88_i18n_data.js'), 'w', encoding='utf-8').write(js)
-cov = {l: '%d/%d' % (sum(1 for x in v[:len(k12)] if x is not None), sum(1 for x in v[len(k12):] if x is not None)) for l, v in data.items()}
+cov = {l: '%d/%d' % (sum(1 for x in v[:k12n] if x is not None), sum(1 for x in v[k12n:] if x is not None)) for l, v in data.items()}
 print('Sprachen:', len(langs), cov, 'Größe %.0f KB' % (len(js.encode()) / 1024))

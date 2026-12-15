@@ -19,7 +19,7 @@ async def main():
         await pg.wait_for_function('() => typeof App !== "undefined" && App.ready', timeout=60000)
         if LANG != 'de': await pg.evaluate(f"setLanguage('{LANG}')")
         # Langer Prozess (simuliert): Erfahrungswert 25 s → Schachangebot im Fortschrittsfenster
-        await pg.evaluate('() => { window._job = new Job((f, m) => setBusy(f, m)); showBusy("BlurX", window._job, { prior: 25 }); setBusy(0.12, "Kachel 3/24"); }')
+        await pg.evaluate('() => { window._job = new Job((f, m) => setBusy(f, m)); showBusy("Acies", window._job, { prior: 25 }); setBusy(0.12, "Kachel 3/24"); }')
         await pg.wait_for_timeout(700)
         offer = await pg.evaluate('() => ({ chessBtn: !document.getElementById("busyChess").hidden, eta: document.getElementById("busyEta").textContent, btn: document.getElementById("busyChess").textContent.trim() })')
         print('Angebot:', offer)

@@ -267,6 +267,7 @@ function guessView(q, params) {
   return '';
 }
 function openProcess(id, params, icon) {
+  id = procCanon(id);
   if (!PROCS[id]) return toast('Unbekannter Prozess: ' + id, 'err');
   const ex = App.dialogs.get(id);
   if (ex) { if (params) ex.setParams(params); if (icon) ex.icon = icon; ex.focus(); return ex; }

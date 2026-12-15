@@ -1531,3 +1531,12 @@ Not allowed: {0}
 No image from the driver
 No 32-bit helper available
 J2000 coordinates
+Lenis – remove noise
+§59
+Acies – sharpen (deconvolution)
+Caelum – remove stars
+Lenis – noise
+Caelum – stars
+Acies – sharpness
+Acies · smaller stars, finer nebula
+Caelum separate · shrink · blend back

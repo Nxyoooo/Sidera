@@ -28,7 +28,7 @@ const store = {
 
 const App = {
   views: new Map(), order: [], activeId: null, dialogs: new Map(), focusDlg: null,
-  icons: store.get('icons', []), recent: store.get('recent', []),
+  icons: procList(store.get('icons', [])).map(procCanonIcon), recent: procList(store.get('recent', [])).map(procCanon),
   settings: Object.assign({ autoSTF: true, historyMB: 0, readout: 'norm' }, store.get('settings', {})),
   tool: 'pan', interacting: false, dl: null, busy: null, logs: [], canvas: null
 };
@@ -377,6 +377,7 @@ function procWorkMP(def, v, p, region) {
 }
 function procNeedsTarget(def) { return def.kind === 'view' || def.kind === 'create' || (def.kind === 'analysis' && !def.global); }
 async function runProcess(procId, params, opts = {}) {
+  procId = procCanon(procId);
   const def = PROCS[procId];
   if (!def) { toast('Unbekannter Prozess: ' + procId, 'err'); return null; }
   if (App.busy) { toast('Bitte warten – ein Prozess läuft noch'); return null; }

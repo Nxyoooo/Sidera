@@ -132,7 +132,7 @@ function menuModel() {
     { label: 'Maske', items: [{ label: 'Maske wählen …', act: 'maskSelect' }, { label: 'Maske entfernen', act: 'maskRemove' }, { label: 'Maske invertieren', act: 'maskInvert' }, { label: 'Maske anzeigen', act: 'maskShow', key: 'Strg+K' }, '-',
       { label: 'Sternmaske erzeugen', proc: 'StarMask' }, { label: 'Bereichsmaske erzeugen', proc: 'RangeSelection' }, { label: 'Luminanzmaske aus aktivem Bild', act: 'lumMask' }] },
     { label: 'Prozesse', items: [{ label: 'Prozess-Explorer', act: 'explorer' }, '-', ...procSub] },
-    { label: 'KI', items: [{ label: 'NoiseX – Rauschen entfernen', proc: 'NoiseX' }, { label: 'BlurX – Schärfen (Dekonvolution)', proc: 'BlurX' }, { label: 'StarX – Sterne entfernen', proc: 'StarX' }, { label: 'StarReduction – Sterne verkleinern', proc: 'StarReduction' }, '-',
+    { label: 'KI', items: [{ label: 'Lenis – Rauschen entfernen', proc: 'Lenis' }, { label: 'Acies – Schärfen (Dekonvolution)', proc: 'Acies' }, { label: 'Caelum – Sterne entfernen', proc: 'Caelum' }, { label: 'StarReduction – Sterne verkleinern', proc: 'StarReduction' }, '-',
       { label: 'KI-Labor – mit eigenen Bildern trainieren', proc: 'KILabor' }, { label: 'Trainingsdaten der Werksmodelle', act: 'aiCredits' }] },
     { label: 'Fenster', items: [{ label: 'Nebeneinander anordnen', act: 'winTile' }, { label: 'Überlappend anordnen', act: 'winCascade' }, '-', { label: 'Alle zu Symbolen verkleinern', act: 'winMinAll' },
       { label: 'Alle Fenster wiederherstellen', act: 'winRestoreAll' }, { label: 'Aktives Fenster maximieren', act: 'winMax' }, '-', { label: 'Geöffnete Bilder …', act: 'winList' }, '-',
@@ -390,7 +390,7 @@ function importIconsFrom(text) {
   try {
     const o = JSON.parse(text), list = Array.isArray(o) ? o : o.icons;
     if (!Array.isArray(list)) throw new Error('Keine Icon-Liste gefunden');
-    let n = 0; for (const ic of list) if (ic && ic.proc && (PROCS[ic.proc] || ic.proc === 'ProcessContainer')) { App.icons.push({ ...ic, id: 'ic' + Math.random().toString(36).slice(2, 9) }); n++; }
+    let n = 0; for (const ic0 of list) { const ic = procCanonIcon(ic0); if (ic && ic.proc && (PROCS[ic.proc] || ic.proc === 'ProcessContainer')) { App.icons.push({ ...ic, id: 'ic' + Math.random().toString(36).slice(2, 9) }); n++; } }
     saveIcons(); renderIcons(); setSideTab('icons'); toast(t('{0} Process-Icons importiert', n), 'ok');
   } catch (e) { toast('Import fehlgeschlagen: ' + e.message, 'err'); }
 }

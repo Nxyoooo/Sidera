@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trainiert NoiseX, StarX oder BlurX mit Bildern aus einem lokalen Ordner weiter.
+"""Trainiert Lenis, Caelum oder Acies mit Bildern aus einem lokalen Ordner weiter.
 
 Beispiele:
   python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000
@@ -16,13 +16,13 @@ Optionen:
   --targets DIR             zweiter Ordner mit gleichnamigen Dateien (für pair und n2n)
   --steps N --batch N --patch 48|64|96|128 --lr X   Trainingsumfang (Standard 1000 / 4 / 64 / 0.0002)
   --crops N                 Ausschnitte je Bild (Standard 24)   --limit N   höchstens N Bilder
-  --fwhm X|auto             BlurX: PSF-Halbwertsbreite der Aufnahmen in px (Standard auto: je Bild gemessen)
-  --aberr X                 BlurX: Anteil der Proben mit Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler; Standard 0.5)
-  --drizzle X               BlurX: Anteil der Proben als Drizzle-2×-Bild (Standard 0.1)
-  --motion X                BlurX: Anteil der Bildfehler-Proben mit Nachführfehler (Standard 0.3)
-  --galaxies X              StarX (synthstars): Anteil der Proben mit kompakten Galaxien, die erhalten bleiben sollen
+  --fwhm X|auto             Acies: PSF-Halbwertsbreite der Aufnahmen in px (Standard auto: je Bild gemessen)
+  --aberr X                 Acies: Anteil der Proben mit Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler; Standard 0.5)
+  --drizzle X               Acies: Anteil der Proben als Drizzle-2×-Bild (Standard 0.1)
+  --motion X                Acies: Anteil der Bildfehler-Proben mit Nachführfehler (Standard 0.3)
+  --galaxies X              Caelum (synthstars): Anteil der Proben mit kompakten Galaxien, die erhalten bleiben sollen
                             (Standard 0, experimentell: bisher bleiben dafür mehr echte Sterne stehen – an echten Aufnahmen prüfen)
-  --stars DIR               StarX (synthstars): Ordner mit Aufnahmen MIT Sternen; daraus werden echte Sterne ausgeschnitten und
+  --stars DIR               Caelum (synthstars): Ordner mit Aufnahmen MIT Sternen; daraus werden echte Sterne ausgeschnitten und
                             zusätzlich zu den simulierten auf die sternlosen Bilder gesetzt (Bilder, an denen später geprüft wird, nicht verwenden)
   --realstars X             Anteil der Proben mit echten Sternen (Standard 0.6)   --stamps N   höchstens N Sterne je Bild (Standard 400)
   --init DATEI              Startgewichte aus einer exportierten Modelldatei statt Werksmodell

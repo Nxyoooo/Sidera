@@ -228,6 +228,7 @@ const SCRIPT_CMDS = {
   active: () => { const v = activeView(); return v ? viewInfo(v) : null; },
   select: id => { scriptView(id); setActive(id); return true; },
   run: async (proc, params, id) => {
+    proc = procCanon(proc);
     if (!PROCS[proc]) throw new Error('Unbekannter Prozess: ' + proc);
     if (id) setActive(scriptView(id).id);
     const r = await runProcess(proc, params || {});
@@ -338,12 +339,12 @@ const GUIDE = [
   ['Ränder beschneiden', 'Stapelränder mit unvollständigen Daten entfernen, bevor Gradienten modelliert werden.', ['DynamicCrop', 'Crop']],
   ['Gradienten entfernen', 'Lichtverschmutzung und Vignettierung modellieren und abziehen bzw. teilen.', ['DynamicBackgroundExtraction', 'AutomaticBackgroundExtractor']],
   ['Farbe kalibrieren', 'Hintergrund neutralisieren, Weißabgleich über Sterne, Grünstich entfernen.', ['BackgroundNeutralization', 'ColorCalibration', 'SCNR']],
-  ['Linear schärfen', 'Dekonvolution auf lineare Daten: BlurX (KI, misst die PSF selbst) oder klassisch per Deconvolution durch eine Maske, die den Hintergrund schützt.', ['BlurX', 'StarMask', 'Deconvolution']],
-  ['Entrauschen', 'NoiseX (KI) wirkt auf lineare und gestreckte Bilder; klassisch: MLT oder TGV mit invertierter Luminanzmaske, solange das Bild linear ist.', ['NoiseX', 'MultiscaleLinearTransform', 'TGVDenoise']],
+  ['Linear schärfen', 'Dekonvolution auf lineare Daten: Acies (KI, misst die PSF selbst) oder klassisch per Deconvolution durch eine Maske, die den Hintergrund schützt.', ['Acies', 'StarMask', 'Deconvolution']],
+  ['Entrauschen', 'Lenis (KI) wirkt auf lineare und gestreckte Bilder; klassisch: MLT oder TGV mit invertierter Luminanzmaske, solange das Bild linear ist.', ['Lenis', 'MultiscaleLinearTransform', 'TGVDenoise']],
   ['Strecken', 'Vom linearen zum sichtbaren Bild: STF übernehmen oder gezielt mit GHS/Arcsinh strecken.', ['HistogramTransformation', 'GeneralizedHyperbolicStretch', 'ArcsinhStretch', 'MaskedStretch']],
   ['Kontrast & Farbe', 'Kurven, Sättigung, lokaler Kontrast und Dynamikkompression.', ['CurvesTransformation', 'ColorSaturation', 'LocalHistogramEqualization', 'HDRMultiscaleTransform']],
-  ['Sterne', 'Sterne trennen (StarX per KI oder StarRemoval klassisch), Nebel separat bearbeiten, Sterne verkleinern und per PixelMath zurückmischen.', ['StarX', 'StarRemoval', 'MorphologicalTransformation', 'PixelMath']],
-  ['KI anpassen', 'NoiseX, StarX und BlurX mit eigenen Aufnahmen weiter trainieren – z. B. mit zwei Halbstapeln aus ImageIntegration für NoiseX.', ['KILabor', 'ImageIntegration']],
+  ['Sterne', 'Sterne trennen (Caelum per KI oder StarRemoval klassisch), Nebel separat bearbeiten, Sterne verkleinern und per PixelMath zurückmischen.', ['Caelum', 'StarRemoval', 'MorphologicalTransformation', 'PixelMath']],
+  ['KI anpassen', 'Lenis, Caelum und Acies mit eigenen Aufnahmen weiter trainieren – z. B. mit zwei Halbstapeln aus ImageIntegration für Lenis.', ['KILabor', 'ImageIntegration']],
   ['Speichern', 'Archiv: FITS/XISF in 32 Bit. Web: PNG/JPEG mit eingerechneter Streckung.', []]
 ];
 function openGuide() {
@@ -368,7 +369,7 @@ const HELP_HTML = `
 <h4>Skripte</h4>
 <p>Der Skript-Editor führt JavaScript in einem isolierten Worker aus. Über das Objekt <code>S</code> steuerst du Prozesse und liest oder schreibst Pixel direkt.</p>
 <h4>KI-Werkzeuge</h4>
-<p><b>NoiseX</b> (Rauschen), <b>BlurX</b> (Schärfe/Dekonvolution) und <b>StarX</b> (Sternentfernung) nutzen eigene kleine neuronale Netze von Sidera, vortrainiert auf echten Astrofotos – die Quellen stehen unter <b>KI → Trainingsdaten</b>. Sie laufen lokal in Web-Workern. Im <b>KI-Labor</b> trainierst du sie mit deinen eigenen Aufnahmen weiter; das Ergebnis bleibt in diesem Browser gespeichert und lässt sich als JSON exportieren. Die Netze sind klein und auf einer CPU trainiert – sie ersetzen keine großen kommerziellen Werkzeuge.</p>
+<p><b>Lenis</b> (Rauschen), <b>Acies</b> (Schärfe/Dekonvolution) und <b>Caelum</b> (Sternentfernung) nutzen eigene kleine neuronale Netze von Sidera, vortrainiert auf echten Astrofotos – die Quellen stehen unter <b>KI → Trainingsdaten</b>. Sie laufen lokal in Web-Workern. Im <b>KI-Labor</b> trainierst du sie mit deinen eigenen Aufnahmen weiter; das Ergebnis bleibt in diesem Browser gespeichert und lässt sich als JSON exportieren. Die Netze sind klein und auf einer CPU trainiert – sie ersetzen keine großen kommerziellen Werkzeuge.</p>
 <h4>Planeten</h4>
 <p><b>Datei → Planetenvideo öffnen</b> lädt SER, unkomprimiertes AVI, MP4/WebM/MOV oder eine Bildfolge und öffnet <b>PlanetaryStacking</b>: Frames analysieren (Schärfe, Wolken, angeschnittene Planeten), den Anteil der besten Frames wählen und mit Ausrichtungspunkten stacken – wie in AutoStakkert. <b>PlanetaryExport</b> speichert zentrierte, nach Qualität sortierte Frames als neue SER-Datei (wie PIPP). Danach schärft <b>PlanetaryWavelets</b> (wie RegiStax), und <b>RGBAlign</b> gleicht die atmosphärische Dispersion aus.</p>
 <h4>Restzeit und Schachrätsel</h4>
@@ -387,7 +388,7 @@ function openShortcuts() {
 }
 const ABOUT_HTML = `<div class="prose"><p><b>Sidera {0}</b> – Astro-Bildbearbeitung im Browser mit {1} Prozessen, PixelMath, Skripting, Verlauf, Masken und Process-Icons.</p>
 <p>Eigenständige Software, inspiriert vom Arbeitsablauf professioneller Astro-Bildbearbeitungsprogramme. Keine Verbindung zu PixInsight oder Pleiades Astrophoto.</p>
-<p>BlurX, NoiseX und StarX sind Eigenentwicklungen mit selbst trainierten Netzen und keine Produkte von RC-Astro (BlurXTerminator, NoiseXTerminator und StarXTerminator sind Marken von RC-Astro).</p>
+<p>Acies, Lenis und Caelum sind Eigenentwicklungen von Sidera mit selbst trainierten Netzen.</p>
 <p class="muted">Algorithmen: à-trous-Wavelets (B3-Spline), Thin-Plate-Splines, Total Generalized Variation, Richardson-Lucy, Levenberg-Marquardt-PSF-Fits, Dreiecks-Asterismen-Registrierung, Winsorized-Sigma- und Linear-Fit-Rejection, CLAHE, Generalized Hyperbolic Stretch, U-Net-Netze (Inferenz und Adam-Training im Web-Worker).</p></div>`;
 function openAbout() {
   const body = el('div', { 'data-noi18n': '' }); body.innerHTML = tHtml(ABOUT_HTML).replace('{0}', APP_VERSION).replace('{1}', Object.keys(PROCS).length);

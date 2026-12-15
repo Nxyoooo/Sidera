@@ -73,7 +73,7 @@
   ok(S.added[0].n === 99, 'neueste Version zuerst geladen');
   ok(!calls.some(u => u.endsWith(`noise-v${embedded.noise}.json`)), 'eingebettete Version nicht erneut geladen');
   const all = aiVersions('noise').map(r => r.id);
-  ok(all[0] === 'werk:99' && !all.includes('werk:1'), 'Versionsliste NoiseX: ' + all.join(', '));
+  ok(all[0] === 'werk:99' && !all.includes('werk:1'), 'Versionsliste Lenis: ' + all.join(', '));
   calls = []; S = await aiSyncModels();
   ok(S.added.length === 0 && calls.filter(u => !u.endsWith('manifest.json') && !/blur-v98/.test(u)).length === 0, 'zweiter Start: nur Modellliste, nichts doppelt geladen');
 
@@ -105,7 +105,7 @@
   ok((await aiGetModel('noise')).id === 'eigen:2' && aiVersions('noise').filter(v => v.kind === 'eigen').length === 2, 'Prozesse benutzen die eigene Version');
   ok(await aiDeleteVersion('noise', 'eigen:2') && aiActiveId('noise') === 'neu' && !AI.vers.noise.has('eigen:2'), 'Löschen der aktiven Version → wieder neueste Werksversion');
   ok(!(await aiDeleteVersion('noise', 'werk:' + embedded.noise)), 'eingebettete Version lässt sich nicht löschen');
-  ok(aiModelLabel(await aiGetModel('noise', 'eigen:1')).startsWith('NoiseX · eigenes Training 1'), 'Bezeichnung eigener Versionen');
+  ok(aiModelLabel(await aiGetModel('noise', 'eigen:1')).startsWith('Lenis · eigenes Training 1'), 'Bezeichnung eigener Versionen');
 
   // 7) Startablauf: wartet höchstens maxWait
   let slow = true; const of = globalThis.fetch; globalThis.fetch = async (u, o) => { if (slow) await new Promise(r2 => setTimeout(r2, 2000)); return of(u, o); };
@@ -115,6 +115,14 @@
   await AI.sync.promise; slow = false;
   aiSetPrefs(p => { p.auto = false; });
   ok((await aiStartupSync(null, 300)) === 'aus', 'automatischer Download abschaltbar');
+  // Frühere Prozessnamen (bis 1.2.0) laufen weiter, tauchen aber in keiner Liste auf
+  const OLD = { NoiseX: 'Lenis', StarX: 'Caelum', BlurX: 'Acies' };
+  ok(Object.entries(OLD).every(([o, n]) => PROCS[o] === PROCS[n] && PROCS[n].id === n && o in PROCS && procCanon(o) === n), 'alte Namen → Lenis, Caelum, Acies');
+  ok(!Object.keys(PROCS).some(k => k in OLD) && !Object.values(PROCS).some(d => /BlurX|NoiseX|StarX/.test(d.id + d.short)), 'alte Namen in keiner Prozessliste');
+  ok(JSON.stringify(procDefaults('BlurX')) === JSON.stringify(procDefaults('Acies')) && procParamsMerged('NoiseX', { amount: 0.5 }).amount === procParamsMerged('Lenis', { amount: 0.5 }).amount, 'Standardwerte und Parameter über alte Namen');
+  const icon = procCanonIcon({ name: 'Alt', proc: 'ProcessContainer', params: { items: [{ proc: 'NoiseX', params: {} }, { proc: 'ProcessContainer', params: { items: [{ proc: 'StarX' }] } }, { proc: 'Curves' }] } });
+  ok(icon.params.items[0].proc === 'Lenis' && icon.params.items[1].params.items[0].proc === 'Caelum' && icon.params.items[2].proc === 'Curves' && procCanonIcon({ proc: 'BlurX' }).proc === 'Acies', 'Process-Icons und verschachtelte Container umgeschrieben');
+  ok(procCanon('constructor') === 'constructor' && procCanon(42) === 42 && procCanon('__proto__') === '__proto__', 'unbekannte Namen bleiben unverändert');
   console.log(fails ? `\n${fails} FEHLER` : '\nAlle KI-Versions-Tests bestanden');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

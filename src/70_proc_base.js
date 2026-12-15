@@ -8,6 +8,19 @@ const PROC_CATS = [
   ['noise', 'Rauschreduzierung'], ['sharpen', 'Schärfen & Faltung'], ['mask', 'Sterne & Masken'], ['geometry', 'Geometrie'],
   ['paint', 'Retusche & Beschriftung'], ['pixelmath', 'PixelMath'], ['analysis', 'Analyse'], ['misc', 'Bildverwaltung'], ['ai', 'KI (eigene Netze)']
 ];
+// Frühere Prozessnamen (bis 1.2.0): alte Skripte, Process-Icons, Container und „Zuletzt benutzt“ laufen weiter.
+// Die Aliasse sind nicht aufzählbar – Prozesslisten und -zählungen zeigen nur die aktuellen Namen.
+const PROC_ALIASES = Object.freeze(Object.assign(Object.create(null), { NoiseX: 'Lenis', StarX: 'Caelum', BlurX: 'Acies' }));
+for (const [old, id] of Object.entries(PROC_ALIASES)) Object.defineProperty(PROCS, old, { get: () => PROCS[id], enumerable: false });
+const procList = v => (Array.isArray(v) ? v : []);
+const procCanon = id => (typeof id === 'string' && PROC_ALIASES[id]) || id;
+// Icons/Container (auch verschachtelt) auf die aktuellen Prozessnamen bringen
+function procCanonIcon(ic) {
+  if (!ic || typeof ic !== 'object') return ic;
+  const o = { ...ic, proc: procCanon(ic.proc) };
+  if (o.proc === 'ProcessContainer' && o.params && Array.isArray(o.params.items)) o.params = { ...o.params, items: o.params.items.map(procCanonIcon) };
+  return o;
+}
 function defProc(d) { d.params = d.params || []; d.kind = d.kind || 'view'; PROCS[d.id] = d; return d; }
 function procDefaults(id) {
   const d = PROCS[id], p = {};

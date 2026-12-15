@@ -345,15 +345,18 @@
 },
 {
 "de": "NoiseX – Rauschen entfernen",
-"tier": 1
+"tier": 1,
+"obsolete": true
 },
 {
 "de": "BlurX – Schärfen (Dekonvolution)",
-"tier": 1
+"tier": 1,
+"obsolete": true
 },
 {
 "de": "StarX – Sterne entfernen",
-"tier": 1
+"tier": 1,
+"obsolete": true
 },
 {
 "de": "KI-Labor – mit eigenen Bildern trainieren",
@@ -2789,15 +2792,18 @@
 },
 {
 "de": "NoiseX – Rauschen",
-"tier": 2
+"tier": 2,
+"obsolete": true
 },
 {
 "de": "StarX – Sterne",
-"tier": 2
+"tier": 2,
+"obsolete": true
 },
 {
 "de": "BlurX – Schärfe",
-"tier": 2
+"tier": 2,
+"obsolete": true
 },
 {
 "de": "Bild (Eingabe / Bild A)",
@@ -4201,7 +4207,8 @@
 },
 {
 "de": "BlurX · Sterne kleiner, Nebel feiner",
-"tier": 2
+"tier": 2,
+"obsolete": true
 },
 {
 "de": "Vom linearen zum sichtbaren Bild",
@@ -4213,7 +4220,8 @@
 },
 {
 "de": "StarX trennen · verkleinern · zurückmischen",
-"tier": 2
+"tier": 2,
+"obsolete": true
 },
 {
 "de": "Rauschen · Sättigung · fertig",
@@ -5896,6 +5904,38 @@
 "tier": 2
 },
 {
+"de": "Lenis – Rauschen entfernen",
+"tier": 2
+},
+{
+"de": "Acies – Schärfen (Dekonvolution)",
+"tier": 2
+},
+{
+"de": "Caelum – Sterne entfernen",
+"tier": 2
+},
+{
+"de": "Lenis – Rauschen",
+"tier": 2
+},
+{
+"de": "Caelum – Sterne",
+"tier": 2
+},
+{
+"de": "Acies – Schärfe",
+"tier": 2
+},
+{
+"de": "Acies · Sterne kleiner, Nebel feiner",
+"tier": 2
+},
+{
+"de": "Caelum trennen · verkleinern · zurückmischen",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -6557,11 +6597,13 @@
 },
 {
 "de": "Dekonvolution auf lineare Daten: BlurX (KI, misst die PSF selbst) oder klassisch per Deconvolution durch eine Maske, die den Hintergrund schützt.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "NoiseX (KI) wirkt auf lineare und gestreckte Bilder; klassisch: MLT oder TGV mit invertierter Luminanzmaske, solange das Bild linear ist.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Vom linearen zum sichtbaren Bild: STF übernehmen oder gezielt mit GHS/Arcsinh strecken.",
@@ -6573,11 +6615,13 @@
 },
 {
 "de": "Sterne trennen (StarX per KI oder StarRemoval klassisch), Nebel separat bearbeiten, Sterne verkleinern und per PixelMath zurückmischen.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "NoiseX, StarX und BlurX mit eigenen Aufnahmen weiter trainieren – z. B. mit zwei Halbstapeln aus ImageIntegration für NoiseX.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Archiv: FITS/XISF in 32 Bit. Web: PNG/JPEG mit eingerechneter Streckung.",
@@ -6585,7 +6629,8 @@
 },
 {
 "de": "<div class=\"prose\">\n<p><b>Sidera</b> ist eine Werkbank für Astrofotos im Browser. Alle Berechnungen laufen lokal auf deinem Gerät – es werden keine Bilder hochgeladen.</p>\n<h4>Bilder</h4>\n<p>Über <b>Datei → Öffnen</b> (oder per Drag &amp; Drop) lassen sich FITS, XISF, TIFF, PNG, JPEG und WebP laden. Werte werden intern als 32-Bit-Gleitkommazahlen im Bereich 0…1 gehalten. Lineare Aufnahmen wirken zunächst schwarz – die <b>STF</b> (Bildschirmstreckung, Strg+A) macht sie sichtbar, ohne die Daten zu verändern.</p>\n<h4>Fenster</h4>\n<p>Jedes Bild hat ein eigenes Fenster mit seinem Namen in der Titelleiste. Fenster lassen sich an der Titelleiste frei verschieben, an der unteren rechten Ecke in der Größe ändern und per Doppelklick maximieren. Mit <b>–</b> wird ein Fenster zu einem quadratischen Symbol mit Vorschaubild und Namen verkleinert; Symbole lassen sich ebenfalls frei verschieben und öffnen das Fenster beim Antippen wieder. Das Menü <b>Fenster</b> und die Schaltflächen rechts in der Werkzeugleiste ordnen alle Fenster nebeneinander oder überlappend an bzw. verkleinern alle zu Symbolen. Prozesse wirken immer auf das aktive (orange umrandete) Fenster.</p>\n<h4>Prozesse</h4>\n<p>Der Prozess-Explorer öffnet Dialoge. <b>Anwenden</b> wirkt auf das aktive Bild. <b>Echtzeit</b> zeigt Punktoperationen sofort an, <b>Vorschau</b> rechnet einen Ausschnitt in voller Auflösung (zuerst mit dem Werkzeug <i>Vorschau-Rechteck</i> einen Bereich aufziehen). Jeder Schritt landet im <b>Verlauf</b> und lässt sich rückgängig machen.</p>\n<h4>Masken</h4>\n<p>Unter <b>Maske</b> wählst du ein gleich großes Graustufenbild als Maske. Prozesse wirken nur dort, wo die Maske hell ist; rot markiert die geschützten Bereiche. Masken entstehen mit StarMask, RangeSelection oder als Luminanzmaske.</p>\n<h4>Process-Icons und Container</h4>\n<p>Mit <b>◭ Icon</b> speicherst du Prozesseinstellungen dauerhaft. Icons lassen sich per Drag &amp; Drop auf das Bild ziehen. Aus dem Verlauf wird mit einem Klick ein Process Container – ein wiederholbarer Workflow für weitere Bilder.</p>\n<h4>Skripte</h4>\n<p>Der Skript-Editor führt JavaScript in einem isolierten Worker aus. Über das Objekt <code>S</code> steuerst du Prozesse und liest oder schreibst Pixel direkt.</p>\n<h4>KI-Werkzeuge</h4>\n<p><b>NoiseX</b> (Rauschen), <b>BlurX</b> (Schärfe/Dekonvolution) und <b>StarX</b> (Sternentfernung) nutzen eigene kleine neuronale Netze von Sidera, vortrainiert auf echten Astrofotos – die Quellen stehen unter <b>KI → Trainingsdaten</b>. Sie laufen lokal in Web-Workern. Im <b>KI-Labor</b> trainierst du sie mit deinen eigenen Aufnahmen weiter; das Ergebnis bleibt in diesem Browser gespeichert und lässt sich als JSON exportieren. Die Netze sind klein und auf einer CPU trainiert – sie ersetzen keine großen kommerziellen Werkzeuge.</p>\n<h4>Planeten</h4>\n<p><b>Datei → Planetenvideo öffnen</b> lädt SER, unkomprimiertes AVI, MP4/WebM/MOV oder eine Bildfolge und öffnet <b>PlanetaryStacking</b>: Frames analysieren (Schärfe, Wolken, angeschnittene Planeten), den Anteil der besten Frames wählen und mit Ausrichtungspunkten stacken – wie in AutoStakkert. <b>PlanetaryExport</b> speichert zentrierte, nach Qualität sortierte Frames als neue SER-Datei (wie PIPP). Danach schärft <b>PlanetaryWavelets</b> (wie RegiStax), und <b>RGBAlign</b> gleicht die atmosphärische Dispersion aus.</p>\n<h4>Restzeit und Schachrätsel</h4>\n<p>Während ein Prozess läuft, zeigt das Fortschrittsfenster die geschätzte Restzeit. Dauert es voraussichtlich länger als 10 Sekunden, kannst du nebenbei ein Schachrätsel lösen – der Fortschritt bleibt oben im Rätselfenster sichtbar. Die Rätsel (Matt in 1–3 und Materialgewinn) wurden aus Engine-Partien erzeugt und auf eine eindeutige Lösung geprüft; bereits gesehene Rätsel kommen erst wieder, wenn alle durch sind. Auch über <b>Werkzeuge → Schachrätsel</b>.</p>\n<h4>Grenzen</h4>\n<p>Nicht enthalten sind Funktionen, die Online-Sternkataloge brauchen (Plate-Solving, photometrische Farbkalibrierung mit Katalogen), die Gerätesteuerung und der Kamera-RAW-Import.</p>\n</div>",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Rückgängig / Wiederholen",
@@ -6629,7 +6674,8 @@
 },
 {
 "de": "<div class=\"prose\"><p><b>Sidera {0}</b> – Astro-Bildbearbeitung im Browser mit {1} Prozessen, PixelMath, Skripting, Verlauf, Masken und Process-Icons.</p>\n<p>Eigenständige Software, inspiriert vom Arbeitsablauf professioneller Astro-Bildbearbeitungsprogramme. Keine Verbindung zu PixInsight oder Pleiades Astrophoto.</p>\n<p>BlurX, NoiseX und StarX sind Eigenentwicklungen mit selbst trainierten Netzen und keine Produkte von RC-Astro (BlurXTerminator, NoiseXTerminator und StarXTerminator sind Marken von RC-Astro).</p>\n<p class=\"muted\">Algorithmen: à-trous-Wavelets (B3-Spline), Thin-Plate-Splines, Total Generalized Variation, Richardson-Lucy, Levenberg-Marquardt-PSF-Fits, Dreiecks-Asterismen-Registrierung, Winsorized-Sigma- und Linear-Fit-Rejection, CLAHE, Generalized Hyperbolic Stretch, U-Net-Netze (Inferenz und Adam-Training im Web-Worker).</p></div>",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Maske entfernt",
@@ -6677,19 +6723,23 @@
 },
 {
 "de": "KI-Rauschreduzierung mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Vortrainiert auf echten Astrofotos (2MASS, Spitzer, WISE, DSS-Platten, Hubble, CCD-Aufnahmen) mit echtem Kamerarauschen und simulierten Rauschmodellen; im KI-Labor mit eigenen Aufnahmen weiter trainierbar. Für lineare und gestreckte Bilder. Die Stärke lässt sich für feine und grobe Strukturen getrennt einstellen.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "KI-Sternentfernung mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Trainiert auf echten Hintergründen (Nebel, Galaxien) mit echten Sternprofilen aus 2MASS, Spitzer, WISE und DSS sowie simulierten Sternen; im KI-Labor mit eigenen Bildpaaren weiter trainierbar. Ersetzt das Bild durch die sternlose Version und kann ein Nur-Sterne-Bild erzeugen.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Das Netz kennt die PSF-Halbwertsbreite (automatisch gemessen oder vorgegeben) und wurde mit echten, scharfen Aufnahmen (Hubble, Spitzer, 2MASS, DSS, CCD) und zufälligen PSFs trainiert; im KI-Labor auf eigenen Aufnahmen selbstüberwacht weiter trainierbar. Für lineare Daten vor dem Strecken. Sterne und flächige Strukturen getrennt steuerbar.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Trainiert NoiseX, StarX oder BlurX mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Das Ergebnis wird in diesem Browser gespeichert und automatisch verwendet; Export/Import als JSON. Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Bild und Ziel müssen gleich groß sein und gleich viele Kanäle haben",
@@ -6733,7 +6783,8 @@
 },
 {
 "de": "Die Werksmodelle von NoiseX, StarX und BlurX wurden für Sidera mit diesen echten astronomischen Aufnahmen vortrainiert (aus öffentlichen Beispieldatensätzen; jeweils rechts der Herkunftsort). Ergänzend wurden Rauschen, Sterne und PSFs simuliert, weil sich für Sternentfernung und Schärfung keine perfekten Zielbilder messen lassen. In einer zweiten Trainingsrunde kamen hinzu: helle Sterne mit langen Beugungsspikes, Halos und Reflexringen (StarX), Fokusfehler, Nachführfehler, Astigmatismus und Koma (BlurX) sowie ein Verlust, der Strukturen der Objekte stärker gewichtet (NoiseX). Die Netze sind klein (≈ 340 000 Parameter je Netz) und auf einer CPU trainiert – sie erreichen nicht die Qualität großer kommerzieller Werkzeuge, lassen sich aber im KI-Labor mit eigenen Aufnahmen verbessern.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "The Digitized Sky Surveys were produced at the Space Telescope Science Institute under U.S. Government grant NAG W-2166. This publication makes use of data products from the Two Micron All Sky Survey, the Wide-field Infrared Survey Explorer and the Spitzer Space Telescope (NASA/JPL-Caltech).",
@@ -7265,7 +7316,8 @@
 },
 {
 "de": "Auf lineare, gradientenfreie Daten mit gutem Signal-Rausch-Verhältnis, durch eine Maske, die den Hintergrund ausschließt. PSF automatisch aus Sternen messen lassen. Lieber weniger Iterationen; bei Ringen Deringing-Stärke erhöhen. Für die meisten Bilder ist BlurX einfacher.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Eine mit Gauß (Radius σ) weichgezeichnete Kopie wird vom Bild abgezogen; die Differenz enthält die Strukturen dieser Größe und wird mit der Stärke zum Bild addiert. Deringing begrenzt, wie weit Pixel dabei unter ihre dunkle bzw. über ihre helle Umgebung fallen dürfen.",
@@ -7313,7 +7365,8 @@
 },
 {
 "de": "Wenn StarX nicht passt oder als schnelle, nachvollziehbare Alternative. Funktioniert am besten auf gestreckten Bildern mit runden Sternen. Sternloses Bild bearbeiten (Kontrast, Sättigung) und das Sternbild danach per PixelMath mit Screen wieder einblenden.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Das gewählte Rechteck (optional um den Drehwinkel gedreht) wird mit der gewählten Interpolation aus dem Bild herausgerechnet. Ohne Drehung werden die Pixel unverändert übernommen.",
@@ -7433,7 +7486,8 @@
 },
 {
 "de": "Zum Beurteilen von Fokus und Seeing, zum Erkennen von Nachführfehlern (Exzentrizität > 0,5) und zum Ermitteln der PSF-Breite für Deconvolution, RestorationFilter oder BlurX.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Schatten und Lichter werden an den Perzentilen abgeschnitten, die den eingestellten Anteilen entsprechen. Dann wird die Mitteltöne-Balance so berechnet, dass der Median genau den Zielwert erreicht – für alle Kanäle gemeinsam oder für jeden einzeln.",
@@ -7801,7 +7855,8 @@
 },
 {
 "de": "Als erster Schritt nach Gradientenentfernung, auf linearen Daten und vor NoiseX und dem Strecken. Sterne schärfen verkleinert aufgeblähte Sterne, nichtstellare Strukturen schärfen holt Details aus Nebeln und Galaxien. Der Trainingsbereich liegt bei 1,25–9 px FWHM; bei größeren Sternen vorher binnen.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Aus deinen Bildern werden zufällige Ausschnitte geschnitten und daraus Trainingspaare gebaut: für Rauschen aus zwei unabhängigen Rauschrealisierungen oder durch Neighbor2Neighbor-Unterabtastung eines einzelnen Bildes, für Sterne aus Bild und sternloser Version, für Schärfe durch künstliches Weichzeichnen einer 2×2-gebinnten, scharfen Vorlage. Ein Hintergrund-Worker optimiert die Netzgewichte mit Adam; das Ergebnis wird im Browser gespeichert.",
@@ -7809,7 +7864,8 @@
 },
 {
 "de": "Wenn die Werksmodelle für deine Kamera oder Optik nicht optimal sind. Mit mehreren Hundert Schritten auf Ausschnitten deiner eigenen linearen Aufnahmen beginnen und das Ergebnis mit dem Werksmodell vergleichen (Modell-Auswahl in NoiseX/StarX/BlurX). Eigene Datensätze, die du heruntergeladen hast, kannst du hier als Bilder öffnen und zum Training nutzen.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Tonkurve für gestreckte Bilder: eine Kontrastkurve gezielt auf den Nebel – Himmelshintergrund und Sterne bleiben geschützt – plus Feinschärfung in drei Stufen. Histogramm und Kurve liegen übereinander, der Drehpunkt wird automatisch in die Nebel-Mitte gelegt.",
@@ -7817,7 +7873,8 @@
 },
 {
 "de": "Sterne verkleinern in einem Schritt: StarX trennt Sterne und Nebel, die Sterne werden geschrumpft (Halos stärker als Kerne) und leicht abgeschwächt und per Screen wieder eingemischt. Der Nebel selbst bleibt unverändert. Für gestreckte Bilder.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Waagrecht ziehen verschiebt den Drehpunkt, senkrecht ändert den Kontrast. Gefüllt: Histogramm vorher, Linie: nachher.",
@@ -7837,7 +7894,8 @@
 },
 {
 "de": "BlurX misst die Sterngröße (PSF) und rechnet die Unschärfe von Optik und Luftunruhe zurück – Sterne werden kleiner, Nebelstrukturen feiner.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Die Rohdaten sind linear und fast schwarz. Die Streckung hebt die schwachen Signale an, ohne die hellen Bereiche ausbrennen zu lassen.",
@@ -7849,11 +7907,13 @@
 },
 {
 "de": "Die vielen Sterne lenken vom Nebel ab. StarX trennt sie ab, sie werden kleiner und etwas dunkler gerechnet und dann wieder eingemischt.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Zum Schluss nimmt NoiseX das Restrauschen, eine behutsame Sättigung bringt die Farben – Sterne und dunkler Himmel bleiben geschützt.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Assistent: Bild ist bereits gestreckt – Himmel {0} → 0,10 (Schwarzpunkt {1}, Mittelton {2})",
@@ -7873,7 +7933,8 @@
 },
 {
 "de": "StarX trennt das Bild zuerst in sternlos und Sterne. Das Sternbild wird per Unscreen gewonnen, mit einem kleinen Kreis-Erosionsfilter und einer Potenzkurve verkleinert, optional abgeschwächt und danach per Screen wieder mit dem sternlosen Bild verbunden. Dadurch bleiben Nebel und Farben unter den Sternen unverändert.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Auf dem gestreckten Bild, gegen Ende der Bearbeitung. Verkleinern um 0,4–0,6 lässt das Sternfeld natürlich wirken; höhere Werte heben den Nebel stärker hervor. Abschwächen dämpft zusätzlich helle Sterne. Mit „Sternbild zusätzlich ausgeben“ erhältst du die verkleinerten Sterne als eigenes Bild.",
@@ -7881,7 +7942,8 @@
 },
 {
 "de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und korrigiert Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler, Farbquer- und Farblängsfehler sowie Drizzle-Artefakte in einem Schritt; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Bildfehlern, im KI-Labor auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Misst die Sterne über das ganze Bildfeld (Moffat-Fits) und vergleicht Ecken, Ränder und Mitte: FWHM, Elongation und Ausrichtung je Bereich, Farbquerfehler und Unschärfe je Farbkanal. Erzeugt ein 3×3-Mosaik der neun Bereiche zum Vergleichen.",
@@ -7893,7 +7955,8 @@
 },
 {
 "de": "Als erster Schritt nach Gradientenentfernung, auf linearen Daten und vor NoiseX und dem Strecken. Sterne schärfen verkleinert aufgeblähte Sterne, nichtstellare Strukturen schärfen holt Details aus Nebeln und Galaxien; Sternhalos anpassen dunkelt Höfe um helle Sterne ab (negativ) oder hebt sie an. Bei Koma in den Ecken, verkippter Kamera oder Nachführfehlern die ortsabhängige PSF eingeschaltet lassen. „Nur korrigieren“ eignet sich, wenn nur die Sternform repariert werden soll, etwa vor StarX oder für Mosaike. Mit PSFField lässt sich vorher prüfen, wo das Bildfeld Probleme hat. Der Trainingsbereich liegt bei 1,25–9 px FWHM; größere PSFs werden zuerst verkleinert bearbeitet.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Sterne werden im ganzen Bild gefunden und mit elliptischen Moffat-Profilen angepasst. Für neun Bereiche (vier Ecken, vier Ränder, Mitte) werden Median der Halbwertsbreite, Elongation und die mittlere Ausrichtung der Sternachsen bestimmt; je Farbkanal werden Sternbreite und Sternlage über gewichtete Momente gemessen. Daraus folgen Verkippung (Unterschied der Ecken), Bildfeldwölbung (Ecken gegenüber Mitte), Farbquerfehler und Unschärfe je Kanal. Ein 3×3-Mosaik setzt die neun Bereiche nebeneinander.",
@@ -7901,11 +7964,13 @@
 },
 {
 "de": "Vor der Bearbeitung, um Optik und Aufnahme zu beurteilen: unterschiedlich große Ecken deuten auf eine verkippte Kamera, große Ecken gegenüber der Mitte auf Bildfeldwölbung oder einen falschen Abstand zum Korrektor, überall gleich ausgerichtete längliche Sterne auf Nachführfehler, zur Mitte hin ausgerichtete auf Koma. BlurX gleicht diese Fehler mit ortsabhängiger PSF aus; ein zweites Mosaik danach zeigt den Erfolg.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Zuerst wird die PSF über das ganze Bildfeld gemessen: Moffat-Anpassungen an Sternen aller Helligkeiten ergeben Halbwertsbreite und Elongation je Feld eines Rasters, gewichtete Momente derselben Sterne in jedem Farbkanal die Unschärfe je Kanal und die genaue Sternlage. Aus den Lageunterschieden zwischen Rot, Blau und Grün wird der Farbquerfehler (Skalierung um die Bildmitte plus Verschiebung) bestimmt und vor der Dekonvolution ausgeglichen. Das U-Net erhält den in Rauscheinheiten normierten Kanal und als zweiten Eingang die Halbwertsbreite je Pixel; es wurde mit echten, scharfen Aufnahmen und simulierten Unschärfen trainiert und schärft in einem Schritt ohne Iteration; im KI-Labor lässt es sich zusätzlich mit simulierten Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration, Nachführfehler, Drizzle 2×) weiter trainieren. Bleiben die Sterne danach gleich gerichtet länglich (Nachführfehler, Wind), wird diese Verzerrung zusätzlich zurückgerechnet: Richardson-Lucy mit einer eindimensionalen Unschärfe entlang der gemessenen Richtung, kachelweise aus dem PSF-Raster, nach unten begrenzt durch den sternlosen Hintergrund, damit keine dunklen Flecken entstehen. Eine Sternmaske trennt Sterne und flächige Strukturen, die getrennt geschärft werden; „Nur korrigieren“ bringt das korrigierte Ergebnis wieder rund auf die gemessene Sterngröße.",
@@ -7913,7 +7978,8 @@
 },
 {
 "de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche und kometenförmige Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Zuerst wird die PSF über das ganze Bildfeld gemessen: Moffat-Anpassungen an Sternen aller Helligkeiten ergeben Halbwertsbreite und Elongation je Feld eines Rasters, gewichtete Momente derselben Sterne in jedem Farbkanal die Unschärfe je Kanal und die genaue Sternlage. In hellen Nebeln wird auf einer Sternebene ohne Nebel gemessen, und nur die kleinste deutliche Größengruppe zählt als Sterne – Nebelknoten und Galaxienkerne verfälschen die PSF so nicht. Aus den Lageunterschieden zwischen Rot, Blau und Grün wird der Farbquerfehler (Skalierung um die Bildmitte plus Verschiebung) bestimmt und vor der Dekonvolution ausgeglichen. Sind die Sterne stark verzogen oder kometenförmig (Nachführsprung, Wind), wird aus hellen, freistehenden Sternen eine Stern-PSF gemittelt (Median der auf den Schwerpunkt ausgerichteten Ausschnitte, je Feld eines 3×3-Rasters); daraus folgt ein Formkern, der einen runden Stern in diese Form überführt, und ein beschleunigter Richardson-Lucy rechnet ihn vor dem Netz zurück. Das Ergebnis wird nachgemessen und verworfen, wenn die Sterne nicht deutlich runder werden oder zu stark schrumpfen. Das U-Net erhält den in Rauscheinheiten normierten Kanal und als zweiten Eingang die Halbwertsbreite je Pixel; es wurde mit echten, scharfen Aufnahmen und simulierten Unschärfen trainiert und schärft in einem Schritt ohne Iteration; im KI-Labor lässt es sich zusätzlich mit simulierten Bildfehlern (Koma, Astigmatismus, Trefoil, Defokus, sphärische Aberration, Nachführfehler, Drizzle 2×) weiter trainieren. Bleiben die Sterne danach gleich gerichtet länglich (Nachführfehler, Wind), wird diese Verzerrung zusätzlich zurückgerechnet: Richardson-Lucy mit einer eindimensionalen Unschärfe entlang der gemessenen Richtung, kachelweise aus dem PSF-Raster, nach unten begrenzt durch den sternlosen Hintergrund, damit keine dunklen Flecken entstehen. Eine Sternmaske trennt Sterne und flächige Strukturen, die getrennt geschärft werden; „Nur korrigieren“ bringt das korrigierte Ergebnis wieder rund auf die gemessene Sterngröße.",
@@ -7937,7 +8003,8 @@
 },
 {
 "de": "Trainiert NoiseX, StarX oder BlurX mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.",
-"tier": 3
+"tier": 3,
+"obsolete": true
 },
 {
 "de": "Bildentwicklung mit den Reglern eines Raw-Konverters (angelehnt an den Camera-Raw-Filter, kein Adobe-Produkt): Weißabgleich, Belichtung, Kontrast, Lichter, Tiefen, Weiß, Schwarz, Struktur, Klarheit, Dunst entfernen, Dynamik und Sättigung; dazu Gradationskurve, Details, Farbmischer, Color-Grading, Optik, Effekte und Kalibrierung. Für gestreckte Bilder.",
@@ -7997,6 +8064,94 @@
 },
 {
 "de": "INDI ohne Geräte: indiserver indi_simulator_ccd indi_simulator_telescope indi_simulator_focus indi_simulator_wheel starten und 127.0.0.1:7624 verbinden. ASCOM: die ASCOM-Plattform bringt Simulatoren für alle Gerätearten mit.",
+"tier": 3
+},
+{
+"de": "Dekonvolution auf lineare Daten: Acies (KI, misst die PSF selbst) oder klassisch per Deconvolution durch eine Maske, die den Hintergrund schützt.",
+"tier": 3
+},
+{
+"de": "Lenis (KI) wirkt auf lineare und gestreckte Bilder; klassisch: MLT oder TGV mit invertierter Luminanzmaske, solange das Bild linear ist.",
+"tier": 3
+},
+{
+"de": "Sterne trennen (Caelum per KI oder StarRemoval klassisch), Nebel separat bearbeiten, Sterne verkleinern und per PixelMath zurückmischen.",
+"tier": 3
+},
+{
+"de": "Lenis, Caelum und Acies mit eigenen Aufnahmen weiter trainieren – z. B. mit zwei Halbstapeln aus ImageIntegration für Lenis.",
+"tier": 3
+},
+{
+"de": "<div class=\"prose\">\n<p><b>Sidera</b> ist eine Werkbank für Astrofotos im Browser. Alle Berechnungen laufen lokal auf deinem Gerät – es werden keine Bilder hochgeladen.</p>\n<h4>Bilder</h4>\n<p>Über <b>Datei → Öffnen</b> (oder per Drag &amp; Drop) lassen sich FITS, XISF, TIFF, PNG, JPEG und WebP laden. Werte werden intern als 32-Bit-Gleitkommazahlen im Bereich 0…1 gehalten. Lineare Aufnahmen wirken zunächst schwarz – die <b>STF</b> (Bildschirmstreckung, Strg+A) macht sie sichtbar, ohne die Daten zu verändern.</p>\n<h4>Fenster</h4>\n<p>Jedes Bild hat ein eigenes Fenster mit seinem Namen in der Titelleiste. Fenster lassen sich an der Titelleiste frei verschieben, an der unteren rechten Ecke in der Größe ändern und per Doppelklick maximieren. Mit <b>–</b> wird ein Fenster zu einem quadratischen Symbol mit Vorschaubild und Namen verkleinert; Symbole lassen sich ebenfalls frei verschieben und öffnen das Fenster beim Antippen wieder. Das Menü <b>Fenster</b> und die Schaltflächen rechts in der Werkzeugleiste ordnen alle Fenster nebeneinander oder überlappend an bzw. verkleinern alle zu Symbolen. Prozesse wirken immer auf das aktive (orange umrandete) Fenster.</p>\n<h4>Prozesse</h4>\n<p>Der Prozess-Explorer öffnet Dialoge. <b>Anwenden</b> wirkt auf das aktive Bild. <b>Echtzeit</b> zeigt Punktoperationen sofort an, <b>Vorschau</b> rechnet einen Ausschnitt in voller Auflösung (zuerst mit dem Werkzeug <i>Vorschau-Rechteck</i> einen Bereich aufziehen). Jeder Schritt landet im <b>Verlauf</b> und lässt sich rückgängig machen.</p>\n<h4>Masken</h4>\n<p>Unter <b>Maske</b> wählst du ein gleich großes Graustufenbild als Maske. Prozesse wirken nur dort, wo die Maske hell ist; rot markiert die geschützten Bereiche. Masken entstehen mit StarMask, RangeSelection oder als Luminanzmaske.</p>\n<h4>Process-Icons und Container</h4>\n<p>Mit <b>◭ Icon</b> speicherst du Prozesseinstellungen dauerhaft. Icons lassen sich per Drag &amp; Drop auf das Bild ziehen. Aus dem Verlauf wird mit einem Klick ein Process Container – ein wiederholbarer Workflow für weitere Bilder.</p>\n<h4>Skripte</h4>\n<p>Der Skript-Editor führt JavaScript in einem isolierten Worker aus. Über das Objekt <code>S</code> steuerst du Prozesse und liest oder schreibst Pixel direkt.</p>\n<h4>KI-Werkzeuge</h4>\n<p><b>Lenis</b> (Rauschen), <b>Acies</b> (Schärfe/Dekonvolution) und <b>Caelum</b> (Sternentfernung) nutzen eigene kleine neuronale Netze von Sidera, vortrainiert auf echten Astrofotos – die Quellen stehen unter <b>KI → Trainingsdaten</b>. Sie laufen lokal in Web-Workern. Im <b>KI-Labor</b> trainierst du sie mit deinen eigenen Aufnahmen weiter; das Ergebnis bleibt in diesem Browser gespeichert und lässt sich als JSON exportieren. Die Netze sind klein und auf einer CPU trainiert – sie ersetzen keine großen kommerziellen Werkzeuge.</p>\n<h4>Planeten</h4>\n<p><b>Datei → Planetenvideo öffnen</b> lädt SER, unkomprimiertes AVI, MP4/WebM/MOV oder eine Bildfolge und öffnet <b>PlanetaryStacking</b>: Frames analysieren (Schärfe, Wolken, angeschnittene Planeten), den Anteil der besten Frames wählen und mit Ausrichtungspunkten stacken – wie in AutoStakkert. <b>PlanetaryExport</b> speichert zentrierte, nach Qualität sortierte Frames als neue SER-Datei (wie PIPP). Danach schärft <b>PlanetaryWavelets</b> (wie RegiStax), und <b>RGBAlign</b> gleicht die atmosphärische Dispersion aus.</p>\n<h4>Restzeit und Schachrätsel</h4>\n<p>Während ein Prozess läuft, zeigt das Fortschrittsfenster die geschätzte Restzeit. Dauert es voraussichtlich länger als 10 Sekunden, kannst du nebenbei ein Schachrätsel lösen – der Fortschritt bleibt oben im Rätselfenster sichtbar. Die Rätsel (Matt in 1–3 und Materialgewinn) wurden aus Engine-Partien erzeugt und auf eine eindeutige Lösung geprüft; bereits gesehene Rätsel kommen erst wieder, wenn alle durch sind. Auch über <b>Werkzeuge → Schachrätsel</b>.</p>\n<h4>Grenzen</h4>\n<p>Nicht enthalten sind Funktionen, die Online-Sternkataloge brauchen (Plate-Solving, photometrische Farbkalibrierung mit Katalogen), die Gerätesteuerung und der Kamera-RAW-Import.</p>\n</div>",
+"tier": 3
+},
+{
+"de": "<div class=\"prose\"><p><b>Sidera {0}</b> – Astro-Bildbearbeitung im Browser mit {1} Prozessen, PixelMath, Skripting, Verlauf, Masken und Process-Icons.</p>\n<p>Eigenständige Software, inspiriert vom Arbeitsablauf professioneller Astro-Bildbearbeitungsprogramme. Keine Verbindung zu PixInsight oder Pleiades Astrophoto.</p>\n<p>Acies, Lenis und Caelum sind Eigenentwicklungen von Sidera mit selbst trainierten Netzen.</p>\n<p class=\"muted\">Algorithmen: à-trous-Wavelets (B3-Spline), Thin-Plate-Splines, Total Generalized Variation, Richardson-Lucy, Levenberg-Marquardt-PSF-Fits, Dreiecks-Asterismen-Registrierung, Winsorized-Sigma- und Linear-Fit-Rejection, CLAHE, Generalized Hyperbolic Stretch, U-Net-Netze (Inferenz und Adam-Training im Web-Worker).</p></div>",
+"tier": 3
+},
+{
+"de": "KI-Rauschreduzierung mit einem eigenen neuronalen Netz von Sidera. Vortrainiert auf echten Astrofotos (2MASS, Spitzer, WISE, DSS-Platten, Hubble, CCD-Aufnahmen) mit echtem Kamerarauschen und simulierten Rauschmodellen; im KI-Labor mit eigenen Aufnahmen weiter trainierbar. Für lineare und gestreckte Bilder. Die Stärke lässt sich für feine und grobe Strukturen getrennt einstellen.",
+"tier": 3
+},
+{
+"de": "KI-Sternentfernung mit einem eigenen neuronalen Netz von Sidera. Trainiert auf echten Hintergründen (Nebel, Galaxien) mit echten Sternprofilen aus 2MASS, Spitzer, WISE und DSS sowie simulierten Sternen; im KI-Labor mit eigenen Bildpaaren weiter trainierbar. Ersetzt das Bild durch die sternlose Version und kann ein Nur-Sterne-Bild erzeugen.",
+"tier": 3
+},
+{
+"de": "Die Werksmodelle von Lenis, Caelum und Acies wurden für Sidera mit diesen echten astronomischen Aufnahmen vortrainiert (aus öffentlichen Beispieldatensätzen; jeweils rechts der Herkunftsort). Ergänzend wurden Rauschen, Sterne und PSFs simuliert, weil sich für Sternentfernung und Schärfung keine perfekten Zielbilder messen lassen. In einer zweiten Trainingsrunde kamen hinzu: helle Sterne mit langen Beugungsspikes, Halos und Reflexringen (Caelum), Fokusfehler, Nachführfehler, Astigmatismus und Koma (Acies) sowie ein Verlust, der Strukturen der Objekte stärker gewichtet (Lenis). Die Netze sind klein (≈ 340 000 Parameter je Netz) und auf einer CPU trainiert – sie erreichen nicht die Qualität großer kommerzieller Werkzeuge, lassen sich aber im KI-Labor mit eigenen Aufnahmen verbessern.",
+"tier": 3
+},
+{
+"de": "Auf lineare, gradientenfreie Daten mit gutem Signal-Rausch-Verhältnis, durch eine Maske, die den Hintergrund ausschließt. PSF automatisch aus Sternen messen lassen. Lieber weniger Iterationen; bei Ringen Deringing-Stärke erhöhen. Für die meisten Bilder ist Acies einfacher.",
+"tier": 3
+},
+{
+"de": "Wenn Caelum nicht passt oder als schnelle, nachvollziehbare Alternative. Funktioniert am besten auf gestreckten Bildern mit runden Sternen. Sternloses Bild bearbeiten (Kontrast, Sättigung) und das Sternbild danach per PixelMath mit Screen wieder einblenden.",
+"tier": 3
+},
+{
+"de": "Zum Beurteilen von Fokus und Seeing, zum Erkennen von Nachführfehlern (Exzentrizität > 0,5) und zum Ermitteln der PSF-Breite für Deconvolution, RestorationFilter oder Acies.",
+"tier": 3
+},
+{
+"de": "Wenn die Werksmodelle für deine Kamera oder Optik nicht optimal sind. Mit mehreren Hundert Schritten auf Ausschnitten deiner eigenen linearen Aufnahmen beginnen und das Ergebnis mit dem Werksmodell vergleichen (Modell-Auswahl in Lenis/Caelum/Acies). Eigene Datensätze, die du heruntergeladen hast, kannst du hier als Bilder öffnen und zum Training nutzen.",
+"tier": 3
+},
+{
+"de": "Sterne verkleinern in einem Schritt: Caelum trennt Sterne und Nebel, die Sterne werden geschrumpft (Halos stärker als Kerne) und leicht abgeschwächt und per Screen wieder eingemischt. Der Nebel selbst bleibt unverändert. Für gestreckte Bilder.",
+"tier": 3
+},
+{
+"de": "Acies misst die Sterngröße (PSF) und rechnet die Unschärfe von Optik und Luftunruhe zurück – Sterne werden kleiner, Nebelstrukturen feiner.",
+"tier": 3
+},
+{
+"de": "Die vielen Sterne lenken vom Nebel ab. Caelum trennt sie ab, sie werden kleiner und etwas dunkler gerechnet und dann wieder eingemischt.",
+"tier": 3
+},
+{
+"de": "Zum Schluss nimmt Lenis das Restrauschen, eine behutsame Sättigung bringt die Farben – Sterne und dunkler Himmel bleiben geschützt.",
+"tier": 3
+},
+{
+"de": "Caelum trennt das Bild zuerst in sternlos und Sterne. Das Sternbild wird per Unscreen gewonnen, mit einem kleinen Kreis-Erosionsfilter und einer Potenzkurve verkleinert, optional abgeschwächt und danach per Screen wieder mit dem sternlosen Bild verbunden. Dadurch bleiben Nebel und Farben unter den Sternen unverändert.",
+"tier": 3
+},
+{
+"de": "Als erster Schritt nach Gradientenentfernung, auf linearen Daten und vor Lenis und dem Strecken. Sterne schärfen verkleinert aufgeblähte Sterne, nichtstellare Strukturen schärfen holt Details aus Nebeln und Galaxien; Sternhalos anpassen dunkelt Höfe um helle Sterne ab (negativ) oder hebt sie an. Bei Koma in den Ecken, verkippter Kamera oder Nachführfehlern die ortsabhängige PSF eingeschaltet lassen. „Nur korrigieren“ eignet sich, wenn nur die Sternform repariert werden soll, etwa vor Caelum oder für Mosaike. Mit PSFField lässt sich vorher prüfen, wo das Bildfeld Probleme hat. Der Trainingsbereich liegt bei 1,25–9 px FWHM; größere PSFs werden zuerst verkleinert bearbeitet.",
+"tier": 3
+},
+{
+"de": "Vor der Bearbeitung, um Optik und Aufnahme zu beurteilen: unterschiedlich große Ecken deuten auf eine verkippte Kamera, große Ecken gegenüber der Mitte auf Bildfeldwölbung oder einen falschen Abstand zum Korrektor, überall gleich ausgerichtete längliche Sterne auf Nachführfehler, zur Mitte hin ausgerichtete auf Koma. Acies gleicht diese Fehler mit ortsabhängiger PSF aus; ein zweites Mosaik danach zeigt den Erfolg.",
+"tier": 3
+},
+{
+"de": "KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera. Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche und kometenförmige Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.",
+"tier": 3
+},
+{
+"de": "Trainiert Lenis, Caelum oder Acies mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.",
 "tier": 3
 }
 ]

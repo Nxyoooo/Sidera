@@ -97,9 +97,9 @@ const ok = (c, m) => { if (!c) fails++; console.log((c ? '  ✓ ' : '  ✗ ') + 
   ok(splash.shown && !main.shown, 'Banner erscheint sofort, Hauptfenster bleibt verborgen');
   main.emit('ready-to-show'); await advance(200);
   ok(!main.shown, 'Hauptfenster geladen, wartet aber auf die Meldung der Web-App');
-  send({ text: 'Suche nach neuen KI-Versionen …', frac: 0.7 }); send({ models: 'NoiseX 4 · StarX 2 · BlurX 3' });
+  send({ text: 'Suche nach neuen KI-Versionen …', frac: 0.7 }); send({ models: 'Lenis 4 · Caelum 2 · Acies 3' });
   const js = splash.webContents.js.join('\n');
-  ok(js.includes('sideraSplash.status("Suche nach neuen KI-Versionen …",0.7)') && js.includes('sideraSplash.models("NoiseX 4 · StarX 2 · BlurX 3")'), 'Ladeschritte und Versionen erscheinen im Banner');
+  ok(js.includes('sideraSplash.status("Suche nach neuen KI-Versionen …",0.7)') && js.includes('sideraSplash.models("Lenis 4 · Caelum 2 · Acies 3")'), 'Ladeschritte und Versionen erscheinen im Banner');
   send({ text: '"); require("child_process"); ("', frac: 0.8 });
   ok(splash.webContents.js.at(-1) === 'window.sideraSplash && sideraSplash.status("\\"); require(\\"child_process\\"); (\\"",0.8)', 'Texte werden sicher als Zeichenkette übergeben (keine Code-Einschleusung)');
   send({ text: 'x'.repeat(500) }); send('kaputt'); send(null); send({ frac: 'x' });

@@ -1472,5 +1472,13 @@
 "Nicht erlaubt: {0}",
 "Kein Bild vom Treiber",
 "Kein 32-Bit-Hilfsprogramm vorhanden",
-"Koordinaten J2000"
+"Koordinaten J2000",
+"Lenis – Rauschen entfernen",
+"Acies – Schärfen (Dekonvolution)",
+"Caelum – Sterne entfernen",
+"Lenis – Rauschen",
+"Caelum – Sterne",
+"Acies – Schärfe",
+"Acies · Sterne kleiner, Nebel feiner",
+"Caelum trennen · verkleinern · zurückmischen"
 ]

@@ -1,30 +1,30 @@
 // =====================================================================
-//  KI-Prozesse: NoiseX, BlurX, StarX und das KI-Labor (Training im Browser).
-//  Eigene Sidera-Netze – keine Produkte von RC-Astro.
+//  KI-Prozesse: Lenis, Acies, Caelum und das KI-Labor (Training im Browser).
+//  Eigene Sidera-Netze.
 // =====================================================================
 const AI_NETS = {
-  noise: { title: 'NoiseX', proc: 'NoiseX', cin: 3, cout: 3, file: 'sidera-noisex' },
-  star: { title: 'StarX', proc: 'StarX', cin: 3, cout: 3, file: 'sidera-starx' },
-  blur: { title: 'BlurX', proc: 'BlurX', cin: 2, cout: 1, file: 'sidera-blurx' }
+  noise: { title: 'Lenis', proc: 'Lenis', cin: 3, cout: 3, file: 'sidera-lenis' },
+  star: { title: 'Caelum', proc: 'Caelum', cin: 3, cout: 3, file: 'sidera-caelum' },
+  blur: { title: 'Acies', proc: 'Acies', cin: 2, cout: 1, file: 'sidera-acies' }
 };
-const AI_SHAPE_K = 4; // Skalierung der Formebenen von BlurX (Elongation × cos/sin 2θ), wie im Trainings-Worker
+const AI_SHAPE_K = 4; // Skalierung der Formebenen von Acies (Elongation × cos/sin 2θ), wie im Trainings-Worker
 const AI_DATA_CREDITS = [
-  ['2MASS J/H/K, Milchstraßenfeld', 'Two Micron All Sky Survey – UMass, IPAC/Caltech, NASA, NSF', 'aplpy-examples', 'NoiseX, StarX, BlurX'],
-  ['RCW 79: Spitzer IRAC 3,6/4,5/8,0 µm und MIPS 24 µm', 'NASA/JPL-Caltech', 'glue-example-data', 'NoiseX, StarX, BlurX'],
-  ['Spitzer-IRAC-Feld', 'NASA/JPL-Caltech', 'astropy/photutils-datasets', 'NoiseX, StarX, BlurX'],
-  ['W5: WISE 12 µm', 'NASA/JPL-Caltech/UCLA', 'glue-example-data', 'NoiseX, StarX, BlurX'],
-  ['MSX Band E', 'Midcourse Space Experiment (AFRL)', 'aplpy-examples', 'NoiseX, StarX'],
-  ['M67, Pferdekopfnebel, Helixnebel-Feld', 'Digitized Sky Survey (Palomar/UK Schmidt), STScI/AURA', 'astropy-data, photutils-datasets', 'NoiseX, StarX, BlurX'],
-  ['M105 in R, V, B (Apogee-CCD)', 'Beispieldaten des photutils-Projekts', 'photutils-datasets', 'NoiseX, StarX, BlurX'],
-  ['M51, B-Band 600 s (Kitt Peak, 1987)', 'Beispieldaten des photutils-Projekts', 'photutils-datasets', 'NoiseX, StarX, BlurX'],
-  ['M13: fünf Einzelbilder à 5 s (Amateurkamera)', 'astropy-Tutorialdaten – liefern echtes Kamerarauschen', 'astropy-data', 'NoiseX'],
-  ['100 Galaxien aus COSMOS (HST/ACS)', 'NASA/ESA, COSMOS-Team', 'GalSim-Beispieldaten', 'NoiseX, StarX, BlurX'],
-  ['Hubble Deep Field', 'NASA/ESA, R. Williams (STScI)', 'scikit-image', 'NoiseX, StarX, BlurX'],
-  ['M81 (Hubble/Spitzer/GALEX)', 'NASA/JPL-Caltech/ESA/CfA', 'astropy-data', 'NoiseX, StarX, BlurX'],
-  ['Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
-  ['Fünf Astrofotos (NGC 7331, NGC 6188, Pelikannebel, Taurus-Molekülwolke 4, NGC 6888)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
-  ['Vier Astrofotos (Andromeda mit M32/M110, California-Nebel, Plejaden, Running-Man-Nebel)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX'],
-  ['Fünf Astrofotos (M42, M78, Weihnachtsbaum-Haufen NGC 2264, IC 1805, LBN 746)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'NoiseX, BlurX']
+  ['2MASS J/H/K, Milchstraßenfeld', 'Two Micron All Sky Survey – UMass, IPAC/Caltech, NASA, NSF', 'aplpy-examples', 'Lenis, Caelum, Acies'],
+  ['RCW 79: Spitzer IRAC 3,6/4,5/8,0 µm und MIPS 24 µm', 'NASA/JPL-Caltech', 'glue-example-data', 'Lenis, Caelum, Acies'],
+  ['Spitzer-IRAC-Feld', 'NASA/JPL-Caltech', 'astropy/photutils-datasets', 'Lenis, Caelum, Acies'],
+  ['W5: WISE 12 µm', 'NASA/JPL-Caltech/UCLA', 'glue-example-data', 'Lenis, Caelum, Acies'],
+  ['MSX Band E', 'Midcourse Space Experiment (AFRL)', 'aplpy-examples', 'Lenis, Caelum'],
+  ['M67, Pferdekopfnebel, Helixnebel-Feld', 'Digitized Sky Survey (Palomar/UK Schmidt), STScI/AURA', 'astropy-data, photutils-datasets', 'Lenis, Caelum, Acies'],
+  ['M105 in R, V, B (Apogee-CCD)', 'Beispieldaten des photutils-Projekts', 'photutils-datasets', 'Lenis, Caelum, Acies'],
+  ['M51, B-Band 600 s (Kitt Peak, 1987)', 'Beispieldaten des photutils-Projekts', 'photutils-datasets', 'Lenis, Caelum, Acies'],
+  ['M13: fünf Einzelbilder à 5 s (Amateurkamera)', 'astropy-Tutorialdaten – liefern echtes Kamerarauschen', 'astropy-data', 'Lenis'],
+  ['100 Galaxien aus COSMOS (HST/ACS)', 'NASA/ESA, COSMOS-Team', 'GalSim-Beispieldaten', 'Lenis, Caelum, Acies'],
+  ['Hubble Deep Field', 'NASA/ESA, R. Williams (STScI)', 'scikit-image', 'Lenis, Caelum, Acies'],
+  ['M81 (Hubble/Spitzer/GALEX)', 'NASA/JPL-Caltech/ESA/CfA', 'astropy-data', 'Lenis, Caelum, Acies'],
+  ['Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies'],
+  ['Fünf Astrofotos (NGC 7331, NGC 6188, Pelikannebel, Taurus-Molekülwolke 4, NGC 6888)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies'],
+  ['Vier Astrofotos (Andromeda mit M32/M110, California-Nebel, Plejaden, Running-Man-Nebel)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies'],
+  ['Fünf Astrofotos (M42, M78, Weihnachtsbaum-Haufen NGC 2264, IC 1805, LBN 746)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies']
 ];
 
 // ---------- Modellspeicher mit Versionen ----------
@@ -304,7 +304,7 @@ async function aiStartupSync(onStatus, maxWait = 2500) {
   });
   return Promise.race([p, new Promise(r => setTimeout(() => r('läuft'), maxWait))]);
 }
-// Kurzzeile der aktiven Versionen (Startbanner, „Über Sidera“): „NoiseX 4 · StarX 2 · BlurX 3“, eigene mit „E“
+// Kurzzeile der aktiven Versionen (Startbanner, „Über Sidera“): „Lenis 4 · Caelum 2 · Acies 3“, eigene mit „E“
 function aiModelsLine() {
   return Object.keys(AI_NETS).map(k => {
     const id = aiActiveId(k), r = id === 'neu' ? aiNewest(k, 'werk') : AI.vers[k].get(id);
@@ -352,7 +352,7 @@ function aiQuantFloor(ch) {
   return q8 > 0.95 * s.length ? 0.5 / 255 : 0;
 }
 // Scheiben um helle, kompakte Sterne (azimutales Median-Profil wie bei StarRemoval). Begrenzt die verkleinerten
-// StarX-Durchgänge auf echte Sterne, damit Nebelkerne (z. B. M42) und Galaxien nicht als „große Sterne“ abgetragen werden.
+// Caelum-Durchgänge auf echte Sterne, damit Nebelkerne (z. B. M42) und Galaxien nicht als „große Sterne“ abgetragen werden.
 // removed (optional): was der Durchgang in voller Auflösung entfernt hat – nur Quellen, deren Kern das Netz dort schon
 // als Stern entfernt hat, bekommen eine Scheibe (ein Nebelkern bleibt in voller Auflösung stehen).
 // starless (optional): sternloses Ergebnis in voller Auflösung – ein übrig gebliebener Halo ist viel schwächer als der
@@ -480,16 +480,16 @@ function aiUpsample(src, w2, h2, w, h) { // bilinear auf w×h (Pixelmitten ausge
   return out;
 }
 
-// ---------- NoiseX ----------
+// ---------- Lenis ----------
 defProc({
-  id: 'NoiseX', cat: 'ai', short: 'NX',
-  desc: 'KI-Rauschreduzierung mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Vortrainiert auf echten Astrofotos (2MASS, Spitzer, WISE, DSS-Platten, Hubble, CCD-Aufnahmen) mit echtem Kamerarauschen und simulierten Rauschmodellen; im KI-Labor mit eigenen Aufnahmen weiter trainierbar. Für lineare und gestreckte Bilder. Die Stärke lässt sich für feine und grobe Strukturen getrennt einstellen.',
+  id: 'Lenis', cat: 'ai', short: 'LE',
+  desc: 'KI-Rauschreduzierung mit einem eigenen neuronalen Netz von Sidera. Vortrainiert auf echten Astrofotos (2MASS, Spitzer, WISE, DSS-Platten, Hubble, CCD-Aufnahmen) mit echtem Kamerarauschen und simulierten Rauschmodellen; im KI-Labor mit eigenen Aufnahmen weiter trainierbar. Für lineare und gestreckte Bilder. Die Stärke lässt sich für feine und grobe Strukturen getrennt einstellen.',
   params: [pNum('amountHF', 'Stärke – feine Strukturen', 0.9, 0, 1, 0.01), pNum('amountLF', 'Stärke – grobe Strukturen', 0.6, 0, 1, 0.01),
     pNum('scale', 'Grenze fein/grob (px)', 3, 0.5, 20, 0.1, { log: true }), pNum('detail', 'Details der Objekte schützen', 0.9, 0, 1, 0.01),
     pBool('protect', 'Helle Strukturen (Sterne, Kerne) schützen', true), pModel('noise')],
   async run(img, p, ctx) {
-    const { res, rec, st } = await aiApply3('noise', img, p, ctx.job.sub(0, 0.92), 'NoiseX');
-    aiNoteModel(ctx, rec, 'NoiseX');
+    const { res, rec, st } = await aiApply3('noise', img, p, ctx.job.sub(0, 0.92), 'Lenis');
+    aiNoteModel(ctx, rec, 'Lenis');
     const w = img.w, h = img.h;
     for (let c = 0; c < Math.min(3, img.nc); c++) {
       await ctx.job.step(0.92 + 0.08 * c / 3, 'Frequenzen mischen');
@@ -505,7 +505,7 @@ defProc({
           const t = Math.abs(cr[i]) / (kappa * Math.sqrt(sl[i]) + 1e-12), wd = Math.min(1, Math.max(0, (t - 2.5) / 2)) * p.detail;
           if (wd > 0) { r[i] -= wd * cr[i]; restored++; }
         }
-        if (c === 0) ctx.log(`NoiseX: Detailschutz – ${(100 * restored / r.length).toFixed(1)} % der Pixel mit Struktur im Rest (Korrelation ${kappa.toFixed(2)})`);
+        if (c === 0) ctx.log(`Lenis: Detailschutz – ${(100 * restored / r.length).toFixed(1)} % der Pixel mit Struktur im Rest (Korrelation ${kappa.toFixed(2)})`);
       }
       // Helligkeitstreue: großräumige Abweichungen sind kein Rauschen → zurückgeben (enthält kaum Rauschleistung)
       const bias = gaussBlur(r, w, h, Math.max(8, 2.5 * p.scale));
@@ -522,17 +522,17 @@ defProc({
   }
 });
 
-// ---------- StarX ----------
+// ---------- Caelum ----------
 defProc({
-  id: 'StarX', cat: 'ai', short: 'SX',
-  desc: 'KI-Sternentfernung mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Trainiert auf echten Hintergründen (Nebel, Galaxien) mit echten Sternprofilen aus 2MASS, Spitzer, WISE und DSS sowie simulierten Sternen; im KI-Labor mit eigenen Bildpaaren weiter trainierbar. Ersetzt das Bild durch die sternlose Version und kann ein Nur-Sterne-Bild erzeugen.',
+  id: 'Caelum', cat: 'ai', short: 'CL',
+  desc: 'KI-Sternentfernung mit einem eigenen neuronalen Netz von Sidera. Trainiert auf echten Hintergründen (Nebel, Galaxien) mit echten Sternprofilen aus 2MASS, Spitzer, WISE und DSS sowie simulierten Sternen; im KI-Labor mit eigenen Bildpaaren weiter trainierbar. Ersetzt das Bild durch die sternlose Version und kann ein Nur-Sterne-Bild erzeugen.',
   params: [pBool('stars', 'Nur-Sterne-Bild erzeugen', true), pSel('starsMode', 'Sternbild berechnen per', 'auto', [['auto', 'Automatisch (gestreckt → Unscreen)'], ['subtract', 'Subtraktion (linear)'], ['unscreen', 'Unscreen (für Screen-Rekombination)']], { when: p => p.stars }),
     pBool('bigStars', 'Große Sterne gründlicher entfernen (2. Durchgang)', true),
     pBool('repair', 'Dunkle Reste heller Sterne auffüllen', true), pBool('noiseFill', 'Rauschen in entfernten Bereichen ergänzen', true), pModel('star')],
   async run(img, p, ctx) {
     const big = p.bigStars && Math.min(img.w, img.h) >= 192;
-    const { res, rec, st } = await aiApply3('star', img, p, ctx.job.sub(0, big ? 0.72 : 0.9), 'StarX');
-    aiNoteModel(ctx, rec, 'StarX');
+    const { res, rec, st } = await aiApply3('star', img, p, ctx.job.sub(0, big ? 0.72 : 0.9), 'Caelum');
+    aiNoteModel(ctx, rec, 'Caelum');
     const n = img.n, nc = Math.min(3, img.nc), w = img.w, h = img.h;
     if (big) { // verkleinerte Durchgänge (1/2, 1/4): große Sterne samt Halo und Spikes erscheinen kleiner und werden vollständiger erfasst
       let touched = 0;
@@ -543,7 +543,7 @@ defProc({
       for (let li = 0; li < levels.length; li++) {
         const k = levels[li], w2 = Math.floor(w / k), h2 = Math.floor(h / k), half = new Img(w2, h2, img.nc);
         for (let c = 0; c < img.nc; c++) half.ch[c] = resampleAreaCh(img.ch[c], w, h, w2, h2);
-        const r2 = await aiApply3('star', half, p, ctx.job.sub(0.72 + 0.18 * li / levels.length, 0.72 + 0.18 * (li + 1) / levels.length), `StarX · große Sterne (1/${k})`);
+        const r2 = await aiApply3('star', half, p, ctx.job.sub(0.72 + 0.18 * li / levels.length, 0.72 + 0.18 * (li + 1) / levels.length), `Caelum · große Sterne (1/${k})`);
         const starL = new Float32Array(w2 * h2);
         for (let c = 0; c < nc; c++) { const a = half.ch[c], b = r2.res.ch[c], s2 = Math.max(1e-7, r2.st[c].s, st[c].sq / k); for (let i = 0; i < starL.length; i++) { const v = (a[i] - b[i]) / s2; if (v > starL[i]) starL[i] = v; } }
         const ext = new Float32Array(w2 * h2); for (let i = 0; i < ext.length; i++) ext[i] = starL[i] > 3 ? 1 : 0;
@@ -556,7 +556,7 @@ defProc({
           for (let i = 0; i < n; i++) if (M[i] > 0.01) { const d = y[i] - up[i] - s; if (d > 0) { y[i] -= M[i] * d; if (c === 0) touched++; } }
         }
       }
-      ctx.log(`StarX: verkleinerte Durchgänge (${levels.map(k => '1/' + k).join(', ')}) – ${disc.count} helle Sterne, ${(100 * touched / n).toFixed(2)} % der Fläche nachgebessert`);
+      ctx.log(`Caelum: verkleinerte Durchgänge (${levels.map(k => '1/' + k).join(', ')}) – ${disc.count} helle Sterne, ${(100 * touched / n).toFixed(2)} % der Fläche nachgebessert`);
     }
     if (p.repair) { // Sterne addieren nur Licht: wo entfernt wurde, nicht unter den von außen interpolierten Hintergrund fallen
       await ctx.job.step(0.92, 'Sternbereiche prüfen');
@@ -567,7 +567,7 @@ defProc({
       if (cnt > 0 && cnt < n) for (let c = 0; c < nc; c++) {
         const x = img.ch[c], y = res.ch[c], B = pushPullFill(y.slice(), wts, w, h); let fixed = 0;
         for (let i = 0; i < n; i++) if (Rd[i] > 0) { const f = Math.min(x[i], B[i]); if (y[i] < f) { y[i] = f; fixed++; } }
-        if (c === 0) ctx.log(`StarX: ${(100 * cnt / n).toFixed(1)} % der Fläche als Sternbereich erkannt, ${(100 * fixed / Math.max(1, cnt)).toFixed(1)} % davon angehoben`);
+        if (c === 0) ctx.log(`Caelum: ${(100 * cnt / n).toFixed(1)} % der Fläche als Sternbereich erkannt, ${(100 * fixed / Math.max(1, cnt)).toFixed(1)} % davon angehoben`);
       }
     }
     let rnd = 987654321; const gauss = () => { let u = 0; while (!u) { rnd ^= rnd << 13; rnd ^= rnd >>> 17; rnd ^= rnd << 5; u = (rnd >>> 0) / 4294967296; } rnd ^= rnd << 13; rnd ^= rnd >>> 17; rnd ^= rnd << 5; return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * ((rnd >>> 0) / 4294967296)); };
@@ -589,7 +589,7 @@ defProc({
         for (let i = 0; i < n; i++) o[i] = un ? clamp01((x[i] - y[i]) / Math.max(1e-6, 1 - y[i])) : Math.max(0, x[i] - y[i]);
       }
       out.outputs = [{ id: ctx.viewId + '_stars', img: sI }];
-      ctx.log(`StarX: Sternbild per ${un ? 'Unscreen (Rekombination: ~((~sternlos)*(~sterne)))' : 'Subtraktion (Rekombination: sternlos + sterne)'}`);
+      ctx.log(`Caelum: Sternbild per ${un ? 'Unscreen (Rekombination: ~((~sternlos)*(~sterne)))' : 'Subtraktion (Rekombination: sternlos + sterne)'}`);
     }
     return out;
   }
@@ -598,11 +598,11 @@ defProc({
 // ---------- StarReduction: Sterne verkleinern in einem Schritt ----------
 defProc({
   id: 'StarReduction', cat: 'ai', short: 'Stern−',
-  desc: 'Sterne verkleinern in einem Schritt: StarX trennt Sterne und Nebel, die Sterne werden geschrumpft (Halos stärker als Kerne) und leicht abgeschwächt und per Screen wieder eingemischt. Der Nebel selbst bleibt unverändert. Für gestreckte Bilder.',
+  desc: 'Sterne verkleinern in einem Schritt: Caelum trennt Sterne und Nebel, die Sterne werden geschrumpft (Halos stärker als Kerne) und leicht abgeschwächt und per Screen wieder eingemischt. Der Nebel selbst bleibt unverändert. Für gestreckte Bilder.',
   params: [pNum('amount', 'Verkleinern', 0.5, 0, 1, 0.01), pNum('dim', 'Abschwächen', 0.15, 0, 0.9, 0.01), pBool('stars', 'Sternbild zusätzlich ausgeben', false), pModel('star')],
   summary: p => `Verkleinern ${p.amount.toFixed(2)} · Abschwächen ${p.dim.toFixed(2)}`,
   async run(img, p, ctx) {
-    const sx = await PROCS.StarX.run(img, { ...procDefaults('StarX'), stars: false, model: p.model }, { ...ctx, job: ctx.job.sub(0, 0.85) });
+    const sx = await PROCS.Caelum.run(img, { ...procDefaults('Caelum'), stars: false, model: p.model }, { ...ctx, job: ctx.job.sub(0, 0.85) });
     const y = sx.img, w = img.w, h = img.h, n = w * h, a = p.amount, out = img.blank(), sI = p.stars ? img.blank() : null;
     await ctx.job.step(0.88, 'Sterne verkleinern');
     for (let c = 0; c < img.nc; c++) {
@@ -619,7 +619,7 @@ defProc({
   }
 });
 
-// ---------- BlurX ----------
+// ---------- Acies ----------
 // Örtlicher Hintergrund für PSF-Messung und Stern-PSF: morphologisches Öffnen entfernt alles, was kleiner als der Kreis ist
 // (Sterne), und behält Nebelstrukturen. Mit dem glatten Hintergrund allein werden in hellen Nebeln Knoten als Sterne gemessen.
 function aiLocalBg(L, w, h, r = 8) { return gaussBlur(morphFilter(morphFilter(L, w, h, false, 'circle', r), w, h, true, 'circle', r), w, h, 1.5); }
@@ -639,7 +639,7 @@ function aiStarMask(L, w, h, fwhm) {
   }
   return { mask: gaussBlur(m, w, h, 1), count: stars.length };
 }
-// ---------- PSF über das Bildfeld (BlurX, PSFField) ----------
+// ---------- PSF über das Bildfeld (Acies, PSFField) ----------
 // Misst Sterne aller Helligkeiten mit Moffat-Fits (auch deutlich elliptische, wie bei Koma/Astigmatismus) und liefert die
 // Mediane, ein Raster mit FWHM, Elongation und Winkel je Feld sowie auf Wunsch FWHM und Sternorte je Farbkanal.
 function aiMedian(a) { if (!a.length) return NaN; const b = Float64Array.from(a).sort(); return b[b.length >> 1]; }
@@ -993,8 +993,8 @@ function aiVarBlur(src, w, h, sig) {
   return o;
 }
 defProc({
-  id: 'BlurX', cat: 'ai', short: 'BX',
-  desc: 'KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera (kein RC-Astro-Produkt). Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche und kometenförmige Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.',
+  id: 'Acies', cat: 'ai', short: 'AC',
+  desc: 'KI-Schärfung/Dekonvolution mit einem eigenen neuronalen Netz von Sidera. Misst die PSF über das ganze Bildfeld und je Farbkanal und gleicht damit Koma, Astigmatismus, Bildfeldwölbung und Verkippung aus, rundet durch Nachführfehler längliche und kometenförmige Sterne und korrigiert Farbquer- und Farblängsfehler; Sterne und flächige Strukturen werden getrennt geschärft – oder nur korrigiert, ohne zu schärfen. Trainiert mit echten, scharfen Aufnahmen und simulierten Unschärfen; im KI-Labor auch mit simulierten Bildfehlern (Koma, Astigmatismus, Nachführung, Drizzle) auf eigenen Aufnahmen weiter trainierbar. Für lineare Daten vor dem Strecken.',
   params: [pNum('sharpenStars', 'Sterne schärfen', 0.6, 0, 1, 0.01, { when: p => !p.correctOnly }), pNum('adjustHalos', 'Sternhalos anpassen', 0, -0.5, 0.5, 0.01, { when: p => !p.correctOnly }),
     pNum('sharpenNonstellar', 'Nichtstellare Strukturen schärfen', 0.5, 0, 1, 0.01, { when: p => !p.correctOnly }),
     pBool('correctOnly', 'Nur korrigieren (Bildfehler beheben, nicht schärfen)', false),
@@ -1019,8 +1019,8 @@ defProc({
       if (use.some(Boolean)) {
         const t = img.clone(); [0, 2].forEach((ci, k) => { if (use[k]) t.ch[ci] = aiApplyCA(img.ch[ci], w, h, ca[k]); });
         img = t; L = luminanceOf(img);
-        ctx.log(`BlurX: Farbquerfehler korrigiert – ${['Rot', 'Blau'].map((n, k) => use[k] ? `${n} bis ${ca[k].max.toFixed(2)} px (Skalierung ${(ca[k].s * 1e4).toFixed(1)}‱)` : null).filter(Boolean).join(', ')}`);
-      } else if (ca.some(Boolean)) ctx.log(`BlurX: Farbquerfehler unter 0,12 px – keine Korrektur nötig`);
+        ctx.log(`Acies: Farbquerfehler korrigiert – ${['Rot', 'Blau'].map((n, k) => use[k] ? `${n} bis ${ca[k].max.toFixed(2)} px (Skalierung ${(ca[k].s * 1e4).toFixed(1)}‱)` : null).filter(Boolean).join(', ')}`);
+      } else if (ca.some(Boolean)) ctx.log(`Acies: Farbquerfehler unter 0,12 px – keine Korrektur nötig`);
     }
     // 3) Stark verzogene oder kometenförmige Sterne (Nachführfehler, Wind, einseitige Koma): gemessene Stern-PSF je
     //    Feldbereich, Form zurückrechnen. Abgesichert: nur bei gleich gerichteter Elongation laut Moffat-Messung, Richtung
@@ -1031,11 +1031,11 @@ defProc({
       const E = aiEmpiricalPSF(Lx, w, h);
       if (!E || E.glob.count < 20 || !E.cells.some(c => aiShapeStrong(c.st))) return null;
       const g = E.glob.st, thF = Math.atan2(Fx.e2, Fx.e1) / 2, dd = Math.abs(g.th - thF) % Math.PI, dth = Math.min(dd, Math.PI - dd);
-      if (Math.hypot(Fx.e1, Fx.e2) >= 0.1 && dth > 25 * Math.PI / 180) { ctx.log(`BlurX: Sternform ${wo} nicht eindeutig (Richtung ${(g.th * 180 / Math.PI).toFixed(0)}° gegen ${(thF * 180 / Math.PI).toFixed(0)}°) – keine Formkorrektur`); return null; }
+      if (Math.hypot(Fx.e1, Fx.e2) >= 0.1 && dth > 25 * Math.PI / 180) { ctx.log(`Acies: Sternform ${wo} nicht eindeutig (Richtung ${(g.th * 180 / Math.PI).toFixed(0)}° gegen ${(thF * 180 / Math.PI).toFixed(0)}°) – keine Formkorrektur`); return null; }
       const sc = await aiShapeCorrect(im, Lx, E, job), L2 = luminanceOf(sc.img), F2 = aiPsfField(sc.img, L2);
       // runde Sterne sind so breit wie die kleine Achse vorher (≈ FWHM·√(1 − e)); deutlich darunter = überschärft
-      if (!(F2.n >= 10 && elong(F2) < 0.8 * elong(Fx) && F2.fwhm > 0.75 * Fx.fwhm * Math.sqrt(Math.max(0.2, 1 - elong(Fx))))) { ctx.log(`BlurX: Formkorrektur ${wo} verworfen (Elongation ${elong(Fx).toFixed(2)} → ${F2.n >= 10 ? elong(F2).toFixed(2) : '?'}, FWHM ${Fx.fwhm.toFixed(2)} → ${F2.fwhm ? F2.fwhm.toFixed(2) : '?'} px)`); return null; }
-      ctx.log(`BlurX: Sternform ${wo} aus ${E.glob.count} Sternen gemessen (Achsen ${g.ratio.toFixed(2)}, Spitze ${g.off.toFixed(2)} px neben dem Schwerpunkt) und rund gerechnet – Elongation ${elong(Fx).toFixed(2)} → ${elong(F2).toFixed(2)}`);
+      if (!(F2.n >= 10 && elong(F2) < 0.8 * elong(Fx) && F2.fwhm > 0.75 * Fx.fwhm * Math.sqrt(Math.max(0.2, 1 - elong(Fx))))) { ctx.log(`Acies: Formkorrektur ${wo} verworfen (Elongation ${elong(Fx).toFixed(2)} → ${F2.n >= 10 ? elong(F2).toFixed(2) : '?'}, FWHM ${Fx.fwhm.toFixed(2)} → ${F2.fwhm ? F2.fwhm.toFixed(2) : '?'} px)`); return null; }
+      ctx.log(`Acies: Sternform ${wo} aus ${E.glob.count} Sternen gemessen (Achsen ${g.ratio.toFixed(2)}, Spitze ${g.off.toFixed(2)} px neben dem Schwerpunkt) und rund gerechnet – Elongation ${elong(Fx).toFixed(2)} → ${elong(F2).toFixed(2)}`);
       return { img: sc.img, L: L2, field: F2 };
     };
     if (p.autoPSF && p.roundStars && field) {
@@ -1044,11 +1044,11 @@ defProc({
       if (r) { img = r.img; L = r.L; field = aiPsfField(img, L, { channels: rgb && p.perChannel && !p.lumOnly }); }
     }
     if (p.autoPSF) {
-      if (field && field.n >= 10) { f = field.fwhm; ctx.log(`BlurX: PSF gemessen – FWHM ${f.toFixed(2)} px aus ${field.n} Sternen, gerichtete Elongation ${Math.hypot(field.e1, field.e2).toFixed(2)} bei ${(((Math.atan2(field.e2, field.e1) / 2) * 180 / Math.PI + 180) % 180).toFixed(0)}°`); }
+      if (field && field.n >= 10) { f = field.fwhm; ctx.log(`Acies: PSF gemessen – FWHM ${f.toFixed(2)} px aus ${field.n} Sternen, gerichtete Elongation ${Math.hypot(field.e1, field.e2).toFixed(2)} bei ${(((Math.atan2(field.e2, field.e1) / 2) * 180 / Math.PI + 180) % 180).toFixed(0)}°`); }
       else {
         const ps = psfSummary(L, w, h, detectStars(L, w, h, { sensitivity: 8, maxStars: 300, maxEcc: 0.85, maxFWHM: 24 }), 40, 'moffat');
-        if (ps && ps.n >= 3 && ps.fwhm > 0) { f = ps.fwhm; ctx.log(`BlurX: PSF gemessen – FWHM ${f.toFixed(2)} px aus ${ps.n} Sternen`); }
-        else ctx.log(`BlurX: zu wenige messbare Sterne – verwende FWHM ${f.toFixed(2)} px`, 'warn');
+        if (ps && ps.n >= 3 && ps.fwhm > 0) { f = ps.fwhm; ctx.log(`Acies: PSF gemessen – FWHM ${f.toFixed(2)} px aus ${ps.n} Sternen`); }
+        else ctx.log(`Acies: zu wenige messbare Sterne – verwende FWHM ${f.toFixed(2)} px`, 'warn');
       }
     }
     // ortsabhängige PSF nur bei genügend Sternen; Bericht Mitte ↔ Rand
@@ -1058,11 +1058,11 @@ defProc({
       for (let j = 0; j < G.gy; j++) for (let i = 0; i < G.gx; i++) ((i === 0 || j === 0 || i === G.gx - 1 || j === G.gy - 1) ? edge : mid).push(j * G.gx + i);
       if (!mid.length) mid = edge;
       const rng = (ix, a) => { const v = ix.map(k => a[k]); return `${Math.min(...v).toFixed(2)}–${Math.max(...v).toFixed(2)}`; };
-      ctx.log(`BlurX: PSF-Feld ${G.gx}×${G.gy} – FWHM Mitte ${rng(mid, G.f)} px, Rand ${rng(edge, G.f)} px · Elongation Mitte ${rng(mid, G.e)}, Rand ${rng(edge, G.e)}`);
+      ctx.log(`Acies: PSF-Feld ${G.gx}×${G.gy} – FWHM Mitte ${rng(mid, G.f)} px, Rand ${rng(edge, G.f)} px · Elongation Mitte ${rng(mid, G.e)}, Rand ${rng(edge, G.e)}`);
     }
     const chanRatio = c => p.autoPSF && p.perChannel && !p.lumOnly && field && field.chan && field.chan[c].n >= 8 ? clamp(field.chan[c].ratio, 0.6, 1.6) : 1;
-    if (p.autoPSF && p.perChannel && !p.lumOnly && field && field.chan) ctx.log(`BlurX: FWHM je Kanal (relativ zur Luminanz) R ${field.chan[0].ratio.toFixed(2)} · G ${field.chan[1].ratio.toFixed(2)} · B ${field.chan[2].ratio.toFixed(2)}`);
-    const f0 = f, rec = await aiGetModel('blur', p.model); aiNoteModel(ctx, rec, 'BlurX');
+    if (p.autoPSF && p.perChannel && !p.lumOnly && field && field.chan) ctx.log(`Acies: FWHM je Kanal (relativ zur Luminanz) R ${field.chan[0].ratio.toFixed(2)} · G ${field.chan[1].ratio.toFixed(2)} · B ${field.chan[2].ratio.toFixed(2)}`);
+    const f0 = f, rec = await aiGetModel('blur', p.model); aiNoteModel(ctx, rec, 'Acies');
     // Netz je Kanal; Bedingung = FWHM (fest oder als Karte je Pixel)
     const condOf = (fw, ww, hh, map, ratio) => {
       const c = new Float32Array(ww * hh);
@@ -1081,7 +1081,7 @@ defProc({
       const D = [], shp = shapeOf(ww, hh, !!map);
       for (let c = 0; c < chs.length; c++) {
         const st = aiNorm(chs[c], ww, hh), sj = job0.sub(c / chs.length, (c + 1) / chs.length), cond = condOf(fw, ww, hh, map, ratios ? ratios[c] : 1);
-        const o = await aiInfer(rec, [aiToZ(chs[c], st), cond, ...shp], ww, hh, sj, `BlurX${tag} ${chs.length > 1 ? 'Kanal ' + (c + 1) : ''}`.trim());
+        const o = await aiInfer(rec, [aiToZ(chs[c], st), cond, ...shp], ww, hh, sj, `Acies${tag} ${chs.length > 1 ? 'Kanal ' + (c + 1) : ''}`.trim());
         D.push(aiFromZ(o[0], st));
       }
       return D;
@@ -1100,10 +1100,10 @@ defProc({
       const Lp = chans.length === 1 ? chans[0] : (() => { const t = img.clone(); for (let c = 0; c < chans.length; c++) t.ch[c] = chans[c]; return luminanceOf(t); })();
       const ps2 = psfSummary(Lp, w, h, detectStars(Lp, w, h, { sensitivity: 8, maxStars: 300, maxEcc: 0.85, maxFWHM: 24 }), 40, 'moffat');
       const f2 = ps2.n >= 3 && ps2.fwhm > 0 ? ps2.fwhm : f / 1.5;
-      ctx.log(`BlurX: große PSF – erst in 1/${k} Auflösung geschärft (FWHM ${f.toFixed(1)} → ${f2.toFixed(1)} px), dann in voller Auflösung`);
+      ctx.log(`Acies: große PSF – erst in 1/${k} Auflösung geschärft (FWHM ${f.toFixed(1)} → ${f2.toFixed(1)} px), dann in voller Auflösung`);
       mapScale = f2 / f; f = f2; j0 = 0.2;
     }
-    if (f < 1.25 || f > 9) ctx.log(`BlurX: FWHM ${f.toFixed(2)} px liegt außerhalb des Trainingsbereichs (1,25–9 px) – wird begrenzt`, 'warn');
+    if (f < 1.25 || f > 9) ctx.log(`Acies: FWHM ${f.toFixed(2)} px liegt außerhalb des Trainingsbereichs (1,25–9 px) – wird begrenzt`, 'warn');
     const fc = Math.min(9, Math.max(1.25, f)), map = G ? aiGridMap(G, 'f', w, h, mapScale) : null;
     const twoPass = !p.correctOnly && p.fwhmNonstellar > 0, jm = twoPass ? (j0 + 0.88) / 2 : 0.88;
     const D = await deconv(chans, w, h, fc, ctx.job.sub(j0, jm), '', map, ratios);
@@ -1111,7 +1111,7 @@ defProc({
     const DN = twoPass ? await deconv(chans, w, h, p.fwhmNonstellar, ctx.job.sub(jm, 0.88), ' (Nichtstellares)') : D;
     await ctx.job.step(0.9, 'Sternmaske');
     const { mask, count } = aiStarMask(L, w, h, Math.min(30, Math.max(fc, f0)));
-    ctx.log(`BlurX: ${count} Sterne in der Sternmaske`);
+    ctx.log(`Acies: ${count} Sterne in der Sternmaske`);
     if (doRound) {
       // Netz-Ergebnis messen und die verbliebene, gleich gerichtete Elongation der Sterne zurückrechnen (ein Durchgang mit
       // 12 Richardson-Lucy-Schritten: mehr Schritte oder ein längerer Kern runden die Außenbereiche kaum besser, erzeugen aber Ringe)
@@ -1121,7 +1121,7 @@ defProc({
       if (FD.n >= 10 && elong(FD) >= 0.06) {
         const r = await aiRoundStars(D, w, h, p.localPSF && FD.n >= 40 ? FD.grid : null, FD, mask, ctx.job.sub(0.9, 0.98));
         for (let c = 0; c < D.length; c++) D[c] = r.chs[c];
-        ctx.log(`BlurX: längliche Sterne gerundet – Elongation nach dem Netz ${elong(FD).toFixed(2)} bei ${(((Math.atan2(FD.e2, FD.e1) / 2) * 180 / Math.PI + 180) % 180).toFixed(0)}° (${r.tiles} Kacheln)`);
+        ctx.log(`Acies: längliche Sterne gerundet – Elongation nach dem Netz ${elong(FD).toFixed(2)} bei ${(((Math.atan2(FD.e2, FD.e1) / 2) * 180 / Math.PI + 180) % 180).toFixed(0)}° (${r.tiles} Kacheln)`);
       }
     }
     if (p.correctOnly) {
@@ -1133,7 +1133,7 @@ defProc({
         for (let i = 0; i < sig.length; i++) { const ft = (map ? map[i] : f) * r; sig[i] = Math.sqrt(Math.max(0, ft * ft - fout * fout)) / 2.3548; }
         D[c] = aiVarBlur(D[c], w, h, sig);
       }
-      ctx.log(`BlurX: nur korrigiert – Sterne rund auf die gemessene FWHM gebracht (Netz-Ergebnis ${fout.toFixed(2)} px)`);
+      ctx.log(`Acies: nur korrigiert – Sterne rund auf die gemessene FWHM gebracht (Netz-Ergebnis ${fout.toFixed(2)} px)`);
     }
     const res = img.clone(), aS = p.correctOnly ? 1 : p.sharpenStars, aN = p.correctOnly ? 1 : p.sharpenNonstellar;
     if (chans.length === 1 && rgb) {
@@ -1208,8 +1208,8 @@ const aiModeOpts = net => Object.entries(AI_MODES).filter(([, m]) => m.net === n
 let _aiTrainer = null;
 defProc({
   id: 'KILabor', cat: 'ai', short: 'KI', kind: 'global', widget: 'ailab',
-  desc: 'Trainiert NoiseX, StarX oder BlurX mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.',
-  params: [pSel('net', 'Netz', 'noise', [['noise', 'NoiseX – Rauschen'], ['star', 'StarX – Sterne'], ['blur', 'BlurX – Schärfe']], { g: 'Netz & Daten' }),
+  desc: 'Trainiert Lenis, Caelum oder Acies mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.',
+  params: [pSel('net', 'Netz', 'noise', [['noise', 'Lenis – Rauschen'], ['star', 'Caelum – Sterne'], ['blur', 'Acies – Schärfe']], { g: 'Netz & Daten' }),
     pSel('modeNoise', 'Trainingsdaten', 'ne2ne', aiModeOpts('noise'), { g: 'Netz & Daten', when: p => p.net === 'noise' }),
     pSel('modeStar', 'Trainingsdaten', 'pair', aiModeOpts('star'), { g: 'Netz & Daten', when: p => p.net === 'star' }),
     pSel('modeBlur', 'Trainingsdaten', 'blur', aiModeOpts('blur'), { g: 'Netz & Daten', when: p => p.net === 'blur' }),
@@ -1277,7 +1277,7 @@ defProc({
     return { report: { title: 'KI-Labor – ' + info.title, columns: ['Modus', 'Schritte', 'Verlust Anfang', 'Verlust Ende', 'Dauer'], rows: [[md.label, String(steps), first !== null ? first.toFixed(4) : '–', lastAvg !== null ? lastAvg.toFixed(4) : '–', fmtDur(dur)]] } };
   }
 });
-// Sterngröße eines Bildes für das BlurX-Training: Median der Moffat-Anpassungen an bis zu 400 Sterne aller Helligkeiten
+// Sterngröße eines Bildes für das Acies-Training: Median der Moffat-Anpassungen an bis zu 400 Sterne aller Helligkeiten
 // (nur die hellsten Sterne wären aufgebläht, in Nebeln würden Filamente als Sterne gemessen)
 function aiImageFWHM(L, w, h) {
   let fws = aiStarFits(L, w, h, 400, 0.5).map(q => q.r.fwhm);
@@ -1304,7 +1304,7 @@ async function aiImportModel(file) {
 function aiCreditsBody() {
   const rows = AI_DATA_CREDITS.map(r => el('tr', {}, ...r.map(c => el('td', { text: c }))));
   return el('div', {},
-    el('p', { text: 'Die Werksmodelle von NoiseX, StarX und BlurX wurden für Sidera mit diesen echten astronomischen Aufnahmen vortrainiert (aus öffentlichen Beispieldatensätzen; jeweils rechts der Herkunftsort). Ergänzend wurden Rauschen, Sterne und PSFs simuliert, weil sich für Sternentfernung und Schärfung keine perfekten Zielbilder messen lassen. In einer zweiten Trainingsrunde kamen hinzu: helle Sterne mit langen Beugungsspikes, Halos und Reflexringen (StarX), Fokusfehler, Nachführfehler, Astigmatismus und Koma (BlurX) sowie ein Verlust, der Strukturen der Objekte stärker gewichtet (NoiseX). Die Netze sind klein (≈ 340 000 Parameter je Netz) und auf einer CPU trainiert – sie erreichen nicht die Qualität großer kommerzieller Werkzeuge, lassen sich aber im KI-Labor mit eigenen Aufnahmen verbessern.' }),
+    el('p', { text: 'Die Werksmodelle von Lenis, Caelum und Acies wurden für Sidera mit diesen echten astronomischen Aufnahmen vortrainiert (aus öffentlichen Beispieldatensätzen; jeweils rechts der Herkunftsort). Ergänzend wurden Rauschen, Sterne und PSFs simuliert, weil sich für Sternentfernung und Schärfung keine perfekten Zielbilder messen lassen. In einer zweiten Trainingsrunde kamen hinzu: helle Sterne mit langen Beugungsspikes, Halos und Reflexringen (Caelum), Fokusfehler, Nachführfehler, Astigmatismus und Koma (Acies) sowie ein Verlust, der Strukturen der Objekte stärker gewichtet (Lenis). Die Netze sind klein (≈ 340 000 Parameter je Netz) und auf einer CPU trainiert – sie erreichen nicht die Qualität großer kommerzieller Werkzeuge, lassen sich aber im KI-Labor mit eigenen Aufnahmen verbessern.' }),
     el('div', { class: 'report-wrap' }, el('table', { class: 'report' }, el('thead', {}, el('tr', {}, el('th', { text: 'Daten' }), el('th', { text: 'Quelle / Danksagung' }), el('th', { text: 'Bezug über' }), el('th', { text: 'Netze' }))), el('tbody', {}, ...rows))),
     el('p', { class: 'muted sm', text: 'The Digitized Sky Surveys were produced at the Space Telescope Science Institute under U.S. Government grant NAG W-2166. This publication makes use of data products from the Two Micron All Sky Survey, the Wide-field Infrared Survey Explorer and the Spitzer Space Telescope (NASA/JPL-Caltech).' }));
 }

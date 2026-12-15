@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, 'test', 'out'); os.makedirs(OUT, exist_ok=True)
 FAKE = os.path.join(OUT, 'models_fake')
 
-# Modellordner wie auf GitHub, dazu eine „neue“ NoiseX-Version (Kopie der neuesten mit höherer Nummer)
+# Modellordner wie auf GitHub, dazu eine „neue“ Lenis-Version (Kopie der neuesten mit höherer Nummer)
 shutil.rmtree(FAKE, ignore_errors=True); os.makedirs(FAKE)
 man = json.load(open(os.path.join(ROOT, 'models', 'manifest.json'), encoding='utf-8'))
 for e in man['models']: shutil.copy(os.path.join(ROOT, 'models', e['file']), FAKE)
@@ -63,34 +63,34 @@ async def main():
         await synced(pg)
         st = await pg.evaluate('() => ({ state: AI.sync.state, added: AI.sync.added.map(r => r.key), line: aiModelsLine(), toasts: [...document.querySelectorAll(".toast")].map(t => t.textContent).join(" | ") })')
         ok(st['state'] == 'ok' and st['added'] == ['noise:werk:%d' % NEW], 'neue Werksversion automatisch geladen, ältere nicht: %s' % st['added'])
-        ok(('NoiseX %d' % NEW) in st['line'], 'aktive Versionen: ' + st['line'])
-        await pg.wait_for_function('() => [...document.querySelectorAll(".toast")].some(t => /NoiseX %d/.test(t.textContent))' % NEW, timeout=5000)
+        ok(('Lenis %d' % NEW) in st['line'], 'aktive Versionen: ' + st['line'])
+        await pg.wait_for_function('() => [...document.querySelectorAll(".toast")].some(t => /Lenis %d/.test(t.textContent))' % NEW, timeout=5000)
         ok(True, 'Hinweis „Neue KI-Version … geladen“ erscheint')
         # 2) Prozessdialog: Versionsliste, ältere Version beim Anwenden laden
-        await pg.evaluate("() => { addView(synthScene({ w: 480, h: 320, seed: 3 }).img, { id: 'Klein' }); setActive('Klein'); openProcess('NoiseX'); }")
+        await pg.evaluate("() => { addView(synthScene({ w: 480, h: 320, seed: 3 }).img, { id: 'Klein' }); setActive('Klein'); openProcess('Lenis'); }")
         await pg.wait_for_timeout(400)
-        opts = await pg.evaluate("() => [...App.dialogs.get('NoiseX').root.querySelectorAll('select')].map(s => [...s.options].map(o => [o.value, o.textContent])).find(l => l.some(o => o[0] === 'auto'))")
+        opts = await pg.evaluate("() => [...App.dialogs.get('Lenis').root.querySelectorAll('select')].map(s => [...s.options].map(o => [o.value, o.textContent])).find(l => l.some(o => o[0] === 'auto'))")
         vals = [o[0] for o in opts]
         ok(vals[:3] == ['auto', 'werk', 'werk:%d' % NEW] and ('werk:%d' % OLDER[0]) in vals, 'Auswahl „KI-Version“: ' + ', '.join(vals))
         lazy = dict(opts).get('werk:%d' % OLDER[0], '')
         ok('beim Anwenden geladen' in lazy, 'nicht geladene Version gekennzeichnet: ' + lazy)
-        await pg.evaluate("() => App.dialogs.get('NoiseX').change('model', 'werk:%d')" % OLDER[0])
-        await pg.evaluate("() => App.dialogs.get('NoiseX').apply()")
+        await pg.evaluate("() => App.dialogs.get('Lenis').change('model', 'werk:%d')" % OLDER[0])
+        await pg.evaluate("() => App.dialogs.get('Lenis').apply()")
         await pg.wait_for_function('() => !App.busy', timeout=120000); await pg.wait_for_timeout(300)
         r = await pg.evaluate("() => ({ has: AI.vers.noise.has('werk:%d'), log: App.logs.slice(-12).map(l => l.msg).join(' | ') })" % OLDER[0])
-        ok(r['has'] and ('NoiseX %d' % OLDER[0]) in r['log'], 'ältere Version beim Anwenden geladen und benutzt')
+        ok(r['has'] and ('Lenis %d' % OLDER[0]) in r['log'], 'ältere Version beim Anwenden geladen und benutzt')
         # 3) KI-Labor: Versionsliste, Version wählen, nach Neuladen weiter aktiv, nichts doppelt geladen
         await pg.evaluate("() => { for (const d of [...App.dialogs.values()]) d.close(); openProcess('KILabor'); App.dialogs.get('KILabor').change('net', 'noise'); }")
         await pg.wait_for_timeout(500)
         rows = await pg.evaluate("() => [...document.querySelectorAll('.ai-vers .ai-ver')].map(r => r.querySelector('.ai-ver-name').textContent + (r.classList.contains('off') ? ' (Laden)' : ''))")
-        nums = [int(re.search(r'NoiseX (\d+)', x).group(1)) for x in rows[1:] if re.match(r'NoiseX \d+', x)]
+        nums = [int(re.search(r'Lenis (\d+)', x).group(1)) for x in rows[1:] if re.match(r'Lenis \d+', x)]
         ok(rows[0].startswith('Immer') and nums and nums[0] == NEW and nums == sorted(nums, reverse=True) and any(x.endswith('(Laden)') for x in rows), 'KI-Labor-Liste nach Nummer: ' + ', '.join(rows))
         dl = await pg.query_selector('.dlg[aria-label="KILabor"]') or await pg.query_selector('.ai-vers')
         await dl.screenshot(path=os.path.join(OUT, 'ai_kilabor.png'))
-        await pg.evaluate("() => [...document.querySelectorAll('.ai-ver.off')].find(r => /NoiseX %d$/.test(r.querySelector('.ai-ver-name').textContent)).querySelector('button').click()" % OLDER[-1])
+        await pg.evaluate("() => [...document.querySelectorAll('.ai-ver.off')].find(r => /Lenis %d$/.test(r.querySelector('.ai-ver-name').textContent)).querySelector('button').click()" % OLDER[-1])
         await pg.wait_for_function("() => !!document.querySelector('#aiv_noise_werk_%d')" % OLDER[-1], timeout=20000)
         await pg.click('label[for="aiv_noise_werk_%d"]' % OLDER[-1])
-        ok(await pg.evaluate("() => aiPrefs().active.noise") == 'werk:%d' % OLDER[-1], 'Version im KI-Labor gewählt (NoiseX %d)' % OLDER[-1])
+        ok(await pg.evaluate("() => aiPrefs().active.noise") == 'werk:%d' % OLDER[-1], 'Version im KI-Labor gewählt (Lenis %d)' % OLDER[-1])
         await pg.reload(); await ready(pg); await synced(pg)
         await pg.wait_for_function('() => !document.getElementById("splash")', timeout=8000)  # Banner steht mindestens 1,5 s
         r = await pg.evaluate("() => ({ act: aiActiveId('noise'), added: AI.sync.added.length })")
@@ -100,14 +100,14 @@ async def main():
         # 4) „Über Sidera“ mit Banner
         await pg.evaluate("() => { for (const d of [...App.dialogs.values()]) d.close(); openAbout(); }"); await pg.wait_for_timeout(400)
         ab = await pg.evaluate("() => ({ c: !!document.querySelector('.about-banner .splash-card canvas'), m: (document.querySelector('.about-banner .splash-models') || {}).textContent || '' })")
-        ok(ab['c'] and 'NoiseX' in ab['m'], '„Über Sidera“ zeigt den Banner mit Versionen: ' + ab['m'])
+        ok(ab['c'] and 'Lenis' in ab['m'], '„Über Sidera“ zeigt den Banner mit Versionen: ' + ab['m'])
         await pg.screenshot(path=os.path.join(OUT, 'ai_about.png'))
         await pg.evaluate("() => document.querySelectorAll('.modal-back').forEach(b => b.click())")
         # 5) Englisch/Russisch: KI-Labor, Prozessdialog und Banner ohne deutsche Reste
         for lang in ['en', 'ru']:
-            await pg.evaluate("(l) => { setLanguage(l); openProcess('KILabor'); App.dialogs.get('KILabor').change('net', 'noise'); openProcess('NoiseX'); }", lang)
+            await pg.evaluate("(l) => { setLanguage(l); openProcess('KILabor'); App.dialogs.get('KILabor').change('net', 'noise'); openProcess('Lenis'); }", lang)
             await pg.wait_for_timeout(500)
-            txt = await pg.evaluate('''() => { const k = App.dialogs.get('KILabor').root, n = App.dialogs.get('NoiseX').root;
+            txt = await pg.evaluate('''() => { const k = App.dialogs.get('KILabor').root, n = App.dialogs.get('Lenis').root;
               const parts = [...k.querySelectorAll('.ai-vers, .ai-vers-head, .ai-btns, .ai-auto, .ai-sync')].map(e => e.innerText);
               parts.push(...[...k.querySelectorAll('[title]')].map(e => e.title));
               parts.push(...[...n.querySelectorAll('option')].map(o => o.textContent));
@@ -138,13 +138,13 @@ async def main():
         ctx = await b.new_context(); pg = watch(await ctx.new_page()); t0 = time.time()
         await pg.goto(APP + '?splash=1&models=http://127.0.0.1:9/'); await ready(pg); await synced(pg)
         r = await pg.evaluate("async () => ({ state: AI.sync.state, rec: (await aiGetModel('noise', 'auto')).id })")
-        ok(r['state'] == 'error' and r['rec'] == 'werk:%d' % newest and time.time() - t0 < 30, 'Modellliste nicht erreichbar: Start ohne Fehler, NoiseX %d eingebettet (%s)' % (newest, r))
+        ok(r['state'] == 'error' and r['rec'] == 'werk:%d' % newest and time.time() - t0 < 30, 'Modellliste nicht erreichbar: Start ohne Fehler, Lenis %d eingebettet (%s)' % (newest, r))
         # 9) Eigenes Modell aus älteren Sidera-Versionen (Schlüssel = Netzname) wird zur eigenen Version 1 und bleibt aktiv
         await pg.evaluate('''async () => { const f = aiFactory('star'), flat = Float32Array.from(aiFlat(f));
           await aiDbOp('readwrite', st => st.put({ spec: f.spec, flat, meta: { steps: 50, mode: 'pair', date: '2026-01-02' } }, 'star')); }''')
         await pg.reload(); await ready(pg)
         r = await pg.evaluate("async () => ({ ids: aiVersions('star').map(v => v.id), act: aiActiveId('star'), keys: await aiDbOp('readonly', st => st.getAllKeys()) })")
-        ok('eigen:1' in r['ids'] and r['act'] == 'eigen:1' and 'star' not in r['keys'] and 'star|eigen:1' in r['keys'], 'altes eigenes StarX-Modell übernommen: %s' % r)
+        ok('eigen:1' in r['ids'] and r['act'] == 'eigen:1' and 'star' not in r['keys'] and 'star|eigen:1' in r['keys'], 'altes eigenes Caelum-Modell übernommen: %s' % r)
         await ctx.close(); await b.close()
         ok(not errs, 'keine Skriptfehler' + ('' if not errs else ': ' + ' | '.join(errs[:5])))
 

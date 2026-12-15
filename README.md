@@ -3,7 +3,7 @@
 Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einzige HTML-Datei** ohne Server und ohne Abhängigkeiten zur Laufzeit. Läuft am Desktop und am Handy.
 
 - über 120 Prozesse (Kalibrierung, Stacking, Hintergrund, Rauschen, Strecken, Farbe, Geometrie, PixelMath, Masken …)
-- eigene neuronale Netze: **BlurX**, **NoiseX**, **StarX** plus KI-Labor zum Weitertrainieren; jedes Nachtraining ergibt eine
+- eigene neuronale Netze: **Acies**, **Lenis**, **Caelum** plus KI-Labor zum Weitertrainieren; jedes Nachtraining ergibt eine
   **neue Version**, die man im Prozess und im KI-Labor auswählen kann – neue Versionen lädt Sidera beim Start automatisch
 - **Startbanner** beim Öffnen (Web und Desktop) mit Version und Ladestand; abschaltbar in den Einstellungen oder mit `?nosplash`
 - **Planeten**: SER/AVI/MP4/WebM/Bildfolgen, Stacking mit Ausrichtungspunkten (wie AutoStakkert), PIPP-Export, Wavelets (wie RegiStax), RGB-Ausrichtung
@@ -37,9 +37,9 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
   (Fira Sans Condensed, IBM Plex Mono, Spectral – OFL, siehe `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R)
   schont die Dunkeladaption am Teleskop
 
-## BlurX – Dekonvolution und Bildfehler-Korrektur
+## Acies – Dekonvolution und Bildfehler-Korrektur
 
-BlurX ist ein eigenes Netz von Sidera (kein RC-Astro-Produkt). Das Netz arbeitet in einem Durchlauf ohne Iteration und
+Acies ist ein eigenes Netz von Sidera. Das Netz arbeitet in einem Durchlauf ohne Iteration und
 erfindet keine Details: Es lernt nur, eine bekannte Unschärfe rückgängig zu machen.
 
 | Aufgabe | Umsetzung in Sidera |
@@ -71,7 +71,7 @@ Achsen am Rand 1,27 → 1,23, Farbversatz 0,71 → 0,25 px.
 
 Lineares Sternfeld (1000×700, Moffat-Sterne, Wahrheit 2,16 px / Achsen 1,02) mit simuliertem Nachführfehler:
 
-| Fehler | vorher | BlurX ohne Stern-PSF | BlurX mit Stern-PSF |
+| Fehler | vorher | Acies ohne Stern-PSF | Acies mit Stern-PSF |
 | --- | --- | --- | --- |
 | Kometenschweif 9 px (heller Kopf, ausklingende Spur) | 3,88 px / Achsen 2,11 | 3,01 px / 1,84 | 1,98 px / 1,20 |
 | gleichmäßige Spur 5 px | 3,62 px / Achsen 1,88 | 2,60 px / 1,83 | 2,00 px / 1,29 |
@@ -85,14 +85,14 @@ Nichtstellare Details (HQ-Aufnahme 2×2 gebinnt = Wahrheit, Moffat 3,2 px + Raus
 | Galaxie NGC 7331, 0,75 | 12,6 → 9,6 ·10⁻³ | 0,68 → 0,79 | 0,40 → 0,79 |
 | Pelikan-Nebel (hell, wenige Sterne), Standard 0,5 | 17,7 → 16,3 ·10⁻³ | 0,70 → 0,71 | 0,40 → 0,53 |
 
-Vor der Messung auf der Sternebene wurde im Pelikan-Nebel eine PSF von 25 px gemessen (Nebelknoten statt Sternen); BlurX
+Vor der Messung auf der Sternebene wurde im Pelikan-Nebel eine PSF von 25 px gemessen (Nebelknoten statt Sternen); Acies
 verschlechterte das Bild auf RMSE 37,8·10⁻³ mit erfundenen Strukturen. Für Galaxien und Nebel ist „Nichtstellare Strukturen
 schärfen“ 0,75 einen Versuch wert; der Standard bleibt 0,5, weil die Sterne in echten Aufnahmen damit minimal besser
 bleiben.
 
 Grenze: Auf bereits gestreckten Bildern ist die gemittelte Stern-PSF unzuverlässig. Eine starke simulierte Drift auf einer
 gestreckten Aufnahme (Achsenverhältnis 1,56–1,73) wird zwar kleiner (FWHM 4,6 → 2,0 px), die Formkorrektur wird dort aber
-verworfen, und die Sterne bleiben länglich. BlurX gehört vor das Strecken.
+verworfen, und die Sterne bleiben länglich. Acies gehört vor das Strecken.
 
 ## Bauen
 
@@ -144,7 +144,7 @@ macOS braucht beim ersten Start Rechtsklick → *Öffnen*).
 
 ## KI-Versionen
 
-Jedes Netz (NoiseX, StarX, BlurX) hat nummerierte **Werksversionen** in `models/` (`<netz>-v<N>.json`, float16) und
+Jedes Netz (Lenis, Caelum, Acies) hat nummerierte **Werksversionen** in `models/` (`<netz>-v<N>.json`, float16) und
 eine Liste `models/manifest.json` (Format `sidera-models-1`: Netz, Version, Datum, Größe, SHA-256, Beschreibung auf
 Deutsch/Englisch/Russisch). Die neueste Werksversion ist zusätzlich in `src/87_ai_weights.js` eingebettet, damit Sidera
 ohne Internet vollständig funktioniert.
@@ -165,16 +165,16 @@ ohne Internet vollständig funktioniert.
 
 ## KI-Netze mit eigenen Datensätzen trainieren
 
-Neben dem KI-Labor im Programm gibt es ein Kommandozeilen-Werkzeug, das NoiseX, StarX oder BlurX mit allen Bildern
+Neben dem KI-Labor im Programm gibt es ein Kommandozeilen-Werkzeug, das Lenis, Caelum oder Acies mit allen Bildern
 eines Ordners weitertrainiert (FITS, XISF, TIFF, PNG; Farbkamera-Rohbilder werden debayert). Ein Teil der Bilder wird
 zur Validierung zurückgehalten; das Ergebnis ist eine Modelldatei, die im KI-Labor importiert werden kann.
 
 ```bash
-python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000            # NoiseX aus verrauschten Einzelbildern
-python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/   # StarX aus Bildpaaren
-python3 tools/train_ai.py --net blur --data stacks/ --steps 4000 --write             # BlurX; Sterngröße je Bild gemessen, --write ersetzt die Werksgewichte, wenn die Validierung besser ist
-python3 tools/train_ai.py --net blur --data stacks/ --aberr 0.5 --drizzle 0.1        # BlurX mit Anteil simulierter Bildfehler bzw. Drizzle-Bilder (Standard)
-python3 tools/train_ai.py --net star --mode synthstars --data starless/                 # StarX: sternlose Bilder + künstliche Sterne (--galaxies X: experimentell, Anteil mit Galaxien)
+python3 tools/train_ai.py --net noise --data ~/astro/datensatz --steps 2000            # Lenis aus verrauschten Einzelbildern
+python3 tools/train_ai.py --net star --mode pair --data bilder/ --targets sternlos/   # Caelum aus Bildpaaren
+python3 tools/train_ai.py --net blur --data stacks/ --steps 4000 --write             # Acies; Sterngröße je Bild gemessen, --write ersetzt die Werksgewichte, wenn die Validierung besser ist
+python3 tools/train_ai.py --net blur --data stacks/ --aberr 0.5 --drizzle 0.1        # Acies mit Anteil simulierter Bildfehler bzw. Drizzle-Bilder (Standard)
+python3 tools/train_ai.py --net star --mode synthstars --data starless/                 # Caelum: sternlose Bilder + künstliche Sterne (--galaxies X: experimentell, Anteil mit Galaxien)
 python3 tools/train_ai.py --net star --mode synthstars --data starless/ --stars fotos/  # zusätzlich echte Sterne: Sternstempel aus den Aufnahmen in fotos/ (--realstars 0.6 Anteil, --stamps 400 je Bild)
 python3 tools/train_ai.py --install modell.json                                       # Modelldatei als neue Werksversion übernehmen (models/ + Manifest + eingebettet)
 python3 tools/train_ai.py --help                                                     # alle Optionen
@@ -184,9 +184,9 @@ python3 tools/make_nn_ref.py                                                    
 Bilder mit 8 Bit (PNG/JPEG) haben eine Quantisierungsstufe von 1/255; die Normierung setzt deshalb eine Untergrenze für
 das Rauschen, damit flache Bereiche nicht als „rauschfrei“ gelten. Neue Gewichte immer gegen die Werksgewichte prüfen
 (`python3 tools/run_node_test.py ai_engine_test.js --ai`) und das Ergebnis auch ansehen – eine bessere Validierungszahl
-allein reicht nicht. Besonders bei StarX im Modus `synthstars`: Die Validierung misst simulierte Sterne; ob echte Sterne
+allein reicht nicht. Besonders bei Caelum im Modus `synthstars`: Die Validierung misst simulierte Sterne; ob echte Sterne
 weiterhin vollständig verschwinden, zeigt nur ein Vergleich an echten, nicht trainierten Aufnahmen. Sternlose Hintergründe,
-die selbst mit StarX erzeugt wurden, enthalten schwache Sternreste – das Netz lernt sonst, solche Reste stehen zu lassen
+die selbst mit Caelum erzeugt wurden, enthalten schwache Sternreste – das Netz lernt sonst, solche Reste stehen zu lassen
 (mit echten Sternstempeln verstärkt sich das).
 
 Nur Daten verwenden, deren Lizenz das Training erlaubt, und die Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`) eintragen.

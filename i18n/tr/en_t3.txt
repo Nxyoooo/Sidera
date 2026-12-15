@@ -1074,3 +1074,72 @@ The drivers themselves come from the manufacturer (e.g. ZWO, QHY, Player One, Ce
 The ASIAIR has no open control protocol for other programs – connect camera and mount to the PC or to a mini PC or Raspberry Pi running an INDI or Alpaca server instead.
 ⁂
 INDI without devices: start indiserver indi_simulator_ccd indi_simulator_telescope indi_simulator_focus indi_simulator_wheel and connect to 127.0.0.1:7624. ASCOM: the ASCOM Platform includes simulators for all device types.
+⁂
+Deconvolution on linear data: Acies (AI, measures the PSF itself) or classically with Deconvolution through a mask that protects the background.
+⁂
+Lenis (AI) works on linear and stretched images; classically: MLT or TGV with an inverted luminance mask while the image is linear.
+⁂
+Separate the stars (Caelum via AI or StarRemoval classically), process the nebula separately, reduce the stars and blend them back with PixelMath.
+⁂
+Continue training Lenis, Caelum and Acies with your own images – e.g. with two half-stacks from ImageIntegration for Lenis.
+⁂
+<div class="prose">
+<p><b>Sidera</b> is a workbench for astrophotos in the browser. All computations run locally on your device – no images are uploaded.</p>
+<h4>Images</h4>
+<p>Via <b>File → Open</b> (or drag &amp; drop) you can load FITS, XISF, TIFF, PNG, JPEG and WebP. Values are kept internally as 32-bit floating-point numbers in the range 0…1. Linear images look black at first – the <b>STF</b> (screen stretch, Ctrl+A) makes them visible without changing the data.</p>
+<h4>Windows</h4>
+<p>Every image has its own window with its name in the title bar. Drag windows freely by the title bar, resize them at the lower right corner and maximize them by double-clicking. <b>–</b> shrinks a window to a square icon with a thumbnail and name; icons can also be moved freely and reopen the window when tapped. The <b>Window</b> menu and the buttons on the right of the toolbar arrange all windows side by side or cascaded, or shrink all to icons. Processes always act on the active (orange-framed) window.</p>
+<h4>Processes</h4>
+<p>The Process Explorer opens dialogs. <b>Apply</b> acts on the active image. <b>Real-time</b> shows point operations instantly, <b>Preview</b> computes a region at full resolution (first draw a region with the <i>preview rectangle</i> tool). Every step goes into the <b>History</b> and can be undone.</p>
+<h4>Masks</h4>
+<p>Under <b>Mask</b> you choose a grayscale image of the same size as a mask. Processes act only where the mask is bright; red marks the protected areas. Masks are created with StarMask, RangeSelection or as a luminance mask.</p>
+<h4>Process icons and containers</h4>
+<p>With <b>◭ Icon</b> you save process settings permanently. Icons can be dragged onto the image. One click turns the history into a process container – a repeatable workflow for further images.</p>
+<h4>Scripts</h4>
+<p>The script editor runs JavaScript in an isolated worker. Through the object <code>S</code> you control processes and read or write pixels directly.</p>
+<h4>AI tools</h4>
+<p><b>Lenis</b> (noise), <b>Acies</b> (sharpness/deconvolution) and <b>Caelum</b> (star removal) use Sidera’s own small neural networks, pretrained on real astrophotos – the sources are listed under <b>AI → Training data</b>. They run locally in web workers. In the <b>AI Lab</b> you continue training them with your own images; the result stays stored in this browser and can be exported as JSON. The networks are small and trained on a CPU – they do not replace large commercial tools.</p>
+<h4>Planets</h4>
+<p><b>File → Open planetary video</b> loads SER, uncompressed AVI, MP4/WebM/MOV or an image sequence and opens <b>PlanetaryStacking</b>: analyze the frames (sharpness, clouds, clipped planets), choose the share of best frames and stack with alignment points – like in AutoStakkert. <b>PlanetaryExport</b> saves centered frames sorted by quality as a new SER file (like PIPP). Afterwards <b>PlanetaryWavelets</b> sharpens (like RegiStax), and <b>RGBAlign</b> corrects atmospheric dispersion.</p>
+<h4>Remaining time and chess puzzles</h4>
+<p>While a process is running, the progress window shows the estimated remaining time. If it is expected to take longer than 10 seconds, you can solve a chess puzzle in the meantime – the progress stays visible at the top of the puzzle window. The puzzles (mate in 1–3 and winning material) were generated from engine games and checked for a unique solution; puzzles you have already seen only come back once you have been through all of them. Also available via <b>Tools → Chess puzzles</b>.</p>
+<h4>Limitations</h4>
+<p>Not included are functions that need online star catalogs (plate solving, photometric color calibration with catalogs), device control and camera RAW import.</p>
+</div>
+⁂
+<div class="prose"><p><b>Sidera {0}</b> – astro image processing in the browser with {1} processes, PixelMath, scripting, history, masks and process icons.</p>
+<p>Independent software, inspired by the workflow of professional astro image processing programs. No affiliation with PixInsight or Pleiades Astrophoto.</p>
+<p>Acies, Lenis and Caelum are Sidera’s own developments with self-trained networks.</p>
+<p class="muted">Algorithms: à trous wavelets (B3 spline), thin-plate splines, Total Generalized Variation, Richardson-Lucy, Levenberg-Marquardt PSF fits, triangle asterism registration, winsorized sigma and linear fit rejection, CLAHE, Generalized Hyperbolic Stretch, U-Net networks (inference and Adam training in web workers).</p></div>
+⁂
+AI noise reduction with Sidera’s own neural network. Pretrained on real astrophotos (2MASS, Spitzer, WISE, DSS plates, Hubble, CCD images) with real camera noise and simulated noise models; can be trained further with your own images in the AI Lab. For linear and stretched images. Strength can be set separately for fine and coarse structures.
+⁂
+AI star removal with Sidera’s own neural network. Trained on real backgrounds (nebulae, galaxies) with real star profiles from 2MASS, Spitzer, WISE and DSS plus simulated stars; can be trained further with your own image pairs in the AI Lab. Replaces the image with the starless version and can create a stars-only image.
+⁂
+The factory models of Lenis, Caelum and Acies were pretrained for Sidera with these real astronomical images (from public sample datasets; the source is given on the right). In addition, noise, stars and PSFs were simulated, because perfect target images cannot be measured for star removal and sharpening. A second training round added: bright stars with long diffraction spikes, halos and reflection rings (Caelum), focus errors, tracking errors, astigmatism and coma (Acies), and a loss that weights the structures of objects more strongly (Lenis). The networks are small (≈ 340,000 parameters each) and trained on a CPU – they do not reach the quality of large commercial tools, but can be improved with your own images in the AI Lab.
+⁂
+On linear, gradient-free data with a good signal-to-noise ratio, through a mask that excludes the background. Let the PSF be measured automatically from stars. Prefer fewer iterations; increase the deringing strength if rings appear. For most images Acies is easier.
+⁂
+When Caelum does not fit or as a fast, transparent alternative. Works best on stretched images with round stars. Process the starless image (contrast, saturation) and blend the star image back afterwards with PixelMath using screen.
+⁂
+To judge focus and seeing, to detect tracking errors (eccentricity > 0.5) and to determine the PSF width for Deconvolution, RestorationFilter or Acies.
+⁂
+When the factory models are not optimal for your camera or optics. Start with several hundred steps on crops of your own linear exposures and compare the result with the factory model (model selection in Lenis/Caelum/Acies). Datasets you have downloaded yourself can be opened here as images and used for training.
+⁂
+Shrink stars in one step: Caelum separates stars and nebula, the stars are shrunk (halos more than cores), slightly dimmed and blended back with Screen. The nebula itself stays unchanged. For stretched images.
+⁂
+Acies measures the star size (PSF) and reverses the blur of optics and seeing – stars get smaller, nebula structures finer.
+⁂
+The many stars distract from the nebula. Caelum separates them, they are made smaller and a little darker and then blended back in.
+⁂
+Finally Lenis removes the remaining noise and a gentle saturation brings out the colours – stars and dark sky stay protected.
+⁂
+Caelum first separates the image into starless and stars. The star image is obtained with Unscreen, shrunk with a small circular erosion filter and a power curve, optionally dimmed, and then combined with the starless image again via Screen. This leaves the nebula and the colours beneath the stars unchanged.
+⁂
+As the first step after gradient removal, on linear data and before Lenis and stretching. Sharpen stars shrinks bloated stars, sharpen nonstellar structures brings out detail in nebulae and galaxies; adjust star halos darkens halos around bright stars (negative) or lifts them. With coma in the corners, a tilted camera or tracking errors keep the spatially varying PSF switched on. “Correct only” is useful when only the star shape should be repaired, e.g. before Caelum or for mosaics. PSFField shows beforehand where the field has problems. The training range is 1.25–9 px FWHM; larger PSFs are first processed at reduced size.
+⁂
+Before processing, to judge optics and acquisition: corners of different size point to a tilted camera, large corners compared with the centre to field curvature or a wrong corrector spacing, elongated stars with the same orientation everywhere to tracking errors, stars pointing towards the centre to coma. Acies compensates these errors with the spatially varying PSF; a second mosaic afterwards shows the result.
+⁂
+AI sharpening/deconvolution with Sidera’s own neural network. Measures the PSF across the whole field and per colour channel and uses it to compensate coma, astigmatism, field curvature and tilt, rounds stars that are elongated or comet-shaped from tracking errors and corrects lateral and longitudinal chromatic aberration; stars and extended structures are sharpened separately – or only corrected, without sharpening. Trained on real sharp images with simulated blur; in the AI Lab it can also be trained further on your own images with simulated aberrations (coma, astigmatism, tracking, drizzle). For linear data before stretching.
+⁂
+Continues training Lenis, Caelum or Acies with your own images (fine-tuning in the browser, in a background worker). Every training run creates a new version that is stored in this browser and becomes active immediately; earlier own versions and all factory versions remain selectable (export/import as JSON). Noise: from a single noisy image (Neighbor2Neighbor) or two images with independent noise (e.g. two half-stacks from ImageIntegration). Stars: image + starless version or starless image + simulated stars. Sharpness: self-supervised from a linear image.

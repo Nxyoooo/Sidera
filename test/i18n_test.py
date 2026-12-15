@@ -27,7 +27,7 @@ async def main(langs, mobile=False, shots=True):
             await page.evaluate(f"() => setLanguage('{lang}')")
             await page.wait_for_timeout(250)
             # Dialog öffnen, um Parameter-Beschriftungen zu prüfen
-            await page.evaluate("() => { setActive('Testfeld'); openProcess('NoiseX'); }")
+            await page.evaluate("() => { setActive('Testfeld'); openProcess('Lenis'); }")
             await page.wait_for_timeout(400)
             info = await page.evaluate('''() => {
               const menu = [...document.querySelectorAll('#menubar .menu-btn')].map(b => b.textContent);

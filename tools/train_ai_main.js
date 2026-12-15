@@ -1,6 +1,6 @@
 // =====================================================================
 //  KI-Training auf der Kommandozeile (aufgerufen über tools/train_ai.py).
-//  Trainiert NoiseX, StarX oder BlurX mit Bildern aus einem lokalen Ordner
+//  Trainiert Lenis, Caelum oder Acies mit Bildern aus einem lokalen Ordner
 //  weiter – mit derselben Engine und denselben Trainingsdaten-Verfahren wie
 //  das KI-Labor im Programm. Ein Teil der Bilder wird zur Validierung
 //  zurückgehalten; Werksgewichte werden nur ersetzt, wenn sich der
@@ -56,8 +56,8 @@
   const md = AI_MODES[mode], info = AI_NETS[net];
   if (!A.data) die('--data <Ordner> fehlt');
   if (md.needT && !A.targets) die(`Modus ${mode} braucht --targets <Ordner> mit Bildern gleichen Namens (${mode === 'pair' ? 'sternlose Versionen' : 'zweite Aufnahme mit unabhängigem Rauschen'})`);
-  if (mode === 'synthstars') log('Hinweis: Im Modus synthstars müssen die Bilder STERNLOS sein (z. B. mit StarX/StarRemoval erzeugt) – echte Sterne würden sonst als „Hintergrund“ gelernt.');
-  if (mode === 'blur') log(A.fwhm && A.fwhm !== 'auto' ? 'Hinweis: BlurX lernt aus möglichst scharfen Aufnahmen; --fwhm sollte der gemessenen Sterngröße entsprechen (DynamicPSF).' : 'BlurX: Sterngröße (FWHM) wird je Bild gemessen (--fwhm X gibt einen festen Wert vor).');
+  if (mode === 'synthstars') log('Hinweis: Im Modus synthstars müssen die Bilder STERNLOS sein (z. B. mit Caelum/StarRemoval erzeugt) – echte Sterne würden sonst als „Hintergrund“ gelernt.');
+  if (mode === 'blur') log(A.fwhm && A.fwhm !== 'auto' ? 'Hinweis: Acies lernt aus möglichst scharfen Aufnahmen; --fwhm sollte der gemessenen Sterngröße entsprechen (DynamicPSF).' : 'Acies: Sterngröße (FWHM) wird je Bild gemessen (--fwhm X gibt einen festen Wert vor).');
   const P = +(A.patch || 64), steps = +(A.steps || 1000), batch = +(A.batch || 4), lr = +(A.lr || 2e-4);
   const need = md.crop(P), CS = Math.max(need, Math.min(256, 2 * need));
 
@@ -91,7 +91,7 @@
         if (!img.sameSize(tgt) || img.nc !== tgt.nc) { log(`  übersprungen (Ziel hat andere Größe): ${path.relative(A.data, f)}`); continue; }
       }
       const C = mode === 'blur' ? img.nc : Math.min(3, img.nc), stats = img.ch.slice(0, C).map(c => aiNorm(c, w, h));
-      let fw = null; // BlurX: FWHM dieses Bildes (aiImageFWHM in 85_ai_procs.js)
+      let fw = null; // Acies: FWHM dieses Bildes (aiImageFWHM in 85_ai_procs.js)
       if (mode === 'blur' && (!A.fwhm || A.fwhm === 'auto')) {
         const r = aiImageFWHM(luminanceOf(img), w, h); fw = r.n >= 10 ? r.fwhm : 3;
       }
@@ -124,16 +124,16 @@
     const fs_ = banks.map(b => b.list[0].f).filter(Boolean).sort((a, b) => a - b);
     fwhm = A.fwhm && A.fwhm !== 'auto' ? +A.fwhm : fs_.length ? fs_[fs_.length >> 1] : 3; // Median für die Metadaten
   }
-  // BlurX: Anteil der Proben mit Bildfehler-PSF (Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler) und mit Drizzle 2×
+  // Acies: Anteil der Proben mit Bildfehler-PSF (Koma, Astigmatismus, Trefoil, Defokus, Nachführfehler) und mit Drizzle 2×
   const aberr = mode === 'blur' ? Math.max(0, Math.min(1, +(A.aberr ?? 0.5))) : 0, drizzle = mode === 'blur' ? Math.max(0, Math.min(1, +(A.drizzle ?? 0.1))) : 0;
-  if (mode === 'blur') log(`BlurX: ${Math.round(aberr * 100)} % der Proben mit Bildfehlern, ${Math.round(drizzle * 100)} % als Drizzle 2× (--aberr/--drizzle)`);
+  if (mode === 'blur') log(`Acies: ${Math.round(aberr * 100)} % der Proben mit Bildfehlern, ${Math.round(drizzle * 100)} % als Drizzle 2× (--aberr/--drizzle)`);
   const motion = Math.max(0, Math.min(1, +(A.motion ?? 0.3)));
-  // StarX: Anteil der Proben mit kompakten Galaxien im Hintergrund (sollen stehen bleiben)
-  // Simulierte Galaxien: StarX lernt, kompakte Galaxien (M32/M110) stehen zu lassen – bisher auf Kosten echter Sterne
+  // Caelum: Anteil der Proben mit kompakten Galaxien im Hintergrund (sollen stehen bleiben)
+  // Simulierte Galaxien: Caelum lernt, kompakte Galaxien (M32/M110) stehen zu lassen – bisher auf Kosten echter Sterne
   // (mehr Reste auf nicht trainierten Bildern), daher Standard 0 und nur zum Experimentieren
   const galaxies = mode === 'synthstars' ? Math.max(0, Math.min(1, +(A.galaxies ?? 0))) : 0;
-  if (mode === 'synthstars' && galaxies > 0) log(`StarX: ${Math.round(galaxies * 100)} % der Proben mit kompakten Galaxien, die erhalten bleiben sollen (--galaxies)`);
-  // StarX: echte Sterne aus Aufnahmen MIT Sternen (--stars <Ordner>); Anteil der Proben mit echten Sternen: --realstars (Standard 0,6)
+  if (mode === 'synthstars' && galaxies > 0) log(`Caelum: ${Math.round(galaxies * 100)} % der Proben mit kompakten Galaxien, die erhalten bleiben sollen (--galaxies)`);
+  // Caelum: echte Sterne aus Aufnahmen MIT Sternen (--stars <Ordner>); Anteil der Proben mit echten Sternen: --realstars (Standard 0,6)
   let stamps = null; const realStars = Math.max(0, Math.min(1, +(A.realstars ?? 0.6)));
   if (mode === 'synthstars' && A.stars) {
     if (!fs.existsSync(A.stars)) die('Ordner nicht gefunden: ' + A.stars);
@@ -143,7 +143,7 @@
       catch (e) { log(`  übersprungen (${e.message}): ${path.relative(A.stars, f)}`); }
     }
     if (!stamps.length) die('Keine echten Sterne gefunden in ' + A.stars);
-    log(`StarX: ${stamps.length} echte Sterne, ${Math.round(realStars * 100)} % der Proben mit echten Sternen (--stars/--realstars)`);
+    log(`Caelum: ${stamps.length} echte Sterne, ${Math.round(realStars * 100)} % der Proben mit echten Sternen (--stars/--realstars)`);
   }
   const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch, steps, lr, loss: md.loss, fwhm, aberr, drizzle, motion, galaxies, stamps, realStars, seed: (+(A.seed || 20261203)) | 1 };
 
@@ -155,7 +155,7 @@
   // feste Validierungsproben (gleicher Zufall für vorher/nachher)
   const valSet = c => { self.__seed(424242); const o = []; for (let i = 0, tries = 0; o.length < +(A.valSamples || 48) && tries < 500; tries++) { const s = self.__sample(c, val, P); if (s) o.push(s); } return o; };
   const vs = valSet(cfg);
-  // BlurX: zusätzlich getrennt nach runder PSF und Bildfehler-PSF (zeigt, ob die bisherige Aufgabe schlechter wird)
+  // Acies: zusätzlich getrennt nach runder PSF und Bildfehler-PSF (zeigt, ob die bisherige Aufgabe schlechter wird)
   const vparts = mode === 'blur' && (aberr > 0 || drizzle > 0) ? [['nur runde PSF', valSet({ ...cfg, aberr: 0, drizzle: 0 })], ['nur Bildfehler', valSet({ ...cfg, aberr: 1, drizzle: 0 })], ['nur Drizzle', valSet({ ...cfg, aberr: 0, drizzle: 1 })]]
     : mode === 'synthstars' && galaxies > 0 ? [['ohne Galaxien', valSet({ ...cfg, galaxies: 0 })], ['mit Galaxien', valSet({ ...cfg, galaxies: 1 })]] : [];
   const logParts = flat => vparts.forEach(([n, set]) => { const v = evaluate(flat, set); log(`  ${n}: L1 ${v.l1_out.toFixed(4)} (ohne Netz ${v.l1_in.toFixed(4)})`); });

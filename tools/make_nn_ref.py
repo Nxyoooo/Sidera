@@ -76,7 +76,7 @@ def main():
         c, h, w = meta[net]['shape']
         x = np.fromfile(os.path.join(REF, net + '_x.bin'), dtype='<f4').astype(np.float64).reshape(c, h, w)
         cin = W[net]['arch']['cin']
-        if cin != c:  # Architektur hat andere Eingangszahl (z. B. BlurX mit Formebenen): Eingabe anpassen
+        if cin != c:  # Architektur hat andere Eingangszahl (z. B. Acies mit Formebenen): Eingabe anpassen
             yy, xx = np.mgrid[0:h, 0:w]
             extra = [0.8 * np.sin(0.11 * xx + 0.07 * yy + k) for k in range(max(0, cin - c))]
             x = np.concatenate([x[:cin]] + ([np.stack(extra)] if extra else []), axis=0)

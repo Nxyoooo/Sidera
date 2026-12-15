@@ -1,5 +1,5 @@
 // =====================================================================
-//  KI-Engine: kleines U-Net (Inferenz + Training) für BlurX, NoiseX, StarX.
+//  KI-Engine: kleines U-Net (Inferenz + Training) für Acies, Lenis, Caelum.
 //  Architektur identisch zum NumPy-Vortraining. Läuft in Web-Workern.
 //  nnCore() ist in sich geschlossen und wird als Quelltext in Worker kopiert.
 // =====================================================================
@@ -276,7 +276,7 @@ function nnCore() {
 }
 const NN = nnCore();
 
-// Echte Sterne für das StarX-Training: kleine Ausschnitte um erkannte Sterne. Örtlicher Hintergrund = Median eines Rings,
+// Echte Sterne für das Caelum-Training: kleine Ausschnitte um erkannte Sterne. Örtlicher Hintergrund = Median eines Rings,
 // Größe und Gewicht aus dem radialen Median-Profil des Sterns (robust gegen Nebel und Nachbarsterne), Rand weich ausgeblendet.
 // Ausschnitte mit unruhigem Ring (Nebelkanten) werden verworfen. Gibt bis zu max Ausschnitte mit verteilter Helligkeit zurück.
 function aiStarStamps(img, max = 400) {
@@ -323,7 +323,7 @@ function nnTrainWorkerMain() {
   const rnd = () => { rngState ^= rngState << 13; rngState ^= rngState >>> 17; rngState ^= rngState << 5; return ((rngState >>> 0) % 1e9) / 1e9; };
   const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const asinhZ = (v, m, s) => Math.asinh((v - m) / (NN.KZ * s));
-  const AI_SHAPE_K = 4; // Skalierung der Formebenen von BlurX (wie aiShapePlanes)
+  const AI_SHAPE_K = 4; // Skalierung der Formebenen von Acies (wie aiShapePlanes)
   // Ausschnitt-Hilfen: crops = [{c, h, w, d: [Float32Array je Kanal...]}]
   function sub(cr, x0, y0, P, ch) { const o = new Float32Array(P * P), a = cr.d[ch]; for (let y = 0; y < P; y++) o.set(a.subarray((y0 + y) * cr.w + x0, (y0 + y) * cr.w + x0 + P), y * P); return o; }
   function aug(arrs, P) { // gleiche Drehung/Spiegelung für alle
@@ -387,7 +387,7 @@ function nnTrainWorkerMain() {
     return out;
   }
   // Kompakte Galaxien (elliptisches Sérsic-Profil, Kern deutlich breiter als die Sterne, ohne Spikes) gehören zum Hintergrund:
-  // StarX soll sie stehen lassen (z. B. M32 und M110 neben M31 oder kleine Hintergrundgalaxien). f0: FWHM der Sterne der Probe.
+  // Caelum soll sie stehen lassen (z. B. M32 und M110 neben M31 oder kleine Hintergrundgalaxien). f0: FWHM der Sterne der Probe.
   function synthGalaxies(P, C, sig, mono, f0) {
     const out = Array.from({ length: C }, () => new Float32Array(P * P)), m = rnd() < 0.3 ? 2 : 1;
     for (let g = 0; g < m; g++) {

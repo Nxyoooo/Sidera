@@ -40,7 +40,7 @@ async def main():
         await pg.evaluate('newSynthImage()'); await pg.wait_for_function('() => App.views.size >= 1 && !App.busy', timeout=60000)
         res['Prozesse'] = await pg.evaluate(r'''async () => {
           const out = {};
-          for (const [id, p] of [['ArcsinhStretch', {}], ['TGVDenoise', {}], ['NoiseX', {}], ['StarX', {}]]) {
+          for (const [id, p] of [['ArcsinhStretch', {}], ['TGVDenoise', {}], ['Lenis', {}], ['Caelum', {}]]) {
             const nerr = App.logs.filter(l => l.level === 'err').length;
             const r = await runProcess(id, { ...procDefaults(id), ...p });
             const e = App.logs.filter(l => l.level === 'err').slice(nerr).map(l => l.msg);

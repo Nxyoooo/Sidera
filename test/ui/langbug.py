@@ -16,7 +16,7 @@ async def main():
         errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(2500)
         await pg.evaluate("setLanguage('ru')"); await pg.wait_for_timeout(500)
-        await pg.evaluate("openProcess('HistogramTransformation')"); await pg.evaluate("openProcess('KILabor')"); await pg.evaluate("openProcess('NoiseX')"); await pg.wait_for_timeout(500)
+        await pg.evaluate("openProcess('HistogramTransformation')"); await pg.evaluate("openProcess('KILabor')"); await pg.evaluate("openProcess('Lenis')"); await pg.wait_for_timeout(500)
         for lang in ['en','de']:
             await pg.evaluate(f"setLanguage('{lang}')"); await pg.wait_for_timeout(700)
             c = await pg.evaluate(CYR)

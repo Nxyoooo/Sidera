@@ -17,34 +17,34 @@
       ok(md < 1e-3, `${net}: JS-Vorwärtsrechnung = NumPy (max. Abweichung ${md.toExponential(1)})`);
     }
   } else console.log('  (keine NumPy-Referenz vorhanden)');
-  // 2) NoiseX: synthetische Szene mit bekanntem rauschfreiem Original
+  // 2) Lenis: synthetische Szene mit bekanntem rauschfreiem Original
   let t = Date.now();
   const clean = synthScene({ w: 384, h: 320, seed: 11, noise: false }).img, noisy = synthScene({ w: 384, h: 320, seed: 11 }).img;
-  const nx = await PROCS.NoiseX.run(noisy, procDefaults('NoiseX'), ctx('n'));
+  const nx = await PROCS.Lenis.run(noisy, procDefaults('Lenis'), ctx('n'));
   const c1 = clean.ch[1], med = medianOf(c1.slice()), bgIdx = []; for (let i = 0; i < c1.length; i++) if (c1[i] < med + 0.01) bgIdx.push(i);
   const pick = a => Float32Array.from(bgIdx, i => a[i]);
   const r0 = rms(pick(noisy.ch[1]), pick(c1)), r1 = rms(pick(nx.ch[1]), pick(c1));
-  ok(r1 < 0.6 * r0, `NoiseX senkt den Fehler zum rauschfreien Original (Hintergrund/Nebel): ${r0.toExponential(2)} → ${r1.toExponential(2)} (${Date.now() - t} ms)`);
+  ok(r1 < 0.6 * r0, `Lenis senkt den Fehler zum rauschfreien Original (Hintergrund/Nebel): ${r0.toExponential(2)} → ${r1.toExponential(2)} (${Date.now() - t} ms)`);
   const Lc = luminanceOf(clean), Lx = luminanceOf(nx), pk = detectStars(Lc, clean.w, clean.h, { sensitivity: 10, maxStars: 200 }).filter(s => !s.sat && s.fwhm < 8).slice(0, 15);
   const ratios = pk.map(s => { const k = Math.round(s.y) * clean.w + Math.round(s.x); return Lx[k] / Lc[k]; }), worst = Math.max(...ratios.map(r => Math.abs(r - 1)));
-  ok(worst < 0.06, `NoiseX erhält Sternspitzen (max. Abweichung ${(100 * worst).toFixed(1)} % bei ${pk.length} Sternen)`);
-  ok(nx.ch.every(c => c.every(v => v >= 0 && v <= 1)), 'NoiseX: Werte im Bereich 0…1');
-  // 3) StarX: Sterne weg, Hintergrund bleibt
+  ok(worst < 0.06, `Lenis erhält Sternspitzen (max. Abweichung ${(100 * worst).toFixed(1)} % bei ${pk.length} Sternen)`);
+  ok(nx.ch.every(c => c.every(v => v >= 0 && v <= 1)), 'Lenis: Werte im Bereich 0…1');
+  // 3) Caelum: Sterne weg, Hintergrund bleibt
   t = Date.now();
-  const sx = await PROCS.StarX.run(noisy, procDefaults('StarX'), ctx('s'));
+  const sx = await PROCS.Caelum.run(noisy, procDefaults('Caelum'), ctx('s'));
   const L0 = luminanceOf(noisy), L1 = luminanceOf(sx.img);
   const n0 = detectStars(L0, noisy.w, noisy.h, { sensitivity: 10, maxStars: 5000 }).length, n1 = detectStars(L1, noisy.w, noisy.h, { sensitivity: 10, maxStars: 5000 }).length;
-  ok(n1 < 0.35 * n0, `StarX entfernt Sterne: ${n0} → ${n1} erkannte Sterne (${Date.now() - t} ms)`);
+  ok(n1 < 0.35 * n0, `Caelum entfernt Sterne: ${n0} → ${n1} erkannte Sterne (${Date.now() - t} ms)`);
   const m0 = medianOf(L0.slice()), m1 = medianOf(L1.slice());
-  ok(Math.abs(m1 - m0) < 0.15 * m0, `StarX erhält den Hintergrund (Median ${m0.toFixed(4)} → ${m1.toFixed(4)})`);
-  ok(sx.outputs && sx.outputs[0].img.ch[0].some(v => v > 0), 'StarX liefert ein Nur-Sterne-Bild');
-  // 4) BlurX: unscharfe Szene → kleinere gemessene PSF
+  ok(Math.abs(m1 - m0) < 0.15 * m0, `Caelum erhält den Hintergrund (Median ${m0.toFixed(4)} → ${m1.toFixed(4)})`);
+  ok(sx.outputs && sx.outputs[0].img.ch[0].some(v => v > 0), 'Caelum liefert ein Nur-Sterne-Bild');
+  // 4) Acies: unscharfe Szene → kleinere gemessene PSF
   t = Date.now();
   const soft = synthScene({ w: 384, h: 320, seed: 12, fwhm: 4.2 }).img;
   const Ls = luminanceOf(soft), f0 = psfSummary(Ls, soft.w, soft.h, detectStars(Ls, soft.w, soft.h, { sensitivity: 8, maxStars: 300, maxEcc: 0.6 }), 40, 'moffat').fwhm;
-  const bx = await PROCS.BlurX.run(soft, Object.assign(procDefaults('BlurX'), { sharpenStars: 1, sharpenNonstellar: 1 }), ctx('b'));
+  const bx = await PROCS.Acies.run(soft, Object.assign(procDefaults('Acies'), { sharpenStars: 1, sharpenNonstellar: 1 }), ctx('b'));
   const Lb = luminanceOf(bx), f1 = psfSummary(Lb, soft.w, soft.h, detectStars(Lb, soft.w, soft.h, { sensitivity: 8, maxStars: 300, maxEcc: 0.6 }), 40, 'moffat').fwhm;
-  ok(f1 < 0.85 * f0, `BlurX verkleinert die PSF: FWHM ${f0.toFixed(2)} → ${f1.toFixed(2)} px (${Date.now() - t} ms)`);
+  ok(f1 < 0.85 * f0, `Acies verkleinert die PSF: FWHM ${f0.toFixed(2)} → ${f1.toFixed(2)} px (${Date.now() - t} ms)`);
   // 4b) Bildfehler-Messung: Sternfeld mit Farbquerfehler (Rot +10‱, Blau −12‱ um die Mitte) und unschärferem Blau
   t = Date.now();
   let rs = 99; const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return ((rs >>> 0) % 1e9) / 1e9; };

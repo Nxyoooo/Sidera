@@ -26,7 +26,7 @@ async def main(mobile=False):
         print('Testbild', info)
         res = await page.evaluate(r'''async () => {
           const out = [];
-          for (const id of ['NoiseX', 'StarX', 'BlurX']) {
+          for (const id of ['Lenis', 'Caelum', 'Acies']) {
             setActive('Testfeld');
             const t0 = performance.now(), before = App.views.size, nerr = App.logs.filter(l => l.level === 'err').length;
             const r = await runProcess(id, {});
@@ -46,7 +46,7 @@ async def main(mobile=False):
           setActive('Testfeld');
           await runProcess('ChannelExtraction', { space: 'RGB' });
           setActive('Testfeld');
-          await runProcess('StarX', { stars: false });   // sternlose Version als Ziel
+          await runProcess('Caelum', { stars: false });   // sternlose Version als Ziel
           const v = App.views.get('Testfeld');
           const sl = v.img.clone(); await goHistory(v, 0);
           addView(sl, { id: 'Testfeld_sl', activate: false });

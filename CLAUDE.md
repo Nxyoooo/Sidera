@@ -74,6 +74,6 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   (Startbanner, Auto-Download über einen lokalen Server, Auswahl, Sprachen). Startfenster des Desktop-Programms: `node test/desktop_splash_test.js`.
 - Trainingsdaten: nur die Roh-Stacks und die vom Nutzer bereitgestellten HQ-Bilder; Vorher/Nachher-Beispiele anderer Programme
   nur zum Vergleichen, nie zum Trainieren. Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`).
-- StarX `synthstars`: bessere Validierung ≠ bessere Sternentfernung (simulierte statt echter Sterne). Vor `--install` an echten,
+- Caelum `synthstars`: bessere Validierung ≠ bessere Sternentfernung (simulierte statt echter Sterne). Vor `--install` an echten,
   nicht trainierten Ausschnitten Sternreste gegen die Vorversion messen; `--galaxies`, echte Sternstempel (`--stars`) und
-  bereinigte sternlose Hintergründe haben das bisher verschlechtert (StarX 1 bleibt Werksstand).
+  bereinigte sternlose Hintergründe haben das bisher verschlechtert (Caelum 1 bleibt Werksstand).
