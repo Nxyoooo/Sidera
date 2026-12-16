@@ -96,9 +96,11 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   (Startbanner, Auto-Download über einen lokalen Server, Auswahl, Sprachen). Startfenster des Desktop-Programms: `node test/desktop_splash_test.js`.
 - Trainingsdaten: nur die Roh-Stacks und die vom Nutzer bereitgestellten HQ-Bilder; Vorher/Nachher-Beispiele anderer Programme
   nur zum Vergleichen, nie zum Trainieren. Herkunft in `AI_DATA_CREDITS` (`src/85_ai_procs.js`).
-- Caelum-Galaxienschutz (`aiFindGalaxies`/`aiRestoreGalaxies` in `85_ai_procs.js`): Regeln nur zusammen mit
-  `python3 tools/run_node_test.py galaxy_protect_test.js --ai` und einem Vergleich an echten Bildern (M31/M32, NGC 7331, Nebel
-  mit hellen Spike-Sternen wie IC 1805 – dort darf nichts geschützt werden) ändern.
+- Caelum-Galaxienschutz (`aiFindGalaxies`/`aiRestoreGalaxies`/`aiGalaxyMask` in `85_ai_procs.js`): Regeln nur zusammen mit
+  `python3 tools/run_node_test.py galaxy_protect_test.js --ai` und einem Vergleich an echten Bildern (M31/M32, NGC 7331, M81/M82
+  mit IFN und Hintergrundgalaxien in zwei Auflösungen, Nebel mit hellen Spike-Sternen wie IC 1805 – dort darf nichts geschützt
+  werden) ändern. Klassen: E/C/S/B große, e/s kleine Hintergrundgalaxien, N Kern auf einem Bulge (Sockel aus dem sternlosen Bild).
+  Die verkleinerten Durchgänge (große Sterne) brauchen weiche Scheiben und die Grundlinienkorrektur – sonst Kreise/„Sternschatten“.
 - Caelum `synthstars`: bessere Validierung ≠ bessere Sternentfernung (simulierte statt echter Sterne). Vor `--install` an echten,
   nicht trainierten Ausschnitten Sternreste gegen die Vorversion messen; `--galaxies`, echte Sternstempel (`--stars`) und
   bereinigte sternlose Hintergründe haben das bisher verschlechtert (Caelum 1 bleibt Werksstand).

@@ -1660,3 +1660,4 @@ Response too large
 Switch to light theme
 Switch to dark theme
 Light / Dark
+Four astrophotos (supernova remnant, nebula with OIII arc, Eagle Nebula M16 and surroundings, M81/M82 with IFN)

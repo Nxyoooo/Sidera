@@ -1,6 +1,6 @@
 {
  "format": "sidera-models-1",
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "models": [
   {
    "net": "noise",
@@ -70,6 +70,20 @@
     "de": "Nachtrainiert mit fünf weiteren Aufnahmen (M42, M78, Weihnachtsbaum-Haufen, IC 1805, LBN 746): etwas sauberere Glättung in schwachen Nebelbereichen.",
     "en": "Retrained with five more images (M42, M78, Christmas Tree Cluster, IC 1805, LBN 746): slightly cleaner smoothing in faint nebula areas.",
     "ru": "Дообучено на пяти новых снимках (M42, M78, скопление «Рождественская ёлка», IC 1805, LBN 746): немного более чистое сглаживание в слабых областях туманностей."
+   }
+  },
+  {
+   "net": "noise",
+   "version": 6,
+   "file": "noise-v6.json",
+   "bytes": 915319,
+   "sha256": "34d68aa63819e54bd092d94c4befd757be82c4b8f3dc7f893342457248728eb9",
+   "date": "2026-12-15",
+   "minApp": "1.1.0",
+   "notes": {
+    "de": "Nachtrainiert mit vier weiteren Aufnahmen (Supernovaüberrest, Nebel mit OIII-Bogen, Adlernebel M16, M81/M82 mit IFN), 8000 Schritte: schwache Sterne und Nebelstrukturen bleiben besser erhalten.",
+    "en": "Retrained with four more images (supernova remnant, nebula with OIII arc, Eagle Nebula M16, M81/M82 with IFN), 8000 steps: faint stars and nebula structure are preserved better.",
+    "ru": "Дообучена на четырёх новых снимках (остаток сверхновой, туманность с дугой OIII, туманность Орёл M16, M81/M82 с IFN), 8000 шагов: слабые звёзды и структура туманностей сохраняются лучше."
    }
   },
   {

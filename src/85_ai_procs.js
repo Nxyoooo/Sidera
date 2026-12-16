@@ -24,7 +24,8 @@ const AI_DATA_CREDITS = [
   ['Zwei Roh-Stacks (Orion, Plejaden) und vier Astrofotos (Abell 85, IC 63, Plejaden, M33)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies'],
   ['Fünf Astrofotos (NGC 7331, NGC 6188, Pelikannebel, Taurus-Molekülwolke 4, NGC 6888)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies'],
   ['Vier Astrofotos (Andromeda mit M32/M110, California-Nebel, Plejaden, Running-Man-Nebel)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies'],
-  ['Fünf Astrofotos (M42, M78, Weihnachtsbaum-Haufen NGC 2264, IC 1805, LBN 746)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies']
+  ['Fünf Astrofotos (M42, M78, Weihnachtsbaum-Haufen NGC 2264, IC 1805, LBN 746)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis, Acies'],
+  ['Vier Astrofotos (Supernovaüberrest, Nebel mit OIII-Bogen, Adlernebel M16 mit Umgebung, M81/M82 mit IFN)', 'für das Training von Sidera bereitgestellt', 'Projektdaten', 'Lenis']
 ];
 
 // ---------- Modellspeicher mit Versionen ----------
