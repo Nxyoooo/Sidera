@@ -316,7 +316,7 @@ function planetSource(p, ctx) {
   throw new Error('Bitte zuerst ein Video öffnen (SER, AVI, MP4 …) oder Einzelbilder wählen');
 }
 defProc({
-  id: 'PlanetaryStacking', cat: 'planetary', short: 'PStack', kind: 'global', widget: 'video',
+  id: 'PlanetaryStacking', cat: 'planetary', short: 'PStack', kind: 'global', widget: 'video', main: true,
   desc: 'Stackt Planeten-, Mond- und Sonnenvideos wie AutoStakkert: Planet finden und zentrieren (PIPP), jeden Frame nach Schärfe bewerten, eine Referenz aus den besten Frames bilden, mit Ausrichtungspunkten (APs) die lokale Luftunruhe ausgleichen – je AP werden die lokal schärfsten Frames gestapelt – und optional hochskalieren (wie „Drizzle“ 1,5×/2×/3×).',
   params: [...PLANET_COMMON,
     pBool('useAP', 'Ausrichtungspunkte (lokale Verzerrungen ausgleichen)', true, { g: 'Ausrichtungspunkte' }),
@@ -341,7 +341,7 @@ function planetReport(src, i) {
   return { title: 'Planeten-Stack', columns: ['Größe', 'Wert'], rows: [['Frames analysiert', String(i.frames)], ['Brauchbar', String(i.valid)], ['Gestapelt (je AP)', String(i.keep)], ['Ausrichtungspunkte', String(i.aps)], ['Ausschnitt', `${i.W}×${i.H}`], ['Skalierung', `${i.S}×`], ['Mittlere lokale Korrektur', i.medLocal.toFixed(2) + ' px']] };
 }
 defProc({
-  id: 'PlanetaryExport', cat: 'planetary', short: 'PIPP', kind: 'global', widget: 'video',
+  id: 'PlanetaryExport', cat: 'planetary', short: 'PIPP', kind: 'global', widget: 'video', main: true,
   desc: 'Vorverarbeitung wie PIPP: findet den Planeten in jedem Frame, schneidet ihn zentriert aus, verwirft angeschnittene und dunkle Frames, sortiert nach Qualität und speichert die besten als neue, kleine SER-Datei (oder öffnet sie als Einzelbilder).',
   params: [...PLANET_COMMON, pBool('sortQuality', 'Nach Qualität sortieren', true), pBool('debayerOut', 'Farbbilder ausgeben (debayert)', false, { when: q => q.debayer !== 'none' }),
     pSel('target', 'Ausgabe', 'ser', [['ser', 'SER-Datei speichern'], ['views', 'Als Einzelbilder öffnen (max. 50)']])],

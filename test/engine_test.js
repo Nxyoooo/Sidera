@@ -114,7 +114,8 @@
     GradientHDRComposition: { targets: ['T', 'T2'] }, GradientMergeMosaic: { targets: ['T', 'T2'] }, HDRComposition: { targets: ['T', 'T2'] },
     DynamicAlignment: { reference: 'T', target: 'T2', refPts: '50,50 300,60 180,200', tgtPts: '53,52 303,62 183,202' },
     LocalNormalization: { reference: 'T', targets: ['T2'], scale: 128 }, DrizzleIntegration: { reference: 'T', targets: ['T', 'T2'] },
-    FastIntegration: { reference: 'T', targets: ['T', 'T2'] }, CometAlignment: { targets: ['T', 'T2'], x0: 100, y0: 100, x1: 104, y1: 102 }
+    FastIntegration: { reference: 'T', targets: ['T', 'T2'] }, CometAlignment: { targets: ['T', 'T2'], x0: 100, y0: 100, x1: 104, y1: 102 },
+    StarRecombination: { stars: 'T2' }, NarrowbandRGB: { ha: 'M', oiii: 'M', haK: 0.5, oiiiK: 0.5 }
   };
   { // FourierTransform → InverseFourierTransform ergibt wieder das Bild (Betrag/Phase als Ansichten mit Metadaten)
     const ft = await PROCS.FourierTransform.run(small, procDefaults('FourierTransform'), mkCtx('T', small));

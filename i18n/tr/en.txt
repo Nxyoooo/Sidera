@@ -1661,3 +1661,55 @@ Switch to light theme
 Switch to dark theme
 Light / Dark
 Four astrophotos (supernova remnant, nebula with OIII arc, Eagle Nebula M16 and surroundings, M81/M82 with IFN)
+Run heavy computations in a background thread (keeps the interface smooth)
+§64
+Open project …
+Save project …
+Save project
+Compare before/after
+V (hold)
+Saved state
+{0} images · about {1} MB
+Include history (initial state + all steps)
+Image data
+Project saved: {0} ({1} images, {2} MB)
+Project opened: {0} ({1} images, saved with Sidera {2})
+Not a Sidera project file
+Project file is damaged
+Project file is incomplete
+Project file from a newer Sidera version – please update Sidera
+No processing step to compare yet
+Before: {0}
+No images open
+Both
+Star image
+Blending
+Screen (stretched images, recommended)
+Addition (linear images)
+Lighten (maximum)
+Star brightness
+§65
+Star color (saturation)
+Star image and target image must be the same size
+Stars added from {0} ({1})
+Horizontal bands (rows)
+Vertical bands (columns)
+Protect bright areas (σ)
+Comparison window (rows)
+Measuring bands
+Bands removed – largest offset {0}
+Hα strength
+[OIII] strength
+Subtract continuum (blend in emission only)
+Continuum factor Hα (0 = from stars)
+Continuum factor [OIII] (0 = from stars)
+Blend [OIII] into
+Green and blue
+Output emission images as new images
+The target image must be an RGB color image
+Please choose an Hα or [OIII] image
+{0} must be the same size as the target image (registered)
+{0}: too few stars for the continuum factor – please enter it manually
+{0}: continuum factor {1} (from {2} stars)
+Error in the compute thread
+Compute thread not available

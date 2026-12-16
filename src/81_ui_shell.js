@@ -121,13 +121,13 @@ function closeContextMenu() { $$('.ctx-menu').forEach(m => m.remove()); if (App.
 function menuModel() {
   const procSub = PROC_CATS.map(([c, l]) => ({ label: l, sub: Object.values(PROCS).filter(d => d.cat === c).map(d => ({ label: d.id, proc: d.id, ico: d.id })) }));
   return [
-    { label: 'Datei', items: [{ label: 'Öffnen …', act: 'open', key: 'Strg+O' }, { label: 'Planetenvideo öffnen …', act: 'openVideo' }, '-',
-      { label: 'Speichern unter …', act: 'save', key: 'Strg+S' }, { label: 'Process-Icons exportieren', act: 'exportIcons' }, { label: 'Process-Icons importieren …', act: 'importIcons' }, '-',
+    { label: 'Datei', items: [{ label: 'Öffnen …', act: 'open', key: 'Strg+O' }, { label: 'Planetenvideo öffnen …', act: 'openVideo' }, { label: 'Projekt öffnen …', act: 'openProject' }, '-',
+      { label: 'Speichern unter …', act: 'save', key: 'Strg+S' }, { label: 'Projekt speichern …', act: 'saveProject', key: 'Strg+⇧+S' }, { label: 'Process-Icons exportieren', act: 'exportIcons' }, { label: 'Process-Icons importieren …', act: 'importIcons' }, '-',
       { label: 'Bild schließen', act: 'close' }, { label: 'Alle schließen', act: 'closeAll' }] },
     { label: 'Bearbeiten', items: [{ label: 'Rückgängig', act: 'undo', key: 'Strg+Z' }, { label: 'Wiederholen', act: 'redo', key: 'Strg+Y' }, '-', { label: 'Duplizieren', act: 'duplicate', key: 'Strg+D' },
       { label: 'Umbenennen …', act: 'rename' }, '-', { label: 'Vorschau als neues Bild', act: 'previewToImage' }, { label: 'Vorschau-Rechteck entfernen', act: 'clearPreview' }, '-', { label: 'Einstellungen …', act: 'settings' }] },
     { label: 'Bild', items: [{ label: 'Auto-STF (verknüpft)', act: 'stfAuto', key: 'Strg+A' }, { label: 'Auto-STF (Kanäle einzeln)', act: 'stfAutoU', key: 'Strg+⇧+A' }, { label: 'STF ausschalten', act: 'stfOff', key: 'Strg+F12' },
-      { label: 'STF dauerhaft anwenden', act: 'stfApply' }, '-', { label: 'Einpassen', act: 'zoomFit', key: '0' }, { label: 'Zoom 1:1', act: 'zoom1', key: '1' }, '-',
+      { label: 'STF dauerhaft anwenden', act: 'stfApply' }, '-', { label: 'Vorher/Nachher vergleichen', act: 'compare', key: 'V' }, { label: 'Einpassen', act: 'zoomFit', key: '0' }, { label: 'Zoom 1:1', act: 'zoom1', key: '1' }, '-',
       { label: 'In Graustufen umwandeln', proc: 'ConvertToGrayscale', direct: true }, { label: 'In RGB umwandeln', proc: 'ConvertToRGB', direct: true }, { label: 'Invertieren', proc: 'Invert', direct: true },
       { label: '90° im Uhrzeigersinn', act: 'rotCW' }, { label: '90° gegen den Uhrzeigersinn', act: 'rotCCW' }, { label: '180° drehen', act: 'rot180' }, { label: 'Horizontal spiegeln', act: 'flipH' }, { label: 'Vertikal spiegeln', act: 'flipV' }, '-',
       { label: 'Statistik', proc: 'Statistics' }, { label: 'FITS-Header', act: 'fitsHeader' }] },

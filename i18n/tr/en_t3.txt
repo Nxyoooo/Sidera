@@ -1185,3 +1185,25 @@ In the browser: enable the “Remote Control” plugin in Stellarium and allow C
 On the map: dragging the frame moves the field, a click selects an object, a double click sets the frame centre.
 ⁂
 Stellarium not reachable. In the browser allow CORS in the “Remote Control” plugin – or use the desktop app.
+⁂
+Adds a star image (e.g. from Caelum or StarRemoval) back into the processed starless image – via screen, addition or lighten. Brightness, colour saturation and size of the stars can be set separately.
+⁂
+Removes horizontal and/or vertical bands (banding, row and column noise of CMOS and DSLR sensors). For each row or column the offset against the neighbouring rows is measured robustly – ignoring stars and bright objects – and subtracted.
+⁂
+Blends Hα (into red) and [OIII] (into green and blue) into an RGB colour image – for vivid emission nebulae with natural star colours. The continuum is subtracted first: the share of broadband light in the narrowband image is measured on the stars, leaving pure emission.
+⁂
+The star image is blended pixel by pixel with the starless image. “Screen” computes 1 − (1 − image)·(1 − stars): bright stars never exceed white and the background stays unchanged – the counterpart to Caelum’s “unscreen”. “Addition” simply adds the stars (for linear images), “Lighten” takes the brighter value per pixel. Before blending, the stars can optionally be desaturated or coloured more strongly, made brighter or darker, and shrunk with a small minimum filter.
+⁂
+Typical workflow: run Caelum with “Create stars-only image”, stretch and process the starless image (contrast, colour, noise), then apply StarRecombination to the starless image and choose the star image. If the stars look too dominant, lower “Star brightness” a little or raise “Shrinking stars”; for stronger star colours set the saturation above 1.
+⁂
+Each pixel is compared with the median of the same column in the neighbouring rows (comparison window). Smooth structures, gradients and edges cancel out; what remains is noise, stars and the offset of the row itself. The median of these deviations across the whole row – excluding pixels that deviate by more than “protect” × noise – is the band. It is subtracted with the chosen strength, channel by channel; vertical bands are handled the same way with columns.
+⁂
+Against row noise of CMOS cameras and the banding of some DSLRs, ideally on the linear image after calibration or after integration. Try “Horizontal bands” first; choose “Both” only if vertical bands are visible too. The comparison window should be wider than the bands: 4–8 is enough for fine row noise, 16–32 for broad bands.
+⁂
+Hα filters also pass some continuum (starlight, galaxies). This share is measured on the stars: stars shine almost only in the continuum, so the ratio of their flux in Hα and in the red channel is the continuum factor. Hα minus factor × red gives the pure emission, whose background is set to zero. This emission is added to the red channel with the chosen strength; [OIII] likewise (continuum from green and blue) to green and blue.
+⁂
+For RGB data with additional Hα or [OIII] data (HαRGB): register all images beforehand and keep them linear; calibrate background and colour of the RGB image. Then activate this RGB image and choose the narrowband images. “Output emission images” lets you check whether stars vanish cleanly – if rings or holes remain, fine-tune the continuum factor by hand.
+⁂
+Saves all open images with STF, masks, preview rectangles and FITS header in a .sidera file. With “Open project” you can continue exactly where you left off.
+⁂
+The previous state is no longer in memory – click it in the history to recompute it

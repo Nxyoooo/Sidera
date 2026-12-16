@@ -241,23 +241,25 @@ function renderView(v) {
   }
   const fd = App.focusDlg;
   if (act && fd && fd.widget && fd.widget.overlay && App.dialogs.get(fd.proc) === fd) fd.widget.overlay(fd, ctx, g, v);
+  if (act && App.compare && typeof drawCompareBadge === 'function') drawCompareBadge(v, ctx);
 }
 
 // ---------- Ansichten verwalten ----------
-function applyAutoSTF(v, linked = true, rerender = true) {
-  const p = autoSTFParams(v.img, linked);
+function applyAutoSTF(v, linked = true, rerender = true, pre = null) {
+  const p = pre || autoSTFParams(v.img, linked); // pre: im Rechen-Thread vorberechnet
   v.stf.ch = [0, 1, 2].map(c => ({ ...p[Math.min(c, p.length - 1)] })); v.stf.enabled = true; v.stf.linked = linked; v.invalidate();
   if (rerender) { render(); if (typeof refreshViewbar === 'function') refreshViewbar(); if (typeof refreshDialogsForView === 'function') refreshDialogsForView(); }
 }
 function addView(img, o = {}) {
   const id = uniqueId(o.id || 'Bild'), v = new View(id, img, o);
   App.views.set(id, v); App.order.push(id);
-  if (o.autoSTF !== false && App.settings.autoSTF) applyAutoSTF(v, true, false);
+  if (o.autoSTF !== false && App.settings.autoSTF) applyAutoSTF(v, true, false, o.stfAuto || null);
   if (o.activate !== false) setActive(id); else if (typeof renderTabs === 'function') renderTabs();
   return v;
 }
 function setActive(id) {
   if (!App.views.has(id)) return;
+  if (App.compare && App.compare.v.id !== id) compareEnd();
   const prev = activeView(); if (prev && prev.id !== id) { prev.rt = null; }
   App.activeId = id;
   const nv = App.views.get(id); if (nv.win && nv.win.min) nv.win.min = false;
@@ -269,6 +271,7 @@ function setActive(id) {
 }
 function closeView(id) {
   const v = App.views.get(id); if (!v) return;
+  if (App.compare && App.compare.v === v) compareEnd();
   App.views.delete(id); App.order = App.order.filter(x => x !== id);
   if (v.el) v.el.remove(); if (v.iconEl) v.iconEl.remove(); v.el = v.cv = v.iconEl = null;
   for (const w of App.views.values()) if (w.mask && w.mask.id === id) { w.mask = null; w.invalidate(); }
@@ -311,6 +314,7 @@ function commitHistory(v, img, e) {
   enforceHistoryBudget();
 }
 async function goHistory(v, k) {
+  if (typeof compareEnd === 'function') compareEnd();
   if (!v || k < 0 || k >= v.hist.length || k === v.hIndex || App.busy) return;
   let img = v.hist[k].snap;
   if (!img) {
@@ -321,11 +325,19 @@ async function goHistory(v, k) {
       for (let t = j + 1; t <= k; t++) {
         const e = v.hist[t], def = PROCS[e.proc];
         if (!def) throw new Error('Zustand kann nicht rekonstruiert werden');
-        let r = await def.run.call(def, img, e.params, makeCtx(v, job.sub((t - j - 1) / (k - j), (t - j) / (k - j))));
+        const sj = job.sub((t - j - 1) / (k - j), (t - j) / (k - j)), mv = e.mask ? App.views.get(e.mask.id) : null, mk = mv && mv.img.sameSize(img) ? mv.img : null;
+        let r;
+        if (computeEligible(def)) {
+          try { r = await computeRun(def, img, e.params, v, { mask: mk, maskInv: !!(e.mask && e.mask.inverted) }, sj); }
+          catch (err) { if (!err.fallback) throw err; r = undefined; }
+        }
+        if (r === undefined) {
+          r = await def.run.call(def, img, e.params, makeCtx(v, sj));
+          if (r instanceof Img) r = { img: r };
+          if (mk && r.img.sameSize(img)) r.img = blendMask(img, r.img, mk, e.mask.inverted);
+        }
         if (r instanceof Img) r = { img: r };
-        let out = r.img;
-        if (e.mask) { const mv = App.views.get(e.mask.id); if (mv && mv.img.sameSize(img) && out.sameSize(img)) out = blendMask(img, out, mv.img, e.mask.inverted); }
-        img = out;
+        img = r.img;
       }
       v.hist[k].snap = img;
     } catch (err) { log('Verlauf: ' + err.message, 'err'); toast(err.message, 'err'); return; }
@@ -340,15 +352,6 @@ const undo = () => { const v = activeView(); if (v) goHistory(v, v.hIndex - 1); 
 const redo = () => { const v = activeView(); if (v) goHistory(v, v.hIndex + 1); };
 
 // ---------- Prozess-Ausführung ----------
-function blendMask(o, r, m, inv) {
-  if (!o.sameSize(r) || o.nc !== r.nc) return r;
-  const out = r.blank();
-  for (let c = 0; c < r.nc; c++) {
-    const mc = m.ch[Math.min(c, m.nc - 1)], a0 = o.ch[c], a1 = r.ch[c], d = out.ch[c];
-    for (let i = 0; i < d.length; i++) { const a = inv ? 1 - mc[i] : mc[i]; d[i] = a0[i] + (a1[i] - a0[i]) * a; }
-  }
-  return out;
-}
 function makeCtx(v, job, o = {}) {
   let pv = v ? v.preview : null;
   if (pv && o.region) {
@@ -378,6 +381,7 @@ function procWorkMP(def, v, p, region) {
 }
 function procNeedsTarget(def) { return def.kind === 'view' || def.kind === 'create' || (def.kind === 'analysis' && !def.global); }
 async function runProcess(procId, params, opts = {}) {
+  if (typeof compareEnd === 'function') compareEnd(); // Vorher/Nachher-Ansicht verlassen, bevor gerechnet wird
   procId = procCanon(procId);
   const def = PROCS[procId];
   if (!def) { toast('Unbekannter Prozess: ' + procId, 'err'); return null; }
@@ -391,14 +395,25 @@ async function runProcess(procId, params, opts = {}) {
     const region = opts.region || null;
     let input = v && def.kind !== 'global' ? v.img : null;
     if (region && input) input = input.crop(region.x, region.y, region.w, region.h);
-    let res = await def.run.call(def, input, p, makeCtx(v, job, { region, batch: opts.batch }));
+    const useMask = !!(v && input && !def.geometry && def.kind !== 'create' && def.kind !== 'global' && v.mask);
+    let mk = useMask ? maskImgOf(v) : null;
+    if (mk && region) mk = mk.crop(region.x, region.y, region.w, region.h);
+    // Rechnen im Rechen-Thread (80w_ui_compute.js) – die Oberfläche bleibt bedienbar; sonst wie bisher hier
+    let res;
+    if (computeEligible(def, opts)) {
+      try { res = await computeRun(def, input, p, v, { region, mask: mk, maskInv: useMask && v.mask.inverted }, job); computeNote('worker'); }
+      catch (e) { if (!e.fallback) throw e; res = undefined; computeNote('fallback', procId, e.message); if (typeof console !== 'undefined') console.info(procId + ': im Hauptthread – ' + e.message); }
+    }
+    if (res === undefined) {
+      computeNote('main');
+      res = await def.run.call(def, input, p, makeCtx(v, job, { region, batch: opts.batch }));
+      if (res instanceof Img) res = { img: res };
+      res = res || {};
+      if (res.img && mk) res.img = blendMask(input, res.img, mk, v.mask.inverted);
+    }
     if (res instanceof Img) res = { img: res };
     res = res || {};
-    if (res.img && v && input && !def.geometry && def.kind !== 'create' && def.kind !== 'global' && v.mask) {
-      const m = maskImgOf(v);
-      if (m) res.img = blendMask(input, res.img, region ? m.crop(region.x, region.y, region.w, region.h) : m, v.mask.inverted);
-      else log('Maske passt nicht zur Bildgröße – ohne Maske angewendet', 'warn');
-    }
+    if (res.img && useMask && !mk) log('Maske passt nicht zur Bildgröße – ohne Maske angewendet', 'warn');
     if (region) return res;
     if (res.img && v) {
       commitHistory(v, res.img, { label: procId, proc: procId, params: p, mask: v.mask ? { ...v.mask } : null });
@@ -409,7 +424,7 @@ async function runProcess(procId, params, opts = {}) {
     let last = null;
     for (const o of res.outputs || []) {
       if (!o.img) continue;
-      last = addView(o.img, { id: o.id, fits: o.fits || (v ? v.fits : []), meta: o.meta || {}, created: `Erzeugt von ${procId}`, autoSTF: !o.isMask && !o.noSTF, activate: false, source: procId });
+      last = addView(o.img, { id: o.id, fits: o.fits || (v ? v.fits : []), meta: o.meta || {}, created: `Erzeugt von ${procId}`, autoSTF: !o.isMask && !o.noSTF, stfAuto: Array.isArray(o.stfAuto) ? o.stfAuto : null, activate: false, source: procId });
       log(`  → neues Bild ${last.id} (${o.img.w}×${o.img.h}${o.img.nc > 1 ? ', RGB' : ''})`);
     }
     if (last && opts.activateOutput !== false) setActive(last.id);

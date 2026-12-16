@@ -17,7 +17,15 @@ async function decodeBrowserImage(blob) {
   return { img, fits: [], info: { format: 'Browser (8 Bit)', note: '8-Bit-Bild: für die Astro-Bearbeitung besser FITS, XISF oder TIFF mit 16/32 Bit verwenden' } };
 }
 async function readImageFile(f) {
-  const buf = await f.arrayBuffer(), u8 = new Uint8Array(buf), head = asciiOf(u8, 0, Math.min(8, u8.length));
+  let buf = await f.arrayBuffer(), u8 = new Uint8Array(buf);
+  const head = asciiOf(u8, 0, Math.min(8, u8.length));
+  const kind = head.startsWith('SIMPLE') ? 'fits' : head === 'XISF0100' ? 'xisf' : (u8[0] === 0x49 && u8[1] === 0x49 && u8[2] === 42) || (u8[0] === 0x4D && u8[1] === 0x4D && u8[3] === 42) ? 'tiff' : u8[0] === 0x89 && u8[1] === 0x50 ? 'png' : null;
+  if (kind && u8.length > 1e6) { // große Dateien im Rechen-Thread einlesen (die Oberfläche bleibt bedienbar)
+    const r = await computeParse(kind, buf);
+    if (r) return r;
+    if (r === null && kind === 'png') return decodeBrowserImage(f);
+    if (!buf.byteLength) { buf = await f.arrayBuffer(); u8 = new Uint8Array(buf); } // übergebener Puffer ist leer → neu lesen
+  }
   if (head.startsWith('SIMPLE')) return parseFITS(buf);
   if (head === 'XISF0100') return parseXISF(buf);
   if ((u8[0] === 0x49 && u8[1] === 0x49 && u8[2] === 42) || (u8[0] === 0x4D && u8[1] === 0x4D && u8[3] === 42)) return parseTIFF(buf);
@@ -37,9 +45,10 @@ async function openFiles(files) {
       const f = list[i]; await job.step(i / list.length, f.name);
       if (/\.json$/i.test(f.name)) { importIconsFrom(await f.text()); continue; }
       if (/\.(js|txt)$/i.test(f.name)) { openScriptEditor(await f.text()); continue; }
+      if (/\.sidera$/i.test(f.name)) { await openProjectFile(f, job); continue; }
       try {
         const r = await readImageFile(f);
-        const v = addView(r.img, { id: f.name, fits: r.fits, meta: { bayer: (r.info && r.info.bayer) || null }, info: r.info, source: f.name, created: 'Geöffnet: ' + f.name, activate: false });
+        const v = addView(r.img, { id: f.name, fits: r.fits, meta: { bayer: (r.info && r.info.bayer) || null }, info: r.info, source: f.name, created: 'Geöffnet: ' + f.name, activate: false, stfAuto: Array.isArray(r.stfAuto) ? r.stfAuto : null });
         last = v;
         log(`Geöffnet: ${f.name} → ${v.id} (${r.img.w}×${r.img.h}, ${r.img.nc > 1 ? 'RGB' : 'Graustufen'}, ${r.info ? r.info.format : ''})` + (r.info && r.info.note ? ' – ' + r.info.note : ''));
         if (r.info && r.info.bayer) log(`  CFA-Rohbild (Bayer ${r.info.bayer}) – mit Debayer in ein Farbbild umwandeln.`, 'warn');
@@ -384,7 +393,7 @@ function openHelp() {
   openModal({ title: 'Erste Schritte', wide: true, body, actions: [{ label: 'Workflow-Leitfaden', onClick: () => { setTimeout(openGuide, 10); } }, { label: 'Los geht’s', primary: true }] });
 }
 function openShortcuts() {
-  const rows = [['Strg+O', 'Öffnen'], ['Strg+S', 'Speichern unter'], ['Strg+Z / Strg+Y', 'Rückgängig / Wiederholen'], ['Strg+A', 'Auto-STF (verknüpft)'], ['Strg+⇧+A', 'Auto-STF (Kanäle einzeln)'], ['Strg+F12', 'STF aus'],
+  const rows = [['Strg+O', 'Öffnen'], ['Strg+S', 'Speichern unter'], ['Strg+⇧+S', 'Projekt speichern'], ['V (halten)', 'Vorher/Nachher vergleichen'], ['Strg+Z / Strg+Y', 'Rückgängig / Wiederholen'], ['Strg+A', 'Auto-STF (verknüpft)'], ['Strg+⇧+A', 'Auto-STF (Kanäle einzeln)'], ['Strg+F12', 'STF aus'],
     ['Strg+K', 'Maske ein/aus'], ['Strg+D', 'Duplizieren'], ['⇧+R', 'Rotlicht-Modus'], ['0 / 1', 'Einpassen / Zoom 1:1'], ['+ / −', 'Zoomen'], ['Doppelklick', 'Einpassen ↔ 1:1'], ['Mausrad / zwei Finger', 'Zoomen'], ['Langes Tippen', 'Pixelwerte anzeigen'], ['Titelleiste ziehen', 'Fenster verschieben'], ['Doppelklick Titelleiste', 'Fenster maximieren ↔ wiederherstellen'], ['–  in der Titelleiste', 'Zu Symbol verkleinern (Symbol antippen öffnet wieder)']];
   openModal({ title: 'Tastenkürzel', body: el('table', { class: 'kv' }, ...rows.map(r => el('tr', {}, el('th', {}, el('kbd', { text: r[0] })), el('td', { text: r[1] })))) });
 }
@@ -409,6 +418,7 @@ function openSettings() {
   const h = el('input', { type: 'number', class: 'inp num', id: 'setHist', min: 0, max: 8000, step: 50, value: s.historyMB });
   const sb = el('input', { type: 'checkbox', id: 'setSplash', checked: s.splash !== false });
   const ad = el('input', { type: 'checkbox', id: 'setAiDl', checked: aiPrefs().auto !== false });
+  const wk = el('input', { type: 'checkbox', id: 'setWorker', checked: s.worker !== false });
   // Erscheinungsbild: Dunkel (Standard), Hell oder wie das System – wirkt sofort, Abbrechen nimmt es zurück
   const th0 = s.theme || 'dark', th = el('div', { class: 'seg', id: 'setTheme', role: 'radiogroup', 'aria-label': 'Erscheinungsbild' });
   const pickTheme = v => { s.theme = v; applyTheme(); th.querySelectorAll('.seg-btn').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); };
@@ -419,8 +429,9 @@ function openSettings() {
     el('label', { class: 'prm-bool', for: 'setAuto' }, a, el('span', { text: 'Neue Bilder automatisch mit Auto-STF anzeigen' })),
     el('div', { class: 'field' }, el('label', { for: 'setRead', text: 'Pixelwert-Anzeige' }), r), el('div', { class: 'field' }, el('label', { for: 'setHist', text: 'Verlaufsspeicher in MB (0 = automatisch)' }), h),
     el('label', { class: 'prm-bool', for: 'setSplash' }, sb, el('span', { text: 'Startbanner beim Programmstart zeigen' })),
-    el('label', { class: 'prm-bool', for: 'setAiDl' }, ad, el('span', { text: 'Neue KI-Versionen beim Start automatisch laden' }))),
-    actions: [{ label: 'Abbrechen' }, { label: 'Speichern', primary: true, onClick: () => { saved = true; s.autoSTF = a.checked; s.readout = r.value; s.historyMB = Math.max(0, +h.value || 0); s.splash = sb.checked; store.set('settings', s); aiSetPrefs(p => { p.auto = ad.checked; }); enforceHistoryBudget(); refreshPanels(); } }] });
+    el('label', { class: 'prm-bool', for: 'setAiDl' }, ad, el('span', { text: 'Neue KI-Versionen beim Start automatisch laden' })),
+    el('label', { class: 'prm-bool', for: 'setWorker' }, wk, el('span', { text: 'Schwere Berechnungen im Hintergrund-Thread (Oberfläche bleibt flüssig)' }))),
+    actions: [{ label: 'Abbrechen' }, { label: 'Speichern', primary: true, onClick: () => { saved = true; s.autoSTF = a.checked; s.readout = r.value; s.historyMB = Math.max(0, +h.value || 0); s.splash = sb.checked; s.worker = wk.checked; store.set('settings', s); aiSetPrefs(p => { p.auto = ad.checked; }); enforceHistoryBudget(); refreshPanels(); } }] });
 }
 
 // ---------- Testbild ----------
@@ -438,7 +449,7 @@ async function newSynthImage(big) {
 // ---------- Aktionen ----------
 function zoomStep(f) { const v = activeView(); if (!v || !v.cv) return; const cv = v.cv; zoomAt(v, f, cv.clientWidth / 2, cv.clientHeight / 2); render(); }
 const ACTIONS = {
-  open: () => $('#fileInput').click(), openVideo: () => pickVideoFiles(openPlanetVideo), chess: () => openChess(), synth: () => newSynthImage(), save: () => openSaveDialog(), exportIcons: () => exportIcons(), importIcons: () => $('#iconInput').click(),
+  open: () => $('#fileInput').click(), openVideo: () => pickVideoFiles(openPlanetVideo), chess: () => openChess(), synth: () => newSynthImage(), save: () => openSaveDialog(), saveProject: () => openProjectSave(), openProject: () => pickProjectFile(), compare: () => compareToggle(), exportIcons: () => exportIcons(), importIcons: () => $('#iconInput').click(),
   demoSession: () => { const d = openProcess('BatchPreprocessing'); if (d && WIDGETS.batch) WIDGETS.batch.demo(d); },
   close: () => { const v = activeView(); if (v) askClose(v); },
   closeAll: () => confirmModal('Alle Bilder schließen', 'Alle offenen Bilder werden geschlossen. Ungespeicherte Änderungen gehen verloren.', 'Alle schließen', () => { for (const id of [...App.order]) closeView(id); }),
@@ -477,7 +488,11 @@ function setNightMode(on) {
   const b = $('#qNight'); if (b) { b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   redrawCharts(); // Diagrammfarben hängen am Rotlicht
 }
-function doAction(a) { const f = ACTIONS[a]; if (f) f(); else toast(t('Aktion nicht verfügbar:') + ' ' + a); }
+function doAction(a) {
+  // Vorher/Nachher-Ansicht vor jeder anderen Aktion verlassen (sonst würde z. B. der alte Stand gespeichert)
+  if (App.compare && !/^(compare|zoom)/.test(a) && typeof compareEnd === 'function') compareEnd();
+  const f = ACTIONS[a]; if (f) f(); else toast(t('Aktion nicht verfügbar:') + ' ' + a);
+}
 
 // ---------- Start ----------
 function initKeys() {
@@ -487,12 +502,15 @@ function initKeys() {
     if (['input', 'textarea', 'select'].includes(tag)) return;
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     const hit = (cond, act) => { if (cond) { e.preventDefault(); doAction(act); return true; } return false; };
-    if (hit(mod && k === 'o', 'open') || hit(mod && k === 's', 'save') || hit(mod && k === 'z' && !e.shiftKey, 'undo') || hit(mod && (k === 'y' || (k === 'z' && e.shiftKey)), 'redo')
+    if (hit(mod && k === 'o', 'open') || hit(mod && k === 's', e.shiftKey ? 'saveProject' : 'save') || hit(mod && k === 'z' && !e.shiftKey, 'undo') || hit(mod && (k === 'y' || (k === 'z' && e.shiftKey)), 'redo')
       || hit(mod && k === 'a', e.shiftKey ? 'stfAutoU' : 'stfAuto') || hit(mod && e.key === 'F12', 'stfOff') || hit(mod && k === 'k', 'maskShow') || hit(mod && k === 'd', 'duplicate')) return;
     if (mod || e.altKey) return;
     if (e.shiftKey && k === 'r') { e.preventDefault(); doAction('night'); return; }
+    if (k === 'v' && !e.shiftKey) { e.preventDefault(); if (!e.repeat) compareStart(); return; } // Vorher/Nachher: halten
     if (e.key === '+' || e.key === '=') doAction('zoomIn'); else if (e.key === '-') doAction('zoomOut'); else if (e.key === '0') doAction('zoomFit'); else if (e.key === '1') doAction('zoom1');
   });
+  window.addEventListener('keyup', e => { if ((e.key || '').toLowerCase() === 'v') compareEnd(); });
+  window.addEventListener('blur', () => compareEnd());
 }
 async function init() {
   // Startbanner (src/splash.js): Ladeschritte anzeigen; im Desktop-Programm gehen sie an dessen Startfenster

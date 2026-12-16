@@ -4,7 +4,7 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 
 ## Build & Tests
 - Nach jeder Änderung: `python3 build.py` (bei geänderten Texten vorher `python3 i18n/build_i18n.py`).
-- Syntaxprüfung: das `<script>` aus `dist/index.html` mit `node --check` prüfen.
+- Syntaxprüfung: beide Skripte aus `dist/index.html` (`<script id="sidera-core">` und das folgende UI-Skript) mit `node --check` prüfen.
 - Node-Tests: `python3 tools/run_node_test.py <datei>` (`--ai` für KI-Tests). Alle: `tools/run_all_tests.sh`.
 - UI-Tests unter `test/ui/` brauchen `test/out/jupiter_test.ser` → `python3 tools/run_node_test.py make_test_video.js`.
 - Browser-Tests starten Chromium über `test/pwlaunch.py` (`from pwlaunch import launch`), nicht direkt.
@@ -17,6 +17,19 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   immer mit Obergrenze. Test: `python3 tools/run_node_test.py io_security_test.js`.
 - Parameter aus Dateien/Skripten laufen durch `procParamsMerged` (Typprüfung gegen das Schema); `PROCS` hat keinen Prototyp.
 - Lange Prozesse rufen `await job.step(f, msg)` auf → Fortschritt, Restzeit (`EtaEstimator` in `10_core.js`) und Abbruch.
+
+## Rechen-Thread (Worker)
+- `build.py` teilt die Seite in zwei Skripte: Kern (`<script id="sidera-core">`: Präfix < 80 und `84_`, `85_ai`, `87_`, `88_`) und
+  UI. Der Kern läuft zusätzlich als Worker (`src/79w_worker.js`, Hauptseite `src/80w_ui_compute.js`): Prozesse, Echtzeitvorschau,
+  Verlauf-Rekonstruktion und das Lesen großer Dateien (FITS/XISF/TIFF/PNG) laufen dort, die Oberfläche bleibt flüssig.
+  Kern-Dateien dürfen deshalb auch kein `window`/`document` voraussetzen.
+- Prozesse, die DOM, Schriften oder Videoquellen brauchen, mit `main: true` im Hauptthread lassen. Fehlt im Worker etwas
+  (`ReferenceError`/`TypeError`/nicht übertragbare Daten, unbekannter Prozess, > 1,5 GB), läuft der Prozess automatisch im
+  Hauptthread weiter (`Compute.stats`). Einstellung `App.settings.worker`. Neue Prozesse mit `python3 test/ui/worker_ui.py <Id>`
+  prüfen (gleiches Ergebnis in beiden Threads); Ruckeln über den größten Abstand zwischen zwei Bildern (Test „flüssig“).
+- Projektdatei `.sidera` (`src/79p_project.js` Format + Prüfung, `src/83p_ui_project.js` Speichern/Öffnen und Vorher/Nachher mit
+  Taste V): Kopf vor dem Reservieren gegen die Dateigröße prüfen, Parameter über `procParamsMerged`. Tests:
+  `python3 tools/run_node_test.py project_test.js`, `python3 test/ui/project_ui.py`.
 
 ## Übersetzung (wichtig)
 - Deutsche Texte sind die Schlüssel. Schlüssel **nie neu generieren**, nur anhängen:

@@ -1552,7 +1552,7 @@ const AI_MODES = {
 const aiModeOpts = net => Object.entries(AI_MODES).filter(([, m]) => m.net === net).map(([k, m]) => [k, m.label]);
 let _aiTrainer = null;
 defProc({
-  id: 'KILabor', cat: 'ai', short: 'KI', kind: 'global', widget: 'ailab',
+  id: 'KILabor', cat: 'ai', short: 'KI', kind: 'global', widget: 'ailab', main: true,
   desc: 'Trainiert Lenis, Caelum oder Acies mit deinen eigenen Aufnahmen weiter (Feintuning im Browser, in einem Hintergrund-Worker). Jedes Training legt eine neue Version an, die in diesem Browser gespeichert und sofort aktiv wird; frühere eigene Versionen und alle Werksversionen bleiben wählbar (Export/Import als JSON). Rauschen: aus einem einzelnen verrauschten Bild (Neighbor2Neighbor) oder zwei Bildern mit unabhängigem Rauschen (z. B. zwei Halbstapel aus ImageIntegration). Sterne: Bild + sternlose Version oder sternloses Bild + simulierte Sterne. Schärfe: selbstüberwacht aus einer linearen Aufnahme.',
   params: [pSel('net', 'Netz', 'noise', [['noise', 'Lenis – Rauschen'], ['star', 'Caelum – Sterne'], ['blur', 'Acies – Schärfe']], { g: 'Netz & Daten' }),
     pSel('modeNoise', 'Trainingsdaten', 'ne2ne', aiModeOpts('noise'), { g: 'Netz & Daten', when: p => p.net === 'noise' }),

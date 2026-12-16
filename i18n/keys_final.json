@@ -6405,6 +6405,206 @@
 "tier": 2
 },
 {
+"de": "Schwere Berechnungen im Hintergrund-Thread (Oberfläche bleibt flüssig)",
+"tier": 2
+},
+{
+"de": "Projekt öffnen …",
+"tier": 2
+},
+{
+"de": "Projekt speichern …",
+"tier": 2
+},
+{
+"de": "Projekt speichern",
+"tier": 2
+},
+{
+"de": "Vorher/Nachher vergleichen",
+"tier": 2
+},
+{
+"de": "V (halten)",
+"tier": 2
+},
+{
+"de": "Gespeicherter Stand",
+"tier": 2
+},
+{
+"de": "{0} Bilder · etwa {1} MB",
+"tier": 2
+},
+{
+"de": "Verlauf mitspeichern (Ausgangszustand + alle Schritte)",
+"tier": 2
+},
+{
+"de": "Bilddaten",
+"tier": 2
+},
+{
+"de": "Projekt gespeichert: {0} ({1} Bilder, {2} MB)",
+"tier": 2
+},
+{
+"de": "Projekt geöffnet: {0} ({1} Bilder, gespeichert mit Sidera {2})",
+"tier": 2
+},
+{
+"de": "Keine Sidera-Projektdatei",
+"tier": 2
+},
+{
+"de": "Projektdatei beschädigt",
+"tier": 2
+},
+{
+"de": "Projektdatei unvollständig",
+"tier": 2
+},
+{
+"de": "Projektdatei aus einer neueren Sidera-Version – bitte Sidera aktualisieren",
+"tier": 2
+},
+{
+"de": "Noch kein Bearbeitungsschritt zum Vergleichen",
+"tier": 2
+},
+{
+"de": "Vorher: {0}",
+"tier": 2
+},
+{
+"de": "Keine Bilder geöffnet",
+"tier": 2
+},
+{
+"de": "Beide",
+"tier": 2
+},
+{
+"de": "Sternbild",
+"tier": 2
+},
+{
+"de": "Mischung",
+"tier": 2
+},
+{
+"de": "Screen (gestreckte Bilder, empfohlen)",
+"tier": 2
+},
+{
+"de": "Addition (lineare Bilder)",
+"tier": 2
+},
+{
+"de": "Aufhellen (Maximum)",
+"tier": 2
+},
+{
+"de": "Sternhelligkeit",
+"tier": 2
+},
+{
+"de": "Sternfarbe (Sättigung)",
+"tier": 2
+},
+{
+"de": "Sternbild und Zielbild müssen gleich groß sein",
+"tier": 2
+},
+{
+"de": "Sterne eingefügt aus {0} ({1})",
+"tier": 2
+},
+{
+"de": "Waagerechte Streifen (Zeilen)",
+"tier": 2
+},
+{
+"de": "Senkrechte Streifen (Spalten)",
+"tier": 2
+},
+{
+"de": "Schutz heller Bereiche (σ)",
+"tier": 2
+},
+{
+"de": "Vergleichsfenster (Zeilen)",
+"tier": 2
+},
+{
+"de": "Streifen messen",
+"tier": 2
+},
+{
+"de": "Streifen entfernt – größter Versatz {0}",
+"tier": 2
+},
+{
+"de": "Hα-Stärke",
+"tier": 2
+},
+{
+"de": "[OIII]-Stärke",
+"tier": 2
+},
+{
+"de": "Kontinuum abziehen (nur Emission einmischen)",
+"tier": 2
+},
+{
+"de": "Kontinuum-Faktor Hα (0 = aus Sternen)",
+"tier": 2
+},
+{
+"de": "Kontinuum-Faktor [OIII] (0 = aus Sternen)",
+"tier": 2
+},
+{
+"de": "[OIII] einmischen in",
+"tier": 2
+},
+{
+"de": "Grün und Blau",
+"tier": 2
+},
+{
+"de": "Emissionsbilder als neue Bilder ausgeben",
+"tier": 2
+},
+{
+"de": "Das Zielbild muss ein RGB-Farbbild sein",
+"tier": 2
+},
+{
+"de": "Bitte ein Hα- oder [OIII]-Bild wählen",
+"tier": 2
+},
+{
+"de": "{0} muss genauso groß sein wie das Zielbild (registriert)",
+"tier": 2
+},
+{
+"de": "{0}: zu wenige Sterne für den Kontinuum-Faktor – bitte von Hand eintragen",
+"tier": 2
+},
+{
+"de": "{0}: Kontinuum-Faktor {1} (aus {2} Sternen)",
+"tier": 2
+},
+{
+"de": "Fehler im Rechen-Thread",
+"tier": 2
+},
+{
+"de": "Rechen-Thread nicht verfügbar",
+"tier": 2
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },
@@ -8660,6 +8860,50 @@
 },
 {
 "de": "Stellarium nicht erreichbar. Im Browser im Plugin „Remote Control“ CORS erlauben – oder das Desktop-Programm verwenden.",
+"tier": 3
+},
+{
+"de": "Fügt ein Sternbild (z. B. von Caelum oder StarRemoval) wieder in das bearbeitete sternlose Bild ein – per Screen, Addition oder Aufhellen. Helligkeit, Farbsättigung und Größe der Sterne lassen sich dabei getrennt einstellen.",
+"tier": 3
+},
+{
+"de": "Entfernt waagerechte und/oder senkrechte Streifen (Banding, Zeilen- und Spaltenrauschen von CMOS- und DSLR-Sensoren). Für jede Zeile bzw. Spalte wird der Versatz gegenüber den Nachbarzeilen robust gemessen – ohne Sterne und helle Objekte – und abgezogen.",
+"tier": 3
+},
+{
+"de": "Mischt Hα (in Rot) und [OIII] (in Grün und Blau) in ein RGB-Farbbild – für kräftige Emissionsnebel bei natürlichen Sternfarben. Vorher wird das Kontinuum abgezogen: Der Anteil des Breitbandlichts im Schmalbandbild wird an den Sternen gemessen, übrig bleibt reine Emission.",
+"tier": 3
+},
+{
+"de": "Das Sternbild wird Pixel für Pixel mit dem sternlosen Bild gemischt. „Screen“ rechnet 1 − (1 − Bild)·(1 − Sterne): helle Sterne gehen nie über Weiß, und der Hintergrund bleibt unverändert – das Gegenstück zum „Unscreen“ von Caelum. „Addition“ zählt die Sterne einfach dazu (für lineare Bilder), „Aufhellen“ nimmt je Pixel den helleren Wert. Vor dem Mischen werden die Sterne auf Wunsch entsättigt oder kräftiger gefärbt, heller oder dunkler gemacht und mit einem kleinen Minimumfilter verkleinert.",
+"tier": 3
+},
+{
+"de": "Typischer Ablauf: Caelum mit „Nur-Sterne-Bild erzeugen“ ausführen, das sternlose Bild strecken und bearbeiten (Kontrast, Farbe, Rauschen), dann StarRecombination auf das sternlose Bild anwenden und das Sternbild wählen. Wirken die Sterne zu dominant, „Sternhelligkeit“ etwas senken oder „Sterne verkleinern“ erhöhen; für kräftigere Sternfarben die Sättigung über 1 stellen.",
+"tier": 3
+},
+{
+"de": "Jeder Pixel wird mit dem Median derselben Spalte in den Nachbarzeilen verglichen (Vergleichsfenster). Glatte Strukturen, Verläufe und Kanten heben sich dabei auf; übrig bleiben Rauschen, Sterne und der Versatz der eigenen Zeile. Der Median dieser Abweichungen über die ganze Zeile – ohne Pixel, die mehr als „Schutz“ × Rauschen davon abweichen – ist der Streifen. Er wird mit der gewählten Stärke abgezogen, Kanal für Kanal; für senkrechte Streifen ebenso mit Spalten.",
+"tier": 3
+},
+{
+"de": "Gegen Zeilenrauschen von CMOS-Kameras und das Banding mancher DSLRs, am besten am linearen Bild nach der Kalibrierung oder nach der Integration. Erst mit „Waagerechte Streifen“ versuchen; nur wenn auch senkrechte zu sehen sind, „Beide“ wählen. Das Vergleichsfenster sollte breiter sein als die Streifen: für feines Zeilenrauschen genügen 4–8, für breite Bänder 16–32.",
+"tier": 3
+},
+{
+"de": "Hα-Filter lassen auch etwas Kontinuum (Sternlicht, Galaxien) durch. Dieser Anteil wird an den Sternen gemessen: Sterne leuchten fast nur im Kontinuum, das Verhältnis ihres Flusses im Hα- und im Rotkanal ist der Kontinuum-Faktor. Hα minus Faktor × Rot ergibt die reine Emission, deren Hintergrund auf null gesetzt wird. Diese Emission wird mit der gewählten Stärke zum Rotkanal addiert; [OIII] ebenso (Kontinuum aus Grün und Blau) zu Grün und Blau.",
+"tier": 3
+},
+{
+"de": "Für RGB-Aufnahmen mit zusätzlichen Hα- oder [OIII]-Daten (HαRGB): alle Bilder vorher registrieren und linear lassen; Hintergrund und Farbe des RGB-Bildes kalibrieren. Dann dieses RGB-Bild aktivieren und die Schmalbandbilder wählen. Mit „Emissionsbilder ausgeben“ lässt sich prüfen, ob Sterne sauber verschwinden – bleiben Ringe oder Löcher, den Kontinuum-Faktor von Hand fein einstellen.",
+"tier": 3
+},
+{
+"de": "Speichert alle offenen Bilder mit STF, Masken, Vorschau-Rechtecken und FITS-Kopf in einer .sidera-Datei. Mit „Projekt öffnen“ geht es später genau dort weiter.",
+"tier": 3
+},
+{
+"de": "Der vorherige Stand ist nicht mehr im Speicher – im Verlauf darauf klicken, um ihn neu zu berechnen",
 "tier": 3
 }
 ]

@@ -208,8 +208,14 @@ function kthSmallest(a, k, mn, mx) {
   if (b >= B) return mx;
   const cnt = hist[b], buf = new Float32Array(cnt); let j = 0;
   for (let i = 0; i < n; i++) { const v = a[i]; if (v >= mn && v <= mx && (((v - mn) * sc) | 0) === b) buf[j++] = v; }
-  buf.sort();
-  return buf[Math.min(cnt - 1, k - cum)];
+  return kthOfBin(buf, Math.min(cnt - 1, k - cum));
+}
+// Feinauswahl in einem Histogramm-Fach: viele gleiche Werte (Masken, Sternbilder, Nullen) nicht sortieren,
+// sondern das Fach erneut per Histogramm teilen – das Ergebnis bleibt exakt
+function kthOfBin(buf, k) {
+  if (buf.length <= 4096) { buf.sort(); return buf[k]; }
+  const [lo, hi] = minMaxOf(buf);
+  return hi > lo ? kthSmallest(buf, k, lo, hi) : lo;
 }
 function medianOf(a) { return kthSmallest(a, (a.length - 1) >> 1); }
 function percentileOf(a, p) { return kthSmallest(a, Math.round(clamp(p, 0, 1) * (a.length - 1))); }
@@ -231,8 +237,7 @@ function madOf(a, m) {
   for (; b < B; b++) { if (cum + hist[b] > k) break; cum += hist[b]; }
   const cnt = hist[b] || 1, buf = new Float32Array(cnt); let j = 0;
   for (let i = 0; i < n && j < cnt; i++) { const d = Math.abs(a[i] - m); if (((d * sc) | 0) === b) buf[j++] = d; }
-  buf.sort();
-  return buf[Math.min(j - 1, k - cum)] || 0;
+  return (j ? kthOfBin(buf.subarray(0, j), Math.min(j - 1, k - cum)) : 0) || 0;
 }
 function meanStdOf(a) {
   let s = 0, n = a.length;

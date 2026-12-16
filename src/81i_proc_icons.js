@@ -61,12 +61,14 @@ const PROC_ICO = (() => {
     ChannelCombination: P('M2.5 4.5H8M2.5 10H8M2.5 15.5H8') + R(10.5, 6.5, 7, 7, 1.2) + P('M8 4.5l2.5 5.5M8 10h2.5M8 15.5l2.5-5.5'),
     LRGBCombination: P('M3 4v12h4.5') + C(13, 6.6, 2.7) + C(10.8, 12.2, 2.7) + C(15.2, 12.2, 2.7),
     NarrowbandCombination: P('M5 3v5l4.2 6M10 3v11M15 3v5l-4.2 6') + C(10, 16, 1.6, F),
+    NarrowbandRGB: C(7.5, 8, 4.5) + C(12.5, 8, 4.5) + C(10, 12.5, 4.5) + P('M10 2v4.5M7.8 4.2h4.4', 'stroke-width="1.6"'),
     NarrowbandPalette: P('M10 2.8a7.2 7.2 0 1 0 0 14.4c1.2 0 1.7-.9 1.2-1.8-.6-1.1.2-2.3 1.4-2.3h2.3a2.6 2.6 0 0 0 2.6-2.6C17.5 6 14.2 2.8 10 2.8z') + dot(6.5, 9) + dot(8.5, 5.8) + dot(12.2, 5.8) + dot(14.2, 8.8),
     ColorSaturation: P('M10 2.8c3 3.6 5.5 6.6 5.5 9.4a5.5 5.5 0 0 1-11 0c0-2.8 2.5-5.8 5.5-9.4z') + P('M10 17.7a5.5 5.5 0 0 0 5.5-5.5c0-.8-.2-1.6-.6-2.5H10z', F),
     ConvertToGrayscale: C(10, 10, 7) + P('M5.5 5.5l9 9M3.8 9l7.2 7.2M9 3.8l7.2 7.2', 'opacity=".55"'),
     ConvertToRGB: venn,
     // ---------- Hintergrund ----------
     AutomaticBackgroundExtractor: frame + faint('M3 8.5A8 8 0 0 0 8.5 3M3 13.5A13 13 0 0 0 13.5 3M7 17A14 14 0 0 1 17 7') + sp(13.5, 13.5, 2.6),
+    BandingReduction: frame + P('M3 6.5h14M3 10h14M3 13.5h14', 'opacity=".45"') + P('M5 8.2h10', 'stroke-dasharray="2 2"') + P('M14.5 15.5l2-2'),
     DynamicBackgroundExtraction: frame + faint('M3 11A11 11 0 0 0 11 3') + R(5, 5, 2.2, 2.2, .4, F) + R(12.8, 5, 2.2, 2.2, .4, F) + R(5, 12.8, 2.2, 2.2, .4, F) + R(12.8, 12.8, 2.2, 2.2, .4, F) + R(8.9, 8.9, 2.2, 2.2, .4, F),
     GradientCorrection: frame + faint('M3 8.5A8 8 0 0 0 8.5 3M3 13.5A13 13 0 0 0 13.5 3') + P('M13.5 9v5.5M11.5 12.5l2 2 2-2'),
     Divide: P('M3.5 10h13') + dot(10, 5.5, 1.5) + dot(10, 14.5, 1.5),
@@ -92,6 +94,7 @@ const PROC_ICO = (() => {
     RangeSelection: P('M5 3.5v13M15 3.5v13') + P('M5 10h10M7.5 7.5L5 10l2.5 2.5M12.5 7.5L15 10l-2.5 2.5'),
     MorphologicalTransformation: P('M7.5 3h5v4.5H17v5h-4.5V17h-5v-4.5H3v-5h4.5z'),
     StarRemoval: spO(9, 9, 6) + P('M3 17L17 3'),
+    StarRecombination: nebula + sp(14.5, 5, 3) + P('M3 4.5h4.5M5.25 2.25v4.5'),
     // ---------- Geometrie ----------
     DynamicCrop: P('M6 2.5V14h11.5M2.5 6H14v11.5'),
     Rotation: P('M16 10a6 6 0 1 1-1.8-4.3') + P('M16.5 3v3.4h-3.4') + dot(10, 10, 1.2),

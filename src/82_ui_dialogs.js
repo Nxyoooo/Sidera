@@ -223,9 +223,19 @@ class ProcDialog {
   }
   async computeRT() {
     const v = activeView(); if (!v || !this.rt) return;
-    const px = proxyOf(v), def = this.def;
-    const rctx = makeCtx(v, NOJOB); rctx.proxyK = v.disp.proxyK || 1; // Verkleinerungsfaktor: Radien in Pixeln passend skalieren
-    let r = await def.run.call(def, px, deepClone(this.params), rctx);
+    const px = proxyOf(v), def = this.def, params = deepClone(this.params);
+    // Langsame Vorschauen (> 40 ms) rechnet der Rechen-Thread, damit Regler und Bild flüssig bleiben
+    let r;
+    if (this._rtWorker && computeEligible(def)) {
+      try { r = await computeRTRun(def, px, params, v); }
+      catch (e) { if (!e.fallback) throw e; if (!e.killed) this._rtWorker = false; r = undefined; }
+      if (activeView() !== v || !this.rt) return;
+    }
+    if (r === undefined) {
+      const t0 = now(), rctx = makeCtx(v, NOJOB); rctx.proxyK = v.disp.proxyK || 1; // Verkleinerungsfaktor: Radien in Pixeln passend skalieren
+      r = await def.run.call(def, px, params, rctx);
+      if (this._rtWorker === undefined && now() - t0 > 40) this._rtWorker = true;
+    }
     if (r instanceof Img) r = { img: r };
     if (!r || !r.img) return;
     let out = r.img;

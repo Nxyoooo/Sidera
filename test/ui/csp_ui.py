@@ -1,6 +1,6 @@
 # Content-Security-Policy des Desktop-Programms: Die App wird mit genau der Richtlinie aus desktop/main.js ausgeliefert
 # (lokaler Server) und muss damit vollständig funktionieren – Schriften, Prozesse, Web-Worker (KI, TGV, Skripte),
-# Echtzeitvorschau, Export und Startfenster. Jede Meldung „Refused …“/„Content Security Policy“ ist ein Fehler.
+# Rechen-Thread (Prozesse im blob:-Worker), Echtzeitvorschau, Export und Startfenster. Jede Meldung „Refused …“/„Content Security Policy“ ist ein Fehler.
 import asyncio, http.server, json, os, re, sys, threading
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -52,6 +52,8 @@ async def main():
         await pg.evaluate("() => { const d = App.dialogs.get('RawDevelop'); d.rtBox.checked = true; d.toggleRT(true); d.change('exposure', 0.3); d.change('clarity', 20); }")
         await pg.wait_for_timeout(1500)
         res['Echtzeitvorschau'] = await pg.evaluate("() => !!(activeView().rt && activeView().rt.canvas)")
+        # Rechen-Thread (Kern aus <script id="sidera-core"> als blob:-Worker): die Prozesse oben liefen dort, nicht im Hauptthread
+        res['Rechen-Thread'] = await pg.evaluate("() => ({ broken: Compute.broken, worker: Compute.stats.worker, fallback: Compute.stats.fallback.slice(0, 3) })")
         await pg.evaluate("() => App.dialogs.get('RawDevelop').close && App.dialogs.get('RawDevelop').close()")
         res['Skript-Worker'] = await pg.evaluate(r'''() => new Promise(res => { const lines = []; runScript('console.log("hallo aus dem Skript")', (t, l) => { lines.push(t); if (/Fertig|Fehler|nicht gestartet/.test(t)) res(lines.join(' / ')); }); setTimeout(() => res(lines.join(' / ') + ' (Zeitüberschreitung)'), 8000); })''')
         res['Export PNG/TIFF/FITS'] = await pg.evaluate(r'''async () => { const v = activeView(); const png = await writePNG(v.img, 16), tif = writeTIFF(v.img, 16), fit = writeFITS(v.img);
@@ -64,7 +66,7 @@ async def main():
         await pg.screenshot(path=os.path.join(ROOT, 'test', 'out', 'csp_ui.png'))
         print(json.dumps(res, ensure_ascii=False, indent=0))
         ok = (res['Startfenster'] and res['CSP-Header aktiv'] and all(res['Schriften']) and all(v == 'ok' for v in res['Prozesse'].values())
-              and res['Echtzeitvorschau'] and 'hallo aus dem Skript' in res['Skript-Worker'] and 'Fertig' in res['Skript-Worker'] and '(Zeile 3)' in res['Skript-Fehlerzeile']
+              and res['Echtzeitvorschau'] and not res['Rechen-Thread']['broken'] and res['Rechen-Thread']['worker'] >= 4 and not res['Rechen-Thread']['fallback'] and 'hallo aus dem Skript' in res['Skript-Worker'] and 'Fertig' in res['Skript-Worker'] and '(Zeile 3)' in res['Skript-Fehlerzeile']
               and res['Export PNG/TIFF/FITS'] and res['Zwischenablage/Canvas'] and not csp and not errs)
         print('CSP-Verstöße:', csp[:5] or 'keine'); print('Seitenfehler:', errs[:5] or 'keine')
         print('Ergebnis:', 'OK' if ok else 'FEHLER')

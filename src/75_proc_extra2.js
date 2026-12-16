@@ -352,7 +352,7 @@ defProc({
 // =====================================================================
 const ANNO_COLORS = { white: [1, 1, 1], yellow: [1, 0.86, 0.25], red: [1, 0.3, 0.25], green: [0.35, 1, 0.45], cyan: [0.35, 0.85, 1], black: [0, 0, 0] };
 defProc({
-  id: 'Annotation', cat: 'paint', short: 'Text',
+  id: 'Annotation', cat: 'paint', short: 'Text', main: true, // Schrift "Sidera Sans" gibt es nur im Dokument (nicht im Worker)
   desc: 'Beschriftet das Bild mit Text und optionaler Hinweislinie mit Pfeil (z. B. Objektnamen). Antippen im Bild setzt Textposition bzw. Pfeilspitze.',
   params: [pText('text', 'Text', 'M 42'), pNum('x', 'Text x (px)', 50, -1e5, 1e5, 1), pNum('y', 'Text y (px)', 50, -1e5, 1e5, 1), pInt('size', 'Schriftgröße (px)', 32, 6, 600),
     pSel('color', 'Farbe', 'white', [['white', 'Weiß'], ['yellow', 'Gelb'], ['red', 'Rot'], ['green', 'Grün'], ['cyan', 'Cyan'], ['black', 'Schwarz']]), pNum('opacity', 'Deckkraft', 1, 0, 1, 0.01),

@@ -42,7 +42,7 @@ async def main(quick=False):
             Divide: { operand: 'Testfeld_G' }, DefectMap: { map: 'Testfeld_B' }, MergeCFA: { c0: 'Testfeld_R', c1: 'Testfeld_G', c2: 'Testfeld_B', c3: 'Testfeld_R' },
             DynamicAlignment: { reference: 'Testfeld_R', target: 'Testfeld_G', refPts: '100, 100; 400, 300', tgtPts: '102, 101; 402, 301' },
             LocalNormalization: { reference: 'Testfeld_R', targets: ['Testfeld_G'] }, DrizzleIntegration: { reference: 'Testfeld_R', targets: ['Testfeld_R', 'Testfeld_G'] },
-            FastIntegration: { reference: 'Testfeld_R', targets: ['Testfeld_R', 'Testfeld_G', 'Testfeld_B'] }, CometAlignment: { targets: ['Testfeld_R', 'Testfeld_G'] },
+            FastIntegration: { reference: 'Testfeld_R', targets: ['Testfeld_R', 'Testfeld_G', 'Testfeld_B'] }, CometAlignment: { targets: ['Testfeld_R', 'Testfeld_G'] }, StarRecombination: { stars: 'Testfeld' }, NarrowbandRGB: { ha: 'Testfeld_R', oiii: 'Testfeld_G' },
             PlanetaryStacking: { frames: ['Testfeld_R', 'Testfeld_G', 'Testfeld_B'], mode: 'surface', keep: 100, apSize: 64 }, PlanetaryExport: { frames: ['Testfeld_R', 'Testfeld_G', 'Testfeld_B'], mode: 'surface', target: 'views' }
           };
           const skip = new Set(['BatchPreprocessing', 'InverseFourierTransform', 'ImageIdentifier']); // beide in extra_browser_test.py mit passender Eingabe geprüft
