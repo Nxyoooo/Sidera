@@ -1,3 +1,15 @@
+## Neu in 1.5.0
+
+- **Kein Hängen mehr bei schweren Berechnungen:** Prozesse, Echtzeitvorschau, das Nachrechnen im Verlauf und das Öffnen großer FITS-, XISF-, TIFF- und PNG-Dateien laufen jetzt in einem eigenen Hintergrund-Thread. Die Oberfläche bleibt dabei bedienbar – Zoomen, Verschieben und Abbrechen funktionieren auch während Caelum, Lenis oder HDRMT rechnen. Der längste Stillstand bei einem 6-Megapixel-Bild sank z. B. bei Caelum von 6,4 s auf unter 0,1 s, bei StarRemoval von 3,8 s auf 0,03 s. Abschaltbar unter *Einstellungen*.
+- **Schnellere automatische Streckung (Auto-STF):** Nach Sternentfernung oder bei Masken fror das Programm bisher mehrere Sekunden ein; Median und MAD werden jetzt ohne Sortieren exakt berechnet.
+- **Projekte speichern und öffnen:** *Datei → Projekt speichern …* (Strg+⇧+S) legt alle offenen Bilder mit Verlauf, STF, Masken, Vorschau-Rechtecken und FITS-Kopf in einer `.sidera`-Datei ab; *Projekt öffnen …* macht genau dort weiter. Wahlweise ohne Verlauf für kleinere Dateien.
+- **Vorher/Nachher:** Taste **V** gedrückt halten zeigt den Stand vor dem letzten Bearbeitungsschritt – oder *Bild → Vorher/Nachher vergleichen* zum Umschalten.
+- **StarRecombination:** mischt ein Sternbild (z. B. aus Caelum) wieder in das bearbeitete sternlose Bild – per Screen, Addition oder Aufhellen, mit Sternhelligkeit, Sternfarbe und Verkleinern.
+- **BandingReduction:** entfernt waagerechte und senkrechte Streifen (Zeilen- und Spaltenrauschen von CMOS- und DSLR-Sensoren), ohne Sterne und Nebel anzugreifen.
+- **NarrowbandRGB (HαRGB):** mischt Hα- und [OIII]-Aufnahmen in ein RGB-Bild; das Kontinuum (Sternlicht) wird vorher automatisch an den Sternen gemessen und abgezogen, sodass nur die Nebelemission verstärkt wird.
+
+**English:** **No more freezes during heavy computation:** processes, real-time preview, history recomputation and opening large FITS/XISF/TIFF/PNG files now run in a background thread, so the interface stays responsive (e.g. the longest freeze with Caelum on a 6-megapixel image dropped from 6.4 s to under 0.1 s; can be turned off in *Settings*). **Faster Auto-STF:** no more multi-second stalls after star removal. **Projects:** *File → Save project …* (Ctrl+⇧+S) stores all open images with history, STF, masks, previews and FITS header in a `.sidera` file; *Open project …* continues exactly there. **Before/after:** hold **V** to see the state before the last step, or use *Image → Compare before/after*. New processes: **StarRecombination** (blend a star image back into the starless image), **BandingReduction** (remove row/column banding) and **NarrowbandRGB** (add Hα and [OIII] to RGB with automatic continuum subtraction).
+
 ## Neu in 1.4.1
 
 - **Caelum ohne „Sternschatten“:** Um große, helle Sterne blieben bisher teils dunkle Löcher, Kreise oder Spike-Kreuze stehen – besonders auf hellen Galaxienkernen wie bei M31. Die zusätzlichen Durchgänge für große Sterne arbeiten jetzt mit weichen Rändern und gleichen den Helligkeitsunterschied zwischen den Auflösungen aus; Löcher unter entfernten Sternen auf hellen Flächen werden aufgefüllt.
