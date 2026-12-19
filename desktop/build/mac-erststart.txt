@@ -1,0 +1,47 @@
+SIDERA AUF DEM MAC ÖFFNEN
+=========================
+
+1. Sidera.app auf den Ordner „Programme“ (Applications) ziehen.
+
+2. Sidera ist nicht bei Apple notarisiert. Beim ersten Start meldet macOS deshalb,
+   dass die App nicht geprüft werden konnte. So öffnest du sie trotzdem:
+
+   macOS 15 (Sequoia) und neuer:
+     - Sidera einmal per Doppelklick starten und die Meldung mit „Fertig“ schließen.
+     - Systemeinstellungen → Datenschutz & Sicherheit → ganz nach unten scrollen
+       → bei „Sidera wurde blockiert“ auf „Dennoch öffnen“ klicken, mit Passwort
+       oder Touch ID bestätigen.
+
+   macOS 13/14 (Ventura, Sonoma):
+     - Rechtsklick (oder Ctrl-Klick) auf Sidera → „Öffnen“ → „Öffnen“.
+
+   Alternativ (alle Versionen) im Terminal:
+     xattr -dr com.apple.quarantine /Applications/Sidera.app
+
+   Das ist nur beim allerersten Start nötig.
+
+Voraussetzung: macOS 13 Ventura oder neuer, Intel oder Apple Silicon (M1–M5).
+
+
+OPENING SIDERA ON A MAC
+=======================
+
+1. Drag Sidera.app onto the “Applications” folder.
+
+2. Sidera is not notarized by Apple, so macOS says it could not verify the app
+   on first launch. To open it anyway:
+
+   macOS 15 (Sequoia) and later:
+     - Double-click Sidera once and close the message with “Done”.
+     - System Settings → Privacy & Security → scroll down → next to
+       “Sidera was blocked” click “Open Anyway” and confirm.
+
+   macOS 13/14 (Ventura, Sonoma):
+     - Right-click (or Ctrl-click) Sidera → “Open” → “Open”.
+
+   Alternatively (all versions), in Terminal:
+     xattr -dr com.apple.quarantine /Applications/Sidera.app
+
+   This is only needed the very first time.
+
+Requires macOS 13 Ventura or later, Intel or Apple Silicon.

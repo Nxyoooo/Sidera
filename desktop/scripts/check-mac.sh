@@ -8,6 +8,7 @@ REL="$1"; DMG=$(ls "$REL"/*.dmg | head -1); MNT="$(mktemp -d)/dmg"; DST="$(mktem
 echo "== DMG: $DMG"
 hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DMG" >/dev/null
 ls -la "$MNT"
+test -f "$MNT/Sidera öffnen – bitte lesen.txt" || { echo "Anleitung fehlt im DMG"; exit 1; }
 cp -R "$MNT/Sidera.app" "$DST/"; hdiutil detach "$MNT" >/dev/null
 APP="$DST/Sidera.app"; BIN="$APP/Contents/MacOS/Sidera"
 echo "== Architekturen: $(lipo -archs "$BIN")"

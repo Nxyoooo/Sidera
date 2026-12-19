@@ -1,3 +1,11 @@
+## Neu in 1.5.1
+
+- **macOS:** Sidera läuft auf jedem Mac ab macOS 13 Ventura – mit Apple Silicon (M1–M5) und mit Intel-Prozessor (ein gemeinsames Programm). Jeder Mac-Build wird jetzt automatisch auf einem echten Mac geprüft: Signatur, beide Prozessorarten, Programmstart und eine Berechnung im Rechen-Thread.
+- **Öffnen auf dem Mac:** Sidera ist (noch) nicht bei Apple notarisiert, deshalb blockiert macOS den ersten Start. Seit macOS 15 hilft der bisher beschriebene Rechtsklick → *Öffnen* nicht mehr. So geht es: Sidera einmal starten, Meldung schließen, dann *Systemeinstellungen → Datenschutz & Sicherheit* → ganz unten bei „Sidera wurde blockiert“ auf **Dennoch öffnen** klicken. Alternativ im Terminal: `xattr -dr com.apple.quarantine /Applications/Sidera.app`. Die Anleitung liegt jetzt auch direkt im DMG-Fenster („Sidera öffnen – bitte lesen“). Nur beim allerersten Start nötig.
+- Enthält alles aus 1.5.0 (Rechen-Thread ohne Hänger, Projekte, Vorher/Nachher, StarRecombination, BandingReduction, NarrowbandRGB).
+
+**English:** **macOS:** Sidera runs on every Mac with macOS 13 Ventura or later, Apple Silicon and Intel (one universal app); every Mac build is now tested automatically on a real Mac (signature, both architectures, launch and a computation in the worker thread). **Opening on a Mac:** Sidera is not notarized by Apple yet, so macOS blocks the first launch, and since macOS 15 right-click → *Open* no longer works. Launch Sidera once, close the message, then go to *System Settings → Privacy & Security*, scroll down and click **Open Anyway** next to “Sidera was blocked”. Or in Terminal: `xattr -dr com.apple.quarantine /Applications/Sidera.app`. The instructions are now also included in the DMG window. Only needed the very first time. Includes everything from 1.5.0.
+
 ## Neu in 1.5.0
 
 - **Kein Hängen mehr bei schweren Berechnungen:** Prozesse, Echtzeitvorschau, das Nachrechnen im Verlauf und das Öffnen großer FITS-, XISF-, TIFF- und PNG-Dateien laufen jetzt in einem eigenen Hintergrund-Thread. Die Oberfläche bleibt dabei bedienbar – Zoomen, Verschieben und Abbrechen funktionieren auch während Caelum, Lenis oder HDRMT rechnen. Der längste Stillstand bei einem 6-Megapixel-Bild sank z. B. bei Caelum von 6,4 s auf unter 0,1 s, bei StarRemoval von 3,8 s auf 0,03 s. Abschaltbar unter *Einstellungen*.
@@ -69,9 +77,9 @@ Diese Version enthält alles, was für 1.3.0 geplant war (1.3.0 wurde nicht sepa
 ## Installieren
 
 - **Windows 10/11:** `Sidera-Setup-….exe` herunterladen und starten (ein Installer für x64 und ARM64). Wahlweise nur für dich (ohne Administratorrechte) oder für alle Benutzer. Der Installer ist nicht signiert: Zeigt Windows „Der Computer wurde durch Windows geschützt“, auf *Weitere Informationen* → *Trotzdem ausführen* klicken.
-- **macOS:** `Sidera-…-mac.dmg` öffnen und Sidera in *Programme* ziehen. Beim ersten Start Rechtsklick auf Sidera → *Öffnen*.
+- **macOS 13 oder neuer (Apple Silicon und Intel):** `Sidera-…-mac.dmg` öffnen und Sidera in *Programme* ziehen. Erster Start: Sidera einmal öffnen, Meldung schließen, dann *Systemeinstellungen → Datenschutz & Sicherheit* → **Dennoch öffnen** (macOS 13/14: Rechtsklick auf Sidera → *Öffnen*). Oder im Terminal: `xattr -dr com.apple.quarantine /Applications/Sidera.app`.
 - **Linux:** `Sidera-….AppImage` ausführbar machen (`chmod +x`) und starten.
 
 Sidera sucht bei jedem Start mit Internetverbindung nach Updates und bietet neue Versionen zum Installieren an. Ohne Internet startet das Programm einfach ohne Update-Prüfung. Einstellungen und trainierte KI-Modelle bleiben bei Updates erhalten.
 
-**English:** Windows: run `Sidera-Setup-….exe` (if SmartScreen appears: *More info* → *Run anyway*). macOS: open the DMG, first start via right-click → *Open*. Linux: `chmod +x` the AppImage. Sidera checks for updates on start when online.
+**English:** Windows: run `Sidera-Setup-….exe` (if SmartScreen appears: *More info* → *Run anyway*). macOS 13+ (Apple Silicon and Intel): open the DMG and drag Sidera to Applications; first launch: open once, then *System Settings → Privacy & Security → Open Anyway* (or `xattr -dr com.apple.quarantine /Applications/Sidera.app`). Linux: `chmod +x` the AppImage. Sidera checks for updates on start when online.

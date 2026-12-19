@@ -46,6 +46,10 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 ## Desktop-Programm
 - `desktop/` (Electron). `npm start` dort startet die App mit dem aktuellen `dist/index.html`.
 - Version nur über `node desktop/scripts/version.js x.y.z` ändern (hält `APP_VERSION` und `desktop/package.json` gleich). Release = Tag `vx.y.z` pushen oder Workflow „Desktop-App“ manuell mit `release: true` starten (legt Release + Tag selbst an; Hinweise in `desktop/release-notes.md`).
+- macOS: universelles, nur ad hoc signiertes Paket (ohne Apple-Zertifikat nicht notarisiert → Erststart über „Dennoch öffnen“,
+  Anleitung `desktop/build/mac-erststart.txt` liegt im DMG). Jeder Mac-Build prüft `desktop/scripts/check-mac.sh` (Signatur,
+  x86_64 + arm64, Gatekeeper, Start über `desktop/scripts/smoke.js` nativ und per Rosetta); `smoke.js` läuft auch lokal:
+  `xvfb-run -a node scripts/smoke.js node_modules/electron/dist/electron . --no-sandbox` in `desktop/`.
 - Updater testen: `SIDERA_UPDATE_URL=http://…/` zeigt auf einen Ordner mit `latest-*.yml` (generic provider).
 - Updater-Logik (offline, Zeitlimit, Wiederholung) ohne Electron prüfen: `node test/desktop_updater_test.js`.
 - Content-Security-Policy (`CSP` in `desktop/main.js`) nur zusammen mit `python3 test/ui/csp_ui.py` ändern (liest die Richtlinie
