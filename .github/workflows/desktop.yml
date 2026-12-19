@@ -124,6 +124,10 @@ jobs:
           [ -n "$RELEASE_TAG" ] && PUBLISH=always
           node scripts/prepare.js
           npx electron-builder ${{ matrix.target }} --publish "$PUBLISH" "${EXTRA[@]}"
+      - name: macOS-Paket prüfen (Signatur, Intel + Apple Silicon, Gatekeeper, Start)
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: bash desktop/scripts/check-mac.sh desktop/release
       - name: ASCOM-Hilfsprogramm im Paket prüfen
         if: matrix.os == 'windows-latest'
         shell: bash
