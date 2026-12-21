@@ -172,15 +172,17 @@ function parseSexagesimal(s, isRA) {
   if (typeof s === 'number') return s;
   const t = String(s).trim().replace(/[hdms°'"′″]/gi, ' ').replace(/:/g, ' ').trim();
   if (!t) return NaN;
-  const neg = /^-/.test(t), p = t.replace(/^[+-]/, '').split(/\s+/).map(Number);
+  const neg = /^[-−–]/.test(t), p = t.replace(/^[+\-−–]\s*/, '').split(/\s+/).map(Number);
   if (p.some(x => !Number.isFinite(x))) return NaN;
   const v = (p[0] || 0) + (p[1] || 0) / 60 + (p[2] || 0) / 3600, r = neg ? -v : v;
   return isRA ? (r >= 0 && r < 24 ? r : NaN) : (r >= -90 && r <= 90 ? r : NaN);
 }
 function formatSexagesimal(v, isRA) {
   if (!Number.isFinite(v)) return '–';
-  const neg = v < 0, a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), s = (a - d - m / 60) * 3600;
-  const p2 = n => String(n).padStart(2, '0'), ss = isRA ? s.toFixed(1).padStart(4, '0') : String(Math.round(s)).padStart(2, '0');
+  // zuerst auf die kleinste angezeigte Einheit runden, dann zerlegen – sonst entstehen „60.0s“ und „60″“
+  const u = isRA ? 10 : 1; let k = Math.round(Math.abs(v) * 3600 * u); if (isRA) k %= 24 * 3600 * u;
+  const neg = v < 0 && k > 0, d = Math.floor(k / (3600 * u)), m = Math.floor(k / (60 * u)) % 60, s = (k % (60 * u)) / u;
+  const p2 = n => String(n).padStart(2, '0'), ss = isRA ? s.toFixed(1).padStart(4, '0') : p2(s);
   return isRA ? `${p2(d)}h ${p2(m)}m ${ss}s` : `${neg ? '−' : '+'}${p2(d)}° ${p2(m)}′ ${ss}″`;
 }
 

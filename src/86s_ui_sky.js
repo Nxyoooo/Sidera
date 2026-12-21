@@ -507,10 +507,10 @@ function skyRunMosaic() {
   capRun(async () => {
     capLog(t('Mosaik: {0} Felder', panels.length));
     for (const pn of panels) {
-      if (CAP.stop) throw new Error(t('Abgebrochen'));
+      if (CAP.stop) throw capAborted();
       capLog(t('Mosaik: Feld {0} von {1}', pn.n, panels.length));
       await capGoto(pn.ra / 15, pn.dec);
-      await capSleep(Math.max(0, CAP.seqUi.opts().settle || 0) * 1000);
+      await capPause((CAP.seqUi.opts().settle || 0) * 1000);
       await capRunSequence(CAP.seqUi.rows, { ...CAP.seqUi.opts(), object: base + ' P' + pn.n });
     }
     capLog(t('Mosaik fertig'), 'ok');

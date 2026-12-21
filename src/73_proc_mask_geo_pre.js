@@ -167,8 +167,9 @@ defProc({
       const x0 = clamp(Math.round(p.x), 0, img.w - 1), y0 = clamp(Math.round(p.y), 0, img.h - 1);
       return img.crop(x0, y0, Math.min(W, img.w - x0), Math.min(H, img.h - y0));
     }
-    const a = p.angle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cx = p.x + W / 2, cy = p.y + H / 2;
-    return warpAffine(img, [ca, -sa, cx - ca * W / 2 + sa * H / 2, sa, ca, cy - sa * W / 2 - ca * H / 2], W, H, p.interp, 0, ctx.job);
+    // Pixelmitten liegen auf ganzen Zahlen: die Mitte von W Pixeln ist (W − 1) / 2, nicht W / 2
+    const [ca, sa] = cosSinDeg(p.angle), ox = (W - 1) / 2, oy = (H - 1) / 2, cx = p.x + ox, cy = p.y + oy;
+    return warpAffine(img, [ca, -sa, cx - ca * ox + sa * oy, sa, ca, cy - sa * ox - ca * oy], W, H, p.interp, 0, ctx.job);
   }
 });
 defProc({
@@ -176,9 +177,9 @@ defProc({
   desc: 'Dreht das Bild um einen beliebigen Winkel (gegen den Uhrzeigersinn positiv), optional mit vergrößerter Arbeitsfläche.',
   params: [pNum('angle', 'Winkel (°)', 90, -180, 180, 0.01), pSel('interp', 'Interpolation', 'bicubic', INTERP_OPTS), pBool('expand', 'Arbeitsfläche erweitern', true), pNum('fill', 'Füllwert', 0, 0, 1, 0.01)],
   run(img, p, ctx) {
-    const a = -p.angle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const [ca, sa] = cosSinDeg(-p.angle);
     const W = p.expand ? Math.round(Math.abs(img.w * ca) + Math.abs(img.h * sa)) : img.w, H = p.expand ? Math.round(Math.abs(img.w * sa) + Math.abs(img.h * ca)) : img.h;
-    const cx = img.w / 2, cy = img.h / 2, ox = W / 2, oy = H / 2;
+    const cx = (img.w - 1) / 2, cy = (img.h - 1) / 2, ox = (W - 1) / 2, oy = (H - 1) / 2; // Pixelmitten auf ganzen Zahlen
     return warpAffine(img, [ca, sa, cx - ca * ox - sa * oy, -sa, ca, cy + sa * ox - ca * oy], W, H, p.interp, p.fill, ctx.job);
   }
 });
@@ -196,8 +197,15 @@ defProc({
     let W, H;
     if (p.mode === 'percent') { W = Math.max(1, Math.round(img.w * p.percent / 100)); H = Math.max(1, Math.round(img.h * p.percent / 100)); }
     else { W = Math.max(1, p.width); H = p.height > 0 ? p.height : Math.max(1, Math.round(img.h * W / img.w)); }
-    let m = p.interp; if (m === 'auto') m = W < img.w ? 'area' : 'bicubic';
-    if (m === 'area') { const out = new Img(W, H, img.nc); for (let c = 0; c < img.nc; c++) out.ch[c] = resampleAreaCh(img.ch[c], img.w, img.h, W, H); return out; }
+    const area = (im, aw, ah) => { const out = new Img(aw, ah, im.nc); for (let c = 0; c < im.nc; c++) out.ch[c] = resampleAreaCh(im.ch[c], im.w, im.h, aw, ah); return out; };
+    let m = p.interp;
+    if (m === 'auto') { // je Achse: verkleinern per Flächenmittelung, vergrößern per Interpolation
+      const aw = Math.min(W, img.w), ah = Math.min(H, img.h);
+      if (aw < img.w || ah < img.h) img = area(img, aw, ah);
+      if (W === img.w && H === img.h) return aw === W && ah === H ? img.clone() : img;
+      m = 'bicubic';
+    }
+    if (m === 'area') return area(img, W, H);
     const sx = img.w / W, sy = img.h / H;
     return warpAffine(img, [sx, 0, (sx - 1) / 2, 0, sy, (sy - 1) / 2], W, H, m, 0, ctx.job);
   }
@@ -216,6 +224,8 @@ defProc({
 });
 
 // ---------- Vorverarbeitung ----------
+// Gewicht aus dem SubframeSelector (0 = Bild nicht verwenden); ohne Messung 1
+const subWeight = v => { const g = v.meta && v.meta.weight; return Number.isFinite(g) && g >= 0 ? g : 1; };
 const exposureOf = v => { const k = fitsKV(v.fits || []); return +(k.EXPTIME ?? k.EXPOSURE ?? 0) || 0; };
 defProc({
   id: 'ImageCalibration', cat: 'preproc', short: 'Calib', kind: 'global',
@@ -285,7 +295,8 @@ defProc({
       try { r.weight = evalScalarExpr(p.weight, vars); } catch (e) { throw new Error('Gewichtsformel: ' + e.message); }
       try { r.approved = !!evalScalarExpr(p.approve || '1', vars); } catch (e) { throw new Error('Annahme-Bedingung: ' + e.message); }
     }
-    const mx = Math.max(...rows.map(r => r.weight)) || 1;
+    for (const r of rows) if (!(Number.isFinite(r.weight) && r.weight > 0)) r.weight = 0; // z. B. Division durch 0 in der Formel
+    const mx = rows.reduce((m, r) => Math.max(m, r.weight), 0) || 1;
     rows.forEach(r => { r.weight /= mx; ctx.setMeta(r.id, { weight: r.weight, approved: r.approved, fwhm: r.FWHM, ecc: r.Eccentricity, snr: r.SNR }); });
     return { report: { title: 'SubframeSelector', columns: ['Bild', 'FWHM px', 'Exz.', 'Sterne', 'SNR', 'Rauschen', 'Gewicht', 'OK'],
       rows: rows.map(r => [r.id, fmt(r.FWHM, 2), fmt(r.Eccentricity, 3), r.Stars, fmt(r.SNR, 2), r.Noise.toExponential(2), fmt(r.weight, 3), r.approved ? '✓' : '✗']) } };
@@ -332,8 +343,8 @@ defProc({
     const r = await integrateImages(views.map(v => v.img), {
       combine: p.combine, normalization: p.normalization, weights: p.weights === 'subframe' ? 'custom' : p.weights, rejection: p.rejection, sigmaLow: p.sigmaLow, sigmaHigh: p.sigmaHigh,
       minmaxLow: p.minmaxLow, minmaxHigh: p.minmaxHigh, pctLow: p.pctLow, pctHigh: p.pctHigh, clipLow: p.clipLow, rejectionMaps: p.maps,
-      exposures: views.map(exposureOf), customWeights: views.map(v => (v.meta && v.meta.weight) || 1)
-    }, ctx.job, m => ctx.log(m));
+      exposures: views.map(exposureOf), customWeights: views.map(subWeight)
+    }, p.halves && views.length >= 4 ? ctx.job.sub(0, 0.5) : ctx.job, m => ctx.log(m));
     const fits = (views[0].fits || []).filter(c => c.k !== 'EXPTIME' && c.k !== 'NCOMBINE');
     const te = views.reduce((s, v) => s + exposureOf(v), 0);
     fits.push({ k: 'NCOMBINE', v: views.length, c: 'Anzahl integrierter Bilder' }); if (te > 0) fits.push({ k: 'EXPTIME', v: te, c: 'Gesamtbelichtung [s]' });
@@ -348,8 +359,8 @@ defProc({
         const rh = await integrateImages(vs.map(v => v.img), {
           combine: p.combine, normalization: p.normalization, weights: p.weights === 'subframe' ? 'custom' : p.weights, rejection: p.rejection, sigmaLow: p.sigmaLow, sigmaHigh: p.sigmaHigh,
           minmaxLow: p.minmaxLow, minmaxHigh: p.minmaxHigh, pctLow: p.pctLow, pctHigh: p.pctHigh, clipLow: p.clipLow, rejectionMaps: false,
-          exposures: vs.map(exposureOf), customWeights: vs.map(v => (v.meta && v.meta.weight) || 1)
-        }, ctx.job, () => {});
+          exposures: vs.map(exposureOf), customWeights: vs.map(subWeight)
+        }, ctx.job.sub(0.5 + 0.25 * k, 0.75 + 0.25 * k), () => {});
         outputs.push({ id: (p.name || 'integration') + sfx, img: rh.img, fits });
       }
       if (views.length >= 4) ctx.log('ImageIntegration: Halbstapel _A (gerade) und _B (ungerade) erzeugt – unabhängiges Rauschen, gleiches Signal → KI-Labor, Modus Noise2Noise');

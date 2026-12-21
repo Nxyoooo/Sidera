@@ -17,8 +17,10 @@ const procCanon = id => (typeof id === 'string' && PROC_ALIASES[id]) || id;
 // Icons/Container (auch verschachtelt) auf die aktuellen Prozessnamen bringen
 function procCanonIcon(ic) {
   if (!ic || typeof ic !== 'object') return ic;
-  const o = { ...ic, proc: procCanon(ic.proc) };
-  if (o.proc === 'ProcessContainer' && o.params && Array.isArray(o.params.items)) o.params = { ...o.params, items: o.params.items.map(procCanonIcon) };
+  const o = { ...ic, proc: procCanon(ic.proc), params: ic.params && typeof ic.params === 'object' ? ic.params : {} };
+  if (ic.name !== undefined) o.name = String(ic.name);
+  // Aus Dateien kommen auch unvollständige Container: fehlende Listen und leere Einträge abfangen
+  if (o.proc === 'ProcessContainer') o.params = { ...o.params, items: (Array.isArray(o.params.items) ? o.params.items : []).filter(i => i && typeof i === 'object').map(procCanonIcon) };
   return o;
 }
 function defProc(d) { d.params = d.params || []; d.kind = d.kind || 'view'; PROCS[d.id] = d; return d; }
@@ -61,6 +63,18 @@ const pHid = (k, def) => ({ k, t: 'hidden', def });
 const INTERP_OPTS = [['bicubic', 'Bikubisch'], ['lanczos3', 'Lanczos-3'], ['bilinear', 'Bilinear'], ['nearest', 'Nächster Nachbar']];
 const TARGET_OPTS = [['lum', 'Luminanz'], ['rgb', 'RGB-Kanäle einzeln'], ['chroma', 'Nur Chrominanz']];
 
+// Punktoperation ohne Tabelle – für Funktionen mit Sprüngen (Schwellen, Runden), die eine Tabelle verschmieren würde
+function pointOp(img, f) {
+  const out = img.blank();
+  for (let c = 0; c < img.nc; c++) { const s = img.ch[c], d = out.ch[c]; for (let i = 0; i < s.length; i++) d[i] = f(s[i]); }
+  return out;
+}
+// Kosinus und Sinus eines Winkels in Grad; Vielfache von 90° exakt (sonst fallen Randpixel durch Rundung aus dem Bild)
+function cosSinDeg(deg) {
+  const q = deg / 90;
+  if (Number.isInteger(q)) return [[1, 0], [0, 1], [-1, 0], [0, -1]][((q % 4) + 4) % 4];
+  const a = deg * Math.PI / 180; return [Math.cos(a), Math.sin(a)];
+}
 // Punktoperation über Lookup-Tabelle (65536 Stützstellen, linear interpoliert)
 function lutOp(img, fs) {
   const N = 65536, out = img.blank();
@@ -180,6 +194,20 @@ function upsampleGrid(grid, gw, gh, step, w, h) {
     for (let x = 0; x < w; x++) {
       const fx = Math.min(gw - 1, x / step), i0 = Math.floor(fx), i1 = Math.min(gw - 1, i0 + 1), tx = fx - i0;
       out[y * w + x] = (grid[j0 * gw + i0] * (1 - tx) + grid[j0 * gw + i1] * tx) * (1 - ty) + (grid[j1 * gw + i0] * (1 - tx) + grid[j1 * gw + i1] * tx) * ty;
+    }
+  }
+  return out;
+}
+// Wie upsampleGrid, aber für Raster aus Flächenmittelwerten (resampleAreaCh): der Wert gehört zur Mitte der Kachel,
+// nicht zu ihrer linken oberen Ecke – sonst liegt das Ergebnis um eine halbe Kachel verschoben
+function upsampleCells(grid, gw, gh, w, h) {
+  const out = new Float32Array(w * h), i0 = new Int32Array(w), i1 = new Int32Array(w), tx = new Float64Array(w);
+  for (let x = 0; x < w; x++) { const f = clamp((x + 0.5) * gw / w - 0.5, 0, gw - 1); i0[x] = Math.floor(f); i1[x] = Math.min(gw - 1, i0[x] + 1); tx[x] = f - i0[x]; }
+  for (let y = 0; y < h; y++) {
+    const f = clamp((y + 0.5) * gh / h - 0.5, 0, gh - 1), j0 = Math.floor(f), ty = f - j0, a = j0 * gw, b = Math.min(gh - 1, j0 + 1) * gw, o = y * w;
+    for (let x = 0; x < w; x++) {
+      const p = i0[x], q = i1[x], t = tx[x];
+      out[o + x] = (grid[a + p] * (1 - t) + grid[a + q] * t) * (1 - ty) + (grid[b + p] * (1 - t) + grid[b + q] * t) * ty;
     }
   }
   return out;

@@ -1,6 +1,6 @@
 // Starttest für das gebaute Programm (CI, macOS/Windows/Linux): node scripts/smoke.js <Programmdatei>
 // Startet Sidera über Playwright, wartet auf das Hauptfenster, erzeugt ein Testbild und rechnet einen Prozess
-// im Rechen-Thread. Beendet sich mit Code 1, wenn etwas davon fehlschlägt oder die Seite Fehler meldet.
+// im Rechen-Thread; der Rust-Kern (WebAssembly) muss unter der CSP des Programms laden. Beendet sich mit Code 1, wenn etwas davon fehlschlägt oder die Seite Fehler meldet.
 const { _electron } = require('playwright-core');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
@@ -23,10 +23,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const t0 = performance.now();
     await runProcess('ArcsinhStretch');
     return { version: APP_VERSION, views: App.views.size, worker: Compute.stats.worker, fallback: Compute.stats.fallback, ms: Math.round(performance.now() - t0),
+      rust: !!rsKernel(), rustError: RS.error,
       desktop: typeof window.SideraDesktop === 'object', ua: navigator.userAgent, cores: navigator.hardwareConcurrency };
   });
   const arch = await app.evaluate(() => process.arch);
   console.log(JSON.stringify({ arch, ...r, errors: errs }, null, 1));
   await app.close();
-  if (!r.views || r.worker < 1 || !r.desktop || errs.length) process.exit(1);
+  if (!r.views || r.worker < 1 || !r.desktop || !r.rust || errs.length) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });

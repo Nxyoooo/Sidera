@@ -31,6 +31,17 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   Taste V): Kopf vor dem Reservieren gegen die Dateigröße prüfen, Parameter über `procParamsMerged`. Tests:
   `python3 tools/run_node_test.py project_test.js`, `python3 test/ui/project_ui.py`.
 
+## Rust-Rechenkern (WebAssembly)
+- `rust/` (ohne Crates, nur `extern "C"`-Funktionen `rs_*`) → `python3 tools/build_rust.py` → `src/12_rust_wasm.js` (erzeugt, nicht von Hand ändern,
+  mit einchecken). Braucht Rust mit `wasm32-unknown-unknown`; `build.py` selbst nicht, es prüft aber die Prüfsumme und bricht bei
+  veraltetem Kern ab (`tools/build_rust.py --check`).
+- Brücke `src/11_rust.js`: `rsKernel(n)` liefert den Kern oder `null`; jede Funktion gibt bei Fehlern `undefined` zurück → der
+  JavaScript-Code darunter rechnet. **Die JS-Fassungen bleiben Referenz und Rückfall**: Änderungen am Algorithmus immer in beiden.
+  Bitgleich, außer KI-Netze, TGV und Ausrichtungspunkte der Planeten (Toleranzen in den Tests). `RS.off = true` erzwingt JavaScript.
+- Tests: `python3 tools/run_node_test.py rust_test.js --ai` (`SIDERA_BENCH=1` zeigt Laufzeiten), `python3 test/ui/rust_ui.py`
+  (Browser mit und ohne WebAssembly). Die CSP des Desktop-Programms braucht `'wasm-unsafe-eval'`.
+- Neue Schleifen nur nach Rust holen, wenn es messbar schneller ist (Statistik/Quickselect war es nicht).
+
 ## Übersetzung (wichtig)
 - Deutsche Texte sind die Schlüssel. Schlüssel **nie neu generieren**, nur anhängen:
   - kurze Texte: an `i18n/keys12.json` und in `keys_final.json` am Ende von Tier 1+2 (vor dem ersten Tier-3-Eintrag); Zeilen in `tr/en.txt`/`tr/ru.txt` anhängen (Abschnitte `§n` à 25 Zeilen, `=` = wie Deutsch)

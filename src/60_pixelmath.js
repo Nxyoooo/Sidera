@@ -74,6 +74,7 @@ function pmParseSymbols(s) { // "k = 0.5, a, b=2"
   }
   return out;
 }
+const pmOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k); // „constructor“ usw. sind keine PixelMath-Namen
 const PM_F1 = {
   abs: Math.abs, sqrt: x => (x > 0 ? Math.sqrt(x) : 0), exp: Math.exp, ln: x => (x > 0 ? Math.log(x) : -1e30), log: x => (x > 0 ? Math.log10(x) : -1e30),
   log2: x => (x > 0 ? Math.log2(x) : -1e30), lg: x => (x > 0 ? Math.log10(x) : -1e30), sin: Math.sin, cos: Math.cos, tan: Math.tan,
@@ -152,14 +153,14 @@ function pmCompile(stmts, env, c) {
         }
         if (n.name === 'pi') return () => Math.PI;
         if (n.name === 'e') return () => Math.E;
-        if (env.scalars && n.name in env.scalars) { const v = env.scalars[n.name]; return () => v; }
+        if (env.scalars && pmOwn(env.scalars, n.name)) { const v = env.scalars[n.name]; return () => v; }
         throw new Error(`PixelMath: unbekanntes Symbol „${n.name}“ (kein offenes Bild und keine Variable)`);
       }
       case 'idx': {
         if (n.base.t !== 'id') throw new Error('PixelMath: Kanalindex nur für Bilder erlaubt');
         const im = imgOf(n.base.name); if (!im) throw new Error(`PixelMath: unbekanntes Bild „${n.base.name}“`);
         const ci = constOf(n.index); if (ci === null) throw new Error('PixelMath: Kanalindex muss eine Konstante sein');
-        if (ci < 0 || ci >= im.nc) throw new Error(`PixelMath: „${n.base.name}“ hat keinen Kanal ${ci}`);
+        if (!Number.isInteger(ci) || ci < 0 || ci >= im.nc) throw new Error(`PixelMath: „${n.base.name}“ hat keinen Kanal ${ci}`);
         const a = im.ch[ci]; return e => a[e.i];
       }
       case 'un': {
@@ -205,9 +206,9 @@ function pmCompile(stmts, env, c) {
         if (nm === 'pi' && !na) return () => Math.PI; if (nm === 'e' && !na) return () => Math.E;
         if (nm === 'random' && !na) { const r = env.rng; return () => r(); }
         if (nm === 'gauss' && !na) { const g = env.gauss; return () => g(); }
-        if (PM_F1[nm]) { if (na !== 1) throw new Error(`PixelMath: ${nm}() erwartet 1 Argument`); const f = PM_F1[nm], a = comp(A[0]); return e => f(a(e)); }
-        if (PM_F2[nm]) { if (na !== 2) throw new Error(`PixelMath: ${nm}() erwartet 2 Argumente`); const f = PM_F2[nm], a = comp(A[0]), b = comp(A[1]); return e => f(a(e), b(e)); }
-        if (PM_F3[nm]) { if (na !== 3) throw new Error(`PixelMath: ${nm}() erwartet 3 Argumente`); const f = PM_F3[nm], a = comp(A[0]), b = comp(A[1]), d = comp(A[2]); return e => f(a(e), b(e), d(e)); }
+        if (pmOwn(PM_F1, nm)) { if (na !== 1) throw new Error(`PixelMath: ${nm}() erwartet 1 Argument`); const f = PM_F1[nm], a = comp(A[0]); return e => f(a(e)); }
+        if (pmOwn(PM_F2, nm)) { if (na !== 2) throw new Error(`PixelMath: ${nm}() erwartet 2 Argumente`); const f = PM_F2[nm], a = comp(A[0]), b = comp(A[1]); return e => f(a(e), b(e)); }
+        if (pmOwn(PM_F3, nm)) { if (na !== 3) throw new Error(`PixelMath: ${nm}() erwartet 3 Argumente`); const f = PM_F3[nm], a = comp(A[0]), b = comp(A[1]), d = comp(A[2]); return e => f(a(e), b(e), d(e)); }
         if (['min', 'max', 'mean', 'avg', 'med', 'median'].includes(nm)) {
           if (na < 1) throw new Error(`PixelMath: ${nm}() benötigt Argumente`);
           const fs = A.map(comp);

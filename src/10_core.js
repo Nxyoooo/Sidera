@@ -460,6 +460,7 @@ function gaussKernel(sigma) {
   return k;
 }
 function convolveSep(src, w, h, kx, ky = kx) {
+  const K = rsKernel(w * h), kr = K && K.convolveSep(src, w, h, kx, ky); if (kr) return kr;
   // Trennbare Faltung mit Spiegelrand. Symmetrische Kerne (Gauß usw.) nutzen k[r-j] = k[r+j] und sparen die Hälfte der Multiplikationen.
   const rx = kx.length >> 1, ry = ky.length >> 1, nkx = kx.length, nky = ky.length;
   const sym = k => { for (let j = 0; j < k.length >> 1; j++) if (k[j] !== k[k.length - 1 - j]) return false; return (k.length & 1) === 1; };
@@ -496,6 +497,7 @@ function convolveSep(src, w, h, kx, ky = kx) {
   return out;
 }
 function boxBlur1D(src, dst, w, h, r, horiz) {
+  const K = rsKernel(w * h); if (K && K.box1D(src, dst, w, h, r, horiz)) return;
   const len = horiz ? w : h, lines = horiz ? h : w, inv = 1 / (2 * r + 1);
   for (let l = 0; l < lines; l++) {
     const base = horiz ? l * w : l, step = horiz ? 1 : w;
@@ -516,14 +518,16 @@ function gaussBlur(src, w, h, sigma) {
   let wl = Math.floor(wIdeal); if (wl % 2 === 0) wl--;
   const wu = wl + 2, mIdeal = (12 * sigma * sigma - n * wl * wl - 4 * n * wl - 3 * n) / (-4 * wl - 4);
   const m = Math.round(mIdeal);
+  const rad = Array.from({ length: n }, (_, i) => ((i < m ? wl : wu) - 1) >> 1);
+  const K = rsKernel(w * h), kr = K && K.box3(src, w, h, rad); if (kr) return kr;
   let a = src.slice(), b = new Float32Array(w * h);
-  for (let i = 0; i < n; i++) {
-    const r = ((i < m ? wl : wu) - 1) >> 1;
+  for (const r of rad) {
     boxBlur1D(a, b, w, h, r, true); boxBlur1D(b, a, w, h, r, false);
   }
   return a;
 }
 function convolve2D(src, w, h, kernel, kw, kh) {
+  const K = rsKernel(w * h), kr = K && K.convolve2D(src, w, h, kernel, kw, kh); if (kr) return kr;
   const rx = kw >> 1, ry = kh >> 1, out = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     let s = 0;
@@ -538,6 +542,7 @@ function convolve2D(src, w, h, kernel, kw, kh) {
 
 // ---------- À-trous-Wavelets (B3-Spline, Starlet) ----------
 function b3Smooth(src, w, h, s, out, tmp) {
+  const K = rsKernel(w * h), kr = K && K.b3(src, w, h, s, out); if (kr) return kr;
   out = out || new Float32Array(w * h); tmp = tmp || new Float32Array(w * h);
   const xm1 = new Int32Array(w), xp1 = new Int32Array(w), xm2 = new Int32Array(w), xp2 = new Int32Array(w);
   for (let x = 0; x < w; x++) { xm1[x] = mirrorIdx(x - s, w); xp1[x] = mirrorIdx(x + s, w); xm2[x] = mirrorIdx(x - 2 * s, w); xp2[x] = mirrorIdx(x + 2 * s, w); }
@@ -605,6 +610,7 @@ function vanHerkRow(src, off, n, a, isMax, out, outOff, pad, g, hh) {
 // Erosion (isMax=false) / Dilatation (isMax=true) mit Strukturelement shape, Radius r
 function morphFilter(src, w, h, isMax, shape, r) {
   if (r <= 0) return src.slice();
+  const K = rsKernel(w * h), kr = K && K.morph(src, w, h, isMax, shape === 'square' ? null : spanHalfWidths(shape, r), r); if (kr) return kr;
   const L = Math.max(w, h) + 2 * r + 2;
   const pad = new Float32Array(L), g = new Float32Array(L), hh = new Float32Array(L);
   if (shape === 'square') {
@@ -654,7 +660,9 @@ function quickselect(buf, n, k) {
 function rankFilter(src, w, h, shape, r, q) {
   const spans = spanHalfWidths(shape, r), offs = [];
   for (let dy = -r; dy <= r; dy++) { const a = spans[dy + r]; for (let dx = -a; dx <= a; dx++) offs.push([dx, dy]); }
-  const N = offs.length, k = Math.round(clamp(q, 0, 1) * (N - 1)), buf = new Float32Array(N), out = new Float32Array(w * h);
+  const N = offs.length, k = Math.round(clamp(q, 0, 1) * (N - 1));
+  const K = rsKernel(w * h), kr = K && K.rank(src, w, h, spans, r, k); if (kr) return kr;
+  const buf = new Float32Array(N), out = new Float32Array(w * h);
   const odx = Int32Array.from(offs.map(o => o[0])), ody = Int32Array.from(offs.map(o => o[1]));
   for (let y = 0; y < h; y++) {
     const inner = y >= r && y < h - r;
@@ -718,6 +726,14 @@ function makeSampler(method) {
 async function warpAffine(img, T, ow, oh, method = 'bicubic', fill = 0, job = NOJOB) {
   const out = new Img(ow, oh, img.nc), nc = img.nc, w = img.w, h = img.h;
   const [a, b, c, d, e, f] = T;
+  const K = rsKernel(ow * oh), W0 = K && K.warp(img.ch, w, h, T, ow, oh, method, fill);
+  if (W0) {
+    try {
+      let y = 0; const B = Math.max(1, Math.ceil(4e5 / ow));
+      for (; y < oh; y += B) { if (!W0.rows(y, Math.min(oh, y + B), out.ch)) break; await job.step(y / oh); }
+      if (y >= oh) return out;
+    } finally { W0.close(); }
+  }
   if (method === 'nearest' || method === 'bilinear') {
     const smp = makeSampler(method);
     for (let y = 0; y < oh; y++) {
@@ -757,6 +773,7 @@ async function warpAffine(img, T, ow, oh, method = 'bicubic', fill = 0, job = NO
 }
 // Flächenmittelung (für Verkleinerungen ohne Aliasing)
 function resampleAreaCh(src, w, h, nw, nh) {
+  const K = rsKernel(w * h), kr = K && K.resampleArea(src, w, h, nw, nh); if (kr) return kr;
   const tmp = new Float32Array(nw * h), out = new Float32Array(nw * nh);
   const sx = w / nw, sy = h / nh;
   const I0 = new Int32Array(nw), I1 = new Int32Array(nw), covs = [];

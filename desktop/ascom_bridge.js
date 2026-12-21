@@ -64,7 +64,7 @@ function host(bits) {
   if (!hosts[bits] || hosts[bits].dead) { const c = exe(bits); if (!c) throw Object.assign(new Error(bits === 32 ? 'Kein 32-Bit-Hilfsprogramm vorhanden' : 'ASCOM-Anbindung nicht verfügbar'), { number: 0x500 }); hosts[bits] = new Host(c); }
   return hosts[bits];
 }
-const handles = new Map(); let nextHandle = 1; // Handle für die Seite → { bits, h }
+const handles = new Map(); let nextHandle = 1; // Handle für die Seite → { p: Hilfsprozess, h }
 
 // ---------- Prüfen, was die Seite schickt ----------
 const str = (v, re, max = 200) => typeof v === 'string' && v.length <= max && re.test(v);
@@ -100,18 +100,19 @@ async function request(req) {
     case 'create': {
       let bits = 64, h;
       try { h = await host(64).request(r, timeout); } catch (e) { if (e.hr !== CLASS_NOT_REG || !exe(32)) throw e; bits = 32; h = await host(32).request(r, timeout); }
-      const id = nextHandle++; handles.set(id, { bits, h }); return { h: id, bits };
+      // Hilfsprozess merken: Nach einem Absturz vergibt der neue Prozess dieselben Nummern für andere Geräte
+      const id = nextHandle++; handles.set(id, { p: host(bits), h }); return { h: id, bits };
     }
-    case 'release': { const d = handles.get(r.h); handles.delete(r.h); return host(d.bits).request({ ...r, h: d.h }, timeout).catch(() => true); }
+    case 'release': { const d = handles.get(r.h); handles.delete(r.h); return d.p.request({ ...r, h: d.h }, timeout).catch(() => true); }
     case 'image': {
-      const d = handles.get(r.h), o = await host(d.bits).request({ ...r, h: d.h }, timeout);
+      const d = handles.get(r.h), o = await d.p.request({ ...r, h: d.h }, timeout);
       // nur Dateien aus dem eigenen Temp-Ordner lesen und danach löschen
       const f = o && typeof o.file === 'string' ? path.resolve(o.file) : '';
       if (!f || !sameDir(path.dirname(f), IMG_DIR()) || !/^img-[0-9a-f]{32}\.bin$/.test(path.basename(f))) throw new Error('Ungültige Bilddatei');
       try { const buf = await fs.promises.readFile(f); if (buf.length > 2.5e9) throw new Error('Bild zu groß'); return new Uint8Array(buf.buffer, buf.byteOffset, buf.length); }
       finally { fs.promises.unlink(f).catch(() => {}); }
     }
-    default: { const d = handles.get(r.h); return host(d.bits).request({ ...r, h: d.h }, timeout); }
+    default: { const d = handles.get(r.h); return d.p.request({ ...r, h: d.h }, timeout); }
   }
 }
 function shutdown() { for (const k of Object.keys(hosts)) { if (hosts[k]) hosts[k].close(); delete hosts[k]; } handles.clear(); }

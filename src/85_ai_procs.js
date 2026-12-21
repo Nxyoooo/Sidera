@@ -70,9 +70,11 @@ function aiSetPrefs(fn) { const p = aiPrefs(); fn(p); try { if (typeof localStor
 function aiNotify(ev) { for (const f of AI.listeners) try { f(ev); } catch (e) { /* */ } }
 function aiToday() { return new Date().toISOString().slice(0, 10); }
 
+let _aiRecNo = 0;
 function aiMakeRec(net, kind, n, spec, flat, meta, src, d) {
   const id = kind + ':' + n;
-  return { net, id, kind, n, spec, flat: flat || null, d: d || null, meta: Object.assign({}, meta, { version: n }), src, source: kind, key: net + ':' + id };
+  return { net, id, kind, n, spec, flat: flat || null, d: d || null, meta: Object.assign({}, meta, { version: n }), src, source: kind,
+    key: net + ':' + id + (kind === 'eigen' ? '#' + (++_aiRecNo) : '') }; // Schlüssel der Zwischenspeicher in den Workern: nach Löschen und neuem Training trägt ein anderes eigenes Modell dieselbe Nummer
 }
 function aiFlat(rec) { if (!rec.flat) rec.flat = NN.decodeFlat(rec.d); return rec.flat; }
 // Eingebettete Werksversionen (die jeweils neueste beim Bauen) – sofort verfügbar, auch offline
@@ -325,18 +327,21 @@ function aiPool() {
   if (_aiPool !== null) return _aiPool;
   try {
     if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL || typeof navigator === 'undefined') return (_aiPool = false);
-    const src = nnCore.toString() + `
-const NN = nnCore(), models = {};
+    const src = rsCore.toString() + '\n' + nnCore.toString() + `
+let K = null;
+const NN = nnCore(() => K), models = {};
 self.onmessage = e => {
   const d = e.data;
   try {
+    if (d.cmd === 'rust') { try { K = rsCore(d.mod); } catch (err) { K = null; } return; }
     if (d.cmd === 'load') { models[d.key] = NN.build(d.spec, d.flat); return; }
-    if (d.cmd === 'run') { const Y = NN.forward(models[d.key], NN.fromPlanar(d.x, d.c, d.h, d.w)), y = NN.toPlanar(Y); self.postMessage({ id: d.id, y }, [y.buffer]); }
+    if (d.cmd === 'run') { const y = NN.infer(models[d.key], d.x, d.c, d.h, d.w); self.postMessage({ id: d.id, y }, [y.buffer]); }
   } catch (err) { self.postMessage({ id: d.id, error: err.message || String(err) }); }
 };`;
     const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
     const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
     _aiPool = { workers: Array.from({ length: n }, () => new Worker(url)), loaded: Array.from({ length: n }, () => new Set()) };
+    if (rsKernel()) for (const w of _aiPool.workers) w.postMessage({ cmd: 'rust', mod: RS.mod });
   } catch (e) { _aiPool = false; }
   return _aiPool;
 }
@@ -457,7 +462,7 @@ async function aiInfer(rec, planes, w, h, job, label = 'KI') {
     const M = rec._model || (rec._model = NN.build(rec.spec, rec.flat));
     for (let t = 0; t < uniq.length; t++) {
       await job.step(t / uniq.length, `${label}: ${i18nLookup('Kachel')} ${t + 1}/${uniq.length}`);
-      const q0 = prep(t); blend(q0, NN.toPlanar(NN.forward(M, NN.fromPlanar(q0.x, cin, TH, TW))));
+      const q0 = prep(t); blend(q0, NN.infer(M, q0.x, cin, TH, TW));
     }
   }
   for (let c = 0; c < cout; c++) { const o = out[c]; for (let i = 0; i < o.length; i++) o[i] /= wsum[i]; }
@@ -538,7 +543,9 @@ defProc({
 // und Sterne auf Nebelfetzen fallen über zerfranste oder verschobene Isophoten und Winkelstruktur heraus.
 // Median-Profil in Ellipsenringen (q = Achsenverhältnis, th = Winkel der großen Achse) bis K; bei großem K Stichprobe
 function aiEllProfile(src, w, h, cx, cy, K, q = 1, th = 0) {
-  const st = Math.max(1, Math.floor(K / 120)), cnt = new Int32Array(K + 1), xi = Math.round(cx), yi = Math.round(cy), cs = Math.cos(th), sn = Math.sin(th), iq = 1 / Math.max(0.2, q);
+  const st = Math.max(1, Math.floor(K / 120)), cs = Math.cos(th), sn = Math.sin(th), iq = 1 / Math.max(0.2, q);
+  const kn = rsKernel(4 * K * K), kr = kn && kn.ellProfile(src, w, h, cx, cy, K, st, cs, sn, iq); if (kr) return kr;
+  const cnt = new Int32Array(K + 1), xi = Math.round(cx), yi = Math.round(cy);
   const rho = (dx, dy) => { const u = dx * cs + dy * sn, v = (dy * cs - dx * sn) * iq; return Math.floor(Math.sqrt(u * u + v * v)); };
   for (let dy = -K; dy <= K; dy += st) { const y = yi + dy; if (y < 0 || y >= h) continue; for (let dx = -K; dx <= K; dx += st) { const x = xi + dx; if (x < 0 || x >= w) continue; const k = rho(x - cx, y - cy); if (k <= K) cnt[k]++; } }
   const off = new Int32Array(K + 2); for (let k = 0; k <= K; k++) off[k + 1] = off[k] + cnt[k];
@@ -1444,7 +1451,7 @@ defProc({
       chans = chans.map((c, i) => { const d = new Float32Array(w2 * h2); for (let q = 0; q < d.length; q++) d[q] = Ds[i][q] - small[i][q]; const up = aiUpsample(d, w2, h2, w, h), o = new Float32Array(w * h); for (let q = 0; q < o.length; q++) o[q] = clamp01(c[q] + up[q]); return o; });
       const Lp = chans.length === 1 ? chans[0] : (() => { const t = img.clone(); for (let c = 0; c < chans.length; c++) t.ch[c] = chans[c]; return luminanceOf(t); })();
       const ps2 = psfSummary(Lp, w, h, detectStars(Lp, w, h, { sensitivity: 8, maxStars: 300, maxEcc: 0.85, maxFWHM: 24 }), 40, 'moffat');
-      const f2 = ps2.n >= 3 && ps2.fwhm > 0 ? ps2.fwhm : f / 1.5;
+      const f2 = ps2 && ps2.n >= 3 && ps2.fwhm > 0 ? ps2.fwhm : f / 1.5;
       ctx.log(`Acies: große PSF – erst in 1/${k} Auflösung geschärft (FWHM ${f.toFixed(1)} → ${f2.toFixed(1)} px), dann in voller Auflösung`);
       mapScale = f2 / f; f = f2; j0 = 0.2;
     }
@@ -1587,7 +1594,7 @@ defProc({
     }
     const cfg = { mode, cin: base.spec.arch.cin || info.cin, cout: info.cout, patch: P, batch: p.batch, steps: p.steps, lr: p.lr, loss: md.loss, fwhm, aberr: mode === 'blur' ? 0.5 : 0, drizzle: mode === 'blur' ? 0.1 : 0, galaxies: 0 /* simulierte Galaxien verschlechtern bisher die Entfernung echter Sterne – nur über tools/train_ai.py --galaxies */, seed: (Date.now() & 0x7fffffff) | 1 };
     ctx.log(`KI-Labor: ${info.title} · ${md.label} · ${nCrops} Ausschnitte à ${CS}² px · ${p.steps} Schritte × ${p.batch} × ${P}² px · Start: ${aiModelLabel(base)}`);
-    const src = nnCore.toString() + '\n' + nnTrainWorkerMain.toString() + '\nnnTrainWorkerMain();';
+    const src = rsCore.toString() + '\n' + nnCore.toString() + '\n' + nnTrainWorkerMain.toString() + '\nnnTrainWorkerMain();';
     let worker;
     try { worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); }
     catch (e) { throw new Error('Training benötigt Web-Worker – in dieser Umgebung nicht verfügbar'); }
@@ -1609,8 +1616,8 @@ defProc({
         else if (d.type === 'error') { clearInterval(poll); reject(new Error('Training: ' + d.message)); }
       };
       worker.onerror = err => { clearInterval(poll); reject(new Error('Training-Worker: ' + (err.message || 'Fehler – evtl. zu wenig Speicher'))); };
-      worker.postMessage({ cmd: 'train', spec: base.spec, flat: base.flat, bank, cfg });
-    }).finally(() => { worker.terminate(); _aiTrainer = null; });
+      worker.postMessage({ cmd: 'train', spec: base.spec, flat: base.flat, bank, cfg, rust: rsKernel() ? RS.mod : null });
+    }).catch(e => { aiNotify({ type: 'end', net }); throw e; }).finally(() => { worker.terminate(); _aiTrainer = null; });
     const steps = result.steps || 0, dur = (now() - t0) / 1000;
     if (!steps) { aiNotify({ type: 'end', net }); throw new Error('Training beendet, bevor ein Schritt abgeschlossen war'); }
     const prevSteps = base.kind === 'eigen' ? (base.meta.steps || 0) : 0;

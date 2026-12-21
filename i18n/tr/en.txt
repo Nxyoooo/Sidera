@@ -1713,3 +1713,6 @@ Please choose an Hα or [OIII] image
 {0}: continuum factor {1} (from {2} stars)
 Error in the compute thread
 Compute thread not available
+State cannot be reconstructed: mask {0} is missing
+§66
+The length of this video cannot be determined – please convert it to MP4 or SER

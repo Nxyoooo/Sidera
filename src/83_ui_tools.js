@@ -11,7 +11,7 @@ async function decodeBrowserImage(blob) {
   const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
   const ctx = cv.getContext('2d'); ctx.drawImage(bmp, 0, 0);
   const d = ctx.getImageData(0, 0, bmp.width, bmp.height).data, n = bmp.width * bmp.height;
-  let gray = true; for (let i = 0; i < d.length; i += 4 * 7) if (d[i] !== d[i + 1] || d[i] !== d[i + 2]) { gray = false; break; }
+  let gray = true; for (let i = 0; i < d.length; i += 4) if (d[i] !== d[i + 1] || d[i] !== d[i + 2]) { gray = false; break; }
   const img = new Img(bmp.width, bmp.height, gray ? 1 : 3);
   for (let i = 0; i < n; i++) { img.ch[0][i] = d[4 * i] / 255; if (!gray) { img.ch[1][i] = d[4 * i + 1] / 255; img.ch[2][i] = d[4 * i + 2] / 255; } }
   return { img, fits: [], info: { format: 'Browser (8 Bit)', note: '8-Bit-Bild: für die Astro-Bearbeitung besser FITS, XISF oder TIFF mit 16/32 Bit verwenden' } };
@@ -35,6 +35,7 @@ async function readImageFile(f) {
 }
 async function openFiles(files) {
   let list = [...files]; if (!list.length) return;
+  if (App.busy) { toast('Bitte warten – ein Prozess läuft noch'); return; } // sonst verschwinden Fortschritt und Abbruch des laufenden Prozesses
   // Planetenvideos (SER, AVI, MP4 …) öffnen den Planeten-Stacker
   const vids = list.filter(f => VIDEO_EXT.test(f.name));
   if (vids.length) { await openPlanetVideo(vids); list = list.filter(f => !VIDEO_EXT.test(f.name)); if (!list.length) return; }

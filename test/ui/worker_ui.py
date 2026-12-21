@@ -134,11 +134,11 @@ async def main():
             # ---------- KI: Modell kommt aus dem Hauptfenster, gewählte Version gilt ----------
             r = await pg.evaluate("async () => __runBoth('Lenis', synthScene({ w: 160, h: 120, seed: 4 }).img)")
             check('Lenis (KI-Modell per Anfrage) gleich', not r['problems'] and r['where'] == 'worker', '; '.join(r['problems']) + ' ' + r['where'])
-            # ---------- Abbruch ----------
+            # ---------- Abbruch (1000 Iterationen: mit dem Rust-Kern wäre die Voreinstellung vor dem Abbruch fertig) ----------
             c = await pg.evaluate("""async () => {
               for (const id of [...App.views.keys()]) closeView(id);
               addView(synthScene({ w: 2000, h: 1400, seed: 8 }).img, { id: 'C' });
-              const t0 = performance.now(); const pr = runProcess('TGVDenoise', null);
+              const t0 = performance.now(); const pr = runProcess('TGVDenoise', { iterations: 1000 });
               await new Promise(r => setTimeout(r, 1200)); App.busy && App.busy.cancel();
               const res = await pr; const t = performance.now() - t0;
               const again = await runProcess('Invert', null);
@@ -150,7 +150,7 @@ async def main():
               // Abbruch-Nachricht verschlucken: so wirkt der Worker, als hinge er in einer langen Schleife
               await computeStart(); const w = Compute.w, pm = w.postMessage.bind(w); w.postMessage = (m, tr) => (m && m.type === 'cancel' ? undefined : pm(m, tr));
               const gen = Compute.gen;
-              const pr = runProcess('TGVDenoise', null);
+              const pr = runProcess('TGVDenoise', { iterations: 1000 });
               await new Promise(r => setTimeout(r, 600)); App.busy && App.busy.cancel();
               const t0 = performance.now(); const res = await pr; const t = performance.now() - t0;
               const again = await runProcess('Invert', null);

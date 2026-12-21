@@ -25,6 +25,7 @@ function fft1(re, im, inv) {
   if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
 }
 async function fft2(re, im, W, H, inv, job = NOJOB) {
+  { const K = rsKernel(W * H); if (K && K.fft2(re, im, W, H, inv)) { await job.step(1); return; } }
   const rr = new Float64Array(W), ri = new Float64Array(W);
   for (let y = 0; y < H; y++) {
     const o = y * W; for (let x = 0; x < W; x++) { rr[x] = re[o + x]; ri[x] = im[o + x]; }
@@ -83,6 +84,7 @@ function poissonResidual(u, f, w, h) {
   return r;
 }
 function poissonVCycle(u, f, w, h) {
+  { const K = rsKernel(w * h); if (K && K.poissonVCycle(u, f, w, h)) return; }
   if (w <= 4 || h <= 4) { poissonSmooth(u, f, w, h, 60); return; }
   poissonSmooth(u, f, w, h, 3);
   const r = poissonResidual(u, f, w, h), cw = Math.ceil(w / 2), chh = Math.ceil(h / 2), rc = new Float32Array(cw * chh);
@@ -242,7 +244,7 @@ defProc({
     const bits = { i8: 8, i16: 16, i32: 32 }[p.format];
     if (ctx.setMeta && ctx.view) ctx.setMeta(ctx.view.id, { sampleFormat: p.format });
     if (!bits) return img.clone();
-    const M = Math.pow(2, bits) - 1; return lutOp(img, [x => Math.round(clamp01(x) * M) / M]);
+    const M = Math.pow(2, bits) - 1; return pointOp(img, x => Math.round(clamp01(x) * M) / M);
   }
 });
 
@@ -468,13 +470,14 @@ defProc({
     const otf = await psfOTF(W, H, p.model, p.fwhm, p.beta, ctx.job.sub(0, 0.1));
     let lap = null;
     if (p.filter === 'cls') { lap = new Float64Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const fx = 2 * Math.sin(Math.PI * x / W), fy = 2 * Math.sin(Math.PI * y / H); lap[y * W + x] = (fx * fx + fy * fy) ** 2; } }
+    const dc = lap ? 1 : 1 + p.noise; // Wiener dämpft auch den Mittelwert um 1/(1+Rauschen) – ausgleichen, damit das Bild nicht dunkler wird
     return applyTarget(img, p.target, async (src, c, job) => {
       const re = new Float64Array(W * H);
       for (let y = 0; y < H; y++) { const sy = mirrorP(y - pad, h) * w; for (let x = 0; x < W; x++) re[y * W + x] = src[sy + mirrorP(x - pad, w)]; }
       const im = new Float64Array(W * H);
       await fft2(re, im, W, H, false, job.sub(0, 0.45));
       for (let i = 0; i < re.length; i++) {
-        const hr = otf.re[i], hi = otf.im[i], h2 = hr * hr + hi * hi, den = h2 + p.noise * (lap ? lap[i] : 1), gr = hr / den, gi = -hi / den;
+        const hr = otf.re[i], hi = otf.im[i], h2 = hr * hr + hi * hi, den = h2 + p.noise * (lap ? lap[i] : 1), gr = dc * hr / den, gi = -dc * hi / den;
         const xr = re[i] * gr - im[i] * gi, xi = re[i] * gi + im[i] * gr; re[i] = xr; im[i] = xi;
       }
       await fft2(re, im, W, H, true, job.sub(0.45, 0.9));
@@ -523,7 +526,7 @@ async function gradientModel(ch, w, h, scale, reject, job) {
     for (let i = 0; i < d.length; i++) work[i] = d[i] - med > reject * sig ? model[i] + med : small[i];
     model = gaussBlur(work, sw, sh, sg); await job.step((it + 1) / 4);
   }
-  return upsampleGrid(model, sw, sh, f, w, h);
+  return upsampleCells(model, sw, sh, w, h);
 }
 defProc({
   id: 'GradientCorrection', cat: 'background', short: 'GC',

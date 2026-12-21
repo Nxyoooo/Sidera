@@ -636,7 +636,7 @@ WIDGETS.crop = {
   overlay(d, ctx, g) {
     const r = this.rectS(d, g), p = d.params;
     ctx.save();
-    if (p.angle) { ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.rotate(-p.angle * Math.PI / 180); ctx.translate(-(r.x + r.w / 2), -(r.y + r.h / 2)); }
+    if (p.angle) { ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.rotate(p.angle * Math.PI / 180); ctx.translate(-(r.x + r.w / 2), -(r.y + r.h / 2)); } // wie im Prozess: der Rahmen kippt im Uhrzeigersinn, der Inhalt dreht sich dagegen
     ctx.fillStyle = 'rgba(7,6,5,0.55)'; ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.rect(r.x, r.y, r.w, r.h); ctx.fill('evenodd');
     ctx.strokeStyle = '#d97757'; ctx.lineWidth = 1.5; ctx.strokeRect(r.x, r.y, r.w, r.h);
     ctx.strokeStyle = 'rgba(217,119,87,0.35)'; ctx.lineWidth = 1;
@@ -647,16 +647,20 @@ WIDGETS.crop = {
   },
   handles(r) { return [[r.x, r.y], [r.x + r.w / 2, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h / 2], [r.x + r.w, r.y + r.h], [r.x + r.w / 2, r.y + r.h], [r.x, r.y + r.h], [r.x, r.y + r.h / 2]]; },
   pointer(d, phase, ix, iy, v) {
-    const p = d.params, z = v.zoom, tol = 16 / z;
+    const p = d.params, z = v.zoom, tol = 16 / z, [ca, sa] = cosSinDeg(p.angle || 0);
+    // gedrehter Rahmen: mit den Koordinaten des Rahmens arbeiten (Drehung um seine Mitte beim Antippen)
+    const c = phase === 'move' && d.state.op ? d.state.start.c : [p.x + p.width / 2, p.y + p.height / 2];
+    if (p.angle) { const ux = ix - c[0], uy = iy - c[1]; ix = c[0] + ca * ux + sa * uy; iy = c[1] - sa * ux + ca * uy; }
+    const back = (x, y) => [c[0] + ca * (x - c[0]) - sa * (y - c[1]), c[1] + sa * (x - c[0]) + ca * (y - c[1])];
     if (phase === 'down') {
       const H = [[p.x, p.y], [p.x + p.width / 2, p.y], [p.x + p.width, p.y], [p.x + p.width, p.y + p.height / 2], [p.x + p.width, p.y + p.height], [p.x + p.width / 2, p.y + p.height], [p.x, p.y + p.height], [p.x, p.y + p.height / 2]];
       const hi = H.findIndex(([hx, hy]) => Math.abs(hx - ix) < tol && Math.abs(hy - iy) < tol);
       d.state.op = hi >= 0 ? 'h' + hi : (ix > p.x && ix < p.x + p.width && iy > p.y && iy < p.y + p.height ? 'move' : 'new');
-      d.state.start = { ix, iy, x: p.x, y: p.y, w: p.width, h: p.height }; return true;
+      d.state.start = { ix, iy, x: p.x, y: p.y, w: p.width, h: p.height, c }; return true;
     }
     if (phase === 'move' && d.state.op) {
       const s = d.state.start, dx = ix - s.ix, dy = iy - s.iy, W = v.img.w, Hh = v.img.h; let x = s.x, y = s.y, w = s.w, h = s.h;
-      if (d.state.op === 'move') { x = clamp(s.x + dx, 0, W - w); y = clamp(s.y + dy, 0, Hh - h); }
+      if (d.state.op === 'move') { x = clamp(s.x + ca * dx - sa * dy, 0, W - w); y = clamp(s.y + sa * dx + ca * dy, 0, Hh - h); }
       else if (d.state.op === 'new') { x = Math.min(s.ix, ix); y = Math.min(s.iy, iy); w = Math.abs(dx); h = Math.abs(dy); }
       else {
         const k = +d.state.op.slice(1);
@@ -664,6 +668,7 @@ WIDGETS.crop = {
         if ([0, 1, 2].includes(k)) { y = s.y + dy; h = s.h - dy; } if ([4, 5, 6].includes(k)) h = s.h + dy;
       }
       if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; }
+      if (p.angle && d.state.op !== 'move') { const m = back(x + w / 2, y + h / 2); x = m[0] - w / 2; y = m[1] - h / 2; }
       x = clamp(x, 0, W - 1); y = clamp(y, 0, Hh - 1); w = clamp(w, 1, W - x); h = clamp(h, 1, Hh - y);
       Object.assign(p, { x: Math.round(x), y: Math.round(y), width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) }); d.syncControls(); render(); return true;
     }

@@ -18,7 +18,11 @@ async function capFetchTransport(req) {
 }
 function capTransport() { return typeof window !== 'undefined' && window.SideraDesktop && window.SideraDesktop.alpaca ? req => window.SideraDesktop.alpaca(req) : capFetchTransport; }
 const capSleep = ms => new Promise(r => setTimeout(r, ms));
-async function capUntil(f, ms, what) { const t0 = now(); for (;;) { if (CAP.stop) throw new Error(t('Abgebrochen')); if (await f()) return; if (now() - t0 > ms) throw new Error(t('Zeitüberschreitung: {0}', what)); await capSleep(250); } }
+// Abbruch durch den Nutzer: am Merkmal erkennen, nicht am (übersetzten) Text
+const capAborted = () => Object.assign(new Error(t('Abgebrochen')), { cancelled: true });
+// Pause, die „Stopp“ sofort beendet
+async function capPause(ms) { for (const tEnd = now() + Math.max(0, ms || 0); now() < tEnd;) { if (CAP.stop) throw capAborted(); await capSleep(Math.min(250, Math.max(1, tEnd - now()))); } }
+async function capUntil(f, ms, what) { const t0 = now(); for (;;) { if (CAP.stop) throw capAborted(); if (await f()) return; if (now() - t0 > ms) throw new Error(t('Zeitüberschreitung: {0}', what)); await capSleep(250); } }
 
 // Wechselt in den Arbeitsbereich „Aufnahme“ (Menü, Reiter oben, Skripte)
 function openCapture() { setAppMode('capture'); }
@@ -309,7 +313,8 @@ function capStartPoll() {
       }
     } catch (e) { /* einzelne Abfrage fehlgeschlagen – nächster Versuch */ }
   };
-  CAP.tick = tick; CAP.poll = setInterval(tick, 2000); tick();
+  let running = false; // langsame Geräte: keine zweite Abfrage starten, solange die erste läuft
+  CAP.tick = tick; CAP.poll = setInterval(async () => { if (running) return; running = true; try { await tick(); } finally { running = false; } }, 2000); tick();
 }
 function capStopPoll() { if (CAP.poll) clearInterval(CAP.poll); CAP.poll = null; CAP.tick = null; }
 // Nach einem Sprachwechsel: per t() gesetzte Statuszeilen sofort neu schreiben
@@ -349,7 +354,7 @@ function capCamSettings() { const u = CAP.ui; store.set('capExp', capVal(u.exp, 
 async function capRun(f, quiet) {
   if (CAP.busy) { if (!quiet) toast(t('Aufnahme läuft bereits'), 'err'); return; }
   CAP.busy = true; CAP.stop = false; capRefreshState();
-  try { await f(); } catch (e) { if (!/Abgebrochen/.test(e.message)) capErr(e); else capLog(t('Abgebrochen')); }
+  try { await f(); } catch (e) { if (!e.cancelled) capErr(e); else capLog(t('Abgebrochen')); }
   finally { CAP.busy = false; CAP.loop = false; capRefreshState(); capProgress(0); }
 }
 function capStopAll() {
@@ -494,8 +499,17 @@ function buildCapMount(p) {
   const rate = el('select', { class: 'inp' }, ...[[0.5, '0,5°/s'], [2, '2°/s'], [8, '8°/s']].map(([v, l]) => el('option', { value: String(v), text: l })));
   const nudge = (axis, sgn) => {
     const b = el('button', { class: 'btn ghost sm cap-dir', text: { '1+': 'N', '1-': 'S', '0+': 'O', '0-': 'W' }[axis + (sgn > 0 ? '+' : '-')], 'data-need': 'telescope' });
-    const go = on => { const m = CAP.dev.telescope; if (m) m.put('moveaxis', { Axis: axis, Rate: on ? sgn * +rate.value : 0 }).catch(capErr); };
-    b.addEventListener('pointerdown', () => go(true)); b.addEventListener('pointerup', () => go(false)); b.addEventListener('pointerleave', e => { if (e.buttons) go(false); });
+    // Die Montierung darf nie unbemerkt weiterlaufen: Der Zeiger wird festgehalten, und jedes Ende der Berührung stoppt –
+    // auch pointercancel (Touch: Wischgeste, Anruf), Fensterwechsel und verlorener Zeiger
+    let moving = false;
+    const go = on => {
+      if (on === moving) return; moving = on;
+      const m = CAP.dev.telescope; if (m) m.put('moveaxis', { Axis: axis, Rate: on ? sgn * +rate.value : 0 }).catch(capErr);
+    };
+    b.style.touchAction = 'none';
+    b.addEventListener('pointerdown', e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch (er) { /* künstliches Ereignis */ } go(true); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => go(false));
+    window.addEventListener('blur', () => go(false)); document.addEventListener('visibilitychange', () => { if (document.hidden) go(false); });
     return b;
   };
   p.append(capRow('Position (J2000)', el('span', { class: 'cap-radec mono', text: '–' })), capRow('Zustand', el('span', { class: 'cap-mstate muted sm', text: '–' })),
@@ -572,7 +586,7 @@ async function capRunSequence(rows, o) {
   capLog(t('Sequenz: {0} Aufnahmen', frames.length));
   try {
     for (let i = 0; i < frames.length; i++) {
-      if (CAP.seq.stop || CAP.stop) throw new Error(t('Abgebrochen'));
+      if (CAP.seq.stop || CAP.stop) throw capAborted();
       const f = frames[i], type = f.type || 'Light', light = type === 'Light', dark = type === 'Dark' || type === 'Bias';
       // Darks und Bias brauchen weder Filter noch Fokus; Flats den Filter der Zeile
       if (!dark && CAP.dev.filterwheel && f.filterIndex != null && f.filterIndex !== lastFilter) {
@@ -616,7 +630,7 @@ async function capDither(amp, settle, rnd = Math.random) {
     await capUntil(async () => !(await m.get('ispulseguiding').catch(() => false)), p.ms + 15000, t('Dithern'));
   }
   capLog(t('Gedithert: {0} px, {1} px', dx.toFixed(1), dy.toFixed(1)));
-  if (settle > 0) await capSleep(settle * 1000);
+  await capPause(settle * 1000);
   return [dx, dy];
 }
 // Flat-Belichtung suchen: Probebilder, bis der Median bei etwa 50 % liegt (höchstens 6 Versuche)
@@ -624,7 +638,7 @@ async function capFindFlatExposure(start, bin) {
   const ci = CAP.info.camera || {}, min = Math.max(0.0001, ci.expMin || 0.001), samples = [];
   let e = Math.min(60, Math.max(min, start || 1));
   for (let k = 0; k < 6; k++) {
-    if (CAP.stop || (CAP.seq && CAP.seq.stop)) throw new Error(t('Abgebrochen'));
+    if (CAP.stop || (CAP.seq && CAP.seq.stop)) throw capAborted();
     const r = await capExpose({ exposure: e, gain: capVal(CAP.ui.gain, 100), bin, type: 'Flat' });
     const m = imageMedian(r.img); samples.push({ e, m });
     capLog(t('Flat-Probe {0} s: Median {1} %', +e.toPrecision(4), (m * 100).toFixed(1)));

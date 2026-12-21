@@ -141,6 +141,7 @@ async function check({ manual = false } = {}) {
     setProgress(-1);
     const d = await box({ type: 'info', message: tr('ready', info.version), detail: tr('readyDetail'), buttons: [tr('restart'), tr('onQuit')], defaultId: 0, cancelId: 1 });
     if (d.response === 0) setImmediate(() => autoUpdater.quitAndInstall(false, true));
+    else laterThisSession = info.version; // wird beim Beenden installiert – in dieser Sitzung nicht noch einmal fragen und laden
     return { status: 'downloaded', version: info.version };
   } catch (e) {
     setProgress(-1);

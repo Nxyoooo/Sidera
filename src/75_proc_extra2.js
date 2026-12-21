@@ -140,7 +140,7 @@ async function localBgScale(ch, w, h, scale, reject, job) {
   for (let i = 0; i < dev.length; i++) dev[i] = Math.abs(clipped[i] - bg[i]);
   sc = gaussBlur(rankFilter(dev, sw, sh, 'square', 3, 0.5), sw, sh, Math.max(1, scale / f / 4));
   await job.step(1);
-  return { bg: upsampleGrid(bg, sw, sh, f, w, h), sc: upsampleGrid(sc, sw, sh, f, w, h) };
+  return { bg: upsampleCells(bg, sw, sh, w, h), sc: upsampleCells(sc, sw, sh, w, h) };
 }
 defProc({
   id: 'LocalNormalization', cat: 'preproc', short: 'LN', kind: 'global',

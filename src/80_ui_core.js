@@ -286,14 +286,14 @@ function renameView(v, nid) {
   if (App.views.has(nid)) { toast('Der Name „' + nid + '“ ist schon vergeben', 'err'); return false; }
   const old = v.id; App.views.delete(old); v.id = nid; App.views.set(nid, v); App.order = App.order.map(x => (x === old ? nid : x));
   if (App.activeId === old) App.activeId = nid;
-  for (const w of App.views.values()) if (w.mask && w.mask.id === old) w.mask.id = nid;
+  for (const w of App.views.values()) { if (w.mask && w.mask.id === old) w.mask.id = nid; for (const h of w.hist) if (h.mask && h.mask.id === old) h.mask.id = nid; }
   renderTabs(); refreshPanels(); refreshDialogsForView(); return true;
 }
 
 // ---------- Verlauf ----------
 function snapBytes() {
   const seen = new Set(); let total = 0;
-  for (const v of App.views.values()) for (const h of v.hist) if (h.snap && !seen.has(h.snap)) { seen.add(h.snap); total += h.snap.bytes; }
+  for (const v of App.views.values()) for (const h of v.hist) for (const im of [h.snap, h.mask && h.mask.img]) if (im && !seen.has(im)) { seen.add(im); total += im.bytes; }
   return total;
 }
 function enforceHistoryBudget() {
@@ -305,6 +305,17 @@ function enforceHistoryBudget() {
   for (const c of cand) { if (total <= budget) break; total -= c.h.snap.bytes; c.h.snap = null; }
 }
 function saveStfToEntry(v) { const e = v.hist[v.hIndex]; if (e) e.stf = deepClone(v.stf); }
+// Hängt das Ergebnis von anderen offenen Bildern ab, muss der Zustand gespeichert bleiben: Diese Bilder können sich
+// ändern oder geschlossen werden, eine spätere Neuberechnung ergäbe dann etwas anderes
+function histNeedsSnap(def, p, v) {
+  for (const q of def.params) {
+    const x = q.k ? p[q.k] : null;
+    if (q.t === 'view' && x && App.views.has(x)) return true;
+    if (q.t === 'views' && Array.isArray(x) && x.length) return true;
+    if (q.t === 'expr' && typeof x === 'string') { const ids = new Set(x.match(/[A-Za-z_]\w*/g) || []); for (const id of App.views.keys()) if (ids.has(id)) return true; }
+  }
+  return false;
+}
 function commitHistory(v, img, e) {
   saveStfToEntry(v);
   v.hist.splice(v.hIndex + 1);
@@ -325,7 +336,9 @@ async function goHistory(v, k) {
       for (let t = j + 1; t <= k; t++) {
         const e = v.hist[t], def = PROCS[e.proc];
         if (!def) throw new Error('Zustand kann nicht rekonstruiert werden');
-        const sj = job.sub((t - j - 1) / (k - j), (t - j) / (k - j)), mv = e.mask ? App.views.get(e.mask.id) : null, mk = mv && mv.img.sameSize(img) ? mv.img : null;
+        const sj = job.sub((t - j - 1) / (k - j), (t - j) / (k - j)), mv = e.mask && !def.geometry ? App.views.get(e.mask.id) : null, mk = e.mask && !def.geometry ? e.mask.img || (mv && mv.img) || null : null;
+        // ohne die damalige Maske käme ein anderes Bild heraus – dann lieber melden als still etwas Falsches zeigen
+        if (e.mask && !def.geometry && !(mk && mk.sameSize(img))) throw new Error(t('Zustand kann nicht rekonstruiert werden: Maske {0} fehlt', e.mask.id));
         let r;
         if (computeEligible(def)) {
           try { r = await computeRun(def, img, e.params, v, { mask: mk, maskInv: !!(e.mask && e.mask.inverted) }, sj); }
@@ -416,7 +429,8 @@ async function runProcess(procId, params, opts = {}) {
     if (res.img && useMask && !mk) log('Maske passt nicht zur Bildgröße – ohne Maske angewendet', 'warn');
     if (region) return res;
     if (res.img && v) {
-      commitHistory(v, res.img, { label: procId, proc: procId, params: p, mask: v.mask ? { ...v.mask } : null });
+      commitHistory(v, res.img, { label: procId, proc: procId, params: p, keep: histNeedsSnap(def, p, v),
+        mask: mk ? { id: v.mask.id, inverted: !!v.mask.inverted, img: mk } : null }); // Maskenbild mitführen: die Maske kann später geändert oder geschlossen werden
       if (def.stretch && v.stf.enabled && !opts.keepSTF) { v.stf.enabled = false; v.invalidate(); log('STF ausgeschaltet – das Bild ist jetzt nichtlinear gestreckt.'); }
     }
     if (res.fits && v) v.fits = res.fits;

@@ -123,7 +123,7 @@ async function integrateImages(frames, opts = {}, job = NOJOB, log = () => {}) {
       if (o.weights === 'noise') wt = noise > 0 ? 1 / ((noise * a) ** 2) : 1;
       else if (o.weights === 'snr') wt = noise > 0 ? (s / noise) ** 2 : 1;
       else if (o.weights === 'exposure') wt = (o.exposures && o.exposures[k]) || 1;
-      else if (o.weights === 'custom') wt = (o.customWeights && o.customWeights[k]) || 1;
+      else if (o.weights === 'custom') { const cw = o.customWeights ? o.customWeights[k] : 1; wt = Number.isFinite(cw) && cw >= 0 ? cw : 1; } // 0 = Bild zählt nicht
       W[k].push(wt);
     }
   }
@@ -134,8 +134,19 @@ async function integrateImages(frames, opts = {}, job = NOJOB, log = () => {}) {
   const totals = [];
   for (let c = 0; c < nc; c++) {
     const src = frames.map(f => f.ch[c]), Ac = A.map(a => a[c]), Bc = B.map(b => b[c]), Wc = W.map(x => x[c]), d = out.ch[c];
-    let rl = 0, rh = 0, rr = 0;
-    for (let p = 0; p < np; p++) {
+    let rl = 0, rh = 0, rr = 0, p0 = 0;
+    const K = rsKernel(np);
+    if (K) { // Rust-Kern in Bändern; bricht er ab, rechnet die Schleife darunter ab dort weiter
+      const cnt = [0, 0, 0], BAND = Math.max(4096, Math.min(1 << 18, Math.floor((64 << 20) / (4 * N))));
+      while (p0 < np) {
+        const m = Math.min(BAND, np - p0);
+        if (!K.integrate(src, p0, m, Ac, Bc, Wc, o, d, rejL && rejL.ch[c], rejH && rejH.ch[c], cnt)) break;
+        p0 += m;
+        await job.step(0.15 + 0.85 * (c + p0 / np) / nc, 'Integriere Kanal ' + (c + 1) + '/' + nc);
+      }
+      rl = cnt[0]; rh = cnt[1]; rr = cnt[2];
+    }
+    for (let p = p0; p < np; p++) {
       let m = 0, rangeLowCnt = 0, rangeHighCnt = 0;
       for (let k = 0; k < N; k++) {
         const raw = src[k][p];
@@ -303,13 +314,13 @@ async function runBatchPreprocessing(input, opts, job = NOJOB, log = () => {}) {
   const hotMap = mDark && o.cosmetic ? hotMapFromDark(mBias ? calibrateImage(mDark, { bias: mBias }) : mDark, 6) : null;
   if (hotMap) log(`  ${hotMap.length} heiße Pixel aus dem Master-Dark kartiert`);
   // 2) Kalibrieren, Cosmetic, Debayer
-  const darkExp = mDark ? (kv(input.darks[0]).EXPTIME || kv(input.darks[0]).EXPOSURE || 0) : 0;
+  const darkExp = mDark ? exposureOf(input.darks[0]) : 0;
   const frames = [];
   for (let i = 0; i < lights.length; i++) {
     const L = lights[i]; let img = L.img;
     if (mBias || mDark || flatN) {
       let k = 1;
-      if (mDark && o.darkScale === 'exposure') { const le = kv(L).EXPTIME || kv(L).EXPOSURE || 0; k = darkExp > 0 && le > 0 ? le / darkExp : 1; }
+      if (mDark && o.darkScale === 'exposure') { const le = exposureOf(L); k = darkExp > 0 && le > 0 ? le / darkExp : 1; }
       else if (mDark && o.darkScale === 'optimize') k = optimizeDarkScale(img, mBias, mDark, true);
       img = calibrateImage(img, { bias: mBias, dark: mDark, flatN, darkHasBias: true, darkScale: k, pedestal: o.pedestal });
     }
@@ -321,7 +332,7 @@ async function runBatchPreprocessing(input, opts, job = NOJOB, log = () => {}) {
     if (isCFA) img = debayer(img, pattern, o.debayerMethod);
     frames.push({ name: L.name, img, fits: L.fits || [] });
     lights[i] = null;
-    await job.step((i + 1) / lights.length * 0.25 + 0.22, 'Kalibriere ' + (i + 1) + '/' + frames.length);
+    await job.step((i + 1) / lights.length * 0.25 + 0.22, 'Kalibriere ' + (i + 1) + '/' + lights.length);
   }
   // 3) Vermessen und gewichten
   const meas = [];
@@ -343,32 +354,32 @@ async function runBatchPreprocessing(input, opts, job = NOJOB, log = () => {}) {
   const refI = o.reference === 'first' ? idx[0] : idx.reduce((a, b) => (meas[b].weight > meas[a].weight ? b : a), idx[0]);
   log(`  Referenzbild: ${frames[refI].name} (FWHM ${fmt(meas[refI].fwhm, 2)} px)`);
   // 4) Registrieren
-  const aligned = [], wts = [];
+  const aligned = [], wts = [], used = []; // used: Nummern der tatsächlich gestapelten Bilder (gleiche Reihenfolge wie aligned)
   if (o.register) {
     const refStars = meas[refI].starList;
     for (let t = 0; t < idx.length; t++) {
       const i = idx[t];
-      if (i === refI) { aligned.push(frames[i].img); wts.push(meas[i].weight); res.report[i].registered = true; continue; }
+      if (i === refI) { aligned.push(frames[i].img); used.push(i); wts.push(meas[i].weight); res.report[i].registered = true; continue; }
       try {
         const m = matchStarSets(refStars, meas[i].starList, { model: o.regModel });
         const im = await warpAffine(frames[i].img, m.T, w2(frames[refI].img), h2(frames[refI].img), o.interp, 0, job.sub(0.6 + 0.2 * t / idx.length, 0.6 + 0.2 * (t + 1) / idx.length));
-        aligned.push(im); wts.push(meas[i].weight); res.report[i].registered = true;
+        aligned.push(im); used.push(i); wts.push(meas[i].weight); res.report[i].registered = true;
         res.report[i].shift = `${fmt(m.dx, 1)}, ${fmt(m.dy, 1)} / ${fmt(m.rotation, 2)}°`;
         log(`  ${frames[i].name}: ${m.matches} Sterne, RMS ${fmt(m.rms, 2)} px, Δ ${fmt(m.dx, 1)}/${fmt(m.dy, 1)} px, ${fmt(m.rotation, 2)}°`);
       } catch (e) { log(`  ${frames[i].name}: Registrierung fehlgeschlagen – ${e.message}`); }
       frames[i].img = null;
     }
-  } else for (const i of idx) { aligned.push(frames[i].img); wts.push(meas[i].weight); }
+  } else for (const i of idx) { aligned.push(frames[i].img); used.push(i); wts.push(meas[i].weight); }
   if (!aligned.length) throw new Error('Keine Frames für die Integration übrig');
   // 5) Integrieren
-  const refPos = o.register ? 0 : Math.max(0, idx.indexOf(refI));
+  const refPos = Math.max(0, used.indexOf(refI)); // auf das Referenzbild normieren, nicht auf das erste
   const ir = await integrateImages(aligned, {
     combine: 'average', normalization: 'additive+scaling', weights: 'custom', customWeights: wts, rejection: o.rejection === 'auto' ? autoRejection(aligned.length) : o.rejection,
     sigmaLow: o.sigmaLow, sigmaHigh: o.sigmaHigh, clipLow: true, rangeLow: 0, refIndex: refPos, rejectionMaps: o.rejectionMaps
   }, job.sub(0.8, 1), log);
   res.result = ir.img; res.rejLow = ir.rejLow; res.rejHigh = ir.rejHigh;
   res.fits = (frames[refI].fits || []).filter(c => !['IMAGETYP', 'EXPTIME', 'EXPOSURE'].includes(c.k));
-  const totalExp = idx.reduce((s, i) => s + (fitsKV(frames[i].fits || []).EXPTIME || 0), 0);
+  const totalExp = used.reduce((s, i) => s + exposureOf(frames[i]), 0);
   res.fits.push({ k: 'IMAGETYP', v: 'Master Light', c: 'Integriertes Bild' }, { k: 'NCOMBINE', v: aligned.length, c: 'Anzahl integrierter Frames' });
   if (totalExp > 0) res.fits.push({ k: 'EXPTIME', v: totalExp, c: 'Gesamtbelichtung [s]' });
   log(`Batch fertig in ${((now() - T0) / 1000).toFixed(1)} s – ${aligned.length} Frames integriert`);

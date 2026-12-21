@@ -25,6 +25,7 @@ async function openSER(file) {
   let frames = dv.getInt32(38, true);
   const txt = (o, n) => String.fromCharCode(...h.subarray(o, o + n)).replace(/\0[\s\S]*$/, '').trim();
   if (!(w > 0 && hh > 0 && depth > 0 && depth <= 16)) throw new Error('SER: ungültige Bildgröße oder Bittiefe');
+  checkImageDims(w, hh, 'SER');
   const planes = colorId >= 100 ? 3 : 1, bpp = depth > 8 ? 2 : 1, fb = w * hh * planes * bpp;
   frames = Math.max(0, Math.min(frames, Math.floor((file.size - 178) / fb)));
   if (!frames) throw new Error('SER: keine vollständigen Frames gefunden');
@@ -114,6 +115,7 @@ async function openAVI(file) {
   const gray16 = fcc === 'Y16 ' || (bih.comp === 0 && bih.bits === 16);
   const rgb = bih.comp === 0 && (bih.bits === 24 || bih.bits === 32), palRGB = bih.comp === 0 && bih.bits === 8 && !gray8;
   if (!(gray8 || gray16 || rgb || palRGB || fcc === 'YUY2')) throw new Error(`AVI mit Codec „${bih.fourcc.trim() || bih.comp}“ wird nicht unterstützt – bitte unkomprimiert (Y800/RGB) oder als SER aufnehmen bzw. mit PIPP umwandeln`);
+  checkImageDims(w, h, 'AVI');
   if (!frames.length) throw new Error('AVI: keine Frames gefunden');
   const nc = gray8 || gray16 ? 1 : 3, bpp = gray16 ? 2 : fcc === 'YUY2' ? 2 : bih.bits >> 3;
   const stride = fcc === 'Y800' || fcc === 'Y8  ' || fcc === 'GREY' || fcc === 'YUY2' || fcc === 'Y16 ' ? w * bpp : ((w * bpp + 3) & ~3);
@@ -143,10 +145,19 @@ async function openAVI(file) {
 // ---------- Browser-Videos (MP4/WebM/MOV …): Frames per Zeitsprung dekodieren ----------
 async function openBrowserVideo(file, fpsHint = 0) {
   if (typeof document === 'undefined') throw new Error('Videowiedergabe ist hier nicht verfügbar');
-  const url = URL.createObjectURL(file), v = document.createElement('video');
+  const url = URL.createObjectURL(file);
+  try { return await browserVideoSource(file, url, fpsHint); } catch (e) { URL.revokeObjectURL(url); throw e; }
+}
+async function browserVideoSource(file, url, fpsHint) {
+  const v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
   await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('Dieses Videoformat kann der Browser nicht dekodieren – bitte SER, unkomprimiertes AVI, MP4 (H.264) oder WebM verwenden')); });
   if (!(v.videoWidth > 0)) throw new Error('Video ohne Bildspur');
+  if (!Number.isFinite(v.duration)) { // WebM aus Browser-Aufnahmen nennt keine Länge: ans Ende springen, dann ist sie bekannt
+    await new Promise(res => { const chk = () => { if (Number.isFinite(v.duration)) res(); }; v.addEventListener('durationchange', chk); setTimeout(res, 8000); v.currentTime = 1e9; });
+    if (!Number.isFinite(v.duration)) throw new Error('Die Länge dieses Videos lässt sich nicht bestimmen – bitte in MP4 oder SER umwandeln');
+    await new Promise(res => { v.addEventListener('seeked', res, { once: true }); setTimeout(res, 3000); v.currentTime = 0; });
+  }
   let fps = fpsHint;
   if (!fps && 'requestVideoFrameCallback' in v) {
     // Bildrate aus den Zeitstempeln einiger abgespielter Frames bestimmen

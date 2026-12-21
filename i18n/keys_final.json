@@ -6605,6 +6605,14 @@
 "tier": 2
 },
 {
+"de": "Zustand kann nicht rekonstruiert werden: Maske {0} fehlt",
+"tier": 1
+},
+{
+"de": "Die Länge dieses Videos lässt sich nicht bestimmen – bitte in MP4 oder SER umwandeln",
+"tier": 1
+},
+{
 "de": "Dekompression wird von diesem Browser nicht unterstützt",
 "tier": 3
 },

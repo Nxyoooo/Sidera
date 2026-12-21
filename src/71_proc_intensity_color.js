@@ -213,7 +213,7 @@ defProc({
 });
 defProc({
   id: 'Binarize', cat: 'intensity', short: 'Binarize', realtime: true, desc: 'Setzt Pixel oberhalb der Schwelle auf 1, alle anderen auf 0 (z. B. für Masken).',
-  params: [pNum('threshold', 'Schwelle', 0.5, 0, 1, 0.001)], run: (img, p) => lutOp(img, [x => (x >= p.threshold ? 1 : 0)])
+  params: [pNum('threshold', 'Schwelle', 0.5, 0, 1, 0.001)], run: (img, p) => pointOp(img, x => (x >= p.threshold ? 1 : 0))
 });
 
 // ---------- Farbe & Kanäle ----------

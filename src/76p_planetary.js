@@ -54,7 +54,7 @@ function stackPattern(src, p) { return p.debayer === 'auto' ? (src.bayer || null
 function frameRange(src, p) { const a = Math.max(0, Math.min(src.frames - 1, (p.start | 0))), b = p.end > 0 ? Math.min(src.frames, p.end | 0) : src.frames; return [a, Math.max(a + 1, b)]; }
 
 // ---------- Analyse aller Frames: Position, Größe, Helligkeit, Qualität ----------
-function analysisKey(src, p) { const [a, b] = frameRange(src, p); return JSON.stringify([a, b, stackPattern(src, p), p.mode, p.noiseRob]); }
+function analysisKey(src, p) { const [a, b] = frameRange(src, p); return JSON.stringify([a, b, stackPattern(src, p), p.mode, p.noiseRob, p.mode !== 'surface' && p.rejectPartial !== false]); }
 async function analyzeFrames(src, p, job, log) {
   const pat = stackPattern(src, p), [a, b] = frameRange(src, p), key = analysisKey(src, p);
   if (src.analysis && src.analysis.key === key) { await job.step(1); return src.analysis; }
@@ -130,6 +130,10 @@ function matchAP(ref, cur, W, ap, half, R) {
   }
   return { dx: fx, dy: fy, edge: edge || c < 0.5, score: c };
 }
+function matchAPs(ref, cur, W, aps, half, R) { // alle Punkte eines Frames auf einmal (Rust-Kern, sonst einzeln)
+  const K = rsKernel(ref.length);
+  return (K && K.matchAPs(ref, cur, W, aps, half, R)) || aps.map(ap => matchAP(ref, cur, W, ap, half, R));
+}
 function patchSharp(L, W, ap, half, ox, oy) {
   let e = 0, m = 0, n = 0;
   for (let y = ap.y - half + 1; y < ap.y + half - 1; y++) for (let x = ap.x - half + 1; x < ap.x + half - 1; x++) {
@@ -189,8 +193,9 @@ async function planetaryStack(src, p, job = NOJOB, log = () => {}) {
     if (p.normalize || NA) {
       const Lw = (await warpAffine(new Img(W, H, 1, [L]), T, W, H, 'bilinear', 0)).ch[0];
       if (p.normalize) { let s = 0, n = 0; let mx = 0; for (const v of refL) if (v > mx) mx = v; for (let i = 0; i < Lw.length; i++) if (refL[i] > 0.15 * mx) { s += Lw[i]; n++; } scl[k] = n && s > 0 ? clamp(refMean / (s / n), 0.5, 2) : 1; }
+      const ms = NA ? matchAPs(refL, Lw, W, aps, half, R) : [];
       for (let j = 0; j < NA; j++) {
-        const m = matchAP(refL, Lw, W, aps[j], half, R), o = 2 * (k * NA + j);
+        const m = ms[j], o = 2 * (k * NA + j);
         if (m.edge) { loc[o] = 0; loc[o + 1] = 0; lq[k * NA + j] = -1; continue; }
         loc[o] = m.dx; loc[o + 1] = m.dy; lq[k * NA + j] = patchSharp(Lw, W, aps[j], half, Math.round(m.dx), Math.round(m.dy));
       }
@@ -387,6 +392,7 @@ defProc({
     if (p.lumOnly && img.nc >= 3) {
       const L = luminanceOf(img), L2 = work(L, ctx.job), res = img.blank();
       for (let i = 0; i < L.length; i++) { const r = L[i] > 1e-6 ? L2[i] / L[i] : 1; for (let c = 0; c < 3; c++) { let v = img.ch[c][i] * r; if (L[i] <= 1e-6) v = img.ch[c][i] + (L2[i] - L[i]); res.ch[c][i] = p.clipNeg ? clamp01(v) : v; } }
+      for (let c = 3; c < img.nc; c++) res.ch[c].set(img.ch[c]);
       return res;
     }
     const res = img.blank();

@@ -280,18 +280,20 @@ class IndiDevice {
         case 'startexposure': {
           const ft = { Light: 'FRAME_LIGHT', Flat: 'FRAME_FLAT', Dark: 'FRAME_DARK', Bias: 'FRAME_BIAS' }[this.frameType] || (params.Light === false ? 'FRAME_DARK' : 'FRAME_LIGHT');
           const fp = this.p('CCD_FRAME_TYPE'); if (fp && fp.elements.has(ft) && !this.on('CCD_FRAME_TYPE', ft)) { c.setSwitch(D, 'CCD_FRAME_TYPE', ft); await c.settle(D, 'CCD_FRAME_TYPE').catch(() => {}); }
+          const run = this.expRun = (this.expRun || 0) + 1; // Nummer dieser Belichtung: verspätete Antworten einer abgebrochenen zählen nicht
           this.startGen = this._blobGen(); this.exposing = true; this.blobGen = 0; this.expErr = null;
           c.setNumber(D, 'CCD_EXPOSURE', { CCD_EXPOSURE_VALUE: Math.max(0, +params.Duration) });
           // Bild kommt als BLOB „CCD1“; erst wenn es da ist, gilt die Aufnahme als fertig
           c.waitFor(() => this._blobGen() > this.startGen || (this.p('CCD_EXPOSURE').state === 'Alert'), +params.Duration * 1000 + 180000, 'CCD1')
             .then(() => {
+              if (run !== this.expRun) return;
               this.exposing = false;
               if (this._blobGen() > this.startGen) this.blobGen = this._blobGen();
               else { const m = [...c.messages].reverse().find(x => x.device === D); this.expErr = m ? m.text : _ct('Belichtung fehlgeschlagen'); }
-            }, e => { this.exposing = false; this.expErr = e.message; });
+            }, e => { if (run !== this.expRun) return; this.exposing = false; this.expErr = e.message; });
           return;
         }
-        case 'abortexposure': case 'stopexposure': if (this.p('CCD_ABORT_EXPOSURE')) c.setSwitch(D, 'CCD_ABORT_EXPOSURE', 'ABORT'); this.exposing = false; return;
+        case 'abortexposure': case 'stopexposure': if (this.p('CCD_ABORT_EXPOSURE')) c.setSwitch(D, 'CCD_ABORT_EXPOSURE', 'ABORT'); this.expRun = (this.expRun || 0) + 1; this.exposing = false; return;
       }
     } else if (T === 'focuser') {
       switch (m) {

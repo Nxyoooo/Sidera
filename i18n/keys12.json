@@ -1647,5 +1647,7 @@
 "{0}: zu wenige Sterne für den Kontinuum-Faktor – bitte von Hand eintragen",
 "{0}: Kontinuum-Faktor {1} (aus {2} Sternen)",
 "Fehler im Rechen-Thread",
-"Rechen-Thread nicht verfügbar"
+"Rechen-Thread nicht verfügbar",
+"Zustand kann nicht rekonstruiert werden: Maske {0} fehlt",
+"Die Länge dieses Videos lässt sich nicht bestimmen – bitte in MP4 oder SER umwandeln"
 ]

@@ -3,7 +3,8 @@
 //  Architektur identisch zum NumPy-Vortraining. Läuft in Web-Workern.
 //  nnCore() ist in sich geschlossen und wird als Quelltext in Worker kopiert.
 // =====================================================================
-function nnCore() {
+// getK liefert den Rust-Kern (11_rust.js) oder null; ohne ihn rechnet alles in JavaScript.
+function nnCore(getK = () => null) {
   const KZ = 3; // asinh-Skala in Rauscheinheiten
 
   // ---------- Tensoren: planar, mit 1-px-Nullrand ----------
@@ -74,7 +75,7 @@ function nnCore() {
   function conv(X, Ly, slope) {
     const { h, w, s, pl } = X, ci = Ly.ci, co = Ly.co, W = Ly.Wr, x = X.d;
     if (ci !== X.c) throw new Error('Kanalzahl passt nicht: ' + Ly.n);
-    const Y = T(co, h, w), y = Y.d;
+    const Y = T(co, h, w), y = Y.d, K = getK(); if (K && K.conv(X, Ly, slope, Y)) return Y;
     for (let o = 0; o < co; o += 2) {
       const two = o + 1 < co, yo0 = o * pl, yo1 = yo0 + pl, b0 = Ly.b[o], b1 = two ? Ly.b[o + 1] : 0;
       for (let r = 1; r <= h; r++) { const q = yo0 + r * s; y.fill(b0, q + 1, q + w + 1); if (two) y.fill(b1, q + pl + 1, q + pl + w + 1); }
@@ -150,6 +151,9 @@ function nnCore() {
     return Y;
   }
 
+  // Netz auf eine Kachel ohne Rand anwenden (c*h*w → cout*h*w)
+  function infer(M, x, c, h, w) { const K = getK(); return (K && K.infer(M, x, c, h, w)) || toPlanar(forward(M, fromPlanar(x, c, h, w))); }
+
   // ---------- Training: Vorwärts mit Band, Rückwärts, Adam ----------
   function trainForward(M, X) {
     const A = M.arch, Lc = A.ch.length, sl = A.slope, tape = [], skips = []; let h = X;
@@ -173,6 +177,7 @@ function nnCore() {
   }
   function convGrad(X, D, Ly, G) {
     const { h, w, s, pl } = X, ci = Ly.ci, co = Ly.co, x = X.d, d = D.d, gW = G.W, gb = G.b;
+    { const K = getK(); if (K && K.convGrad(X, D, Ly, G)) return; }
     for (let o = 0; o < co; o++) {
       const dq = o * pl; let sb = 0;
       for (let r = 1; r <= h; r++) { const q = dq + r * s; for (let j = q + 1; j <= q + w; j++) sb += d[j]; }
@@ -272,9 +277,9 @@ function nnCore() {
     return sig / 0.8907;
   }
 
-  return { KZ, T, fromPlanar, toPlanar, decodeFlat, encodeFlat, build, flatten, forward, trainForward, trainBackward, zeroGrads, adam, lossGrad, noiseSig, conv, pool, upAdd };
+  return { KZ, T, fromPlanar, toPlanar, decodeFlat, encodeFlat, build, flatten, forward, infer, trainForward, trainBackward, zeroGrads, adam, lossGrad, noiseSig, conv, pool, upAdd };
 }
-const NN = nnCore();
+const NN = nnCore(() => rsKernel());
 
 // Echte Sterne für das Caelum-Training: kleine Ausschnitte um erkannte Sterne. Örtlicher Hintergrund = Median eines Rings,
 // Größe und Gewicht aus dem radialen Median-Profil des Sterns (robust gegen Nebel und Nachbarsterne), Rand weich ausgeblendet.
@@ -318,7 +323,8 @@ function aiStarStamps(img, max = 400) {
 //  Trainingsdaten im Worker (aus Ausschnitten, die der Hauptthread schickt)
 // =====================================================================
 function nnTrainWorkerMain() {
-  const NN = nnCore();
+  let rsK = null; // Rust-Kern, falls der Hauptthread ihn mitschickt
+  const NN = nnCore(() => rsK);
   let stopReq = false, rngState = 1234567;
   const rnd = () => { rngState ^= rngState << 13; rngState ^= rngState >>> 17; rngState ^= rngState << 5; return ((rngState >>> 0) % 1e9) / 1e9; };
   const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -628,6 +634,7 @@ function nnTrainWorkerMain() {
   self.onmessage = e => {
     const d = e.data;
     if (d.cmd === 'stop') { stopReq = true; return; }
+    if (d.rust && typeof rsCore === 'function') { try { rsK = rsCore(d.rust); } catch (err) { rsK = null; } }
     if (d.cmd === 'train') train(d).catch(err => self.postMessage({ type: 'error', message: err.message || String(err) }));
   };
 }

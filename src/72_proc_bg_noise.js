@@ -223,10 +223,18 @@ function tgvPool() {
   if (_tgvPool !== null) return _tgvPool;
   try {
     if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL || typeof navigator === 'undefined') return (_tgvPool = false);
-    const src = tgvCore.toString() + '\nself.onmessage = e => { const d = e.data; const u = tgvCore(d.f, d.w, d.h, d.lam, d.a1, d.a0, d.iters); self.postMessage({ u }, [u.buffer]); };';
+    const src = rsCore.toString() + '\n' + tgvCore.toString() + `
+let K = null;
+self.onmessage = e => {
+  const d = e.data;
+  if (d.rust) { try { K = rsCore(d.rust); } catch (err) { K = null; } return; }
+  const u = (K && K.tgv(d.f, d.w, d.h, d.lam, d.a1, d.a0, d.iters)) || tgvCore(d.f, d.w, d.h, d.lam, d.a1, d.a0, d.iters);
+  self.postMessage({ u }, [u.buffer]);
+};`;
     const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
     const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
     _tgvPool = { workers: Array.from({ length: n }, () => new Worker(url)) };
+    if (rsKernel()) for (const w of _tgvPool.workers) w.postMessage({ rust: RS.mod });
   } catch (e) { _tgvPool = false; }
   return _tgvPool;
 }
@@ -275,8 +283,8 @@ async function tgvDenoise(src, w, h, p, job) {
     });
   } else {
     for (let t = 0; t < tiles.length; t++) {
-      const q = prep(t);
-      blend(q, tgvCore(q.sub, q.tw, q.th, q.sl, 1, p.smoothness, p.iterations));
+      const q = prep(t), K = rsKernel(q.sub.length);
+      blend(q, (K && K.tgv(q.sub, q.tw, q.th, q.sl, 1, p.smoothness, p.iterations)) || tgvCore(q.sub, q.tw, q.th, q.sl, 1, p.smoothness, p.iterations));
       await job.step((t + 1) / tiles.length, `TGV Kachel ${t + 1}/${tiles.length}`);
     }
   }

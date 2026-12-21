@@ -4,7 +4,7 @@
 //  der Ursprung über Updates hinweg gleich und Einstellungen sowie im
 //  KI-Labor trainierte Modelle (localStorage/IndexedDB) bleiben erhalten.
 // =====================================================================
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, dialog, session } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, dialog, session, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -29,7 +29,14 @@ let win = null, splash = null, splashT0 = 0, revealed = false, startMax = false;
 // ---------- Fenstergröße merken ----------
 const winStateFile = () => path.join(app.getPath('userData'), 'window.json');
 function loadWinState() {
-  try { return JSON.parse(fs.readFileSync(winStateFile(), 'utf8')); } catch (e) { return { width: 1440, height: 900, maximized: true }; }
+  let st; try { st = JSON.parse(fs.readFileSync(winStateFile(), 'utf8')); } catch (e) { st = null; }
+  if (!st || typeof st !== 'object') return { width: 1440, height: 900, maximized: true };
+  // Position verwerfen, wenn dort kein Bildschirm mehr ist (z. B. zweiter Monitor abgezogen) – das Fenster wäre sonst unsichtbar
+  try {
+    const seen = screen.getAllDisplays().some(d => { const a = d.workArea; return st.x < a.x + a.width - 80 && st.x + (st.width || 0) > a.x + 80 && st.y >= a.y - 20 && st.y < a.y + a.height - 40; });
+    if (!seen) { delete st.x; delete st.y; }
+  } catch (e) { /* ohne Bildschirmangaben unverändert */ }
+  return st;
 }
 function saveWinState() {
   if (!win || win.isDestroyed()) return;
@@ -40,7 +47,7 @@ function saveWinState() {
 // ---------- Dateien der Web-App ausliefern ----------
 // Content-Security-Policy für die Seiten der App: Skripte nur aus der App selbst (eingebettet) und Web-Worker aus blob:,
 // keine fremden Skripte, Frames, Formulare oder Plug-ins; Netzzugriffe der Seite nur per HTTPS (KI-Modelle)
-const CSP = ["default-src 'none'", "script-src 'self' 'unsafe-inline' blob:", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'",
+const CSP = ["default-src 'none'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:", "font-src 'self' data:", "media-src 'self' data: blob:", "connect-src 'self' data: blob: https:",
   "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'", "frame-ancestors 'none'"].join('; ');
 function serveApp() {

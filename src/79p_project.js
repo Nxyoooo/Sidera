@@ -22,7 +22,7 @@ function projectBuild(views, o = {}) {
   };
   const vs = views.map(v => {
     const snaps = (v.snaps || []).map(([k, img]) => Object.assign({ k }, put(img)));
-    const hist = (v.hist || []).map(e => ({ label: String(e.label || ''), proc: e.proc || null, params: e.params || null, mask: e.mask || null, stf: e.stf || null, time: e.time || 0 }));
+    const hist = (v.hist || []).map(e => ({ label: String(e.label || ''), proc: e.proc || null, params: e.params || null, mask: e.mask ? { id: e.mask.id, inverted: !!e.mask.inverted } : null, stf: e.stf || null, time: e.time || 0 }));
     return { id: v.id, snaps, hist, hIndex: v.hIndex | 0, fits: v.fits || [], meta: v.meta || {}, stf: v.stf || null, mask: v.mask || null, preview: v.preview || null, source: v.source || '', info: v.info || null };
   });
   const json = JSON.stringify({ app: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '', saved: o.saved || new Date().toISOString(), active: o.active || null, views: vs });

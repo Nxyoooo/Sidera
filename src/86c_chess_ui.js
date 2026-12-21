@@ -81,10 +81,10 @@ function chessBusyDone(b) {
 function chessNext() {
   const st = CHESS, pz = ChessPuzzles.pick(st.level); if (!pz) return;
   ChessPuzzles.markSeen(pz.id);
-  st.pz = pz; st.pos = new Chess.Pos(pz.fen); st.idx = 0; st.solver = st.pos.side ^ 1; st.sel = -1; st.hints = 0; st.failed = false; st.done = false; st.last = null; st.lock = true;
+  st.pz = pz; st.pos = new Chess.Pos(pz.fen); st.idx = 0; st.solver = st.pos.side ^ 1; st.sel = -1; st.hints = 0; st.failed = false; st.done = false; st.last = null; st.lock = true; st.undo = null;
   st.stats.tried++; store.set('chessStats', st.stats);
   chessRender(); chessSetStatus(t('Gegner zieht …'));
-  setTimeout(() => { if (st.pz !== pz) return; chessPlay(pz.moves[0], true); st.idx = 1; st.lock = false; chessPrompt(); }, 550);
+  setTimeout(() => { if (st.pz !== pz || st.done) return; chessPlay(pz.moves[0], true); st.idx = 1; st.lock = false; chessPrompt(); }, 550);
 }
 function chessPrompt() {
   const st = CHESS; chessSetStatus(`${t(st.solver ? 'Schwarz am Zug' : 'Weiß am Zug')} · ${t(CHESS_GOALS[st.pz.type])}`);
@@ -112,10 +112,12 @@ function chessTryMove(from, to, promo) {
     chessPlay(uci, false);
     if (mate || st.idx + 1 >= st.pz.moves.length) return chessSolved();
     st.idx++; st.lock = true; chessSetStatus(t('Richtig! Weiter …'), 'ok');
-    setTimeout(() => { if (st.done) return; chessPlay(st.pz.moves[st.idx], true); st.idx++; st.lock = false; chessPrompt(); }, 520);
+    const pz = st.pz; setTimeout(() => { if (st.done || st.pz !== pz) return; chessPlay(pz.moves[st.idx], true); st.idx++; st.lock = false; chessPrompt(); }, 520);
   } else {
     st.failed = true; chessPlay(uci, false); st.lock = true; chessSetStatus(t('Nicht ganz – versuch es noch einmal.'), 'err');
-    setTimeout(() => { st.pos.unmake(); st.last = null; st.lock = false; chessRender(); }, 700);
+    // Zurücknehmen nur, solange noch dasselbe Rätsel läuft; „Lösung“ nimmt den Zug sofort zurück (st.undo)
+    const undo = st.undo = () => { if (st.undo !== undo) return; st.undo = null; st.pos.unmake(); st.last = null; st.lock = false; chessRender(); };
+    setTimeout(undo, 700);
   }
 }
 function chessSolved() {
@@ -131,9 +133,10 @@ function chessHint() {
   chessRender(); chessSetStatus(st.hints >= 2 ? t('Zug: {0}', st.pos.san(m, CHESS_LETTERS[I18N.lang] || CHESS_LETTERS.de)) : t('Ziehe mit: {0}', t(PIECE_NAMES[st.pos.b[Chess.mFrom(m)] & 7])));
 }
 function chessShowSolution() {
-  const st = CHESS; if (st.done) return; st.failed = true; st.lock = true; st.done = true; st.stats.streak = 0; store.set('chessStats', st.stats);
+  const st = CHESS; if (st.done) return; if (st.undo) st.undo(); const pz = st.pz; st.failed = true; st.lock = true; st.done = true; st.stats.streak = 0; store.set('chessStats', st.stats);
   const rest = st.pz.moves.slice(st.idx), sans = [];
   const step = k => {
+    if (st.pz !== pz) return; // inzwischen wurde ein neues Rätsel gewählt
     if (k >= rest.length) { chessSetStatus(t('Lösung: {0}', sans.join(' ')), ''); return; }
     const m = st.pos.fromUci(rest[k]); if (m) sans.push(st.pos.san(m, CHESS_LETTERS[I18N.lang] || CHESS_LETTERS.de));
     chessPlay(rest[k], true); setTimeout(() => step(k + 1), 650);

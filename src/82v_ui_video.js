@@ -116,7 +116,7 @@ WIDGETS.video = {
     const an = src && src.analysis;
     st.graph.hidden = !an;
     if (!an) { st.gInfo.textContent = src ? t('Noch nicht analysiert – „Frames analysieren“ zeigt die Qualitätskurve.') : ''; return; }
-    const q = an.order.map(i => an.recs.find(r => r.i === i).q), qm = q[0] || 1, n = q.length;
+    const recQ = new Map(an.recs.map(r => [r.i, r.q])), q = an.order.map(i => recQ.get(i)), qm = q[0] || 1, n = q.length;
     const keep = Math.max(1, Math.min(n, d.params.keepN > 0 ? d.params.keepN : Math.round(n * d.params.keep / 100)));
     const L = 34, B = 22, T = 10, Rr = 8, gw = W - L - Rr, gh = H - T - B;
     const P = chartPal();

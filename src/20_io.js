@@ -189,8 +189,11 @@ function fitsCard(k, v, c) {
   if (v === null || v === undefined) return (key + (c ? ' ' + String(c) : '')).slice(0, 80).padEnd(80);
   let vs;
   if (typeof v === 'boolean') vs = (v ? 'T' : 'F').padStart(20);
-  else if (typeof v === 'number') vs = fitsNumStr(v).padStart(20);
-  else vs = ("'" + String(v).replace(/'/g, "''").padEnd(8) + "'").padEnd(20);
+  else if (typeof v === 'number') vs = (Number.isFinite(v) ? fitsNumStr(v) : '').padStart(20); // FITS kennt kein NaN: Wert leer lassen
+  else { // höchstens 68 Zeichen zwischen den Anführungszeichen, verdoppelte ' nicht zerschneiden
+    let s = ''; for (const ch of String(v)) { const q = ch === "'" ? "''" : ch; if (s.length + q.length > 68) break; s += q; }
+    vs = ("'" + s.padEnd(8) + "'").padEnd(20);
+  }
   let card = key + '= ' + vs;
   if (c) card += ' / ' + String(c);
   return card.slice(0, 80).padEnd(80);
@@ -230,7 +233,7 @@ function writeFITS(img, cards = [], bitpix = -32, history = []) {
 }
 
 // ---------- XISF ----------
-const xmlUnesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const xmlUnesc = s => s.replace(/&#(x[0-9a-f]{1,6}|\d{1,7});/gi, (m, n) => { const c = /^x/i.test(n) ? parseInt(n.slice(1), 16) : +n; return c > 0 && c <= 0x10ffff ? (c === 38 ? '&amp;' : String.fromCodePoint(c)) : m; }).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 const xmlEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function xmlAttrs(s) { const o = {}; s.replace(/([\w:]+)\s*=\s*"([^"]*)"/g, (_, k, v) => { o[k] = xmlUnesc(v); return ''; }); return o; }
 function fitsValueFromString(s) {
@@ -437,6 +440,8 @@ async function parseTIFF(buf) {
     if (pred === 2 && !isFloat) {
       const mod = 2 ** bps;
       for (let r = 0; r < rows; r++) { const o = r * cw * spc; for (let i = spc; i < cw * spc; i++) smp[o + i] = (smp[o + i] + smp[o + i - spc]) % mod; }
+      // Mit Vorzeichen: Überlauf in den gültigen Bereich zurückholen
+      if (isSigned) for (let i = 0; i < ns; i++) { const v = ((smp[i] % mod) + mod) % mod; smp[i] = v >= mod / 2 ? v - mod : v; }
     }
     for (let r = 0; r < rows; r++) {
       const y = cy + r; if (y >= H) break;
@@ -617,7 +622,7 @@ function debayer(mono, pat = 'RGGB', method = 'bilinear') {
     for (let c = 0; c < 3; c++) {
       const offs = per[c]; let acc = 0;
       for (let k = 0; k < offs.length; k++) { const xx = mirrorIdx(x + offs[k][0], w), yy = mirrorIdx(y + offs[k][1], h); acc += s[yy * w + xx]; }
-      out.ch[c][o] = acc / offs.length;
+      out.ch[c][o] = offs.length ? acc / offs.length : 0; // Muster ohne diese Farbe
     }
   }
   return out;

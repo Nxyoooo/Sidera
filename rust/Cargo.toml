@@ -1,0 +1,16 @@
+[package]
+name = "sidera-kernel"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Rechenkerne von Sidera (WebAssembly mit SIMD), ohne Fremdpakete"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
