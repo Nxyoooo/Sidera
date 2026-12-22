@@ -1,3 +1,15 @@
+## Neu in 1.6.0
+
+- **Neuer Rechenkern in Rust:** Die aufwendigen Berechnungen laufen jetzt in Rust (WebAssembly mit SIMD). Gemessen an einem Testbild mit 700×500 Pixeln: Acies 15,6 → 3,5 s, Caelum 9,1 → 2,7 s, Lenis 5,9 → 1,1 s, TGVDenoise 2,1 → 0,3 s. Stacking und Sternausrichtung werden nur wenig schneller. Die Ergebnisse sind gleich; nur bei den KI-Werkzeugen und TGVDenoise gibt es winzige Rundungsunterschiede. Wo WebAssembly fehlt, rechnet Sidera wie bisher.
+- **DynamicCrop und Rotation:** Der gedrehte Rahmen von DynamicCrop zeigt jetzt genau den Ausschnitt, den man bekommt, und lässt sich an seinen Griffen fassen. Der schwarze Rand und der Versatz um 1 Pixel beim Drehen sind weg.
+- **Montierung:** Die Handsteuerung stoppt jetzt auch, wenn das Loslassen der Richtungstaste nicht ankommt, zum Beispiel beim Wechsel in ein anderes Fenster. *Stopp* bricht Sequenzen auch in Wartezeiten und in jeder Sprache ab.
+- **Verlauf:** Bearbeitungsschritte mit Maske werden richtig wiederhergestellt.
+- **Stacking:** Ein eigenes Gewicht von 0 schließt das Bild wirklich aus.
+- **KI-Labor:** Nach dem Löschen und neuen Trainieren eines eigenen Modells wird nicht mehr mit den alten Gewichten gerechnet.
+- **Weitere Korrekturen:** Binarize, SampleFormatConversion, Wiener-Filter, Resample und Gradientenmodell, lange Einträge im FITS-Kopf, TIFF-Dateien mit Vorzeichen, Videos ohne Längenangabe, Acies ohne messbare Sterne. Das Programmfenster erscheint wieder, wenn der zweite Monitor abgezogen wurde.
+
+**English:** **New compute core in Rust** (WebAssembly with SIMD), measured on a 700×500 test image: Acies 15.6 → 3.5 s, Caelum 9.1 → 2.7 s, Lenis 5.9 → 1.1 s, TGVDenoise 2.1 → 0.3 s; stacking and star alignment gain only a little. Results are the same apart from tiny rounding differences in the AI tools and TGVDenoise, and Sidera falls back to the previous code where WebAssembly is unavailable. **DynamicCrop and Rotation:** the rotated crop frame now shows exactly what you get and its handles can be grabbed; the black border and 1-pixel shift are gone. **Mount:** manual slewing also stops when the button release is missed (e.g. when switching windows), and *Stop* also ends sequences during waiting times and in every language. **History:** steps with a mask are restored correctly. **Stacking:** a custom weight of 0 really excludes the image. **AI Lab:** deleting and retraining a custom model no longer uses the old weights. **More fixes:** Binarize, SampleFormatConversion, Wiener filter, Resample and gradient model, long FITS header entries, signed TIFF files, videos without a duration, Acies without measurable stars, and the window reappears after a second monitor was unplugged.
+
 ## Neu in 1.5.1
 
 - **macOS:** Sidera läuft auf jedem Mac ab macOS 13 Ventura – mit Apple Silicon (M1–M5) und mit Intel-Prozessor (ein gemeinsames Programm). Jeder Mac-Build wird jetzt automatisch auf einem echten Mac geprüft: Signatur, beide Prozessorarten, Programmstart und eine Berechnung im Rechen-Thread.
