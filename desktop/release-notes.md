@@ -1,3 +1,9 @@
+## Neu in 1.7.1
+
+- **Behoben:** Die Sprache lässt sich über den Globus-Knopf jetzt beliebig oft wechseln. Bisher ging das nur einmal, danach öffnete sich die Auswahl erst nach einem Neustart wieder.
+
+**English:** **Fixed:** the language can now be changed any number of times with the globe button. Previously the menu opened only once until the app was restarted.
+
 ## Neu in 1.7.0
 
 - **Neues Design:** nüchterne, dichte Oberfläche wie bei klassischer Astro-Software. Neutrales Grau statt Papierton und Orange, damit neben dem Bild nichts einen Farbstich hat, schmale Titelleisten, kaum Schatten, Blau für Auswahl und Hauptknopf. Dunkel, Hell und Rotlicht sind angepasst.

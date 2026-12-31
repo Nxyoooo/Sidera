@@ -293,6 +293,7 @@ python3 tools/run_node_test.py sky_test.js      # Himmelskern: Katalog, Suche, P
 node test/desktop_stellarium_test.js            # Stellarium-Brücke: Fernsteuerung (nur lokal) und Teleskop-Server mit echtem TCP-Client
 python3 test/ui/sky_ui.py                       # Reiter Himmel: Karte, Suche, Rahmen, Mosaik, GoTo mit dem Simulator, Sprachen
 python3 test/ui/sky_stellarium_ui.py            # Stellarium über die echte Brücke (nachgebautes Stellarium)
+python3 test/ui/langmenu_ui.py                  # Sprachwechsel mit echten Klicks, mehrmals hintereinander (Globus-Knopf, Menü, Handy)
 python3 test/ui/design_ui.py                    # Prozessbaum, Dialoge bleiben im Fenster und laufen nicht über (de/en/ru), Touch-Größen
 python3 tools/run_node_test.py galaxy_protect_test.js --ai   # Caelum: Galaxien bleiben, Sterne (auch mit Spikes) verschwinden
 ```

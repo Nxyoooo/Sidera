@@ -183,7 +183,8 @@ function openDropdown(btn, items, sub = false) {
   if (sub) { dd.style.left = Math.min(r.right - 2, innerWidth - dr.width - 6) + 'px'; dd.style.top = Math.min(r.top - 4, innerHeight - dr.height - 6) + 'px'; }
   else { dd.style.left = Math.min(r.left, innerWidth - dr.width - 6) + 'px'; dd.style.top = r.bottom + 'px'; }
 }
-function closeMenus() { $$('.dropdown').forEach(d => d.remove()); $$('.menu-btn.open').forEach(b => b.classList.remove('open')); }
+// „open“ bei jedem Auslöser zurücknehmen, nicht nur in der Menüleiste (der Globus-Knopf blieb sonst gesperrt)
+function closeMenus() { $$('.dropdown').forEach(d => d.remove()); $$('.menu-btn.open, .icon-btn.open').forEach(b => b.classList.remove('open')); }
 function openDrawerMenu() {
   const body = el('div', { class: 'drawer-menu' });
   for (const m of menuModel()) {
