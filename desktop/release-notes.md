@@ -1,3 +1,12 @@
+## Neu in 1.7.0
+
+- **Neues Design:** nüchterne, dichte Oberfläche wie bei klassischer Astro-Software. Neutrales Grau statt Papierton und Orange, damit neben dem Bild nichts einen Farbstich hat, schmale Titelleisten, kaum Schatten, Blau für Auswahl und Hauptknopf. Dunkel, Hell und Rotlicht sind angepasst.
+- **Prozessliste als Baum:** Kategorien lassen sich zuklappen, Sidera merkt sich das.
+- **Prozessdialoge:** Beschriftung, Zahl und Regler stehen am PC in einer Zeile. Am Handy und Tablet sind Knöpfe und Regler größer.
+- **Behoben:** Hohe Dialoge ragen nicht mehr unten aus dem Fenster, *Anwenden* bleibt immer erreichbar.
+
+**English:** **New design:** a sober, compact interface in the style of classic astronomy software, with neutral greys, slim title bars and blue for selection; dark, light and red-light themes updated. The process list is a tree with collapsible categories. Process dialogs show label, value and slider in one row on the desktop, with larger controls on touch devices. **Fixed:** tall dialogs no longer extend past the bottom of the window, so *Apply* stays reachable.
+
 ## Neu in 1.6.0
 
 - **Neuer Rechenkern in Rust:** Die aufwendigen Berechnungen laufen jetzt in Rust (WebAssembly mit SIMD). Gemessen an einem Testbild mit 700×500 Pixeln: Acies 15,6 → 3,5 s, Caelum 9,1 → 2,7 s, Lenis 5,9 → 1,1 s, TGVDenoise 2,1 → 0,3 s. Stacking und Sternausrichtung werden nur wenig schneller. Die Ergebnisse sind gleich; nur bei den KI-Werkzeugen und TGVDenoise gibt es winzige Rundungsunterschiede. Wo WebAssembly fehlt, rechnet Sidera wie bisher.

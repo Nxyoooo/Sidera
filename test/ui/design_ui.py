@@ -13,7 +13,9 @@ def check(name, ok, info=''):
 
 async def page(b, lang='de', **k):
     c = await b.new_context(**{'viewport': {'width': 1280, 'height': 800}, **k})
-    await c.add_init_script(f"localStorage.setItem('sidera.lang', '\"{lang}\"')")
+    # Nur für andere Sprachen: ein Init-Skript, das beim Seitenstart in localStorage schreibt, lässt Chromium beim Neuladen
+    # mitunter den ganzen Speicher verlieren – der Baum-Test (de) braucht ihn aber
+    if lang != 'de': await c.add_init_script(f"localStorage.setItem('sidera.lang', '\"{lang}\"')")
     pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_function('() => typeof App !== "undefined" && App.ready', timeout=60000)
     await pg.evaluate('newSynthImage()'); await pg.wait_for_function('() => App.views.size >= 1 && !App.busy', timeout=60000)
@@ -28,7 +30,8 @@ async def tree(b):
     check('Suche zeigt auch zugeklappte Kategorien', await pg.evaluate("() => [...document.querySelectorAll('.proc-item')].some(e => e.offsetParent && e.textContent.includes('ImageCalibration'))"))
     await pg.fill('#procSearch', '')  # der Browser stellt Eingaben beim Neuladen wieder her
     await pg.reload(); await pg.wait_for_function('() => typeof App !== "undefined" && App.ready', timeout=60000)
-    check('bleibt nach Neuladen zu', await pg.evaluate(vis) == n1 and await pg.get_attribute('.proc-cat >> nth=0', 'aria-expanded') == 'false')
+    st = await pg.evaluate("() => ({ sichtbar: [...document.querySelectorAll('.proc-item')].filter(e => e.offsetParent).length, suche: document.querySelector('#procSearch').value, zu: localStorage.getItem('sidera.procClosed'), offen: document.querySelector('.proc-cat').getAttribute('aria-expanded') })")
+    check('bleibt nach Neuladen zu', st['sichtbar'] == n1 and st['offen'] == 'false', [n0, n1, st])
     await pg.click('.proc-cat >> nth=0'); check('wieder aufklappen', await pg.evaluate(vis) == n0)
 
 async def cascade(b):
