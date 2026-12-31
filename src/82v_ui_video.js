@@ -98,7 +98,7 @@ WIDGETS.video = {
       const an = src.analysis, W = p.crop > 0 ? p.crop : Math.ceil(((an && an.diam || det.diam) * 1.45 + 24) / 16) * 16;
       c.strokeStyle = det.partial ? '#ff6b6b' : '#9cc27f'; c.beginPath(); c.arc(det.cx * sc, det.cy * sc, det.diam / 2 * sc, 0, 2 * Math.PI); c.stroke();
       const x0 = Math.round(det.cx - W / 2), y0 = Math.round(det.cy - W / 2);
-      c.strokeStyle = '#d97757'; c.setLineDash([5, 4]); c.strokeRect(x0 * sc, y0 * sc, W * sc, W * sc); c.setLineDash([]);
+      c.strokeStyle = MARK_COL; c.setLineDash([5, 4]); c.strokeRect(x0 * sc, y0 * sc, W * sc, W * sc); c.setLineDash([]);
       if (p.useAP) this.drawAPs(c, img, L, x0, y0, Math.min(W, img.w), Math.min(W, img.h), sc, p);
     } else if (p.useAP) this.drawAPs(c, img, L, 0, 0, img.w, img.h, sc, p);
   },

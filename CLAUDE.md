@@ -98,10 +98,17 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
 - `tools/gen_puzzles.js <seed> <minuten>` erzeugt Kandidaten, `tools/pack_puzzles.js <dateien…>` prüft sie unabhängig und schreibt `src/78_chess_puzzles.js`. Engine-Änderungen mit `node tools/perft.js` prüfen.
 
 ## Gestaltung
-- Farben/Schriften nur über die Tokens in `:root` (`src/styles.css`): `--bg`, `--panel`, `--raise`, `--field`, `--ink`, `--muted`,
-  `--accent` (einziger Signalton, Ton-Orange), `--sel` (Blau: Auswahl/Fokus), `--r` (8px), `--r-lg`, `--r-xl`, `--img-bg` (Bildfenster
-  innen, immer dunkel). Keine festen Farben in CSS – Tönungen mit `color-mix(in srgb, var(--accent) 10%, transparent)`.
-  Canvas-Schriften: `"Sidera Sans"` (Inter), `"Sidera Mono"`, `"Sidera Serif"`.
+- Leitbild: nüchternes, dichtes Werkzeugprogramm wie klassische Astro-Software (Vorbild im Charakter: PixInsight; Name, Logo und
+  Symbole anderer Programme nicht übernehmen). Keine Karten mit großen Radien, Pillen-Reiter, getönten Symbol-Kacheln, weichen
+  Schatten oder Serifen-Überschriften in der Oberfläche.
+- Farben/Schriften nur über die Tokens in `:root` (`src/styles.css`): `--bg` (Arbeitsfläche), `--panel`, `--raise` (Knöpfe), `--field`,
+  `--title`/`--title-on` (Titelleisten, Abschnittsbalken/aktives Fenster), `--ink`, `--muted`, `--sel` + `--sel-bg`/`--sel-ink` (Blau: Auswahl,
+  Fokus, Hauptknopf), `--accent` (Bernstein, nur Markierungen: Kurven, Rahmen, „bearbeitet“), `--r` (2px), `--img-bg` (Bildfenster innen,
+  immer dunkel). Keine festen Farben in CSS – Tönungen mit `color-mix(in srgb, var(--sel) 10%, transparent)`. Markierungen im Bild
+  (Canvas): `MARK_COL` (`80_ui_core.js`). Canvas-Schriften: `"Sidera Sans"` (Open Sans), `"Sidera Mono"`; `"Sidera Serif"` nur im Startbanner.
+- Größen über `--fs`/`--fs-s`/`--fs-xs`/`--fs-l`, `--ctl`/`--ctl-s` (Höhe von Knöpfen/Feldern), `--title-h`, `--row-y`: dicht mit der Maus, größer im
+  Block `@media (pointer: coarse), (max-width: 999px)` – deshalb keine festen Schrift- und Knopfgrößen setzen.
+- Prozessdialoge am PC: Beschriftung rechtsbündig | Zahl | Regler in einer Zeile (Abschnitt „Feinschliff“), am Handy untereinander.
 - Drei Themen: hell = `:root`, dunkel = Klasse `theme-dark` (Standard), Rotlicht = Klasse `rotlicht` (übersteuert beide, steht
   zuletzt). Neue Tokens in allen drei Blöcken setzen. Einstellung `App.settings.theme` (`dark` = Standard, auch ohne Eintrag/`light`/`system`), angewendet in
   `src/splash.js` (vor dem ersten Bild) und `applyTheme` (`81_ui_shell.js`); umschalten mit `setTheme(v)` (Knopf `#qTheme` in der Kopfzeile,
@@ -112,7 +119,7 @@ Antworten an den Nutzer auf **Deutsch**. Kommentare und UI-Texte im Code ebenfal
   unten links mitführen. `python3 tools/make_logo.py` erzeugt aus `src/logo/horsehead.jpg` Banner, Symbol und `desktop/build/icon.png`.
 - Schriften liegen als woff2 in `src/fonts/` (`<paket>-<latin|cyrillic>-<gewicht>-<normal|italic>.woff2`), `build.py` bettet sie ein.
 - Kopfzeile: `fitTopbar` (`81_ui_shell.js`) verdichtet sie stufenweise (`.topbar.fit1…7`), damit nichts abgeschnitten wird;
-  neue Knöpfe dort einplanen und mit `test/ui/capture_tab_ui.py` (alle Breiten und Sprachen) prüfen.
+  neue Knöpfe dort einplanen und mit `test/ui/capture_tab_ui.py` (alle Breiten und Sprachen) prüfen. Dialoge und Prozessbaum: `python3 test/ui/design_ui.py`.
 
 ## Assistent & KI-Gewichte
 - Schritte in `ASSIST_STEPS` (`src/86t_ui_assistant.js`): `t`, `s`, `why` sind Übersetzungsschlüssel.

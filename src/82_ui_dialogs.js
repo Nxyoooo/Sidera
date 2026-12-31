@@ -21,8 +21,8 @@ class ProcDialog {
     const root = this.root = el('section', { class: 'dlg', role: 'dialog', 'aria-label': d.id });
     this.descEl = el('p', { class: 'dlg-desc', text: d.desc }); this.descEl.hidden = !!store.get('seenDesc_' + d.id, false);
     const head = el('header', { class: 'dlg-head' },
-      el('span', { class: 'dlg-ico', html: procIco(d.id, 20) }),
-      el('div', { class: 'dlg-titles' }, el('span', { class: 'dlg-cat', text: catLabel(d.cat) }), el('h3', { text: d.id })),
+      el('span', { class: 'dlg-ico', html: procIco(d.id, 16) }),
+      el('div', { class: 'dlg-titles', title: catLabel(d.cat) }, el('h3', { text: d.id })),
       el('button', { class: 'icon-btn sm info-btn', title: 'Erklärung: was der Prozess kann und wie er funktioniert', 'aria-label': 'Erklärung', text: 'i', onclick: () => openProcHelp(d.id, { fromDialog: true }) }),
       el('button', { class: 'icon-btn sm only-mobile', title: 'Größe', 'aria-label': 'Dialoggröße umschalten', text: '⇕', onclick: () => { root.classList.toggle('tall'); requestAnimationFrame(updateOcclusion); } }),
       el('button', { class: 'icon-btn sm', title: 'Schließen', 'aria-label': 'Schließen', html: svgIco('close', 14), onclick: () => this.close() }));
@@ -48,13 +48,18 @@ class ProcDialog {
     $('#dialogLayer').append(root);
     if (!isMobile()) {
       const n = _dlgCount++ % 6, side = $('#side'), sw = side && side.offsetWidth ? side.offsetWidth : 0;
-      root.style.right = (sw + 16 + n * 22) + 'px'; root.style.top = (96 + n * 26) + 'px';
+      root.style.right = (sw + 8 + n * 22) + 'px'; this.place($('#canvasWrap').getBoundingClientRect().top + 8 + n * 24);
       this.makeDraggable(head);
     }
     if (this.widget) this.widget.mount(this, this.wbox);
     this.renderParams(); this.refreshTarget();
     root.addEventListener('pointerdown', () => this.focus(), true);
     root.addEventListener('keydown', e => { if (e.key === 'Escape') this.close(); });
+  }
+  // Oberkante setzen; die Höhe endet am Fensterrand, damit die Knopfleiste immer erreichbar bleibt (beim Hochziehen wächst der Dialog)
+  place(top) {
+    this.root.style.top = top + 'px';
+    if (this.topMin === undefined || top < this.topMin) { this.topMin = top; this.root.style.setProperty('--dlg-top', top + 'px'); }
   }
   makeDraggable(handle) {
     let sx, sy, ox, oy, drag = false;
@@ -65,7 +70,7 @@ class ProcDialog {
     });
     handle.addEventListener('pointermove', e => {
       if (!drag) return;
-      this.root.style.left = clamp(ox + e.clientX - sx, 0, innerWidth - 80) + 'px'; this.root.style.top = clamp(oy + e.clientY - sy, 40, innerHeight - 60) + 'px';
+      this.root.style.left = clamp(ox + e.clientX - sx, 0, innerWidth - 80) + 'px'; this.place(clamp(oy + e.clientY - sy, 28, innerHeight - 40));
     });
     handle.addEventListener('pointerup', () => { drag = false; });
   }
@@ -375,7 +380,7 @@ WIDGETS.histogram = {
     for (let i = 0; i <= 200; i++) { const x = i / 200, y = htApply(x, c0, m, c1); if (i) ctx.lineTo(x * W, HH - y * (HH - 2)); else ctx.moveTo(x * W, HH - y * (HH - 2)); }
     ctx.stroke();
     const mx = c0 + m * (c1 - c0), tri = (x, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x * W, HH + 2); ctx.lineTo(x * W - 7, H - 1); ctx.lineTo(x * W + 7, H - 1); ctx.closePath(); ctx.fill(); ctx.strokeStyle = P.dark ? '#141413' : P.faint; ctx.lineWidth = 1; ctx.stroke(); };
-    tri(c0, P.dark ? '#2a2927' : '#1f1e1d'); tri(mx, P.dark ? '#8f8d85' : '#8f8d85'); tri(c1, P.dark ? '#f5f4ef' : '#ffffff');
+    tri(c0, P.dark ? '#2a2b2c' : '#1b1c1d'); tri(mx, '#8c8f92'); tri(c1, P.dark ? '#f0f0f0' : '#ffffff');
     if (hs) {
       const h = c === 'K' ? d.state.lum : hs['RGB'.indexOf(c)] || hs[0], tot = h.reduce((a, b) => a + b, 0) || 1;
       let lo = 0, hi = 0; for (let i = 0; i < h.length; i++) { const b = (i + 0.5) / h.length; if (b < c0) lo += h[i]; if (b > c1) hi += h[i]; }
@@ -638,10 +643,10 @@ WIDGETS.crop = {
     ctx.save();
     if (p.angle) { ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.rotate(p.angle * Math.PI / 180); ctx.translate(-(r.x + r.w / 2), -(r.y + r.h / 2)); } // wie im Prozess: der Rahmen kippt im Uhrzeigersinn, der Inhalt dreht sich dagegen
     ctx.fillStyle = 'rgba(7,6,5,0.55)'; ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.rect(r.x, r.y, r.w, r.h); ctx.fill('evenodd');
-    ctx.strokeStyle = '#d97757'; ctx.lineWidth = 1.5; ctx.strokeRect(r.x, r.y, r.w, r.h);
-    ctx.strokeStyle = 'rgba(217,119,87,0.35)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = MARK_COL; ctx.lineWidth = 1.5; ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = 'rgba(240,180,64,0.4)'; ctx.lineWidth = 1;
     for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(r.x + r.w * i / 3, r.y); ctx.lineTo(r.x + r.w * i / 3, r.y + r.h); ctx.moveTo(r.x, r.y + r.h * i / 3); ctx.lineTo(r.x + r.w, r.y + r.h * i / 3); ctx.stroke(); }
-    ctx.fillStyle = '#d97757';
+    ctx.fillStyle = MARK_COL;
     for (const [hx, hy] of this.handles(r)) ctx.fillRect(hx - 5, hy - 5, 10, 10);
     ctx.restore();
   },

@@ -10,7 +10,7 @@ const ICO = {
   stf: '<path d="M3 17h14"/><path d="M3 16c4 0 4-11 14-12"/>',
   stfu: '<path d="M3 17h14"/><path d="M3 16c4 0 4-11 14-12" style="stroke:var(--ch-r)"/><path d="M3 16c5 0 5-8 14-9" style="stroke:var(--ch-g)"/><path d="M3 16c6 0 6-5 14-6" style="stroke:var(--ch-b)"/>',
   stfoff: '<path d="M3 17h14"/><path d="M3 16L17 3"/><path d="M14 14l4 4M18 14l-4 4"/>',
-  mask: '<rect x="3" y="3" width="14" height="14" rx="2.5"/><circle cx="10" cy="10" r="3.6"/>',
+  mask: '<rect x="3" y="3" width="14" height="14" rx="1"/><circle cx="10" cy="10" r="3.6"/>',
   rect: '<rect x="3.5" y="4.5" width="13" height="11" rx="1" stroke-dasharray="2.6 2"/>',
   pan: '<path d="M10 2v16M2 10h16M10 2l-2.5 2.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/>',
   probe: '<circle cx="10" cy="10" r="6"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4"/>',
@@ -181,7 +181,7 @@ function openDropdown(btn, items, sub = false) {
   document.body.append(dd);
   const dr = dd.getBoundingClientRect();
   if (sub) { dd.style.left = Math.min(r.right - 2, innerWidth - dr.width - 6) + 'px'; dd.style.top = Math.min(r.top - 4, innerHeight - dr.height - 6) + 'px'; }
-  else { dd.style.left = Math.min(r.left, innerWidth - dr.width - 6) + 'px'; dd.style.top = r.bottom + 2 + 'px'; }
+  else { dd.style.left = Math.min(r.left, innerWidth - dr.width - 6) + 'px'; dd.style.top = r.bottom + 'px'; }
 }
 function closeMenus() { $$('.dropdown').forEach(d => d.remove()); $$('.menu-btn.open').forEach(b => b.classList.remove('open')); }
 function openDrawerMenu() {
@@ -210,15 +210,26 @@ function renderExplorer() {
     el('button', { class: 'proc-item', title: d.desc, onclick: () => { openProcess(d.id); if (isMobile()) closeDrawers(); } },
       el('span', { class: 'proc-ico-tile', html: procIco(d.id) }), el('span', { class: 'proc-name', text: d.id })),
     el('button', { class: 'proc-info info-btn', title: 'Erklärung: was der Prozess kann und wie er funktioniert', 'aria-label': 'Erklärung', text: 'i', onclick: e => { e.stopPropagation(); openProcHelp(d.id); } }));
+  // Kategorien lassen sich wie in einem Dateibaum zuklappen (bleibt gespeichert); bei einer Suche sind alle offen
+  const closed = new Set(store.get('procClosed', []));
+  const group = (key, label) => {
+    const shut = !q && closed.has(key), g = el('div', { class: 'proc-group' + (shut ? ' closed' : '') });
+    const head = el('button', { class: 'proc-cat', type: 'button', 'aria-expanded': String(!shut), text: label, onclick: () => {
+      const now = g.classList.toggle('closed'); head.setAttribute('aria-expanded', String(!now));
+      if (now) closed.add(key); else closed.delete(key);
+      store.set('procClosed', [...closed]);
+    } });
+    g.append(head); return g;
+  };
   if (!q && App.recent.length) {
-    const g = el('div', { class: 'proc-group' }, el('div', { class: 'proc-cat', text: 'Zuletzt verwendet' }));
+    const g = group('_recent', 'Zuletzt verwendet');
     for (const id of App.recent) if (PROCS[id]) g.append(item(PROCS[id]));
     box.append(g);
   }
   for (const [c, l] of PROC_CATS) {
     const list = Object.values(PROCS).filter(d => d.cat === c && (!q || d.id.toLowerCase().includes(q) || (d.short || '').toLowerCase().includes(q) || (d.desc || '').toLowerCase().includes(q)));
     if (!list.length) continue;
-    const g = el('div', { class: 'proc-group' }, el('div', { class: 'proc-cat', text: l }));
+    const g = group(c, l);
     list.forEach(d => g.append(item(d)));
     box.append(g);
   }
@@ -467,14 +478,14 @@ function chartPal() {
   const dark = v('--chart-mode', 'dark') !== 'light';
   return {
     dark, blend: dark ? 'lighter' : 'multiply',
-    bg: v('--chart-bg', '#1b1a19'), grid: v('--grid', 'rgba(128,128,128,0.15)'), ink: v('--ink', '#f5f4ef'), muted: v('--muted', '#a09e96'),
-    faint: v('--faint', '#75736c'), line2: v('--line-2', '#4e4d48'), raise: v('--raise', '#30302e'), accent: v('--accent', '#d97757'), sel: v('--sel', '#6aa8ec'),
+    bg: v('--chart-bg', '#1b1c1d'), grid: v('--grid', 'rgba(128,128,128,0.15)'), ink: v('--ink', '#e4e5e6'), muted: v('--muted', '#a3a7aa'),
+    faint: v('--faint', '#7d8286'), line2: v('--line-2', '#63676b'), raise: v('--raise', '#3b3e40'), accent: v('--accent', '#e0a840'), sel: v('--sel', '#6ba5dc'),
     rgb: dark ? ['rgba(255,110,100,0.75)', 'rgba(110,225,140,0.7)', 'rgba(110,160,255,0.75)'] : ['rgba(220,70,55,0.5)', 'rgba(40,165,85,0.45)', 'rgba(55,105,225,0.5)'],
-    mono: dark ? 'rgba(236,233,224,0.78)' : 'rgba(31,30,29,0.42)',
-    area: a => (dark ? 'rgba(236,233,224,' : 'rgba(31,30,29,') + a + ')', // neutrale Fläche (Histogramm hinter Kurven)
-    dim: dark ? 'rgba(0,0,0,0.45)' : 'rgba(31,30,29,0.10)',
-    ch: dark ? { K: '#ece9e0', R: '#ff7a6b', G: '#7ee39a', B: '#7fb0ff', L: '#e8e2c8', a: '#f39ad0', b: '#f2d36b', c: '#c9a6ff', H: '#ffb15c', S: '#68d8e8' }
-      : { K: '#1f1e1d', R: '#d03a2c', G: '#25934c', B: '#2d66cc', L: '#5c574b', a: '#c03d8c', b: '#b07d00', c: '#7650c9', H: '#cc6a12', S: '#12899b' }
+    mono: dark ? 'rgba(228,229,230,0.78)' : 'rgba(26,27,28,0.42)',
+    area: a => (dark ? 'rgba(228,229,230,' : 'rgba(26,27,28,') + a + ')', // neutrale Fläche (Histogramm hinter Kurven)
+    dim: dark ? 'rgba(0,0,0,0.45)' : 'rgba(26,27,28,0.10)',
+    ch: dark ? { K: '#e4e5e6', R: '#ff7a6b', G: '#7ee39a', B: '#7fb0ff', L: '#e8e2c8', a: '#f39ad0', b: '#f2d36b', c: '#c9a6ff', H: '#ffb15c', S: '#68d8e8' }
+      : { K: '#1a1b1c', R: '#d03a2c', G: '#25934c', B: '#2d66cc', L: '#5c574b', a: '#c03d8c', b: '#b07d00', c: '#7650c9', H: '#cc6a12', S: '#12899b' }
   };
 }
 function drawHistogram(cv, img, o = {}) {

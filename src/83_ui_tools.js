@@ -561,6 +561,7 @@ async function init() {
   } else await aiLoadVersions();
   sp.models(aiModelsLine());
   log(t('{0} {1} bereit – {2} Prozesse. Alle Berechnungen laufen lokal im Browser.', APP_NAME, APP_VERSION, Object.keys(PROCS).length), 'ok');
+  if (document.fonts && document.fonts.load) document.fonts.load('12px "Sidera Mono"').catch(() => { /* Ersatzschrift */ }); // Diagramme zeichnen sofort damit
   App.ready = true;
   sp.status(t('Bereit'), 1); sp.done();
   if (!store.get('welcomed', false)) { store.set('welcomed', true); setTimeout(() => toast($('#qGuide').offsetParent ? 'Willkommen! „Leitfaden“ oben rechts zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.' : 'Willkommen! Werkzeuge → Workflow-Leitfaden zeigt den typischen Workflow – Hilfe → Erste Schritte erklärt die Bedienung.', 'info', 7000), sp.shown ? 2200 : 600); }

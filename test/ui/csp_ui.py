@@ -36,7 +36,7 @@ async def main():
         await pg.goto(base + 'index.html')
         await pg.wait_for_function('() => typeof App !== "undefined" && App.ready', timeout=60000)
         res['CSP-Header aktiv'] = await pg.evaluate("async () => (await fetch(location.href)).headers.get('content-security-policy') !== null")
-        res['Schriften'] = await pg.evaluate("async () => { await document.fonts.ready; return ['Sidera Sans', 'Sidera Mono', 'Sidera Serif'].map(f => document.fonts.check('12px \"' + f + '\"')); }")
+        res['Schriften'] = await pg.evaluate("async () => Promise.all(['Sidera Sans', 'Sidera Mono', 'Sidera Serif'].map(async f => { const r = await document.fonts.load('12px \"' + f + '\"').catch(() => []); return r.length > 0 && r.every(x => x.status === 'loaded'); }))")
         await pg.evaluate('newSynthImage()'); await pg.wait_for_function('() => App.views.size >= 1 && !App.busy', timeout=60000)
         res['Prozesse'] = await pg.evaluate(r'''async () => {
           const out = {};

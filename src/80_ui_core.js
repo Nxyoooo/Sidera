@@ -26,6 +26,9 @@ const store = {
   set(k, v) { try { localStorage.setItem('sidera.' + k, JSON.stringify(v)); } catch (e) { /* Speicher nicht verfügbar */ } }
 };
 
+// Markierungen im Bild (Rahmen, Punkte, Zuschnitt): Bernstein, auf Nebeln wie auf dunklem Himmel gut zu sehen
+const MARK_COL = '#f0b440';
+
 const App = {
   views: new Map(), order: [], activeId: null, dialogs: new Map(), focusDlg: null,
   icons: procList(store.get('icons', [])).map(procCanonIcon), recent: procList(store.get('recent', [])).map(procCanon),
@@ -181,7 +184,7 @@ function renderView(v) {
   if (v.needFit) fitView(v);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const act = v.id === App.activeId, g = geom(v), z = g.z, iw = v.img.w, ih = v.img.h;
-  ctx.fillStyle = '#070605'; ctx.fillRect(g.ox, g.oy, iw * z, ih * z);
+  ctx.fillStyle = '#060606'; ctx.fillRect(g.ox, g.oy, iw * z, ih * z);
   if (!act && !(v.win && v.win.max) && (z * iw < 2600 && z * ih < 2600)) {
     const pb = ensureProxyBase(v); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(pb, g.ox, g.oy, iw * z, ih * z);
@@ -224,7 +227,7 @@ function renderView(v) {
   if (act && v.regionPreview) {
     const r = v.regionPreview; ctx.imageSmoothingEnabled = z < 1;
     ctx.drawImage(r.canvas, g.ox + r.x * z, g.oy + r.y * z, r.w * z, r.h * z);
-    ctx.strokeStyle = '#d97757'; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.strokeRect(g.ox + r.x * z, g.oy + r.y * z, r.w * z, r.h * z);
+    ctx.strokeStyle = MARK_COL; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.strokeRect(g.ox + r.x * z, g.oy + r.y * z, r.w * z, r.h * z);
   }
   if (v.preview) {
     const p = v.preview; ctx.strokeStyle = '#6aa8ec'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);

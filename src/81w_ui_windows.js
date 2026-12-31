@@ -3,7 +3,7 @@
 //  Fenster lassen sich nebeneinander anordnen, maximieren und zu quadratischen
 //  Symbolen (mit Bildname) verkleinern, die ebenfalls frei platzierbar sind.
 // =====================================================================
-const WS = { z: 10, cascade: 0, get TITLE() { return isMobile() ? 34 : 30; } };
+const WS = { z: 10, cascade: 0, get TITLE() { return isMobile() ? 34 : 24; } };
 const iconSize = () => (isMobile() ? 78 : 92);
 const wsSize = () => ({ W: App.ws ? App.ws.clientWidth : 800, H: App.ws ? App.ws.clientHeight : 600 });
 Object.assign(ICO, {
@@ -60,7 +60,7 @@ function drawIconThumb(v) {
   if (v.disp.thumbKey === key && v.disp.thumbImg === v.img) return;
   const pb = ensureProxyBase(v), c = ic._thumb, ctx = c.getContext('2d'), S = c.width, a = v.img.w / v.img.h;
   const w = a >= 1 ? S : S * a, h = a >= 1 ? S / a : S;
-  ctx.fillStyle = '#070605'; ctx.fillRect(0, 0, S, S); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#060606'; ctx.fillRect(0, 0, S, S); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(pb, (S - w) / 2, (S - h) / 2, w, h);
   v.disp.thumbKey = key; v.disp.thumbImg = v.img;
 }

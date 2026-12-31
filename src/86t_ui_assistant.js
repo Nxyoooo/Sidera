@@ -265,17 +265,17 @@ function openReelExport() {
 }
 async function reelScenes(o) {
   const a = App.assist, recs = a.rec.map((r, i) => ({ r, i })).filter(x => x.r && x.r.after);
-  if (document.fonts && document.fonts.load) await Promise.all(['300 italic 100px "Sidera Serif"', '500 100px "Sidera Serif"', '500 40px "Sidera Mono"', '400 30px "Sidera Mono"', '500 30px "Sidera Sans"'].map(f => document.fonts.load(f).catch(() => null)));
+  if (document.fonts && document.fonts.load) await Promise.all(['600 100px "Sidera Sans"', '500 40px "Sidera Mono"', '400 30px "Sidera Mono"', '500 30px "Sidera Sans"'].map(f => document.fonts.load(f).catch(() => null)));
   const bmp = async b => (b ? createImageBitmap(b.blob) : null);
   for (const x of recs) { x.b = await bmp(x.r.before); x.a = await bmp(x.r.after); }
   const last = recs.length ? recs[recs.length - 1].a : null, first = recs.length ? recs[0].b || recs[0].a : null;
   const S = o.sec, INTRO = 2.4, OUTRO = 2.8, total = INTRO + recs.length * S + OUTRO;
-  const C = { bg: '#1f1e1d', deep: '#141413', ink: '#f5f4ef', muted: '#a09e96', faint: '#75736c', line: '#3a3935', line2: '#4e4d48', accent: '#d97757', sel: '#6aa8ec', area: 'rgba(160,158,150,0.30)' }; // Reel immer dunkel
+  const C = { bg: '#232425', deep: '#121212', ink: '#e4e5e6', muted: '#a3a7aa', faint: '#7d8286', line: '#3b3e40', line2: '#63676b', accent: '#e0a840', sel: '#6ba5dc', area: 'rgba(160,163,166,0.30)' }; // Reel immer dunkel
   const W = 1080, H = 1920, M = 72, N = ASSIST_STEPS.length, pad = n => String(n).padStart(2, '0');
   const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
   const cover = (ctx, im, x, y, w, h, zoom = 1) => { if (!im) return; const k = Math.max(w / im.width, h / im.height) * zoom, sw = w / k, sh = h / k; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); };
   const ruler = (ctx, y) => { ctx.strokeStyle = C.line2; ctx.lineWidth = 2; for (let i = 0; i <= 64; i++) { const x = M + (W - 2 * M) * i / 64, l = i % 8 === 0 ? 22 : i % 4 === 0 ? 14 : 7; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - l); ctx.stroke(); } };
-  const brand = ctx => { ctx.fillStyle = C.ink; ctx.font = '500 44px "Sidera Serif", Georgia, serif'; ctx.textAlign = 'right'; ctx.fillText('Sidera', W - M, 118); ctx.fillStyle = C.faint; ctx.font = '400 20px "Sidera Mono", monospace'; ctx.fillText(i18nLookup('ASTRO-WERKBANK'), W - M, 148); ctx.textAlign = 'left'; };
+  const brand = ctx => { ctx.fillStyle = C.ink; ctx.font = '600 40px "Sidera Sans", sans-serif'; ctx.textAlign = 'right'; ctx.fillText('Sidera', W - M, 118); ctx.fillStyle = C.faint; ctx.font = '400 20px "Sidera Mono", monospace'; ctx.fillText(i18nLookup('ASTRO-WERKBANK'), W - M, 148); ctx.textAlign = 'left'; };
   const sc = { total, title: o.title, draw(ctx, tt) {
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     const box = [M, 430, W - 2 * M, 880];
@@ -284,7 +284,7 @@ async function reelScenes(o) {
       ctx.save(); ctx.beginPath(); ctx.rect(...box); ctx.clip(); cover(ctx, first, ...box, 1.08 - 0.05 * f); ctx.restore();
       ctx.strokeStyle = C.line2; ctx.lineWidth = 2; ctx.strokeRect(box[0] + 1, box[1] + 1, box[2] - 2, box[3] - 2);
       brand(ctx);
-      ctx.fillStyle = C.ink; ctx.font = '300 italic 104px "Sidera Serif", Georgia, serif'; ctx.fillText(i18nLookup('Vom Stapel'), M, 260); ctx.fillText(i18nLookup('zum Bild'), M, 370);
+      ctx.fillStyle = C.ink; ctx.font = '600 92px "Sidera Sans", sans-serif'; ctx.fillText(i18nLookup('Vom Stapel'), M, 260); ctx.fillText(i18nLookup('zum Bild'), M, 370);
       ctx.fillStyle = C.muted; ctx.font = '400 30px "Sidera Mono", monospace'; ctx.fillText(this.title.toUpperCase().slice(0, 40), M, 1390);
       ctx.fillStyle = C.faint; ctx.fillText(t('{0} Schritte', recs.length), M, 1440);
       ruler(ctx, 1860); return;
@@ -295,7 +295,7 @@ async function reelScenes(o) {
       ctx.save(); ctx.beginPath(); ctx.rect(M, 220, W - 2 * M, 1240); ctx.clip(); cover(ctx, last, M, 220, W - 2 * M, 1240, 1 + 0.04 * f); ctx.restore();
       ctx.strokeStyle = C.line2; ctx.lineWidth = 2; ctx.strokeRect(M + 1, 221, W - 2 * M - 2, 1238);
       brand(ctx);
-      ctx.fillStyle = C.ink; ctx.font = '300 italic 112px "Sidera Serif", Georgia, serif'; ctx.fillText(this.title.slice(0, 22), M, 1600);
+      ctx.fillStyle = C.ink; ctx.font = '600 84px "Sidera Sans", sans-serif'; ctx.fillText(this.title.slice(0, 22), M, 1600);
       ctx.fillStyle = C.muted; ctx.font = '400 28px "Sidera Mono", monospace'; ctx.fillText(i18nLookup('Bearbeitet mit Sidera'), M, 1670);
       ruler(ctx, 1860); return;
     }
@@ -307,7 +307,7 @@ async function reelScenes(o) {
     const wn = ctx.measureText(pad(x.i + 1)).width; ctx.fillStyle = C.faint; ctx.fillText(' / ' + pad(N), M + wn, 128);
     brand(ctx);
     for (let i = 0; i < N; i++) { const sw = (W - 2 * M - (N - 1) * 10) / N, xx = M + i * (sw + 10); ctx.fillStyle = i < x.i ? C.line2 : i === x.i ? C.accent : C.line; ctx.fillRect(xx, 176, sw, i === x.i ? 8 : 4); }
-    ctx.fillStyle = C.ink; ctx.font = '500 108px "Sidera Serif", Georgia, serif'; ctx.fillText(i18nLookup(st.t), M, 318);
+    ctx.fillStyle = C.ink; ctx.font = '600 84px "Sidera Sans", sans-serif'; ctx.fillText(i18nLookup(st.t), M, 318);
     ctx.fillStyle = C.muted; ctx.font = '400 29px "Sidera Mono", monospace'; ctx.fillText(x.r.sub ? i18nLookup(x.r.sub) : stepSub(st, x.r.params), M, 374);
     // Bild: vorher → nachher als Wischblende
     const [bx, by, bw, bh] = box;
@@ -317,7 +317,7 @@ async function reelScenes(o) {
       if (wipe > 0) { ctx.fillStyle = C.accent; ctx.fillRect(wx - 2, by, 4, bh); } }
     ctx.restore();
     ctx.strokeStyle = C.line2; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
-    const tag = (s, right) => { ctx.font = '500 22px "Sidera Mono", monospace'; const tw = ctx.measureText(s).width + 24, tx = right ? bx + bw - tw - 16 : bx + 16; ctx.fillStyle = 'rgba(20,20,19,0.78)'; ctx.fillRect(tx, by + 16, tw, 40); ctx.fillStyle = C.ink; ctx.fillText(s, tx + 12, by + 44); };
+    const tag = (s, right) => { ctx.font = '500 22px "Sidera Mono", monospace'; const tw = ctx.measureText(s).width + 24, tx = right ? bx + bw - tw - 16 : bx + 16; ctx.fillStyle = 'rgba(18,18,18,0.8)'; ctx.fillRect(tx, by + 16, tw, 40); ctx.fillStyle = C.ink; ctx.fillText(s, tx + 12, by + 44); };
     if (x.b) { if (wipe < 0.98) tag(i18nLookup('VORHER'), true); if (wipe > 0.02) tag(i18nLookup('NACHHER'), false); }
     // Histogramm + Kurve
     drawScope(ctx, M, 1350, W - 2 * M, 400, { before: x.r.before && x.r.before.hist, after: x.r.after.hist, mix: wipe, curve: x.r.curve || null, reveal: x.r.curve ? wipe : 1, pivot: x.r.pivot, scale: 2,

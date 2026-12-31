@@ -38,7 +38,7 @@ async def main():
                 await ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => window.report(document.documentElement.classList.contains('theme-dark')));")
                 await pg.goto(URL); await ready(pg)
                 s = await pg.evaluate(STATE); res['Standard bei System ' + scheme] = s
-                check('Standard dunkel ' + scheme, s['dark'] and s['scheme'] == 'dark' and s['bg'] == '#262624', s)
+                check('Standard dunkel ' + scheme, s['dark'] and s['scheme'] == 'dark' and s['bg'] == '#232425', s)
                 check('früh gesetzt (Standard) ' + scheme, early[:1] == [True], early)
                 await ctx.close()
             # ---------- „System“: hell / dunkel wie das Betriebssystem ----------
@@ -54,11 +54,11 @@ async def main():
                 check('System ' + scheme, s['dark'] == (scheme == 'dark') and s['scheme'] == scheme, s)
                 check('früh gesetzt ' + scheme, early[:1] == [scheme == 'dark'], early)
                 if scheme == 'light':
-                    check('helle Fläche', s['bg'] == '#faf9f5' and s['body'] == 'rgb(250, 249, 245)', s)
+                    check('helle Fläche', s['bg'] == '#c6c9cc' and s['body'] == 'rgb(198, 201, 204)', s)
                     # Systemwechsel während des Betriebs
                     await pg.emulate_media(color_scheme='dark'); await pg.wait_for_timeout(200)
                     s2 = await pg.evaluate(STATE); res['Systemwechsel'] = s2
-                    check('Systemwechsel folgt', s2['dark'] and s2['bg'] == '#262624', s2)
+                    check('Systemwechsel folgt', s2['dark'] and s2['bg'] == '#232425', s2)
                 await ctx.close()
 
             # ---------- Kopfzeilen-Knopf und Menü ----------
@@ -124,12 +124,12 @@ async def main():
                 s = await pg.evaluate(STATE); res['Rotlicht ' + th] = s
                 check('Rotlicht ' + th, s['night'] and s['bg'] == '#0a0302' and s['mode'] == 'dark' and s['scheme'] == 'dark' and max(s['hist']) < 40, s)
             await pg.evaluate("() => doAction('night')"); await pg.wait_for_timeout(200)
-            s = await pg.evaluate(STATE); check('Rotlicht aus', not s['night'] and s['bg'] == '#262624', s)
+            s = await pg.evaluate(STATE); check('Rotlicht aus', not s['night'] and s['bg'] == '#232425', s)
             # Startbanner („Über Sidera“) bleibt im hellen Thema dunkel
             await pg.evaluate("() => { App.settings.theme = 'light'; applyTheme(); doAction('about'); }"); await pg.wait_for_timeout(400)
             card = await pg.evaluate("() => { const c = document.querySelector('.about-banner .splash-card'); return c ? [getComputedStyle(c).getPropertyValue('--deep').trim(), getComputedStyle(c.querySelector('.splash-title')).color] : null; }")
             res['Banner'] = card
-            check('Banner dunkel', card and card[0] == '#1b1a19' and card[1] == 'rgb(245, 244, 239)', card)
+            check('Banner dunkel', card and card[0] == '#1b1c1d' and card[1] == 'rgb(228, 229, 230)', card)
             await ctx.close()
 
             # ---------- Sprachen: Auswahl übersetzt ----------

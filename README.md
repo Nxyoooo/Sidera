@@ -46,9 +46,9 @@ Bildbearbeitung für Astrofotos nach dem Vorbild von PixInsight, als **eine einz
 - **Caelum schützt Galaxien**: kompakte und elliptische Galaxien (z. B. M32, der Kern von M31, kleine Hintergrundgalaxien)
   werden nicht mehr als Sterne entfernt; Vordergrundsterne auf den Galaxien verschwinden weiterhin (abschaltbar mit
   „Galaxien schützen“)
-- Ruhige, helle Oberfläche im Stil moderner Desktop-Programme (warmes Papierweiß, abgerundete Flächen, feine Linien,
-  ein orangefarbener Akzent) und ein passendes dunkles Thema – Einstellungen → Erscheinungsbild: System, Hell oder
-  Dunkel; Bildfenster bleiben innen dunkel. Eingebettete Schriften (Inter, IBM Plex Mono, Spectral – OFL, siehe
+- Nüchterne, dichte Oberfläche wie bei klassischer Astro-Software: neutrales Grau, schmale Titelleisten, Prozessliste als
+  Baum (Kategorien zuklappbar), Dialoge mit Beschriftung, Zahl und Regler in einer Zeile. Dunkel (Standard), Hell oder
+  wie das System über Einstellungen → Erscheinungsbild; bei Touch-Bedienung werden Knöpfe und Regler größer. Bildfenster bleiben innen dunkel. Eingebettete Schriften (Open Sans, IBM Plex Mono, Spectral – OFL, siehe
   `src/fonts/OFL.txt`); **Rotlicht-Modus** (Umschalt+R) schont die Dunkeladaption am Teleskop
 - Logo: Pferdekopfnebel im Infrarot, Bild: NASA, ESA, and The Hubble Heritage Team (STScI/AURA) – im App-Symbol,
   Startbanner und Dialog „Über Sidera“ klein unten links genannt; Dateien erzeugt `tools/make_logo.py` aus `src/logo/horsehead.jpg`
@@ -293,6 +293,7 @@ python3 tools/run_node_test.py sky_test.js      # Himmelskern: Katalog, Suche, P
 node test/desktop_stellarium_test.js            # Stellarium-Brücke: Fernsteuerung (nur lokal) und Teleskop-Server mit echtem TCP-Client
 python3 test/ui/sky_ui.py                       # Reiter Himmel: Karte, Suche, Rahmen, Mosaik, GoTo mit dem Simulator, Sprachen
 python3 test/ui/sky_stellarium_ui.py            # Stellarium über die echte Brücke (nachgebautes Stellarium)
+python3 test/ui/design_ui.py                    # Prozessbaum, Dialoge bleiben im Fenster und laufen nicht über (de/en/ru), Touch-Größen
 python3 tools/run_node_test.py galaxy_protect_test.js --ai   # Caelum: Galaxien bleiben, Sterne (auch mit Spikes) verschwinden
 ```
 

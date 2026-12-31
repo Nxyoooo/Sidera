@@ -104,7 +104,7 @@ function buildMenu() {
 function createSplash() {
   splash = new BrowserWindow({
     width: 640, height: 360, useContentSize: true, frame: false, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
-    show: false, center: true, backgroundColor: '#1b1a19', title: 'Sidera', icon: path.join(__dirname, 'build', 'icon.png'),
+    show: false, center: true, backgroundColor: '#1b1c1d', title: 'Sidera', icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
   });
   splash.once('ready-to-show', () => { if (splash && !revealed) { splash.show(); splashT0 = Date.now(); } });
@@ -130,7 +130,7 @@ function createWindow() {
   const st = loadWinState();
   win = new BrowserWindow({
     width: st.width || 1440, height: st.height || 900, x: st.x, y: st.y,
-    minWidth: 900, minHeight: 600, backgroundColor: '#262624', title: 'Sidera', show: false, // wie das Erscheinungsbild „Dunkel“ (Standard)
+    minWidth: 900, minHeight: 600, backgroundColor: '#232425', title: 'Sidera', show: false, // wie das Erscheinungsbild „Dunkel“ (Standard)
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
   });

@@ -280,7 +280,7 @@ function skyBvColor(bv) {
 // Im Rotlicht färbt der CSS-Filter (html.rotlicht canvas) alles rot.
 function skyPal() {
   const P = chartPal(), cs = getComputedStyle(document.documentElement);
-  return { bg: (cs.getPropertyValue('--img-bg') || '').trim() || '#141413', accent: P.accent, sel: P.sel,
+  return { bg: (cs.getPropertyValue('--img-bg') || '').trim() || '#121212', accent: P.accent, sel: P.sel,
     grid: 'rgba(130,160,210,0.22)', line: 'rgba(130,165,225,0.42)', con: 'rgba(150,175,225,0.62)', lbl: 'rgba(225,225,215,0.85)', dim: 'rgba(225,225,215,0.55)',
     G: 'rgba(255,160,140,0.9)', neb: 'rgba(130,220,170,0.85)', cl: 'rgba(250,215,120,0.9)', ground: [52, 46, 30], hor: 'rgba(200,190,120,0.85)' };
 }

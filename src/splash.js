@@ -25,7 +25,7 @@
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     var g = cv.getContext('2d'); if (!g) return; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     var cs = getComputedStyle(cv), tok = function (k, d) { return (cs.getPropertyValue(k) || '').trim() || d; }; // Farben der (immer dunklen) Banner-Karte
-    var bg = tok('--deep', '#1b1a19'), line = tok('--line', '#3a3935'), line2 = tok('--line-2', '#4e4d48'), ink = tok('--ink', '#f5f4ef'), ink2 = tok('--ink-2', '#cdcbc1'), sel = tok('--sel', '#6aa8ec'), acc = tok('--accent', '#d97757');
+    var bg = tok('--deep', '#1b1c1d'), line = tok('--line', '#484b4e'), line2 = tok('--line-2', '#63676b'), ink = tok('--ink', '#e4e5e6'), ink2 = tok('--ink-2', '#cbcdcf'), sel = tok('--sel', '#6ba5dc'), acc = tok('--accent', '#e0a840');
     g.clearRect(0, 0, w, h); // Hintergrund: Karte (--deep) und rechts das Logo-Bild darunter
     // Koordinatennetz einer Himmelskarte: Deklinationskreise und Stundenlinien um einen Pol unterhalb des Bildes
     var px = w * 0.72, py = h * 2.35;

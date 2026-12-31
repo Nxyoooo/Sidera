@@ -139,6 +139,6 @@ function drawCompareBadge(v, ctx) {
   ctx.font = '600 12px "Sidera Sans", system-ui, sans-serif';
   const w = ctx.measureText(txt).width + 16;
   ctx.fillStyle = 'rgba(15,13,11,0.82)'; ctx.fillRect(10, 10, w, 24);
-  ctx.fillStyle = '#d97757'; ctx.fillRect(10, 10, 3, 24);
+  ctx.fillStyle = MARK_COL; ctx.fillRect(10, 10, 3, 24);
   ctx.fillStyle = '#f1ece4'; ctx.fillText(txt, 18, 26);
 }
